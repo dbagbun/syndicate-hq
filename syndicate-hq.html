@@ -2141,8 +2141,8 @@ function settleFight(fight,result){
   const cut=cutOf(myF);
   if(win&&!result.draw)L.push({l:`Commission — ${pct(cut)} of ${myF.name}'s ${money(p)} purse`,v:Math.round(p*cut),k:`${myF.name} WIN (${pct(cut)})`});
   else if(result.draw)L.push({l:`Commission — ${pct(cut)} of ${myF.name}'s ${money(p)} purse (draw)`,v:Math.round(p*cut),k:`${myF.name} DRAW (${pct(cut)})`});
-  if(myF.optOwed&&myF.optOwed.left>0){fight._optCharged=true;L.push({l:`Option fight — ${myF.optOwed.by} co-promote: ${Math.round(OPT_SHARE*100)}% of your commission`,v:-Math.round(p*cut*OPT_SHARE),k:`Option fight share — ${myF.optOwed.by}`});}
   else{L.push({l:`Commission — ${pct(cut)} of ${myF.name}'s ${money(p)} purse (paid win or lose)`,v:Math.round(p*cut),k:`${myF.name} purse (${pct(cut)})`});L.push({l:`Loss — camp & medical costs (10% of purse)`,v:-Math.round(p*.1),k:`${myF.name} loss costs`});}
+  if(myF.optOwed&&myF.optOwed.left>0){fight._optCharged=true;L.push({l:`Option fight — ${myF.optOwed.by} co-promote: ${Math.round(OPT_SHARE*100)}% of your commission`,v:-Math.round(p*cut*OPT_SHARE),k:`Option fight share — ${myF.optOwed.by}`});}
   if(promoter){
     if(fight.bidTotal){
       L.push({l:'Purse bid — full purse paid to both fighters',v:-fight.bidTotal,k:'Purse bid payout'});

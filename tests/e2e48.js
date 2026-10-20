@@ -63,6 +63,15 @@ async function adv(w,d,E){
   ok(/Stance/.test(d.getElementById('pf-body').textContent)&&/Southpaw/.test(d.getElementById('pf-body').textContent),'Pre-fight breakdown has a stance row');
   d.getElementById('pf-bg').classList.remove('on');
 
+  console.log('Fight money');
+  const money=JSON.parse(E(`(()=>{const a=S.myF[0],b=S.rankings[a.dIdx].find(f=>!f.myFighter);a.optOwed=null;
+    const run=(won,opt)=>{a.optOwed=opt?{by:'Apex Boxing',left:1}:null;const f={fa:a,fb:b,purse:30000,isMine:true,isTitle:false,venue:null,fightWeek:S.week,beltStake:[]};
+      const r={winner:won?a:b,loser:won?b:a,draw:false,nc:false,method:'Unanimous Decision',evts:[],judges:[],fa:a,fb:b};
+      const L=settleFight(f,r).lines;return{com:L.filter(x=>/^Commission/.test(x.l)).length,loss:L.filter(x=>/^Loss/.test(x.l)).length,opt:L.filter(x=>/^Option/.test(x.l)).length};};
+    const out={win:run(true),lose:run(false),optLose:run(false,true),optWin:run(true,true)};a.optOwed=null;return JSON.stringify(out);})()`));
+  ok(money.win.com===1&&money.win.loss===0,'A win pays the commission once, with no loss costs');
+  ok(money.lose.com===1&&money.lose.loss===1,'A loss pays the commission and charges camp & medical costs');
+  ok(money.optLose.com===1&&money.optLose.opt===1&&money.optWin.com===1&&money.optWin.opt===1,'Option fights still pay the commission (minus the co-promoter share), win or lose');
   console.log('Pound for pound');
   for(let i=0;i<3;i++)await adv(w,d,E);
   const pm=JSON.parse(E('JSON.stringify(S.p4p.m.map(fById).map(f=>[f.name,f.dIdx,f.rank,boutsOf(f)]))'));
