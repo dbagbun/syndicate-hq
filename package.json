@@ -1,0 +1,11 @@
+{
+  "name": "syndicate-hq",
+  "private": true,
+  "description": "Syndicate HQ - single-file boxing management sim",
+  "scripts": {
+    "build": "node tools/build.js",
+    "test": "bash tests/runall.sh",
+    "test:one": "node tests/$npm_config_t dist/syndicate-hq.html tests/fixtures/backup-post-fixes1.html"
+  },
+  "devDependencies": { "jsdom": "^26.0.0" }
+}

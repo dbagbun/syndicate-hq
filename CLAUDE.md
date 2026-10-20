@@ -1,0 +1,47 @@
+# Syndicate HQ
+
+A single self-contained HTML boxing management sim (promoter/manager career: sign fighters, run camps, book cards, climb the rankings, win belts). No framework, no dependencies at runtime. `npm run build` bundles `src/` into **`dist/syndicate-hq.html`** - that one file is the product.
+
+## Layout
+- `src/template.html` - page shell with `/*@@CSS@@*/` and `/*@@JS@@*/` placeholders
+- `src/styles.css` - all CSS
+- `src/js/NN-*.js` - the game script, split at banner comments (`// ═══`). Files are concatenated **in filename order into one global scope** - they are NOT modules, so top-level names must be unique across all files and `const`/`let` are subject to TDZ (don't use a module-level `const` before its file has loaded; init code that needs it goes later in the order).
+- `tools/build.js` - the bundler
+- `tests/` - jsdom end-to-end tests (`e2eN.js`), bots, `runall.sh`; `tests/fixtures/` has old builds used for save-migration tests
+
+## Commands
+- `npm install` then `npm run build`
+- `npm test` - builds and runs the whole regression (~8 min). Prints only failures, then `REGRESSION DONE`.
+- Single test: `node tests/e2e47.js dist/syndicate-hq.html tests/fixtures/backup-pre-ranks.html` (2nd arg is an older build; e2e3-8 use backup-post-authentic, most others backup-post-fixes1, e2e47 backup-pre-ranks)
+- **Known flaky** (random sims; rerun before investigating): e2e2 (rematch), e2e7 (hype), e2e8, e2e10 (goal payout), e2e13 (NY vs Tijuana stoppage %)
+- Balance/ranking scripts: `tests/balance.js`, `botcareer.js`, `botrob.js` (bot careers by difficulty), `rankstat.js` (division/ranking distribution over 2 years)
+
+## Key architecture
+- Global state `S`. Saves: `serializeGame()` uses a pick-list of `S` keys - **new persistent state must be added to that list**. Slots: localStorage `shq_save_v3` (slot 1), `shq_save_v3_s2`, `shq_save_v3_s3`; active slot in `shq_slot`. Fighters are serialized whole (`{...f}`); non-owned fighters have `hist` trimmed to 4 and `rH` to 10. Save is ~1.1 MB at year 2 - watch localStorage quota; `saveGame` retries after trimming news/tHist/h2h.
+- Old saves: migrations run in `continueGame` (`womenMigrate(); poolMigrate(); fixDoubleBookings()`). `S.poolV` versions the world size (now 3).
+- `createFight` wraps a chain of `*Init(...)` modifiers (crowd, officials, comm, dope, weight, camp, trainer, rust, foul). `simulate(a,b)` is the engine; `recordBout(fa,fb,res,ctx)` is the central per-bout hook (h2h, title history, timelines, quality-win points, lineal, rivalries, rust counters).
+- Weekly tick (`advWeek`) runs many `*Tick()` fns (chem, lineal, scar, rivalry, promo ...); inbox builders are chained too.
+- Rankings: `rankScore(f)` (record, rating discounted until ~12 bouts, form, quality-win points `f.rq` via `qwValue(opponentRank)`, idleness, age, champion bonus) -> `rebuildR()` sorts each division weekly. Divisions are kept at `poolTarget(d)` = 80 men / 56 women via `newImport` (tiers in `FTIERS`/`POOL_MIX`) and `newProspect`. ~14% of new pros are `amStar` amateur standouts (`f.fastTrack`): the AI weekly fight loop gives them ranked opponents until 9 bouts (`fastTrackOn`).
+- AI weekly fights: ~10%/week per fighter, opponents within +-8 ranks; results write `hist`/`streak`.
+- Ring animation = canvas `makeRing`; sound = `SFX` (WebAudio, no assets); settings in `openSettings()`, guide `openGuide()`.
+
+## Gotchas
+- Check for duplicate top-level names after adding code (past clashes: `rivalTick`, `TIERS`, `pick`, `rnd`). Quick check: `node -e` parse each declaration, or just build and load in jsdom (a redeclaration kills the whole script: "gameReady is not defined").
+- Adding a feature = new section in the most relevant `src/js` file (or a new `NN-name.js` in the right order), plus a new `tests/e2eN.js` modelled on the latest one.
+- Game text should not contain raw `<b>` in log lines.
+
+## File index
+- `src/js/01-toast.js` (910 lines): TOAST; TITLE CELEBRATION; AUTO-SAVE; DATA TABLES; COUNTRY FLAGS — drawn as small SVGs so they look the same on; NAMES & NICKNAMES; REP / BELTS
+- `src/js/02-season-system.js` (492 lines): SEASON SYSTEM
+- `src/js/03-television-networks-exclusiv.js` (735 lines): TELEVISION — networks, exclusive output deals, spot sales, r
+- `src/js/04-navigation-groups-home.js` (493 lines): NAVIGATION GROUPS & HOME; THE IRON SYNDICATE STORY — Cyrus Vane, the promotional war, ; CAREER MODE — setup, difficulty, legacy score, timeline, car
+- `src/js/05-chapter-5-the-prot-g-nadia-k.js` (466 lines): CHAPTER 5 — THE PROTÉGÉ: Nadia Kross and Kross Promotions; HOME CROWDS — every fight happens somewhere, and the crowd p; ROBBERY FALLOUT — protests, call-outs, ducked rematches and 
+- `src/js/06-officials-named-judges-and-r.js` (527 lines): OFFICIALS — named judges and referees with habits, nationali; DRUG TESTING — your gym's policy, fight-night samples, enhan; WEIGHT CUTTING — walk-around weights, the cut, rehydration a
+- `src/js/07-training-camps-where-he-trai.js` (603 lines): TRAINING CAMPS — where he trains, who he spars, how hard he ; TRAINERS — named corners with philosophies, reputations and ; MEDIA & FANS — followers, hero or villain, call-outs, media ; LIFE OUTSIDE THE RING — money, lifestyle, entourage, family,
+- `src/js/08-career-wrap-up-the-documenta.js` (496 lines): CAREER WRAP-UP — the documentary, the Hall of Fame vote, and; SAFETY NETS — banned fighters' contracts, and a fighting cha; FOULS — warnings, point deductions, disqualifications, headb; CUTMEN — cuts, swelling and the men who fix them between rou; FULL FIGHT CARDS — main event, co-main and undercard on your; MANAGERS, RENEGOTIATIONS AND OPTION CLAUSES
+- `src/js/09-sanctioning-body-rankings-fo.js` (492 lines): SANCTIONING-BODY RANKINGS — four bodies, four different top ; AGEING — every fighter has his own body clock. Speed goes fi; GYM CHEMISTRY — stablemate sparring, gym wars, jealousy, and; WOMEN'S BOXING — four divisions, ten two-minute rounds, its ; FIGHT NIGHT BROADCAST — ring walks, the announcer, the cards; HISTORY BOOK — title fight archive, lineal champions, head-t; RING RUST, SCAR TISSUE AND WORN-OUT BODIES
+- `src/js/10-rivalries-great-fights-breed.js` (559 lines): RIVALRIES — great fights breed hatred; one apiece demands a ; RIVAL PROMOTERS & BIDDING WARS — the big free agents go to a; SOUND — all synthesised in the browser: bell, punches, crowd; SETTINGS & HOW TO PLAY; RING ANIMATION — two boxers in a ring, driven by the live ex; CAREER TIMELINES, CAMP EVENTS AND CAMP REPORT CARDS; RESUME RANKINGS & REALISTIC DIVISIONS — records, quality win
+- `src/js/11-personality-traits.js` (464 lines): PERSONALITY TRAITS; STAR POWER (media profile 0-100); GYM STAFF SYSTEM; RICHER BOXING WORLD NEWS TEMPLATES; WEIGHT MISS SYSTEM; FIGHT DAMAGE SYSTEM; MORALE — redeclared after new systems; SPONSORS / GOALS …
+- `src/js/12-fighter-factory.js` (469 lines): FIGHTER FACTORY; TRAINING; WEIGHT MOVE; RICH COMMENTARY ENGINE
+- `src/js/13-purse-card-offers.js` (824 lines): PURSE / CARD / OFFERS; PROMOTE EVENT; ADVANCE WEEK; HUD
+- `src/js/14-process-fight-result.js` (1008 lines): PROCESS FIGHT RESULT; PROFILE MODAL; INBOX + WEEK SUMMARY; RENDER FUNCTIONS; CONTROLS; SPLASH + INIT

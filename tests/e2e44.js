@@ -1,0 +1,29 @@
+const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');
+const html=fs.readFileSync(process.argv[2],'utf8');const sleep=ms=>new Promise(r=>setTimeout(r,ms));const errors=[];
+const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
+(async()=>{
+  const vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!/Not implemented/.test(e.message))errors.push(e.message)});vc.on('error',(...a)=>errors.push(a.join(' ')));
+  const dom=new JSDOM(html,{url:'https://shq.test/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
+    const calls={n:0};w.__calls=calls;
+    w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:(t,k)=>k==='canvas'?{}:()=>{calls.n++},set:()=>true});w.confirm=()=>true;w.alert=()=>{};
+    const st=w.setTimeout.bind(w);w.setTimeout=(f,ms,...a)=>st(f,Math.min(ms||0,8),...a);const si=w.setInterval.bind(w);w.setInterval=(f,ms,...a)=>si(f,Math.min(ms||0,8),...a);
+    w.addEventListener('error',e=>errors.push('window.error: '+e.message));}});
+  const w=dom.window,d=w.document,E=x=>w.eval(x);
+  for(let i=0;i<300&&!(d.getElementById('su-go')||E('gameReady'));i++)await sleep(15);
+  const g=d.getElementById('su-go');if(g)g.click();for(let i=0;i<300&&!E('gameReady');i++)await sleep(15);
+  console.log('Ring animation');
+  E(`window.__r=makeRing(S.fighters[0],S.fighters[1]);__r.start();`);
+  ok(!!E('__r.el.querySelector("canvas")'),'Ring canvas builds');
+  ['{by:"a",type:"x",thrown:5,landed:3,act:"jab"}','{by:"b",type:"x",thrown:5,landed:4,act:"A big right hand!"}','{by:"a",type:"kd",act:"down"}','{by:"b",type:"cut",act:"cut"}','{by:"a",type:"stop",act:"stop"}'].forEach(x=>E(`__r.exch(${x},180)`));
+  E('__r.bell(3);__r.rest();__r.finish("a",true);__r.finish("b",false);');
+  await sleep(300);
+  ok(w.__calls.n>50,'Draw loop is running ('+w.__calls.n+' canvas calls)');
+  E('__r.stop()');
+  // live fight with the ring
+  E(`document.querySelectorAll('.on[id$="-bg"]').forEach(x=>x.classList.remove('on'));window.F={fa:S.fighters.find(f=>f.dIdx===0),fb:S.fighters.filter(f=>f.dIdx===0)[1],isMine:false,purse:10000,loc:hometown(S.fighters[1]),fightWeek:S.week};startHUD(F.fa,F.fb,F,()=>{});`);
+  await sleep(200);
+  ok(!!d.getElementById('ring-wrap'),'Ring appears on the live fight screen');
+  E(`localStorage.setItem('shq_ring','0')`);E(`startHUD(F.fa,F.fb,F,()=>{});`);await sleep(200);
+  ok(!d.getElementById('ring-wrap'),'Ring switched off in settings: not shown');
+  console.log(errors.length?'ERRORS:\n'+errors.join('\n'):'ERRORS: none');
+})().catch(e=>{console.log('CRASH',e.message);process.exit(1)});

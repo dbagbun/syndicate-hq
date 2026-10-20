@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SYNDICATE HQ — Boxing Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+/*@@CSS@@*/
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">SYNDICATE HQ</div>
+  <div class="splash-sub">BOXING MANAGEMENT SIMULATION</div>
+  <div class="splash-bar-bg"><div class="splash-bar" id="splash-bar"></div></div>
+  <div class="splash-tip" id="splash-tip">Initialising world...</div>
+  <div class="splash-menu" id="splash-menu">
+    <div class="splash-save" id="splash-save"></div>
+    <button class="splash-btn main" id="btn-continue">▶ CONTINUE CAREER</button>
+    <button class="splash-btn alt" id="btn-newgame">NEW GAME</button>
+    <div id="splash-hof"></div>
+  </div>
+  <div class="splash-setup" id="splash-setup"></div>
+</div>
+
+<!-- TOASTS -->
+<div id="toasts"></div>
+
+<!-- TITLE CELEBRATION -->
+<div id="celeb">
+  <div class="confetti-wrap" id="conf"></div>
+  <div class="celeb-icon">🏆</div>
+  <div class="celeb-hl" id="celeb-hl">NEW CHAMPION</div>
+  <div class="celeb-div" id="celeb-div"></div>
+  <div class="celeb-name" id="celeb-name"></div>
+  <button class="celeb-btn" onclick="document.getElementById('celeb').classList.remove('on')">CONTINUE ▶</button>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">SYNDICATE HQ<small>BOXING MANAGEMENT</small></div>
+  <div class="topbar-stats">
+    <div class="sg"><span class="sl">Cash</span><span class="sv" id="cash-d">$25,000</span></div>
+    <div class="sg"><span class="sl">Week</span><span class="sv" id="week-d">1</span></div>
+    <div class="sg"><span class="sl">Per week</span><span class="sv" id="net-d">+$0</span></div>
+    <div class="sg"><span class="sl">Wages</span><span class="sv d" id="wages-d">$0</span></div>
+    <div class="sg"><span class="sl">Reputation</span>
+      <div class="rep-wrap"><div class="rep-bg"><div class="rep-fill" id="rep-bar" style="width:2%"></div></div>
+      <span class="sv" id="rep-d">2</span></div></div>
+    <div class="sg"><span class="sl">Belts</span><span class="sv" style="color:var(--gold)" id="belts-d">0</span></div>
+    <div class="sg"><span class="sl">Legacy</span><span class="sv" style="color:var(--canvas)" id="legacy-d">0</span></div>
+  </div>
+  <div class="season-bar" id="season-bar">
+      <span class="season-label" id="season-label">YEAR 1</span>
+      <div class="season-prog-bg"><div class="season-prog-fill" id="season-prog" style="width:0%"></div></div>
+      <span style="font-size:calc(12px * var(--fs,1));color:var(--dim)" id="season-wk-left">Week 1 of 52</span>
+      <span style="font-size:calc(12px * var(--fs,1));color:var(--red);font-weight:700" id="rival-status"></span>
+    </div>
+  <div class="topbar-r">
+    <span class="save-ind" id="save-ind">Saved</span>
+    <span class="fs-btn" id="fs-btn" title="Text size">Aa</span>
+    <span class="fs-btn" id="snd-btn" title="Sound on/off">🔊</span>
+    <span class="fs-btn" id="set-btn" title="Settings &amp; how to play">⚙</span>
+    <span class="newgame-link" id="newgame-link" title="Start a new career">↺ NEW</span>
+    <button class="adv-btn" id="adv-btn">Advance week ▸</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="left">
+    <div class="left-hdr">
+      <div class="ptitle">MY STABLE</div>
+      <button class="act-btn gold" id="scout-btn">+ SCOUT PROSPECT ($1,000)</button>
+      <button class="act-btn ora" id="promote-btn">★ PROMOTE OWN EVENT</button>
+    </div>
+    <div class="stable-list" id="stable-list"></div>
+  </div>
+
+  <div class="center">
+    <nav class="nav-groups" id="nav-groups" aria-label="Sections"></nav>
+    <div class="tabs" id="subtabs">
+      <div class="tab on" data-tab="home">Overview</div>
+      <div class="tab" data-tab="inbox" id="inbox-tab">Inbox</div>
+      <div class="tab" data-tab="card">Fight card</div>
+      <div class="tab" data-tab="offers">Offers</div>
+      <div class="tab" data-tab="media">Media</div>
+      <div class="tab" data-tab="rankings">Rankings</div>
+      <div class="tab" data-tab="belts">Belts</div>
+      <div class="tab" data-tab="history">History</div>
+      <div class="tab" data-tab="rivalry">Rivals</div>
+      <div class="tab" data-tab="officials">Officials</div>
+      <div class="tab" data-tab="market">Contracts &amp; free agents</div>
+      <div class="tab" data-tab="tv">TV deals</div>
+      <div class="tab" data-tab="sponsors">Sponsors</div>
+      <div class="tab" data-tab="staff">Staff</div>
+      <div class="tab" data-tab="trainers">Trainers</div>
+      <div class="tab" data-tab="academy">Academy</div>
+      <div class="tab" data-tab="gym">Stats</div>
+      <div class="tab" data-tab="goals" id="goals-tab">Goals</div>
+      <div class="tab" data-tab="legacy">Legacy</div>
+    </div>
+    <div class="bcast" id="bcast">
+      <span class="bdot"></span>
+      <span id="bcast-txt">SYNDICATE HQ — BOXING MANAGEMENT</span>
+      <span class="bdot"></span>
+    </div>
+    <div class="stage" id="stage"></div>
+  </div>
+
+  <div class="right">
+    <div class="news-hdr">
+      <div class="ptitle" style="margin-bottom:0">WORLD NEWS</div>
+      <div class="nf">
+        <button class="nfb on" data-nf="all">ALL</button>
+        <button class="nfb" data-nf="my">GYM</button>
+        <button class="nfb" data-nf="world">WORLD</button>
+      </div>
+    </div>
+    <div class="news-list" id="news-list"></div>
+    <div class="fin-log">
+      <div class="fin-title">LEDGER</div>
+      <div id="fin-log"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PRE-FIGHT MODAL -->
+<div class="evbg" id="pf-bg" style="z-index:1050">
+  <div class="evmodal" style="max-width:550px;max-height:90vh;overflow-y:auto">
+    <div class="evhdr" id="pf-hdr">FIGHT PREVIEW</div>
+    <div id="pf-body" style="padding:14px"></div>
+  </div>
+</div>
+
+<!-- PRESS CONFERENCE MODAL -->
+<div class="evbg" id="press-bg" style="z-index:1050">
+  <div class="evmodal" style="border-color:var(--blue);max-width:480px">
+    <div class="evhdr" style="background:var(--blue);color:#000">POST-FIGHT PRESS CONFERENCE</div>
+    <div id="press-body" style="padding:16px"></div>
+  </div>
+</div>
+
+<!-- WEEK SUMMARY MODAL -->
+<div class="evbg" id="wsum-bg" style="z-index:850">
+  <div class="evmodal" style="border-color:var(--blue);max-width:480px">
+    <div class="evhdr" style="background:var(--blue);color:#000;display:flex;justify-content:space-between;align-items:center">
+      <span id="wsum-title">MANAGER BRIEFING</span>
+      <span style="cursor:pointer;font-size:calc(16px * var(--fs,1));font-weight:700" id="wsum-close">✕</span>
+    </div>
+    <div class="evbody" id="wsum-body"></div>
+  </div>
+</div>
+
+<!-- PURSE BID MODAL -->
+<div class="evbg" id="bid-bg" style="z-index:900">
+  <div class="evmodal" style="max-width:520px;width:94vw;max-height:92vh;overflow-y:auto">
+    <div class="evhdr" id="bid-hdr">PURSE BID</div>
+    <div class="evbody" id="bid-body"></div>
+  </div>
+</div>
+
+<!-- FIGHT NIGHT MODAL -->
+<div class="evbg" id="fn-bg" style="z-index:900">
+  <div class="evmodal" style="max-width:520px;width:94vw;max-height:92vh;overflow-y:auto">
+    <div class="evhdr">⭐ FIGHT NIGHT</div>
+    <div class="evbody" id="fn-body"></div>
+  </div>
+</div>
+
+<!-- CONTRACT TALKS MODAL -->
+<div class="evbg" id="set-bg" style="z-index:960">
+  <div class="evmodal" style="max-width:520px;width:94vw;max-height:92vh;overflow-y:auto">
+    <div class="evhdr" style="display:flex;justify-content:space-between;align-items:center"><span id="set-title">SETTINGS</span><span id="set-x" style="cursor:pointer;font-size:calc(16px * var(--fs,1))">✕</span></div>
+    <div class="evbody" id="set-body"></div>
+  </div>
+</div>
+<div class="evbg" id="deal-bg" style="z-index:950">
+  <div class="evmodal" style="max-width:540px;width:94vw;max-height:92vh;overflow-y:auto">
+    <div class="evhdr" style="display:flex;justify-content:space-between;align-items:center"><span id="deal-title">CONTRACT TALKS</span><span id="deal-x" style="cursor:pointer;font-size:calc(16px * var(--fs,1))">✕</span></div>
+    <div class="evbody" id="deal-body"></div>
+  </div>
+</div>
+
+<!-- AMATEUR RESULTS MODAL -->
+<div class="evbg" id="am-bg" style="z-index:870">
+  <div class="evmodal" style="max-width:520px;width:94vw;max-height:92vh;overflow-y:auto">
+    <div class="evhdr" id="am-title">RESULTS</div>
+    <div class="evbody" id="am-body"></div>
+  </div>
+</div>
+
+<!-- FIGHT WEEK MODAL -->
+<div class="evbg" id="fw-bg" style="z-index:880">
+  <div class="evmodal" style="max-width:540px;width:94vw;max-height:92vh;overflow-y:auto">
+    <div class="evhdr" style="display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,var(--gold),var(--orange))"><span id="fw-title">FIGHT WEEK</span><span style="cursor:pointer;font-size:calc(16px * var(--fs,1))" onclick="document.getElementById('fw-bg').classList.remove('on');renderAll()">✕</span></div>
+    <div class="evbody" id="fw-body"></div>
+  </div>
+</div>
+
+<!-- CAREER SUMMARY -->
+<div class="evbg" id="doc-bg" style="z-index:9700">
+  <div class="evmodal doc-modal">
+    <div class="doc-x" onclick="document.getElementById('doc-bg').classList.remove('on')">✕</div>
+    <div id="doc-body"></div>
+  </div>
+</div>
+<div class="evbg" id="cs-bg" style="z-index:9500">
+  <div class="evmodal cs-modal" style="max-width:640px;width:94vw;max-height:94vh;overflow-y:auto">
+    <div class="evbody" id="cs-body"></div>
+  </div>
+</div>
+
+<!-- RANDOM EVENT MODAL -->
+<div class="evbg" id="ev-bg">
+  <div class="evmodal">
+    <div class="evhdr" id="ev-title">EVENT</div>
+    <div class="evbody">
+      <div class="evdesc" id="ev-desc"></div>
+      <div class="evch" id="ev-choices"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROMOTE EVENT MODAL -->
+<div class="mbg" id="promo-bg">
+  <div class="modal" style="width:520px">
+    <div class="mhdr" style="background:var(--orange)">
+      <div class="mhdr-name">PROMOTE YOUR OWN EVENT</div>
+      <div class="mclose" id="promo-close">✕</div>
+    </div>
+    <div class="mbody" id="promo-body"></div>
+  </div>
+</div>
+
+<!-- WEIGHT MOVE MODAL -->
+<div class="mbg" id="camp-bg">
+  <div class="modal" style="width:min(640px,100%)">
+    <div class="mhdr" style="background:var(--orange);color:#000">
+      <div class="mhdr-name" id="camp-title">TRAINING CAMP</div>
+      <div class="mclose" id="camp-close">✕</div>
+    </div>
+    <div class="mbody" id="camp-body"></div>
+  </div>
+</div>
+<div class="mbg" id="wm-bg">
+  <div class="modal" style="width:420px">
+    <div class="mhdr" style="background:var(--blue);color:#000">
+      <div class="mhdr-name" id="wm-title">CHANGE DIVISION</div>
+      <div class="mclose" id="wm-close">✕</div>
+    </div>
+    <div class="mbody" id="wm-body"></div>
+  </div>
+</div>
+
+<!-- FIGHTER PROFILE MODAL -->
+<div class="mbg" id="prof-bg">
+  <div class="modal">
+    <div class="mhdr">
+      <div class="mhdr-name" id="prof-name">Fighter</div>
+      <div class="mclose" id="prof-close">✕</div>
+    </div>
+    <div class="mbody">
+      <div class="mmeta" id="prof-meta"></div>
+      <div class="mstatus" id="prof-status"></div>
+      <div class="mrec" id="prof-rec"></div>
+      <div id="prof-attrs"></div>
+      <div id="prof-morale"></div>
+      <div id="prof-camp"></div>
+      <div id="prof-hist"></div>
+      <div class="macts" id="prof-acts"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FIGHT HUD -->
+<div class="hud" id="hud">
+  <div class="hud-title" id="hud-title">FIGHT NIGHT</div>
+  <div class="hud-sub" id="hud-sub">...</div>
+  <div class="hud-venue" id="hud-venue"></div>
+  <div class="spd-ctrl">
+    <span class="spd-lbl">SPEED:</span>
+    <button class="spd-btn on" data-spd="1800">SLOW</button>
+    <button class="spd-btn" data-spd="900">NORMAL</button>
+    <button class="spd-btn" data-spd="160">FAST</button>
+  </div>
+  <div class="arena">
+    <div class="hf">
+      <div class="hf-nat" id="hnat-a"></div>
+      <div class="hf-name hm" id="hname-a"></div>
+      <div class="hf-nick" id="hnick-a"></div>
+      <div class="hf-rec" id="hrec-a"></div>
+      <div class="hf-meta" id="hmeta-a"></div>
+      <div class="hf-mor" id="hmor-a"></div>
+      <div class="bar-lbl">HP</div>
+      <div class="bar-bg"><div class="bar-fill hp-fill" id="hhp-a" style="width:100%"></div></div>
+      <div class="bar-lbl">STAMINA</div>
+      <div class="bar-bg"><div class="bar-fill st-fill" id="hst-a" style="width:100%"></div></div>
+    </div>
+    <div class="hctr">
+      <div class="rnd-num" id="hrnd">1</div>
+      <div class="rnd-lbl">ROUND</div>
+      <div class="rnd-sc"><span class="hs" id="hsc-a">—</span><span style="color:var(--dim)"> — </span><span class="as" id="hsc-b">—</span></div>
+      <div class="h-att" id="h-att"></div>
+    </div>
+    <div class="hf">
+      <div class="hf-nat" id="hnat-b"></div>
+      <div class="hf-name aw" id="hname-b"></div>
+      <div class="hf-nick" id="hnick-b"></div>
+      <div class="hf-rec" id="hrec-b"></div>
+      <div class="hf-meta" id="hmeta-b"></div>
+      <div class="hf-mor" id="hmor-b"></div>
+      <div class="bar-lbl">HP</div>
+      <div class="bar-bg"><div class="bar-fill hp-fill" id="hhp-b" style="width:100%"></div></div>
+      <div class="bar-lbl">STAMINA</div>
+      <div class="bar-bg"><div class="bar-fill st-fill" id="hst-b" style="width:100%"></div></div>
+    </div>
+  </div>
+  <div class="hlog" id="hlog"></div>
+  <div class="scorecard" id="scorecard">
+    <div class="sc-hdr"><span>OFFICIAL JUDGES SCORECARD</span><span id="sc-method">DECISION</span></div>
+    <div id="sc-grid"></div>
+  </div>
+  <div class="pfs" id="pfs">
+    <div class="pfs-title">FINANCIAL BREAKDOWN</div>
+    <div id="pfs-rows"></div>
+  </div>
+  <div class="h-result" id="h-result"></div>
+  <button class="h-close" id="h-close">CONTINUE ▶</button>
+</div>
+
+<!-- YEAR END REVIEW MODAL -->
+<div class="evbg" id="review-bg" style="z-index:850">
+  <div class="review-modal">
+    <div class="review-hdr">
+      <span id="review-title">YEAR 1 REVIEW</span>
+      <span style="font-size:calc(14px * var(--fs,1));letter-spacing:1px;opacity:.7">ANNUAL AUDIT</span>
+    </div>
+    <div class="review-body" id="review-body"></div>
+  </div>
+</div>
+
+<!-- WEEK ADVANCE OVERLAY -->
+<div id="advance-overlay">
+  <div class="advance-card">
+    <div class="advance-spinner"></div>
+    <div class="advance-wk" id="adv-wk-num">2</div>
+    <div class="advance-lbl">WEEK IN PROGRESS</div>
+    <div class="advance-events" id="adv-events"></div>
+  </div>
+</div>
+
+<!-- FIGHTER TOOLTIP -->
+<div class="ftooltip" id="ftooltip" style="display:none"></div>
+
+<!-- GAME OVER (legacy screen, replaced by the career summary) -->
+<div id="gameover">
+  <div style="font-family:'Bebas Neue',Impact,'Arial Narrow Bold','Arial Narrow',sans-serif;font-size:80px;color:var(--red);letter-spacing:6px;text-shadow:0 0 40px rgba(255,0,0,.4)">BANKRUPT</div>
+  <div style="color:var(--dim);font-size:calc(16px * var(--fs,1));margin:8px 0 24px;letter-spacing:2px">YOUR GYM HAS FOLDED. THE BOXING WORLD MOVES ON.</div>
+  <div style="color:var(--text);font-size:calc(14px * var(--fs,1));line-height:2.2;text-align:center;margin-bottom:20px;font-family:'Share Tech Mono',monospace" id="go-stats"></div>
+  <button class="adv-btn" onclick="try{localStorage.removeItem(SAVE_KEY)}catch(e){};location.reload()">START OVER</button>
+</div>
+
+<script>
+/*@@JS@@*/
+</script>
+</body>
+</html>
