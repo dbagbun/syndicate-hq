@@ -16,7 +16,7 @@ The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click 
 - `npm install` then `npm run build`
 - `npm test` - builds and runs the whole regression (~8 min). Prints only failures, then `REGRESSION DONE`.
 - Single test: `node tests/e2e47.js dist/syndicate-hq.html tests/fixtures/backup-pre-ranks.html` (2nd arg is an older build; e2e3-8 use backup-post-authentic, most others backup-post-fixes1, e2e47 backup-pre-ranks)
-- **Known flaky** (random sims; rerun before investigating): e2e2 (rematch), e2e7 (hype), e2e8, e2e10 (goal payout), e2e13 (NY vs Tijuana stoppage %)
+- **Known flaky** (random sims; rerun before investigating): e2e2 (rematch), e2e7 (hype), e2e8, e2e10 (goal payout), e2e13 (NY vs Tijuana stoppage %), e2e3 (poach needs a fighter worth $4k+), e2e47 (amateur-star count / quality-win rank)
 - Balance/ranking scripts: `tests/balance.js`, `botcareer.js`, `botrob.js` (bot careers by difficulty), `rankstat.js` (division/ranking distribution over 2 years)
 
 ## Key architecture
@@ -26,6 +26,9 @@ The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click 
 - Weekly tick (`advWeek`) runs many `*Tick()` fns (chem, lineal, scar, rivalry, promo ...); inbox builders are chained too.
 - Rankings: `rankScore(f)` (record, rating discounted until ~12 bouts, form, quality-win points `f.rq` via `qwValue(opponentRank)`, idleness, age, champion bonus) -> `rebuildR()` sorts each division weekly. Divisions are kept at `poolTarget(d)` = 80 men / 56 women via `newImport` (tiers in `FTIERS`/`POOL_MIX`) and `newProspect`. ~14% of new pros are `amStar` amateur standouts (`f.fastTrack`): the AI weekly fight loop gives them ranked opponents until 9 bouts (`fastTrackOn`).
 - AI weekly fights: ~10%/week per fighter, opponents within +-8 ranks; results write `hist`/`streak`.
+- Stance: `f.stance` O/S/X (`stanceOf(f)` fills old saves from the id). `stanceEdge` feeds `stBon`/`stPen` into accuracy in `fightRound`; `f.spExp` (bouts vs left-handers, via `recordBout`) and the `lefty` camp sparring partner shrink it.
+- Pound for pound: `p4pTick` rebuilds `S.p4p.m`/`.w` (top 10 ids) weekly from `p4pScore`; `f.p4pBest`, `f.p4pTopWks`, `S.p4p.topWks` (yours at No.1).
+- Grand Prix: `S.gp` {cur, next, done}. `gpTick` announces (invites your top-16 fighter), runs AI bouts on round weeks and advances the bracket; your bouts are normal `S.card` fights tagged `gpId`/`gpR`, settled through `gpAfter` (called from `processFight`/`processDraw`). Entrants are in `lockedIds()` and skipped by `orgPick`/`genOffers`. Winner gets `elimFor` (orgScore +25) and the body's next mandatory is brought forward.
 - Ring animation = canvas `makeRing`; sound = `SFX` (WebAudio, no assets); settings in `openSettings()`, guide `openGuide()`.
 
 ## Gotchas
@@ -47,4 +50,5 @@ The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click 
 - `src/js/11-personality-traits.js` (464 lines): PERSONALITY TRAITS; STAR POWER (media profile 0-100); GYM STAFF SYSTEM; RICHER BOXING WORLD NEWS TEMPLATES; WEIGHT MISS SYSTEM; FIGHT DAMAGE SYSTEM; MORALE — redeclared after new systems; SPONSORS / GOALS …
 - `src/js/12-fighter-factory.js` (469 lines): FIGHTER FACTORY; TRAINING; WEIGHT MOVE; RICH COMMENTARY ENGINE
 - `src/js/13-purse-card-offers.js` (824 lines): PURSE / CARD / OFFERS; PROMOTE EVENT; ADVANCE WEEK; HUD
+- `src/js/13b-stance-p4p-grand-prix.js`: STANCE; POUND FOR POUND; GRAND PRIX (also adds goals, a guide section and the southpaw sparring partner)
 - `src/js/14-process-fight-result.js` (1008 lines): PROCESS FIGHT RESULT; PROFILE MODAL; INBOX + WEEK SUMMARY; RENDER FUNCTIONS; CONTROLS; SPLASH + INIT

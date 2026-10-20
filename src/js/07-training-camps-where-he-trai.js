@@ -42,6 +42,7 @@ function campInit(fs,fight){
     if(c.spar.includes('mimic')&&c.mimicStyle===(o.f.styleKey||'BOXER_P')){s.mm*=1+.04*m;o.mm*=1-.04*m;}
     if(c.spar.includes('power'))s.chinBonus+=3*m;
     if(c.spar.includes('speed'))s.accCamp*=1+.04*m;
+    if(c.spar.includes('lefty')&&isLefty(o.f)){s.stPen*=1-.75*m;o.stBon*=1-.4*m;}
     if(c.spar.includes('elite')){s.camp*=1+.02*m;s.accCamp*=1+.02*m;}
     if(c.hurt){s.camp*=.9;s.chinBonus-=2;}
     if(c.shaken)s.camp*=.985;if(c.film)s.accCamp*=.985;

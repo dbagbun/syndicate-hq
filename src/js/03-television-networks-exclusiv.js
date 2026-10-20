@@ -560,7 +560,7 @@ function startFightWeek(fight,rollPullout){
   const{me,opp}=fwSides(fight);
   fight.fw={hype:baseHype(fight),press:null,faceoff:null,weighin:null,done:false,notes:[]};
   if(fight.shortNotice){me.drained=true;fight.fw.notes.push(`${me.name} took this fight on short notice — no full camp.`);}
-  if(rollPullout&&!fight.vacantOn&&!fight.showdown&&!fight.heirFight){
+  if(rollPullout&&!fight.vacantOn&&!fight.showdown&&!fight.heirFight&&!fight.gpId){
     const p=.05+(opp.age>=33?.03:0)+(opp.wear||0)/1000;
     if(Math.random()<p)fight.fw.pullout={reason:pick(PULLOUT),opts:replacementOpts(fight)};
   }

@@ -7,7 +7,7 @@ function newF(opts={}){
   const base=apex?62:35;
   const nat=rn();const sk=SK[Math.floor(Math.random()*SK.length)];
   const f={
-    id:UID++,name:isW(dIdx)?rnameW():rname(),age:18+Math.floor(Math.random()*18),dIdx,nat,styleKey:sk,
+    id:UID++,name:isW(dIdx)?rnameW():rname(),age:18+Math.floor(Math.random()*18),dIdx,nat,styleKey:sk,stance:rollStance(),
     stable:apex?RIVALS[Math.floor(Math.random()*RIVALS.length)]:null,
     power:base+Math.floor(Math.random()*(100-base)),
     speed:base+Math.floor(Math.random()*(100-base)),
@@ -129,6 +129,7 @@ function spendTP(f,attr){
 // ═══════════════════════════════════════════════
 function openWM(f){
   if(activeOrderFor(f.id)){toast(`${f.name} is under a sanctioning-body order — settle it first.`,'r',4000);return;}
+  if(gpLocked(f.id)){toast(`${f.name} is in the ${gpCur().name} — he can't change division until he's out of it.`,'r',4000);return;}
   document.getElementById('wm-title').textContent=`MOVE ${f.name.toUpperCase()}`;
   const body=document.getElementById('wm-body');
   let html=`<p style="font-size:calc(13.5px * var(--fs,1));color:var(--dim);margin-bottom:10px">2-week weight camp required — no fights during this period.</p>
@@ -170,7 +171,7 @@ const FK={chip:.55,big:.06,bigDmg:16,kd:.45,bodyAcc:.25,rec:4,staRec:13,judgeNoi
 function createFight(fa,fb,fight){
   const sb=getStaffBonus();
   const mk=(f,o)=>{
-    const st=STYLES[f.styleKey||'BOXER_P'];
+    const st=STYLES[f.styleKey||'BOXER_P'],se=stanceEdge(f,o);
     const sta=Math.min(110,100*(st.stM||1)*(f.campFocus==='conditioning'?1.1:1)*(f.tempFatigue?.92:1)*(f.drained?.9:1));
     return{
       f,st,mm:SM[f.styleKey||'BOXER_P'][o.styleKey||'BOXER_P'],
@@ -179,7 +180,7 @@ function createFight(fa,fb,fight){
       morale:mMod(f.morale||60)*(1+(f.fwEdge||0)),focus:1+(f.fwEdge||0)*1.5,
       chinBonus:(f.myFighter?sb.chinBonus:0)+(f.trait?.chinBonus||0),
       h:100,sta,maxSta:sta,kd:0,cut:false,cutSev:0,body:0,
-      punches:{thrown:0,landed:0},tactics:[],
+      punches:{thrown:0,landed:0},tactics:[],stBon:se.bon,stPen:se.pen,
     };
   };
   const _r=foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight));
@@ -224,7 +225,7 @@ function fightRound(fs,tA,tB){
     const af=att.f,df=def.f;
     // Volume and accuracy
     const thrown=3+Math.floor(Math.random()*4)+(af.styleKey==='SWARMER'?1:0);
-    const accBase=(.24+af.speed/420)*(att.st.sM||1)*Ta.acc*att.accCamp*(1-Math.min(.25,(df.speed-50)/400))*(att.sta/100*.4+.6)*(att.focus||1)*(att.cut&&att.cutSev>=2?.94:1)*(att.swell>=2?.88:1);
+    const accBase=(.24+af.speed/420)*(att.st.sM||1)*Ta.acc*att.accCamp*(1-Math.min(.25,(df.speed-50)/400))*(att.sta/100*.4+.6)*(att.focus||1)*(att.cut&&att.cutSev>=2?.94:1)*(att.swell>=2?.88:1)*(1+(att.stBon||0))*(1-(att.stPen||0));
     const landed=Math.max(0,Math.min(thrown,Math.round(thrown*accBase*(.7+Math.random()*.6))));
     att.punches.thrown+=thrown;att.punches.landed+=landed;
     // Damage: steady attrition from clean punches...

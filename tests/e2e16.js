@@ -37,7 +37,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   E("setTab('card')");await sleep(20);
   ok(!!d.querySelector('[data-campo]'),'Fight card has a CAMP button');
   d.querySelector('[data-campo]').click();await sleep(20);
-  ok(d.getElementById('camp-bg').classList.contains('on')&&d.querySelectorAll('#camp-body [data-csite]').length===4&&d.querySelectorAll('#camp-body [data-cspar]').length===4,'Planner: 4 camp sites, 4 sparring partners, intensity and focus');
+  ok(d.getElementById('camp-bg').classList.contains('on')&&d.querySelectorAll('#camp-body [data-csite]').length===4&&d.querySelectorAll('#camp-body [data-cspar]').length===5,'Planner: 4 camp sites, 5 sparring partners, intensity and focus');
   const clk=async s=>{d.querySelector('#camp-body '+s).click();await sleep(15);};
   ok(d.querySelector('#camp-body [data-cspar="elite"]').disabled,'Ranked contender sparring needs a fight-town camp');
   await clk('[data-csite="altitude"]');await clk('[data-cspar="mimic"]');await clk('[data-cspar="speed"]');await clk('[data-cint="hard"]');await clk('[data-cfoc="power"]');

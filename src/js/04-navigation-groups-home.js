@@ -4,7 +4,7 @@
 const NAV=[
   {id:'home',   label:'Home',     tabs:['home','inbox']},
   {id:'fights', label:'Fights',   tabs:['card','offers','media']},
-  {id:'world',  label:'World',    tabs:['rankings','belts','history','rivalry','officials']},
+  {id:'world',  label:'World',    tabs:['rankings','belts','gp','history','rivalry','officials']},
   {id:'biz',    label:'Business', tabs:['market','tv','sponsors','staff','trainers']},
   {id:'academy',label:'Academy',  tabs:['academy']},
   {id:'gym',    label:'Gym',      tabs:['gym','goals','legacy']},
@@ -373,6 +373,7 @@ function legacyRows(){
     ['World titles won',C.titles,25],['Successful title defences',C.defences,5],
     ['Unification wins',S.unificationsWon||0,30],['Undisputed champions crowned',S.undisputedWon||0,80],
     ['Pay-per-view headliners',S.ppvHeadlined||0,10],
+    ['Grand Prix wins',S.gpWon||0,25],['Weeks with the pound-for-pound No.1',(S.p4p&&S.p4p.topWks)||0,1],
     ['Olympic medals',A.oly||0,15],['Amateur golds at Nationals or higher',A.golds||0,5],
     ['Academy graduates turned pro',A.graduates||0,5],['Prospect of the Year awards',(A.awards||[]).filter(a=>a.mine).length,20],
     ['Hall of Legends inductees',L.length,10],

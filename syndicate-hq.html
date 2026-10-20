@@ -1082,6 +1082,18 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .hlog .intro{color:#d8c9a6;font-size:calc(13.5px * var(--fs,1));border-left:3px solid var(--gold);padding-left:6px;margin:2px 0;font-style:italic}.hlog .intro.ann{color:var(--gold);font-style:normal;font-weight:600}
 .ps-t{width:100%;border-collapse:collapse;font-size:calc(13px * var(--fs,1));margin:4px 0 8px}.ps-t td,.ps-t th{padding:3px 6px;border-bottom:1px solid var(--border);text-align:center}.ps-t td:first-child{text-align:left;color:var(--dim2)}
 .ps-rounds{display:flex;gap:3px;align-items:flex-end;justify-content:center;margin:6px 0 2px}.ps-r{display:flex;flex-direction:column;align-items:center}.ps-bars{display:flex;gap:1px;align-items:flex-end;height:36px}.ps-bars div{width:6px;border-radius:1px}.ps-n{font-size:calc(10.5px * var(--fs,1));color:var(--dim)}
+/* stance, grand prix bracket */
+.stance-tag{display:inline-block;font-size:calc(10px * var(--fs,1));color:var(--blue);border:1px solid currentColor;border-radius:2px;padding:0 3px;letter-spacing:.3px;vertical-align:middle;}
+.gp-field{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin:6px 0 10px;}
+.gp-acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;}
+.gp-bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px;align-items:center;}
+.gp-col{display:flex;flex-direction:column;gap:10px;justify-content:space-around;min-width:0;}
+.gp-rn{font-family:'Bebas Neue',Impact,'Arial Narrow Bold','Arial Narrow',sans-serif;letter-spacing:1px;color:var(--gold);font-size:calc(13px * var(--fs,1));}
+.gp-m{border:1px solid var(--border);border-radius:4px;padding:4px 6px;background:var(--panel2);}
+.gp-f{padding:2px 0;font-size:calc(13px * var(--fs,1));cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gp-f.w{font-weight:700;color:var(--green);}.gp-f.l{color:var(--dim);text-decoration:line-through;}.gp-f.mine{color:var(--gold);}
+.gp-res{font-size:calc(11.5px * var(--fs,1));color:var(--dim);margin-top:2px;}
+@media (max-width:700px){.gp-bracket{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -1165,6 +1177,7 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
       <div class="tab" data-tab="media">Media</div>
       <div class="tab" data-tab="rankings">Rankings</div>
       <div class="tab" data-tab="belts">Belts</div>
+      <div class="tab" data-tab="gp">Grand Prix</div>
       <div class="tab" data-tab="history">History</div>
       <div class="tab" data-tab="rivalry">Rivals</div>
       <div class="tab" data-tab="officials">Officials</div>
@@ -1486,7 +1499,7 @@ function serializeGame(){
   const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
   return{
     v:3,savedAt:Date.now(),uid:UID,
-    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks']),
+    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p']),
     fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
@@ -1672,7 +1685,7 @@ function getQ(f,win,ko){const p=ko?(win?QWK:QLK):(win?QW:QL);return p[Math.floor
 
 function calcOdds(fa,fb,fight){
   const cl=fight?crowdLean(fa,fb,fightLoc(fight)):0;
-  const ra=fa.rating*(0.9+(fa.morale||60)/600)*(1+.05*cl),rb=fb.rating*(0.9+(fb.morale||60)/600)*(1-.05*cl);
+  const ra=fa.rating*(0.9+(fa.morale||60)/600)*(1+.05*cl)*(1+(stanceMult(fa,fb)-1)*.5),rb=fb.rating*(0.9+(fb.morale||60)/600)*(1-.05*cl)*(1+(stanceMult(fb,fa)-1)*.5);
   const pA=Math.round((ra/(ra+rb))*100),pB=100-pA;
   const ods=p=>p>=50?`-${Math.round((p/(100-p))*100)}`:`+${Math.round(((100-p)/p)*100)}`;
   return{pA,pB,oA:ods(pA),oB:ods(pB)};
@@ -1751,7 +1764,7 @@ function holdsBeltIn(f,d){return beltsIn(f,d).length>0;}
 function activeOrderFor(id){return S.orders.find(o=>o.aId===id||o.bId===id);}
 function orderOf(d,oi){return S.orders.find(o=>o.d===d&&o.oi===oi);}
 function myCardIds(){const s=new Set();S.card.forEach(c=>{if(c.isMine){s.add(c.fa.id);s.add(c.fb.id);}});return s;}
-function lockedIds(){const s=myCardIds();houseLocked().forEach(x=>s.add(x));S.orders.forEach(o=>{s.add(o.aId);s.add(o.bId);});S.offers.forEach(o=>{if(o.isRematch)s.add(o.opp.id);});return s;}
+function lockedIds(){const s=myCardIds();houseLocked().forEach(x=>s.add(x));S.orders.forEach(o=>{s.add(o.aId);s.add(o.bId);});S.offers.forEach(o=>{if(o.isRematch)s.add(o.opp.id);});gpAlive(gpCur()).forEach(x=>s.add(x));return s;}
 function orderPlayerSide(o){const A=fById(o.aId),B=fById(o.bId);return A&&A.myFighter?'a':B&&B.myFighter?'b':null;}
 function bestVenue(){return VENUES.filter(v=>S.rep>=v.minRep).slice(-1)[0];}
 function venueGate(v){const fill=Math.min(.95,.3+(S.rep/100)*.6);const att=Math.round(v.cap*fill);return{att,rev:att*v.tick};}
@@ -1797,6 +1810,7 @@ function fightBill(fight){
   else if(ctx.undisputed)label='👑 UNDISPUTED CHAMPIONSHIP';
   else if(ctx.unif)label=`★ UNIFICATION — ${ctx.orgs.join(' · ')}`;
   else if(ctx.orgs.length)label=`★ ${ctx.orgs.join(' · ')} WORLD TITLE`;
+  else if(fight.gpId)label=`🏆 GRAND PRIX ${GP_RND[fight.gpR]?GP_RND[fight.gpR].toUpperCase():''}`;
   else if(fight.elim)label=`${ORGS[fight.elim.oi]} FINAL ELIMINATOR`;
   if(!label&&fight.billing)label=fight.billing==='co'?'CO-MAIN EVENT':'UNDERCARD';
   else if(!label&&fight.eventMain)label='MAIN EVENT';
@@ -1839,7 +1853,7 @@ function orgPick(d,oi,exclude=new Set()){
   const remat=new Set(S.offers.filter(o=>o.isRematch).flatMap(o=>[o.fighter.id,o.opp.id]));
   const pool=S.orgR[d][oi].map(fById).filter(Boolean).filter(f=>!exclude.has(f.id)&&!remat.has(f.id)&&!holdsBeltIn(f,d)&&!activeOrderFor(f.id)
     &&!(mine.has(f.id)&&!f.myFighter)&&f.coolUntil<=S.week+8&&(f.weightCamp||0)<=S.week
-    &&!(f.vacatedWeek&&S.week-f.vacatedWeek<20)&&f.age<38);
+    &&!(f.vacatedWeek&&S.week-f.vacatedWeek<20)&&f.age<38&&!gpLocked(f.id));
   if(!pool.length)return null;
   const elim=pool.find(f=>f.elimFor&&f.elimFor.d===d&&f.elimFor.oi===oi&&S.week-f.elimFor.week<40);
   if(elim)return elim;
@@ -3402,7 +3416,7 @@ function startFightWeek(fight,rollPullout){
   const{me,opp}=fwSides(fight);
   fight.fw={hype:baseHype(fight),press:null,faceoff:null,weighin:null,done:false,notes:[]};
   if(fight.shortNotice){me.drained=true;fight.fw.notes.push(`${me.name} took this fight on short notice — no full camp.`);}
-  if(rollPullout&&!fight.vacantOn&&!fight.showdown&&!fight.heirFight){
+  if(rollPullout&&!fight.vacantOn&&!fight.showdown&&!fight.heirFight&&!fight.gpId){
     const p=.05+(opp.age>=33?.03:0)+(opp.wear||0)/1000;
     if(Math.random()<p)fight.fw.pullout={reason:pick(PULLOUT),opts:replacementOpts(fight)};
   }
@@ -3580,7 +3594,7 @@ function renderFW(last){
 const NAV=[
   {id:'home',   label:'Home',     tabs:['home','inbox']},
   {id:'fights', label:'Fights',   tabs:['card','offers','media']},
-  {id:'world',  label:'World',    tabs:['rankings','belts','history','rivalry','officials']},
+  {id:'world',  label:'World',    tabs:['rankings','belts','gp','history','rivalry','officials']},
   {id:'biz',    label:'Business', tabs:['market','tv','sponsors','staff','trainers']},
   {id:'academy',label:'Academy',  tabs:['academy']},
   {id:'gym',    label:'Gym',      tabs:['gym','goals','legacy']},
@@ -3949,6 +3963,7 @@ function legacyRows(){
     ['World titles won',C.titles,25],['Successful title defences',C.defences,5],
     ['Unification wins',S.unificationsWon||0,30],['Undisputed champions crowned',S.undisputedWon||0,80],
     ['Pay-per-view headliners',S.ppvHeadlined||0,10],
+    ['Grand Prix wins',S.gpWon||0,25],['Weeks with the pound-for-pound No.1',(S.p4p&&S.p4p.topWks)||0,1],
     ['Olympic medals',A.oly||0,15],['Amateur golds at Nationals or higher',A.golds||0,5],
     ['Academy graduates turned pro',A.graduates||0,5],['Prospect of the Year awards',(A.awards||[]).filter(a=>a.mine).length,20],
     ['Hall of Legends inductees',L.length,10],
@@ -5101,6 +5116,7 @@ function campInit(fs,fight){
     if(c.spar.includes('mimic')&&c.mimicStyle===(o.f.styleKey||'BOXER_P')){s.mm*=1+.04*m;o.mm*=1-.04*m;}
     if(c.spar.includes('power'))s.chinBonus+=3*m;
     if(c.spar.includes('speed'))s.accCamp*=1+.04*m;
+    if(c.spar.includes('lefty')&&isLefty(o.f)){s.stPen*=1-.75*m;o.stBon*=1-.4*m;}
     if(c.spar.includes('elite')){s.camp*=1+.02*m;s.accCamp*=1+.02*m;}
     if(c.hurt){s.camp*=.9;s.chinBonus-=2;}
     if(c.shaken)s.camp*=.985;if(c.film)s.accCamp*=.985;
@@ -6176,6 +6192,7 @@ function orgScore(f,oi){
   if(org==='IBF'){s+=Math.max(-6,Math.min(6,((f.wins||0)-(f.losses||0)*2)*.15));if(idle>30)s-=6;}
   if(org==='WBO'){s+=recent.filter(h=>h.r==='W').length*1.5;if(ORG_EURLAT.has(f.nat.code))s+=1.5;}
   if(org==='WBA')s+=(f.starPower||0)*.1;
+  if(f.elimFor&&f.elimFor.oi===oi&&f.elimFor.d===f.dIdx&&S.week-f.elimFor.week<40)s+=25; // a body ranks its own mandatory challenger near the top
   if(f.myFighter)s+=(orgRel(oi)-50)/8;
   s+=(hashU(f.id*7+oi*131)-.5)*7;
   return s;
@@ -6514,6 +6531,7 @@ function hName(f){return f?f.name:'?';}
 // Every fight's result passes through here (yours and the world's)
 function recordBout(fa,fb,res,ctx){
   if(!fa||!fb||!res)return;
+  stanceAfter(fa,fb);
   S.h2h=S.h2h||{};const k=pairKey(fa,fb);
   (S.h2h[k]=S.h2h[k]||[]).push({wk:S.week,w:res.nc?-1:res.draw?0:res.winner.id,m:res.method,r:res.koRnd||null});
   const keys=Object.keys(S.h2h);if(keys.length>H2H_MAX)delete S.h2h[keys[0]];
@@ -7675,7 +7693,7 @@ function newF(opts={}){
   const base=apex?62:35;
   const nat=rn();const sk=SK[Math.floor(Math.random()*SK.length)];
   const f={
-    id:UID++,name:isW(dIdx)?rnameW():rname(),age:18+Math.floor(Math.random()*18),dIdx,nat,styleKey:sk,
+    id:UID++,name:isW(dIdx)?rnameW():rname(),age:18+Math.floor(Math.random()*18),dIdx,nat,styleKey:sk,stance:rollStance(),
     stable:apex?RIVALS[Math.floor(Math.random()*RIVALS.length)]:null,
     power:base+Math.floor(Math.random()*(100-base)),
     speed:base+Math.floor(Math.random()*(100-base)),
@@ -7797,6 +7815,7 @@ function spendTP(f,attr){
 // ═══════════════════════════════════════════════
 function openWM(f){
   if(activeOrderFor(f.id)){toast(`${f.name} is under a sanctioning-body order — settle it first.`,'r',4000);return;}
+  if(gpLocked(f.id)){toast(`${f.name} is in the ${gpCur().name} — he can't change division until he's out of it.`,'r',4000);return;}
   document.getElementById('wm-title').textContent=`MOVE ${f.name.toUpperCase()}`;
   const body=document.getElementById('wm-body');
   let html=`<p style="font-size:calc(13.5px * var(--fs,1));color:var(--dim);margin-bottom:10px">2-week weight camp required — no fights during this period.</p>
@@ -7838,7 +7857,7 @@ const FK={chip:.55,big:.06,bigDmg:16,kd:.45,bodyAcc:.25,rec:4,staRec:13,judgeNoi
 function createFight(fa,fb,fight){
   const sb=getStaffBonus();
   const mk=(f,o)=>{
-    const st=STYLES[f.styleKey||'BOXER_P'];
+    const st=STYLES[f.styleKey||'BOXER_P'],se=stanceEdge(f,o);
     const sta=Math.min(110,100*(st.stM||1)*(f.campFocus==='conditioning'?1.1:1)*(f.tempFatigue?.92:1)*(f.drained?.9:1));
     return{
       f,st,mm:SM[f.styleKey||'BOXER_P'][o.styleKey||'BOXER_P'],
@@ -7847,7 +7866,7 @@ function createFight(fa,fb,fight){
       morale:mMod(f.morale||60)*(1+(f.fwEdge||0)),focus:1+(f.fwEdge||0)*1.5,
       chinBonus:(f.myFighter?sb.chinBonus:0)+(f.trait?.chinBonus||0),
       h:100,sta,maxSta:sta,kd:0,cut:false,cutSev:0,body:0,
-      punches:{thrown:0,landed:0},tactics:[],
+      punches:{thrown:0,landed:0},tactics:[],stBon:se.bon,stPen:se.pen,
     };
   };
   const _r=foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight));
@@ -7892,7 +7911,7 @@ function fightRound(fs,tA,tB){
     const af=att.f,df=def.f;
     // Volume and accuracy
     const thrown=3+Math.floor(Math.random()*4)+(af.styleKey==='SWARMER'?1:0);
-    const accBase=(.24+af.speed/420)*(att.st.sM||1)*Ta.acc*att.accCamp*(1-Math.min(.25,(df.speed-50)/400))*(att.sta/100*.4+.6)*(att.focus||1)*(att.cut&&att.cutSev>=2?.94:1)*(att.swell>=2?.88:1);
+    const accBase=(.24+af.speed/420)*(att.st.sM||1)*Ta.acc*att.accCamp*(1-Math.min(.25,(df.speed-50)/400))*(att.sta/100*.4+.6)*(att.focus||1)*(att.cut&&att.cutSev>=2?.94:1)*(att.swell>=2?.88:1)*(1+(att.stBon||0))*(1-(att.stPen||0));
     const landed=Math.max(0,Math.min(thrown,Math.round(thrown*accBase*(.7+Math.random()*.6))));
     att.punches.thrown+=thrown;att.punches.landed+=landed;
     // Damage: steady attrition from clean punches...
@@ -8163,7 +8182,7 @@ function genOffers(){
   const locked=lockedIds();
   S.myF.forEach(mf=>{
     if(ex.has(mf.id))return;
-    if(mf.bookedOnCard||mf.weightCamp>S.week||activeOrderFor(mf.id)||mf.injury||(mf.contract&&mf.contract.fightsRemaining===0)||mf.leavingTo&&mf.contract?.fightsRemaining===0)return;
+    if(mf.bookedOnCard||gpLocked(mf.id)||mf.weightCamp>S.week||activeOrderFor(mf.id)||mf.injury||(mf.contract&&mf.contract.fightsRemaining===0)||mf.leavingTo&&mf.contract?.fightsRemaining===0)return;
     const wl=Math.max(0,mf.coolUntil-S.week),d=mf.dIdx,myB=beltsIn(mf,d);
     const okOpp=f=>f&&!f.myFighter&&!f.bookedOnCard&&!locked.has(f.id)&&f.id!==mf.id&&f.coolUntil<=S.week+6;
     let opp=null;
@@ -8253,6 +8272,7 @@ function processDraw(fight,result){
       else if(myF.contract.fightsRemaining===1)log(`📋 ${myF.name} has 1 fight left on their contract.`,'blue');
     }
   }
+  gpAfter(fight,result);
   recalcSp();rebuildR();chkGoals();saveGame();
 }
 // A fighter (or his opponent) already on a card can't be booked again.
@@ -8295,7 +8315,7 @@ function acceptOffer(o,silent){
 // PROMOTE EVENT
 // ═══════════════════════════════════════════════
 function openPromote(){
-  const elig=S.myF.filter(f=>!f.bookedOnCard&&!S.card.some(c=>c.fa===f||c.fb===f)&&!S.offers.some(o=>o.fighter===f&&o.forced)&&f.coolUntil<=S.week&&f.weightCamp<=S.week&&!activeOrderFor(f.id)&&!(f.contract&&f.contract.fightsRemaining===0));
+  const elig=S.myF.filter(f=>!f.bookedOnCard&&!gpLocked(f.id)&&!S.card.some(c=>c.fa===f||c.fb===f)&&!S.offers.some(o=>o.fighter===f&&o.forced)&&f.coolUntil<=S.week&&f.weightCamp<=S.week&&!activeOrderFor(f.id)&&!(f.contract&&f.contract.fightsRemaining===0));
   if(!elig.length){toast('No available fighters.','r');return;}
   const locked=lockedIds();
   const body=document.getElementById('promo-body');
@@ -8457,7 +8477,7 @@ function advWeek(){
       }
     });
     S.card=S.card.filter(f=>f.isMine);
-    rebuildR();sanctionTick(weekEvents);genCard();genOffers();
+    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);genCard();genOffers();
     // Rematch clauses that weren't answered are enforced
     S.offers.filter(o=>o.forced&&o.exp<=S.week).forEach(o=>{acceptOffer(o,true);weekEvents.push(`🔁 Rematch enforced: ${o.fighter.name} vs ${o.opp.name}`);});
 
@@ -8516,7 +8536,7 @@ function showPreFight(fa,fb,fight,onOK){
         <div class="pf-fname" style="color:var(--blue)">${fa.name}</div>
         <div class="pf-nick">"${fa.nick||'The Fighter'}"</div>
         <div class="hf-rec">${recBig(fa)}</div>
-        <div class="pf-meta">${nbf(fa.nat)} ${fa.nat.name} | Age ${fa.age} | Rank #${fa.rank}<br/>${STYLES[fa.styleKey||'BOXER_P'].name}<br/>Form: ${dots(fa)}${fa.myFighter&&fa.campFocus?`<br/>Camp: <span style="color:var(--orange)">${fa.campFocus.toUpperCase()}</span>`:''}</div>
+        <div class="pf-meta">${nbf(fa.nat)} ${fa.nat.name} | Age ${fa.age} | Rank #${fa.rank}<br/>${STYLES[fa.styleKey||'BOXER_P'].name} · ${stanceName(fa)}<br/>Form: ${dots(fa)}${fa.myFighter&&fa.campFocus?`<br/>Camp: <span style="color:var(--orange)">${fa.campFocus.toUpperCase()}</span>`:''}</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
         <div class="pf-odds"><div class="pf-odds-n" style="color:var(--blue)">${odds.oA}</div><div class="pf-odds-l">BLUE CORNER</div></div>
@@ -8527,7 +8547,7 @@ function showPreFight(fa,fb,fight,onOK){
         <div class="pf-fname" style="color:var(--red)">${fb.name}</div>
         <div class="pf-nick">"${fb.nick||'The Fighter'}"</div>
         <div class="hf-rec">${recBig(fb)}</div>
-        <div class="pf-meta">${nbf(fb.nat)} ${fb.nat.name} | Age ${fb.age} | Rank #${fb.rank}<br/>${STYLES[fb.styleKey||'BOXER_P'].name}<br/>Form: ${dots(fb)}</div>
+        <div class="pf-meta">${nbf(fb.nat)} ${fb.nat.name} | Age ${fb.age} | Rank #${fb.rank}<br/>${STYLES[fb.styleKey||'BOXER_P'].name} · ${stanceName(fb)}<br/>Form: ${dots(fb)}</div>
       </div>
     </div>
     <div class="pf-sec">
@@ -8541,6 +8561,7 @@ function showPreFight(fa,fb,fight,onOK){
     <div class="pf-sec">
       <div class="pf-sec-title">MATCHUP BREAKDOWN</div>
       <div class="pf-row"><span class="pf-lbl">Style Edge</span><span class="pf-val">${stEdge}</span></div>
+      <div class="pf-row"><span class="pf-lbl">Stance</span><span class="pf-val">${stanceLine(fa,fb)}</span></div>
       <div class="pf-row"><span class="pf-lbl">Discipline</span><span class="pf-val">${[fa,fb].map(f=>`${f.name.split(' ')[0]} ${(roughTag(f)||['Average'])[0]}`).join(' · ')}</span></div>
       <div class="pf-row"><span class="pf-lbl">KO Ratio</span><span class="pf-val">${fa.name.split(' ')[0]} ${koPct(fa)}% · ${fb.name.split(' ')[0]} ${koPct(fb)}%</span></div>
       <div class="pf-row"><span class="pf-lbl">Power</span><span class="pf-val">${fa.power>fb.power?fa.name.split(' ')[0]:fb.name.split(' ')[0]} +${Math.abs(fa.power-fb.power)}</span></div>
@@ -8958,6 +8979,333 @@ document.querySelectorAll('.spd-btn').forEach(btn=>{
 });
 
 // ═══════════════════════════════════════════════
+// STANCE — orthodox, southpaw and the rare switch-hitter
+// ═══════════════════════════════════════════════
+const STANCES={O:{name:'Orthodox',short:'ORTH'},S:{name:'Southpaw',short:'LEFTY'},X:{name:'Switch-hitter',short:'SWITCH'}};
+function rollStance(){const r=Math.random();return r<.17?'S':r<.21?'X':'O';}
+// Fighters from old saves get a stance from their id, so it never changes between loads
+function stanceOf(f){
+  if(!f)return 'O';
+  if(!f.stance){const r=(Math.imul(f.id||0,2654435761)>>>0)%100;f.stance=r<17?'S':r<21?'X':'O';}
+  return f.stance;
+}
+const isLefty=f=>stanceOf(f)!=='O';
+const stanceName=f=>STANCES[stanceOf(f)].name;
+const leftySeen=f=>Math.min(1,(f.spExp||0)/8); // 8 fights against left-handers and he's seen it all
+// Accuracy edge in the stance matchup: what the attacker gains, and what he loses
+function stanceEdge(f,o){
+  const a=stanceOf(f),b=stanceOf(o);let bon=0,pen=0;
+  if(a==='S'&&b==='O')bon=.05*(1-.6*leftySeen(o));   // the left hand down the middle, against a man who rarely sees it
+  if(a==='X')bon=.02;                                 // switches to whatever is working
+  if(a==='O'&&b==='S')pen=.035*(1-leftySeen(f));      // it's the orthodox man who has to adjust
+  if(a==='O'&&b==='X')pen=.02*(1-leftySeen(f));
+  return{bon,pen};
+}
+function stanceMult(f,o){const e=stanceEdge(f,o);return(1+e.bon)*(1-e.pen);}
+function stanceAfter(fa,fb){[[fa,fb],[fb,fa]].forEach(([f,o])=>{if(isLefty(o))f.spExp=Math.min(20,(f.spExp||0)+1);});}
+function stanceLine(fa,fb){
+  const a=stanceOf(fa),b=stanceOf(fb);
+  if(a===b&&a!=='X')return `Both ${STANCES[a].name.toLowerCase()}`;
+  const ma=stanceMult(fa,fb),mb=stanceMult(fb,fa),lead=ma>mb?fa:fb,gap=Math.abs(ma-mb);
+  const seen=f=>isLefty(f===fa?fb:fa)&&!isLefty(f)?` · ${surname(f)} has faced ${f.spExp||0} left-hander${(f.spExp||0)===1?'':'s'}`:'';
+  return `${STANCES[a].name} vs ${STANCES[b].name}${gap>=.01?` — edge ${surname(lead)}`:' — little in it'}${seen(fa)}${seen(fb)}`;
+}
+const stanceTag=f=>isLefty(f)?`<span class="stance-tag">${STANCES[stanceOf(f)].short}</span>`:'';
+SPAR.lefty={name:'Southpaw partner',cost:600,desc:'A left-hander to get his timing right against the other stance. Only matters if the opponent is a southpaw or switch-hitter.'};
+
+// ═══════════════════════════════════════════════
+// POUND FOR POUND — the best fighters in the world, whatever the weight
+// ═══════════════════════════════════════════════
+const P4P_N=10;
+function p4pScore(f){
+  const n=boutsOf(f);
+  if(n<8||!f.rank||f.rank>15)return null;
+  const d=f.dIdx;
+  let s=f.rating;
+  s+=Math.max(-6,Math.min(24,(f.rq||0)*.4));                       // who he has beaten
+  s+=beltsIn(f,d).length*5+(S.undisputed&&S.undisputed[d]===f.id?12:0)+(isLineal(f)?4:0);
+  s+=(16-f.rank)*.6;
+  if(!f.losses&&n>=12)s+=4;
+  s+=Math.min(6,(f.streak||0)*.75);
+  (f.hist||[]).slice(0,3).forEach(h=>{if(h.r==='L')s-=4;});
+  const last=f.hist&&f.hist[0]?f.hist[0].week:null;
+  if(last!=null&&S.week-last>40)s-=Math.min(10,(S.week-last-40)/4); // out of sight, out of the list
+  if(f.age>36)s-=(f.age-36)*1.5;
+  return s;
+}
+function p4pList(women){
+  const out=[];
+  (S.rankings||[]).forEach((R,d)=>{if(isW(d)!==women)return;R.slice(0,15).forEach(f=>{const sc=p4pScore(f);if(sc!=null)out.push({f,sc});});});
+  return out.sort((a,b)=>b.sc-a.sc).slice(0,P4P_N);
+}
+function p4pState(){if(!S.p4p)S.p4p={m:[],w:[],prev:{m:[],w:[]},topWks:0};return S.p4p;}
+function p4pPos(f){const P=p4pState(),L=P[isFem(f)?'w':'m']||[],i=L.indexOf(f.id);return i<0?null:i+1;}
+function p4pTick(evts){
+  const P=p4pState();
+  ['m','w'].forEach(k=>{
+    const L=p4pList(k==='w'),old=P[k]||[];
+    P.prev[k]=old.slice();P[k]=L.map(x=>x.f.id);
+    const top=L[0]&&L[0].f,lbl=k==='w'?"women's pound-for-pound":'pound-for-pound';
+    if(top&&old.length&&old[0]!==top.id){
+      if(top.myFighter){gainRep(4);boostStar(top,6);log(`👑 ${top.name} is the new ${lbl} No.1 — the best fighter in the world, at any weight.`,'hot');toast(`👑 ${top.name} is ${lbl} No.1!`,'t',5000);}
+      else log(`👑 ${top.name} (${DIVS[top.dIdx].name}) takes over as ${lbl} No.1.`,'world');
+      if(evts)evts.push(`👑 New P4P No.1: ${top.name}`);
+    }
+    L.forEach((x,i)=>{
+      const f=x.f;f.p4pBest=Math.min(f.p4pBest||99,i+1);
+      if(i===0){f.p4pTopWks=(f.p4pTopWks||0)+1;if(f.myFighter)P.topWks=(P.topWks||0)+1;}
+      if(f.myFighter&&old.length&&!old.includes(f.id)&&i>0){gainRep(2);boostStar(f,3);log(`📈 ${f.name} enters the ${lbl} top ${P4P_N} at No.${i+1}.`,'green');}
+    });
+  });
+}
+function p4pTableHTML(k){
+  const P=p4pState(),ids=P[k]||[],prev=P.prev[k]||[];
+  if(!ids.length)return `<div class="empty">Not enough proven fighters yet — the list needs men and women with eight or more pro fights who are ranked in their division's top 15.</div>`;
+  const rows=ids.map(fById).filter(Boolean).map((f,i)=>{
+    const was=prev.indexOf(f.id),mv=!prev.length?'':was<0?'<span class="trend-up">NEW</span>':was>i?`<span class="trend-up">↑${was-i}</span>`:was<i?`<span class="trend-dn">↓${i-was}</span>`:'<span class="trend-flat">–</span>';
+    const fB=beltsIn(f,f.dIdx);
+    return `<tr class="${i===0?'rch':''} ${f.myFighter?'mr':''}" data-fid="${f.id}">
+      <td class="rnum">${i===0?'♛':i+1}</td><td>${mv}</td>
+      <td>${nb(f.nat)} ${f.name}${f.myFighter?' <span class="tag tag-my">MY</span>':''}${fB.map(b=>` <span class="tag tag-ch">${b.org}</span>`).join('')}${isLineal(f)?' 👑':''}${f.gpWins?' 🏆':''}</td>
+      <td style="font-size:calc(12px * var(--fs,1))">${DIVS[f.dIdx].abbr} #${f.rank}</td>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${recTxt(f)}</td>
+      <td style="color:var(--gold);font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${f.rating}</td>
+      <td style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${f.p4pTopWks?f.p4pTopWks+' wk at No.1':''}</td></tr>`;
+  }).join('');
+  return `<table class="rtable"><thead><tr><th>#</th><th></th><th>FIGHTER</th><th>DIV</th><th>REC</th><th>RTG</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function p4pHTML(){
+  const P=p4pState();
+  if(!P.m.length&&!P.w.length){P.m=p4pList(false).map(x=>x.f.id);P.w=p4pList(true).map(x=>x.f.id);}
+  return `<div class="snote">Pound for pound: who would win if everyone were the same size? Built from ability, who they've beaten, titles held, form and activity — the division doesn't matter. Updated weekly. Your fighters have spent <b>${P.topWks||0}</b> week${P.topWks===1?'':'s'} at No.1.</div>
+    <div class="div-hdr">Pound for pound — men</div>${p4pTableHTML('m')}
+    <div class="div-hdr">Pound for pound — women</div>${p4pTableHTML('w')}`;
+}
+
+// ═══════════════════════════════════════════════
+// GRAND PRIX — eight-man knockout tournaments: quarter-finals, semis, a final,
+// the trophy, prize money and a mandatory title shot for the winner
+// ═══════════════════════════════════════════════
+const GP_RND=['Quarter-final','Semi-final','Final'];
+const GP_PURSE=[.5,.65,.9];          // share of a vacant-title purse for each round
+const GP_PAIRS=[[0,7],[3,4],[1,6],[2,5]]; // seeds 1 and 2 can only meet in the final
+function gpState(){if(!S.gp)S.gp={seq:0,next:Math.max(S.week+6,20)+rnd(10),cur:null,done:[]};return S.gp;}
+const gpCur=()=>gpState().cur;
+const gpRnds=t=>isW(t.d)?10:12;
+function gpOut(t){const s=new Set();t.rounds.flat().forEach(m=>{if(m.w)s.add(m.w===m.a?m.b:m.a);});return s;}
+function gpAlive(t){if(!t)return [];const out=gpOut(t);return t.seeds.filter(id=>!out.has(id));}
+function gpLocked(id){const t=gpCur();return !!t&&gpAlive(t).includes(id);}
+function gpWeekOf(t,r){return t.wks[r];}
+// Fighters the organisers would invite
+function gpField(d,excl){
+  const lk=lockedIds();
+  return S.rankings[d].filter(f=>!f.myFighter&&f.rank<=24&&!excl.has(f.id)&&!lk.has(f.id)&&!holdsBeltIn(f,d)&&!activeOrderFor(f.id)
+    &&f.age<38&&boutsOf(f)>=6&&(f.drugBan||0)<=S.week&&(f.medSusp||0)<=S.week&&f.coolUntil<=S.week+4&&(f.weightCamp||0)<=S.week);
+}
+function gpEligibleMine(d,qf){
+  return S.myF.filter(f=>f.dIdx===d&&f.rank<=16&&!holdsBeltIn(f,d)&&!activeOrderFor(f.id)&&!f.bookedOnCard&&!S.card.some(c=>c.fa===f||c.fb===f)
+    &&!f.injury&&f.coolUntil<=qf-2&&(f.weightCamp||0)<=S.week&&!(f.contract&&f.contract.fightsRemaining===0)&&!f.leavingTo&&(f.drugBan||0)<=S.week);
+}
+function gpAnnounce(evts){
+  const G=gpState();
+  const ok=DIVS.map((_,d)=>d).filter(d=>gpField(d,new Set()).length>=10);
+  if(!ok.length){G.next=S.week+4;return;}
+  const qf=S.week+7,mineDivs=ok.filter(d=>gpEligibleMine(d,qf).length);
+  const d=mineDivs.length&&Math.random()<.6?pick(mineDivs):pick(ok);
+  const seeds=gpField(d,new Set()).slice(0,8).map(f=>f.id);
+  const elig=gpEligibleMine(d,qf).map(f=>f.id);
+  const t={id:++G.seq,d,name:`${DIVS[d].name} Grand Prix`,yr:getYear(),ann:S.week,wks:[qf,qf+8,qf+18],seeds,rounds:[],r:0,
+    status:'open',entryUntil:S.week+(elig.length?3:1),invite:elig.length?elig:null,mine:null,oi:rnd(4),pot:0};
+  G.cur=t;
+  log(`🏆 The ${t.name} is announced: eight of the division's best, three rounds, one trophy — and the winner becomes ${ORGS[t.oi]} mandatory challenger. Quarter-finals in Week ${qf}.`,elig.length?'hot':'world');
+  if(elig.length){toast(`🏆 ${t.name} — your fighters are invited!`,'t',6000);if(evts)evts.push(`🏆 Invited: ${t.name}`);}
+  else if(evts)evts.push(`🏆 ${t.name} announced`);
+}
+function gpEnter(fid){
+  const t=gpCur(),f=fById(fid);
+  if(!t||t.status!=='open'||!t.invite||!f)return;
+  if(!gpEligibleMine(t.d,t.wks[0]).includes(f)){toast(`${f.name} can't enter now — he's booked, hurt or tied up.`,'r',4000);return;}
+  // he takes the place of the lowest-ranked invitee
+  const worst=t.seeds.map(fById).filter(Boolean).sort((a,b)=>b.rank-a.rank)[0];
+  t.seeds=t.seeds.filter(id=>id!==(worst&&worst.id));t.seeds.push(f.id);
+  t.mine=f.id;t.invite=null;adjM(f,6);boostStar(f,3);
+  S.offers=S.offers.filter(o=>o.fighter!==f||o.forced);
+  log(`✍️ ${f.name} enters the ${t.name}.`,'blue');toast(`🏆 ${f.name} is in the ${t.name}!`,'g',4000);
+  gpStart(t,null);
+}
+function gpDecline(){const t=gpCur();if(!t||t.status!=='open')return;t.invite=null;log(`You pass on the ${t.name}.`,'blue');gpStart(t,null);}
+function gpStart(t,evts){
+  // replace anyone who has dropped out since the announcement
+  const keep=t.seeds.map(fById).filter(f=>f&&f.dIdx===t.d&&(f.id===t.mine?f.myFighter:!f.myFighter));
+  const ex=new Set(keep.map(f=>f.id));
+  gpField(t.d,ex).slice(0,8-keep.length).forEach(f=>keep.push(f));
+  if(keep.length<8){log(`The ${t.name} is called off — not enough fighters.`,'world');gpState().cur=null;gpState().next=S.week+12;return;}
+  keep.sort((a,b)=>a.rank-b.rank);t.seeds=keep.map(f=>f.id);
+  t.status='running';t.r=0;t.invite=null;
+  t.pot=Math.round(marketPurse(t.d,keep[0],keep[1],'vacant')*1.2*DIFF().purse/1000)*1000;
+  t.rounds=[GP_PAIRS.map(([i,j])=>({a:t.seeds[i],b:t.seeds[j],w:null,wk:t.wks[0]}))];
+  log(`🎲 ${t.name} draw: ${t.rounds[0].map(m=>`${fById(m.a).name} v ${fById(m.b).name}`).join(' · ')}.`,t.mine?'hot':'world');
+  t.rounds[0].forEach(m=>gpBook(t,m));
+}
+const gpMineIn=(t,m)=>!!t.mine&&(m.a===t.mine||m.b===t.mine);
+const gpFightOf=(t,r)=>S.card.find(c=>c.gpId===t.id&&c.gpR===r);
+function gpBook(t,m){
+  if(!gpMineIn(t,m))return;
+  const me=fById(t.mine),opp=fById(m.a===t.mine?m.b:m.a);if(!me||!opp)return;
+  if(me.injury&&me.injury.until>=m.wk){gpWalk(t,m,opp,`${me.name} is injured`);return;}
+  me.coolUntil=Math.min(me.coolUntil,m.wk-1);
+  const purse=Math.round(marketPurse(t.d,me,opp,'vacant')*GP_PURSE[t.r]*DIFF().purse/500)*500;
+  S.card.push({fa:me,fb:opp,purse,isMine:true,isTitle:false,fightWeek:m.wk,campWeeks:m.wk-S.week,venue:null,promoter:'Grand Prix',
+    gpId:t.id,gpR:t.r,rounds:gpRnds(t),beltStake:[]});
+  me.bookedOnCard=opp.bookedOnCard=true;
+  S.offers=S.offers.filter(o=>o.fighter!==me||o.forced);
+  log(`📅 ${t.name} ${GP_RND[t.r]}: ${me.name} vs ${opp.name} — Week ${m.wk}. Purse ${money(purse)}.`,'blue');
+}
+function gpWalk(t,m,winner,why){
+  m.w=winner.id;m.meth='Walkover';m.txt=`${winner.name} advances — ${why}`;
+  log(`🏆 ${t.name}: ${m.txt}.`,gpMineIn(t,m)?'red':'world');
+}
+// Draws can't stand in a knockout: the man ahead on the judges' combined totals goes through, then the higher-ranked
+function gpTiebreak(res,A,B){
+  const tA=(res.judges||[]).reduce((s,j)=>s+j.tA,0),tB=(res.judges||[]).reduce((s,j)=>s+j.tB,0);
+  return tA!==tB?(tA>tB?res.fa:res.fb):((A.rank||99)<=(B.rank||99)?A:B);
+}
+function gpAIBout(t,m,evts){
+  const A=fById(m.a),B=fById(m.b);
+  const fs=createFight(A,B,null);fs.maxR=gpRnds(t);
+  while(!fs.winner&&fs.round<fs.maxR)fightRound(fs,aiTactic(fs,'a'),aiTactic(fs,'b'));
+  const res=finalizeFight(fs);worldRobbery(res);awardCand(res,null);
+  recordBout(A,B,res,titleContext(A,B,{beltStake:[]}));
+  let w;
+  if(res.draw){drawRecord(A,B,res);w=gpTiebreak(res,A,B);m.txt=`${A.name} and ${B.name} draw (${res.method}) — ${w.name} goes through on the cards`;}
+  else{
+    w=res.winner;const l=res.loser;
+    w.wins++;tallyKO(w,res.method);l.losses++;w.streak=(w.streak||0)+1;l.streak=0;
+    [w,l].forEach((x,i)=>{x.hist=x.hist||[];x.hist.unshift({week:S.week,opp:(i?w:l).name,r:i?'L':'W',method:res.method});if(x.hist.length>10)x.hist.pop();});
+    w.coolUntil=S.week+calcCD(true,false,w.rank);l.coolUntil=S.week+calcCD(false,res.method==='KO',l.rank);
+    boostStar(w,4+t.r*2);
+    m.txt=`${w.name} def. ${l.name} by ${res.method}${res.koRnd?' (Rd '+res.koRnd+')':''}`;
+  }
+  m.w=w.id;m.meth=res.method;
+  log(`🏆 ${t.name} ${GP_RND[t.r]}: ${m.txt}.`,'world');
+  if(evts&&t.r>0)evts.push(`🏆 GP ${GP_RND[t.r]}: ${w.name} wins`);
+}
+// A fighter who can't go on is replaced before the quarter-finals, and gives a walkover after
+function gpCheck(t,m){
+  const okF=f=>f&&S.fighters.includes(f)&&f.dIdx===t.d&&(f.id===t.mine?f.myFighter:!f.myFighter);
+  ['a','b'].forEach(k=>{
+    if(m.w||okF(fById(m[k])))return;
+    const gone=fById(m[k]),other=fById(m[k==='a'?'b':'a']);
+    const sub=t.r===0&&S.week<m.wk?gpField(t.d,new Set(t.seeds))[0]:null;
+    if(sub){t.seeds[t.seeds.indexOf(m[k])]=sub.id;m[k]=sub.id;log(`🏆 ${t.name}: ${sub.name} replaces ${gone?gone.name:'a withdrawn fighter'}.`,'world');if(gpMineIn(t,m))gpRebook(t,m);return;}
+    if(okF(other))gpWalk(t,m,other,`${gone?gone.name:'his opponent'} withdrew`);
+    else{const s=gpField(t.d,new Set(t.seeds))[0];if(s){t.seeds.push(s.id);m[k]=s.id;}}
+  });
+}
+function gpRebook(t,m){const c=gpFightOf(t,t.r);if(c){removeFromCard(c);c.fa.bookedOnCard=c.fb.bookedOnCard=false;}gpBook(t,m);}
+function gpTick(evts){
+  const G=gpState(),t=G.cur;
+  if(!t){if(S.week>=G.next)gpAnnounce(evts);return;}
+  if(t.status==='open'){if(S.week>=t.entryUntil)gpStart(t,evts);return;}
+  const R=t.rounds[t.r];
+  R.forEach(m=>{if(!m.w)gpCheck(t,m);});
+  // your fighter's bout vanished from the card (injury, suspension, released): the opponent goes through
+  R.forEach(m=>{if(!m.w&&gpMineIn(t,m)&&!gpFightOf(t,t.r)){const opp=fById(m.a===t.mine?m.b:m.a),me=fById(t.mine);if(opp)gpWalk(t,m,opp,`${me?me.name:'your fighter'} withdrew`);}});
+  if(S.week>=gpWeekOf(t,t.r))R.forEach(m=>{if(!m.w&&!gpMineIn(t,m))gpAIBout(t,m,evts);});
+  gpAdvance(t,evts);
+}
+function gpAdvance(t,evts){
+  const R=t.rounds[t.r];
+  if(!R.every(m=>m.w))return;
+  if(t.r===2){gpFinish(t,evts);return;}
+  const ws=R.map(m=>m.w);t.r++;
+  t.rounds.push(ws.reduce((a,id,i)=>{if(i%2===0)a.push({a:id,b:ws[i+1],w:null,wk:t.wks[t.r]});return a;},[]));
+  log(`🏆 ${t.name} ${GP_RND[t.r]}${t.r===1?'s':''} set: ${t.rounds[t.r].map(m=>`${fById(m.a).name} v ${fById(m.b).name}`).join(' · ')} — Week ${t.wks[t.r]}.`,t.rounds[t.r].some(m=>gpMineIn(t,m))?'hot':'world');
+  t.rounds[t.r].forEach(m=>gpBook(t,m));
+}
+function gpFinish(t,evts){
+  const G=gpState(),fm=t.rounds[2][0],W=fById(fm.w),L=fById(fm.w===fm.a?fm.b:fm.a);
+  G.cur=null;G.next=S.week+8+rnd(10);
+  if(!W)return;
+  W.gpWins=(W.gpWins||0)+1;W.elimFor={d:t.d,oi:t.oi,week:S.week};
+  // the body brings its next mandatory forward so the winner actually gets his shot
+  {const b=S.belts[t.d][t.oi];if(b&&b.hId!==W.id)b.nextMand=Math.min(b.nextMand==null?Infinity:b.nextMand,Math.max(S.week+6,W.coolUntil-6));}
+  G.done.unshift({id:t.id,name:t.name,d:t.d,yr:t.yr,wk:S.week,w:W.name,wId:W.id,ru:L?L.name:'—',mine:!!W.myFighter,mineIn:!!t.mine,meth:fm.meth||''});
+  if(G.done.length>20)G.done.pop();
+  if(W.myFighter){
+    const cut=cutOf(W);
+    S.gpWon=(S.gpWon||0)+1;ledger(`${t.name} prize — your ${pct(cut)} of ${money(t.pot)}`,Math.round(t.pot*cut));
+    W.earnings=(W.earnings||0)+Math.round(t.pot*(1-cut));
+    gainRep(12);boostStar(W,15);adjM(W,15);
+    log(`🏆 ${W.name} WINS THE ${t.name.toUpperCase()}! The trophy, a ${money(t.pot)} prize — and ${ORGS[t.oi]} mandatory challenger status.`,'hot');
+    setTimeout(()=>showCelebration(W.name,'GRAND PRIX',DIVS[t.d].name),600);
+  } else {
+    boostStar(W,10);
+    log(`🏆 ${W.name} wins the ${t.name}${L?`, beating ${L.name} in the final`:''} — next in line for the ${ORGS[t.oi]} title.`,'world');
+    if(L&&L.myFighter){gainRep(3);log(`${L.name} falls at the last — runner-up in the ${t.name}.`,'red');}
+  }
+  if(evts)evts.push(`🏆 ${W.name} wins the ${t.name}`);
+}
+// A player bout in the tournament has been fought
+function gpAfter(fight,result){
+  if(!fight.gpId)return;
+  const t=gpCur();if(!t||t.id!==fight.gpId)return;
+  const m=(t.rounds[fight.gpR]||[]).find(x=>!x.w&&gpMineIn(t,x));if(!m)return;
+  const w=result.draw?gpTiebreak(result,fight.fa,fight.fb):result.winner,l=w===fight.fa?fight.fb:fight.fa;
+  m.w=w.id;m.meth=result.method;
+  m.txt=result.draw?`${fight.fa.name} and ${fight.fb.name} draw — ${w.name} goes through on the cards`:`${w.name} def. ${l.name} by ${result.method}${result.koRnd?' (Rd '+result.koRnd+')':''}`;
+  if(w.myFighter){if(fight.gpR<2)log(`🏆 ${w.name} is through to the ${t.name} ${GP_RND[fight.gpR+1].toLowerCase()}${fight.gpR===0?'s':''}!`,'green');}
+  else log(`🏆 ${l.name} is out of the ${t.name} — ${GP_RND[fight.gpR].toLowerCase()} exit.`,'red');
+  if(t.r===fight.gpR)gpAdvance(t,null);
+}
+function gpInbox(items){
+  const t=gpCur();if(!t||t.status!=='open'||!t.invite)return;
+  const el=t.invite.map(fById).filter(f=>f&&f.myFighter);
+  if(!el.length)return;
+  items.push({type:'urg',icon:'🏆',title:`GRAND PRIX INVITATION — ${t.name.toUpperCase()}`,
+    desc:`Eight fighters, quarter-finals in Week ${t.wks[0]}, final in Week ${t.wks[2]}. Purses every round, a prize for the winner and an ${ORGS[t.oi]} mandatory shot. One entry per gym — answer by Week ${t.entryUntil}.`,
+    btns:[...el.map(f=>({l:`ENTER ${f.name.toUpperCase()}`,c:'g',fn:()=>gpEnter(f.id)})),{l:'DECLINE',c:'r',fn:()=>gpDecline()}]});
+}
+function gpMatchHTML(t,m){
+  const nm=id=>{const f=fById(id);if(!f)return '<span style="color:var(--dim)">TBC</span>';const out=m.w&&m.w!==id;
+    return `<div class="gp-f${m.w===id?' w':''}${out?' l':''}${f.myFighter?' mine':''}" data-fid="${f.id}">${nb(f.nat)} ${f.name} <span class="hs-rec">${recTxt(f)}</span></div>`;};
+  return `<div class="gp-m">${nm(m.a)}${nm(m.b)}<div class="gp-res">${m.w?m.txt||m.meth:`Week ${m.wk}`}</div></div>`;
+}
+function renderGP(el){
+  document.getElementById('bcast-txt').textContent=`GRAND PRIX — WEEK ${S.week}`;
+  const G=gpState(),t=G.cur;
+  let h=`<div class="snote">Grand Prix tournaments: eight of a division's best, single elimination. Fighters are paid every round, the winner takes the trophy and prize money and becomes mandatory challenger for a world title. Belt-holders stay out of it. A draw goes to whoever is ahead on the judges' combined totals.</div>`;
+  if(!t)h+=`<div class="empty">No Grand Prix running. The next one is expected around Week ${G.next}.</div>`;
+  else if(t.status==='open'){
+    const el=(t.invite||[]).map(fById).filter(Boolean);
+    h+=`<div class="div-hdr">${t.name} — the field</div><div class="gp-field">${t.seeds.map(fById).filter(Boolean).map(f=>`<div class="gp-f" data-fid="${f.id}">#${f.rank} ${nb(f.nat)} ${f.name} <span class="hs-rec">${recTxt(f)}</span></div>`).join('')}</div>
+      <div class="snote">Quarter-finals Week ${t.wks[0]} · semi-finals Week ${t.wks[1]} · final Week ${t.wks[2]}. Winner: ${ORGS[t.oi]} mandatory.</div>`;
+    if(el.length)h+=`<div class="gp-acts">${el.map(f=>`<button class="btn g" data-gpe="${f.id}">ENTER ${f.name.toUpperCase()}</button>`).join('')}<button class="btn r" data-gpd="1">DECLINE</button></div>`;
+  } else {
+    h+=`<div class="div-hdr">${t.name} <span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">prize ${money(t.pot)} · winner becomes ${ORGS[t.oi]} mandatory · ${gpRnds(t)} rounds</span></div>
+      <div class="gp-bracket">${GP_RND.map((n,r)=>`<div class="gp-col"><div class="gp-rn">${n.toUpperCase()}${r===1?'S':r===0?'S':''} · WK ${t.wks[r]}</div>${(t.rounds[r]||[]).map(m=>gpMatchHTML(t,m)).join('')||'<div class="gp-m"><div class="gp-res">To be decided</div></div>'}</div>`).join('')}</div>`;
+  }
+  if(G.done.length)h+=`<div class="div-hdr">Past winners</div><table class="rtable"><thead><tr><th>YEAR</th><th>TOURNAMENT</th><th>WINNER</th><th>RUNNER-UP</th></tr></thead><tbody>${G.done.map(x=>`<tr class="${x.mine?'mr':''}"><td>${x.yr}</td><td>${x.name}</td><td>${x.mine?'🏆 ':''}${x.w}</td><td>${x.ru}</td></tr>`).join('')}</tbody></table>`;
+  el.innerHTML=h;
+  el.querySelectorAll('[data-gpe]').forEach(b=>b.onclick=()=>{gpEnter(+b.dataset.gpe);renderAll();});
+  el.querySelectorAll('[data-gpd]').forEach(b=>b.onclick=()=>{gpDecline();renderAll();});
+  el.querySelectorAll('[data-fid]').forEach(r=>{const f=fById(+r.dataset.fid);if(f)r.onclick=()=>showProfile(f);});
+}
+function gpProfileLine(f){
+  const t=gpCur(),bits=[];
+  if(f.gpWins)bits.push(`🏆 ${f.gpWins}× Grand Prix winner`);
+  if(t&&gpAlive(t).includes(f.id))bits.push(`in the ${t.name}`);
+  const p=p4pPos(f);if(p)bits.push(`P4P No.${p}`);else if(f.p4pBest&&f.p4pBest<=P4P_N)bits.push(`best P4P No.${f.p4pBest}`);
+  return bits.length?` | ${bits.join(' · ')}`:'';
+}
+
+GOALS.push(
+  {id:'gp',   icon:'🏆',name:'Tournament King',      desc:'Win a Grand Prix',                   rw:{$:40000,r:10},chk:s=>(s.gpWon||0)>=1, pg:s=>({c:Math.min(1,s.gpWon||0),m:1})},
+  {id:'p4p10',icon:'📈',name:'Best in the World',    desc:'Have a fighter in a pound-for-pound top 10',rw:{$:15000,r:6},chk:s=>S.myF.some(f=>p4pPos(f)),pg:s=>({c:S.myF.some(f=>p4pPos(f))?1:0,m:1})},
+  {id:'p4p1', icon:'👑',name:'Pound-for-Pound King', desc:'Have the pound-for-pound No.1',      rw:{$:50000,r:12},chk:s=>S.myF.some(f=>p4pPos(f)===1),pg:s=>({c:S.myF.some(f=>p4pPos(f)===1)?1:0,m:1})},
+);
+GUIDE.splice(5,0,['🏆 Grand Prix &amp; pound for pound',`Once or twice a year a division holds a <b>Grand Prix</b>: eight contenders, quarter-finals, semis and a final. If one of yours is ranked in the top 16 you're invited (one entry per gym, answer from the inbox or the Grand Prix tab). The winner gets prize money and becomes a mandatory challenger. The <b>pound-for-pound</b> lists (Rankings tab) rank the best men and women in the world at any weight. Watch out for <b>southpaws</b>: they give fighters who rarely see them trouble, and a southpaw sparring partner in camp helps.`]);
+// ═══════════════════════════════════════════════
 // PROCESS FIGHT RESULT
 // ═══════════════════════════════════════════════
 function processFight(fight,result){
@@ -9060,6 +9408,7 @@ function processFight(fight,result){
       }
     }
   }
+  gpAfter(fight,result);
   recalcSp();rebuildR();chkGoals();saveGame();
 }
 
@@ -9080,8 +9429,8 @@ function showProfile(f){
     av.innerHTML=genAvatar(f,36);mhdr.insertBefore(av,mhdr.firstChild);
   } else if(mhdr){const av=mhdr.querySelector('.mhdr-avatar');if(av)av.innerHTML=genAvatar(f,36);}
   document.getElementById('prof-meta').innerHTML=
-    `${nbf(f.nat)} <b>${f.nat.name}</b> · ${hometown(f).city} | Age ${f.age} | ${DIVS[f.dIdx].name} <span class="wt-tag">(${weightTag(f)})</span> | <span class="stbadge">${STYLES[f.styleKey||'BOXER_P'].name}</span> ${traitBadge(f)}<br>`+
-    `"${f.nick||'The Fighter'}" | ${f.myFighter?'Syndicate HQ':f.stable||'Free Agent'} | Manager: ${mgrLine(f)}${f.optOwed?` | <span style="color:var(--orange)">⚖ ${f.optOwed.by} hold ${f.optOwed.left} option${f.optOwed.left>1?'s':''}</span>`:''} | Rank <b>#${f.rank}</b>${f.hr?` | Home ${f.hr.hw}-${f.hr.hl} · Away ${f.hr.aw}-${f.hr.al}`:''}${licLine(f)}${trLine(f)}${mediaLine(f)}<br>`+
+    `${nbf(f.nat)} <b>${f.nat.name}</b> · ${hometown(f).city} | Age ${f.age} | ${DIVS[f.dIdx].name} <span class="wt-tag">(${weightTag(f)})</span> | <span class="stbadge">${STYLES[f.styleKey||'BOXER_P'].name}</span> <span class="stbadge">${stanceName(f)}</span> ${traitBadge(f)}<br>`+
+    `"${f.nick||'The Fighter'}" | ${f.myFighter?'Syndicate HQ':f.stable||'Free Agent'} | Manager: ${mgrLine(f)}${f.optOwed?` | <span style="color:var(--orange)">⚖ ${f.optOwed.by} hold ${f.optOwed.left} option${f.optOwed.left>1?'s':''}</span>`:''} | Rank <b>#${f.rank}</b>${gpProfileLine(f)}${f.hr?` | Home ${f.hr.hw}-${f.hr.hl} · Away ${f.hr.aw}-${f.hr.al}`:''}${licLine(f)}${trLine(f)}${mediaLine(f)}<br>`+
     `Rating <b>${f.rating}</b>${f.peakRating>f.rating?` | Peak <b>${f.peakRating}</b>`:''}<br><span style="font-size:calc(12.5px * var(--fs,1))">${orgRanksLine(f)}</span><br><span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim2)">🕰 ${ageLine(f)}</span>`+
     (belts.length?`<br>${belts.map(b=>`<span class="fc-belt">${b.org}</span>`).join(' ')} CHAMPION`:'')+(isLineal(f)?` <span class="fc-belt" style="background:#5a3d00">👑 LINEAL</span>`:'')+
     `<div class="star-bar-wrap" style="margin-top:5px">
@@ -9184,7 +9533,7 @@ function buildInbox(){
       btns:[{l:'BEAT THE OFFER',c:'g',fn:()=>openDeal(f,'resign')},{l:'LET HIM GO',c:'r',fn:()=>resolvePoach(p)}]});});
   S.myF.filter(f=>f.contract&&f.contract.fightsRemaining===0).forEach(f=>{
     items.push({type:'urg',icon:'📋',title:`CONTRACT EXPIRED — ${f.name}`,desc:f.leavingTo?`He's agreed to join ${f.leavingTo}. Beat their offer or he's gone.`:`He walks as a free agent in Week ${(f.contract.expiredWeek||S.week)+6} unless you agree a new deal.`,btns:[{l:'✍️ NEGOTIATE',c:'g',fn:()=>openDeal(f,'resign')}]});});
-  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);
+  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);
   if(S.story)S.story.calls.forEach(c=>items.push({type:'urg',icon:'📞',title:`${callerName(c)} is on the line`,desc:c.text,btns:c.choices.map(x=>({l:x.l,c:'b',fn:()=>storyChoice(c.id,x.k)}))}));
   S.card.filter(c=>c.isMine&&c.fw&&!c.fw.done&&c.fightWeek>S.week).forEach(c=>{const{me,opp}=fwSides(c);
     items.push(c.fw.pullout?{type:'urg',icon:'🚨',title:`OPPONENT PULLED OUT — ${me.name}`,desc:`${opp.name} ${c.fw.pullout.reason}. Pick a replacement, postpone or cancel — or your matchmaker takes the safe option.`,btns:[{l:'🚨 DECIDE',c:'r',fn:()=>openFightWeek(c)}]}
@@ -9327,6 +9676,7 @@ function renderStage(){
   else if(activeTab==='legacy'){renderLegacy(el);addDocBtn(el);}
   else if(activeTab==='academy')renderAcademy(el);
   else if(activeTab==='belts')renderBelts(el);
+  else if(activeTab==='gp')renderGP(el);
   else if(activeTab==='goals')renderGoals(el);
   else if(activeTab==='sponsors')renderSponsors(el);
   else if(activeTab==='staff')renderStaff(el);
@@ -9478,7 +9828,13 @@ let rankDivFilter='all',rankAll=false;
 function renderRankings(el){
   document.getElementById('bcast-txt').textContent=`WORLD RANKINGS — WEEK ${S.week}`;
   // Division filter buttons
-  let orgBar=`<div class="div-filter"><button class="dft-btn ${rankOrgFilter==='all'?'on':''}" data-of="all">OVERALL</button>${ORGS.map((o,oi)=>`<button class="dft-btn ${rankOrgFilter===String(oi)?'on':''}" data-of="${oi}">${o}</button>`).join('')}</div>`;
+  let orgBar=`<div class="div-filter"><button class="dft-btn ${rankOrgFilter==='all'?'on':''}" data-of="all">OVERALL</button>${ORGS.map((o,oi)=>`<button class="dft-btn ${rankOrgFilter===String(oi)?'on':''}" data-of="${oi}">${o}</button>`).join('')}<button class="dft-btn ${rankOrgFilter==='p4p'?'on':''}" data-of="p4p">POUND FOR POUND</button></div>`;
+  if(rankOrgFilter==='p4p'){
+    el.innerHTML=orgBar+p4pHTML();
+    el.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{rankOrgFilter=b.dataset.of;renderRankings(el);});
+    el.querySelectorAll('[data-fid]').forEach(r=>{const f=fById(+r.dataset.fid);if(f)r.onclick=()=>showProfile(f);});
+    return;
+  }
   let filterHtml=`<div class="div-filter">
     <button class="dft-btn ${rankDivFilter==='all'?'on':''}" data-df="all">ALL</button>
     ${DIVS.map((d,i)=>`<button class="dft-btn ${rankDivFilter===String(i)?'on':''}" data-df="${i}">${d.abbr}</button>`).join('')}
@@ -9509,7 +9865,7 @@ function renderRankings(el){
           ${fB.map(b=>`<span class="tag tag-ch">${b.org}</span>`).join('')}
           ${(f.streak||0)>=3?'🔥':''}
         </td>
-        <td style="color:var(--purple);font-size:calc(12px * var(--fs,1))">${STYLES[f.styleKey||'BOXER_P'].name.split('-')[0]}</td>
+        <td style="color:var(--purple);font-size:calc(12px * var(--fs,1))">${STYLES[f.styleKey||'BOXER_P'].name.split('-')[0]} ${stanceTag(f)}</td>
         <td style="font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</td>
         <td style="color:var(--gold);font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${f.rating}</td>
         <td>${m!==null?`<div class="mb-bg"><div class="mb-fill" style="width:${m}%;background:${mCol(m)}"></div></div>`:''}</td>

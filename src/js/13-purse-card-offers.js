@@ -27,7 +27,7 @@ function genOffers(){
   const locked=lockedIds();
   S.myF.forEach(mf=>{
     if(ex.has(mf.id))return;
-    if(mf.bookedOnCard||mf.weightCamp>S.week||activeOrderFor(mf.id)||mf.injury||(mf.contract&&mf.contract.fightsRemaining===0)||mf.leavingTo&&mf.contract?.fightsRemaining===0)return;
+    if(mf.bookedOnCard||gpLocked(mf.id)||mf.weightCamp>S.week||activeOrderFor(mf.id)||mf.injury||(mf.contract&&mf.contract.fightsRemaining===0)||mf.leavingTo&&mf.contract?.fightsRemaining===0)return;
     const wl=Math.max(0,mf.coolUntil-S.week),d=mf.dIdx,myB=beltsIn(mf,d);
     const okOpp=f=>f&&!f.myFighter&&!f.bookedOnCard&&!locked.has(f.id)&&f.id!==mf.id&&f.coolUntil<=S.week+6;
     let opp=null;
@@ -117,6 +117,7 @@ function processDraw(fight,result){
       else if(myF.contract.fightsRemaining===1)log(`📋 ${myF.name} has 1 fight left on their contract.`,'blue');
     }
   }
+  gpAfter(fight,result);
   recalcSp();rebuildR();chkGoals();saveGame();
 }
 // A fighter (or his opponent) already on a card can't be booked again.
@@ -159,7 +160,7 @@ function acceptOffer(o,silent){
 // PROMOTE EVENT
 // ═══════════════════════════════════════════════
 function openPromote(){
-  const elig=S.myF.filter(f=>!f.bookedOnCard&&!S.card.some(c=>c.fa===f||c.fb===f)&&!S.offers.some(o=>o.fighter===f&&o.forced)&&f.coolUntil<=S.week&&f.weightCamp<=S.week&&!activeOrderFor(f.id)&&!(f.contract&&f.contract.fightsRemaining===0));
+  const elig=S.myF.filter(f=>!f.bookedOnCard&&!gpLocked(f.id)&&!S.card.some(c=>c.fa===f||c.fb===f)&&!S.offers.some(o=>o.fighter===f&&o.forced)&&f.coolUntil<=S.week&&f.weightCamp<=S.week&&!activeOrderFor(f.id)&&!(f.contract&&f.contract.fightsRemaining===0));
   if(!elig.length){toast('No available fighters.','r');return;}
   const locked=lockedIds();
   const body=document.getElementById('promo-body');
@@ -321,7 +322,7 @@ function advWeek(){
       }
     });
     S.card=S.card.filter(f=>f.isMine);
-    rebuildR();sanctionTick(weekEvents);genCard();genOffers();
+    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);genCard();genOffers();
     // Rematch clauses that weren't answered are enforced
     S.offers.filter(o=>o.forced&&o.exp<=S.week).forEach(o=>{acceptOffer(o,true);weekEvents.push(`🔁 Rematch enforced: ${o.fighter.name} vs ${o.opp.name}`);});
 
@@ -380,7 +381,7 @@ function showPreFight(fa,fb,fight,onOK){
         <div class="pf-fname" style="color:var(--blue)">${fa.name}</div>
         <div class="pf-nick">"${fa.nick||'The Fighter'}"</div>
         <div class="hf-rec">${recBig(fa)}</div>
-        <div class="pf-meta">${nbf(fa.nat)} ${fa.nat.name} | Age ${fa.age} | Rank #${fa.rank}<br/>${STYLES[fa.styleKey||'BOXER_P'].name}<br/>Form: ${dots(fa)}${fa.myFighter&&fa.campFocus?`<br/>Camp: <span style="color:var(--orange)">${fa.campFocus.toUpperCase()}</span>`:''}</div>
+        <div class="pf-meta">${nbf(fa.nat)} ${fa.nat.name} | Age ${fa.age} | Rank #${fa.rank}<br/>${STYLES[fa.styleKey||'BOXER_P'].name} · ${stanceName(fa)}<br/>Form: ${dots(fa)}${fa.myFighter&&fa.campFocus?`<br/>Camp: <span style="color:var(--orange)">${fa.campFocus.toUpperCase()}</span>`:''}</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
         <div class="pf-odds"><div class="pf-odds-n" style="color:var(--blue)">${odds.oA}</div><div class="pf-odds-l">BLUE CORNER</div></div>
@@ -391,7 +392,7 @@ function showPreFight(fa,fb,fight,onOK){
         <div class="pf-fname" style="color:var(--red)">${fb.name}</div>
         <div class="pf-nick">"${fb.nick||'The Fighter'}"</div>
         <div class="hf-rec">${recBig(fb)}</div>
-        <div class="pf-meta">${nbf(fb.nat)} ${fb.nat.name} | Age ${fb.age} | Rank #${fb.rank}<br/>${STYLES[fb.styleKey||'BOXER_P'].name}<br/>Form: ${dots(fb)}</div>
+        <div class="pf-meta">${nbf(fb.nat)} ${fb.nat.name} | Age ${fb.age} | Rank #${fb.rank}<br/>${STYLES[fb.styleKey||'BOXER_P'].name} · ${stanceName(fb)}<br/>Form: ${dots(fb)}</div>
       </div>
     </div>
     <div class="pf-sec">
@@ -405,6 +406,7 @@ function showPreFight(fa,fb,fight,onOK){
     <div class="pf-sec">
       <div class="pf-sec-title">MATCHUP BREAKDOWN</div>
       <div class="pf-row"><span class="pf-lbl">Style Edge</span><span class="pf-val">${stEdge}</span></div>
+      <div class="pf-row"><span class="pf-lbl">Stance</span><span class="pf-val">${stanceLine(fa,fb)}</span></div>
       <div class="pf-row"><span class="pf-lbl">Discipline</span><span class="pf-val">${[fa,fb].map(f=>`${f.name.split(' ')[0]} ${(roughTag(f)||['Average'])[0]}`).join(' · ')}</span></div>
       <div class="pf-row"><span class="pf-lbl">KO Ratio</span><span class="pf-val">${fa.name.split(' ')[0]} ${koPct(fa)}% · ${fb.name.split(' ')[0]} ${koPct(fb)}%</span></div>
       <div class="pf-row"><span class="pf-lbl">Power</span><span class="pf-val">${fa.power>fb.power?fa.name.split(' ')[0]:fb.name.split(' ')[0]} +${Math.abs(fa.power-fb.power)}</span></div>

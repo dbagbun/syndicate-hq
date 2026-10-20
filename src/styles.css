@@ -1074,3 +1074,15 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .hlog .intro{color:#d8c9a6;font-size:calc(13.5px * var(--fs,1));border-left:3px solid var(--gold);padding-left:6px;margin:2px 0;font-style:italic}.hlog .intro.ann{color:var(--gold);font-style:normal;font-weight:600}
 .ps-t{width:100%;border-collapse:collapse;font-size:calc(13px * var(--fs,1));margin:4px 0 8px}.ps-t td,.ps-t th{padding:3px 6px;border-bottom:1px solid var(--border);text-align:center}.ps-t td:first-child{text-align:left;color:var(--dim2)}
 .ps-rounds{display:flex;gap:3px;align-items:flex-end;justify-content:center;margin:6px 0 2px}.ps-r{display:flex;flex-direction:column;align-items:center}.ps-bars{display:flex;gap:1px;align-items:flex-end;height:36px}.ps-bars div{width:6px;border-radius:1px}.ps-n{font-size:calc(10.5px * var(--fs,1));color:var(--dim)}
+/* stance, grand prix bracket */
+.stance-tag{display:inline-block;font-size:calc(10px * var(--fs,1));color:var(--blue);border:1px solid currentColor;border-radius:2px;padding:0 3px;letter-spacing:.3px;vertical-align:middle;}
+.gp-field{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin:6px 0 10px;}
+.gp-acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;}
+.gp-bracket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 14px;align-items:center;}
+.gp-col{display:flex;flex-direction:column;gap:10px;justify-content:space-around;min-width:0;}
+.gp-rn{font-family:'Bebas Neue',Impact,'Arial Narrow Bold','Arial Narrow',sans-serif;letter-spacing:1px;color:var(--gold);font-size:calc(13px * var(--fs,1));}
+.gp-m{border:1px solid var(--border);border-radius:4px;padding:4px 6px;background:var(--panel2);}
+.gp-f{padding:2px 0;font-size:calc(13px * var(--fs,1));cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gp-f.w{font-weight:700;color:var(--green);}.gp-f.l{color:var(--dim);text-decoration:line-through;}.gp-f.mine{color:var(--gold);}
+.gp-res{font-size:calc(11.5px * var(--fs,1));color:var(--dim);margin-top:2px;}
+@media (max-width:700px){.gp-bracket{grid-template-columns:1fr;}}
