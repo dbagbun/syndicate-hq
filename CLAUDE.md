@@ -2,6 +2,9 @@
 
 A single self-contained HTML boxing management sim (promoter/manager career: sign fighters, run camps, book cards, climb the rankings, win belts). No framework, no dependencies at runtime. `npm run build` bundles `src/` into **`dist/syndicate-hq.html`** - that one file is the product.
 
+## No Node on your machine?
+The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click to open). Node is only needed to rebuild/test; a cloud Claude Code session can do that. **After any source change, rebuild and copy `dist/syndicate-hq.html` to the repo root before committing** so the playable copy stays current.
+
 ## Layout
 - `src/template.html` - page shell with `/*@@CSS@@*/` and `/*@@JS@@*/` placeholders
 - `src/styles.css` - all CSS

@@ -9,3 +9,5 @@ npm test           # full jsdom regression
 ```
 
 See CLAUDE.md for architecture and conventions.
+
+Just want to play? Open `syndicate-hq.html` in the repo root - no install needed.
