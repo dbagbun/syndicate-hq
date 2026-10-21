@@ -79,7 +79,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
 
   // ── 2. Player champion: mandatory order, sign / bid / step-aside / vacate
   console.log('2. Your champion gets a mandatory order');
-  E(`window.me=S.myF.find(f=>!f.bookedOnCard&&!activeOrderFor(f.id))||S.myF[0];me.coolUntil=0;me.weightCamp=0;
+  E(`window.me=S.myF.find(f=>!f.bookedOnCard&&!activeOrderFor(f.id))||S.myF[0];me.coolUntil=0;me.weightCamp=0;me.contract.fightsRemaining=20;me.contract.expiredWeek=null; /* a deal running out mid-test lets a rival poach him */
      S.card=S.card.filter(c=>!(c.isMine&&(c.fa===me||c.fb===me)));me.bookedOnCard=false;S.offers=S.offers.filter(o=>o.fighter!==me);
      window.D=me.dIdx;S.orders.filter(o=>o.d===D).forEach(o=>cancelOrder(o,'test'));
      getBelts(me.id).forEach(b=>{S.belts[b.dIdx][ORGS.indexOf(b.org)]=null;});
