@@ -56,7 +56,7 @@ function processFight(fight,result){
   if(fight.isMine){
     const isWin=winner===myF;
     st.lines.forEach(L=>{if(L.v)ledger(L.k||L.l,L.v);});
-    myF.earnings=(myF.earnings||0)+fight.purse*(1-cutOf(myF));
+    myF.earnings=(myF.earnings||0)+fight.purse*fighterTake(myF);
     recordBroadcast(fight,st,myF);
     storyFightHook(fight,result);
     if(ctx.title&&S.career)S.career.titleShots=(S.career.titleShots||0)+1;
@@ -167,12 +167,13 @@ function showProfile(f){
   const campEl=document.getElementById('prof-camp');
   if(f.myFighter){
     const pts=f.trainPts||0;
-    campEl.innerHTML=`<div class="msec"><div class="msec-title">TRAINING — ${pts}pt available</div>
+    const capped=f.boxer&&isBoxer()&&f.rating>=potOf(f);
+    campEl.innerHTML=`<div class="msec"><div class="msec-title">TRAINING — ${pts}pt available${f.boxer&&isBoxer()?` · ceiling ${potOf(f)}`:''}</div>${capped?'<div style="font-size:calc(12px * var(--fs,1));color:var(--gold);margin-bottom:6px">You\'ve reached your ceiling. From here it\'s about experience, ring IQ and picking the right fights.</div>':''}
       <div style="font-size:calc(12px * var(--fs,1));color:var(--dim);margin-bottom:6px">Cost: 1pt (≤70) · 2pt (≤85) · 3pt (86+)</div>
       ${[['POWER',f.power,'#dd4400'],['SPEED',f.speed,'#0088bb'],['CHIN',f.chin,'#8844cc']].map(([k,v,c])=>`
         <div class="trow"><div class="tlbl">${k} <b>${v}</b></div>
         <div class="tbg"><div class="tfill" style="width:${v}%;background:${c}"></div></div>
-        <button class="tbtn" data-attr="${k.toLowerCase()}" ${pts<(v>=85?3:v>=70?2:1)?'disabled':''}>+1</button></div>`).join('')}
+        <button class="tbtn" data-attr="${k.toLowerCase()}" ${pts<(v>=85?3:v>=70?2:1)||capped?'disabled':''}>+1</button></div>`).join('')}
       <div style="margin-top:8px"><div style="font-size:calc(13px * var(--fs,1));color:var(--gold);font-family:'Bebas Neue',Impact,'Arial Narrow Bold','Arial Narrow',sans-serif;letter-spacing:1px;margin-bottom:4px">FIGHT CAMP FOCUS</div>
         ${['power','speed','conditioning'].map(fc=>`<button class="cbtn ${f.campFocus===fc?'sel':''}" data-camp="${fc}">${fc.toUpperCase()}</button>`).join('')}
         <div style="font-size:calc(12px * var(--fs,1));color:var(--dim);margin-top:3px">Power +12% · Speed +8% · Conditioning +10% stamina</div>
@@ -195,6 +196,8 @@ function showProfile(f){
   if(!f.myFighter){
     const m=dealMode(f),fee=releaseFee(f);
     addBtn(m==='blocked'?'r':'g',m==='sign'?'✍️ NEGOTIATE — FREE AGENT':m==='poach'?(fee?`✍️ APPROACH (release fee ${money(fee)})`:'✍️ APPROACH — DEAL ENDING'):`UNDER CONTRACT TO IRON SYNDICATE`,()=>{closeP();openDeal(f);},m==='blocked'||S.myF.length>=8);
+  } else if(f.boxer&&isBoxer()){
+    addBtn('r','🏛️ RETIRE — END MY CAREER',()=>{if(!confirm(`Retire ${f.name} at ${f.age}? Your career ends and your legacy score is locked.`))return;retireMine(f);closeP();renderAll();});
   } else {
     addBtn('b','✍️ NEGOTIATE NEW DEAL',()=>{closeP();openDeal(f,'resign');});
     addBtn('r','RELEASE (buyout)',()=>{const bo=Math.max(0,(f.wage||0)*4);if(bo>S.cash){toast(`Buyout costs $${bo.toLocaleString()}!`,'r');return;}if(!confirm(`Release ${f.name}? Buyout $${bo.toLocaleString()}.`))return;if(bo>0)ledger(`Buyout: ${f.name}`,-bo);departFighter(f,null);closeP();renderAll();});
@@ -271,7 +274,7 @@ function buildInbox(){
     const myF=f.fa.myFighter?f.fa:f.fb;
     if(!myF.campFocus)items.push({type:'inf',icon:'🏋️',title:`SET CAMP FOCUS — ${myF.name}`,desc:`Fight Week ${f.fightWeek} (${f.fightWeek-S.week}wks). No focus set — visit profile!`,act:null});
   });
-  GOALS.filter(g=>!S.goals.has(g.id)).forEach(g=>{
+  goalList().filter(g=>!S.goals.has(g.id)).forEach(g=>{
     const p=g.pg(S);if(p.m>1&&p.c===p.m-1)items.push({type:'gd',icon:g.icon,title:`ALMOST: ${g.name}`,desc:`${p.c}/${p.m} — one step from +$${g.rw.$.toLocaleString()} +${g.rw.r}Rep`,act:'goals'});
   });
   return items;
@@ -342,7 +345,7 @@ function renderStable(){
       <div class="fc-nick">"${f.nick||''}" ${f.trait?`<span class="trait-badge ${f.trait.cls}">${f.trait.name}</span>`:''} ${phaseBadge(f)} <span style="font-size:calc(11.5px * var(--fs,1));color:var(--dim)">${f.age}y</span></div>
       <div class="fc-r2"><span class="fc-meta">${DIVS[f.dIdx].abbr}${tp>0?` · <span style="color:var(--blue)">${tp}pt</span>`:''}</span><span class="fc-rec">${f.wins}W-${f.losses}L${f.draws?'-'+f.draws+'D':''}${(f.streak||0)>=2?` 🔥${f.streak}`:''}</span></div>
       <div class="fc-st ${sc}">${st}</div>${orderLine(f)}
-      ${f.contract?`<div style="font-size:calc(11.5px * var(--fs,1));color:${f.contract.fightsRemaining===0||f.leavingTo?'var(--red)':f.contract.fightsRemaining===1?'var(--gold)':'var(--blue)'};margin-top:2px">📋 ${f.contract.fightsRemaining===0?`EXPIRED — leaves Wk ${(f.contract.expiredWeek||S.week)+6}`:`${f.contract.fightsRemaining}/${f.contract.fightsTotal} fights · ${pct(cutOf(f))} cut`}${f.leavingTo?` · ➜ ${f.leavingTo}`:''}</div>`:''}
+      ${f.contract&&!f.contract.boxer?`<div style="font-size:calc(11.5px * var(--fs,1));color:${f.contract.fightsRemaining===0||f.leavingTo?'var(--red)':f.contract.fightsRemaining===1?'var(--gold)':'var(--blue)'};margin-top:2px">📋 ${f.contract.fightsRemaining===0?`EXPIRED — leaves Wk ${(f.contract.expiredWeek||S.week)+6}`:`${f.contract.fightsRemaining}/${f.contract.fightsTotal} fights · ${pct(cutOf(f))} cut`}${f.leavingTo?` · ➜ ${f.leavingTo}`:''}</div>`:''}
       ${f.injury?`<div style="font-size:calc(11.5px * var(--fs,1));color:var(--red);margin-top:1px">🏥 ${f.injury.name} — back Wk ${f.injury.until}</div>`:''}
       ${sp>0?`<div class="star-bar-wrap"><span style="font-size:calc(11.5px * var(--fs,1));color:var(--gold-dim)">⭐${sp}</span><div class="star-bar-bg" style="flex:1"><div class="star-bar-fill" style="width:${sp}%"></div></div></div>`:''}
       <div class="fc-mb"><div class="fc-mf" style="width:${m}%;background:${mCol(m)}"></div></div>
@@ -711,8 +714,8 @@ function renderBelts(el){
 
 function renderGoals(el){
   document.getElementById('bcast-txt').textContent=`MANAGER GOALS — WEEK ${S.week}`;
-  const act=GOALS.filter(g=>!S.goals.has(g.id)),done=GOALS.filter(g=>S.goals.has(g.id));
-  let html=`<div class="snote">${done.length}/${GOALS.length} completed. Each goal rewards cash and reputation.</div>`;
+  const G=goalList(),act=G.filter(g=>!S.goals.has(g.id)),done=G.filter(g=>S.goals.has(g.id));
+  let html=`<div class="snote">${done.length}/${G.length} completed. Each goal rewards cash and reputation.</div>`;
   if(act.length){
     html+=`<div class="ptitle" style="margin-bottom:8px">IN PROGRESS (${act.length})</div>`;
     act.forEach(g=>{const p=g.pg(S);const pct=Math.round((p.c/p.m)*100);
@@ -882,7 +885,7 @@ function renderFin(){
 }
 
 function renderAll(){
-  renderStable();renderStage();renderNews();renderFin();
+  boxerChrome();renderStable();renderStage();renderNews();renderFin();
   updInboxBadge(buildInbox().length);
   queueSave();
 }
@@ -996,15 +999,17 @@ document.getElementById('newgame-link').onclick=()=>{
 };
 
 function init(){
-  buildWorld();buildStable();initBelts();initRival();initCareers();initTV();initAcademy();initStory();
+  buildWorld();if(pendingCareer&&pendingCareer.mode==='boxer')startBoxer(pendingCareer.boxer);else buildStable();initBelts();initRival();initCareers();initTV();initAcademy();initStory();
   if(pendingCareer)S.career={...pendingCareer,startWeek:1,titles:0,defences:0,timeline:[],ended:false,bailout:false};
   initCareerMode();applyDifficultyStart();genCard();genOffers();recalcSp();updGoalBadge();
   S.cashHistory=[S.cash];
   updateSeasonBar();
-  log('Welcome to Syndicate HQ. Build your stable. Win titles. Dominate boxing.','hot');
+  if(!isBoxer())log('Welcome to Syndicate HQ. Build your stable. Win titles. Dominate boxing.','hot');
   if(lsGet('shq_guide','0')!=='1')setTimeout(()=>{try{openGuide(true);}catch(e){}},900);
-  log('⚔ IRON SYNDICATE has entered the sport — your rival grows stronger each year.','red');
-  log('Year 1 target: 3 wins · $30k cash · Rep 15 · Survive. Press SPACE to begin.','blue');
+  if(isBoxer()){const f=meF(),t=seasonT()[0];log(`${f.name} turns pro: a 20-year-old ${DIVS[f.dIdx].name.toLowerCase()} with everything to prove. Take an offer, set your camp, and fight every round yourself.`,'hot');
+    log(`Year 1 target: ${t.wins} wins · ${money(t.cash)} in the bank · Rep ${t.rep}. Press SPACE to begin.`,'blue');}
+  else{log('⚔ IRON SYNDICATE has entered the sport — your rival grows stronger each year.','red');
+  log('Year 1 target: 3 wins · $30k cash · Rep 15 · Survive. Press SPACE to begin.','blue');}
   gameReady=true;
   renderAll();
   saveGame();

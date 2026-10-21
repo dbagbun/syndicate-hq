@@ -44,7 +44,7 @@ function serializeGame(){
   const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
   return{
     v:3,savedAt:Date.now(),uid:UID,
-    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p']),
+    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap']),
     fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
@@ -267,7 +267,7 @@ function repTick(){
   if(S.rep>cap){S.rep--;if(!S._repCapMsg||S.week-S._repCapMsg>12){S._repCapMsg=S.week;const g=REP_GATES.find(x=>x.rep===cap+1);log(`📉 The boxing world isn't buying the hype — Syndicate HQ's standing slips. To stay at the top table: ${g?g.need.toLowerCase():'win titles'}.`,'red');}}
   if(S.cash<0&&S.week%4===0&&S.rep>0){S.rep--;if((S.redWeeks||0)===1)log('📉 Word gets around that Syndicate HQ can\'t pay its bills. Reputation suffers while you\'re in the red.','red');}
 }
-function getRepTier(){return REP_MS.slice().reverse().find(m=>S.rep>=m.rep)||{name:'Unknown Gym',desc:'Just getting started'};}
+function getRepTier(){if(isBoxer())return BOXER_REP.slice().reverse().find(m=>S.rep>=m.rep)||{name:'Unknown',desc:'Nobody knows your name yet'};return REP_MS.slice().reverse().find(m=>S.rep>=m.rep)||{name:'Unknown Gym',desc:'Just getting started'};}
 
 function initBelts(){
   S.belts=[];
@@ -684,6 +684,7 @@ function settleFight(fight,result){
   const promoter=fight.promoter==='player'||(fight.venue&&!fight.promoter);
   const L=[],p=fight.purse;
   const cut=cutOf(myF);
+  if(isBoxer()&&myF.boxer)return fight._settle=boxerSettle(fight,result,{myF,opp,win,cut,ppv,tv,ctx,hype});
   if(win&&!result.draw)L.push({l:`Commission — ${pct(cut)} of ${myF.name}'s ${money(p)} purse`,v:Math.round(p*cut),k:`${myF.name} WIN (${pct(cut)})`});
   else if(result.draw)L.push({l:`Commission — ${pct(cut)} of ${myF.name}'s ${money(p)} purse (draw)`,v:Math.round(p*cut),k:`${myF.name} DRAW (${pct(cut)})`});
   else{L.push({l:`Commission — ${pct(cut)} of ${myF.name}'s ${money(p)} purse (paid win or lose)`,v:Math.round(p*cut),k:`${myF.name} purse (${pct(cut)})`});L.push({l:`Loss — camp & medical costs (10% of purse)`,v:-Math.round(p*.1),k:`${myF.name} loss costs`});}
@@ -864,7 +865,7 @@ function orderCardsHTML(){
       </div>
       <div class="of-acts" style="min-width:150px">
         <button class="btn g" data-oact="sign" data-oid="${o.id}">SIGN AT MARKET</button>
-        <button class="btn o" data-oact="bid" data-oid="${o.id}">🔨 PURSE BID</button>
+        ${isBoxer()?'':`<button class="btn o" data-oact="bid" data-oid="${o.id}">🔨 PURSE BID</button>`}
         ${champMine&&!(b&&b.stepAsides>=2)?`<button class="btn b" data-oact="stepaside" data-oid="${o.id}">PAY STEP-ASIDE ${money(fee)}</button>`:''}
         ${o.stepAsideOffer?`<button class="btn b" data-oact="takestep" data-oid="${o.id}">TAKE STEP-ASIDE ${money(o.stepAsideOffer)}</button>`:''}
         ${champMine?`<button class="btn r" data-oact="vacate" data-oid="${o.id}">VACATE BELT</button>`:''}

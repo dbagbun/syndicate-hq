@@ -1094,6 +1094,20 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .gp-f.w{font-weight:700;color:var(--green);}.gp-f.l{color:var(--dim);text-decoration:line-through;}.gp-f.mine{color:var(--gold);}
 .gp-res{font-size:calc(11.5px * var(--fs,1));color:var(--dim);margin-top:2px;}
 @media (max-width:700px){.gp-bracket{grid-template-columns:1fr;}}
+/* boxer mode: five corner calls, pace row, setup screen */
+.corner-choices.cc5{grid-template-columns:repeat(5,1fr)}@media(max-width:700px){.corner-choices.cc5{grid-template-columns:repeat(2,1fr)}}
+.pace-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 9px;}
+.pace-lbl{font-family:'Bebas Neue',Impact,'Arial Narrow Bold','Arial Narrow',sans-serif;letter-spacing:1px;color:var(--gold);font-size:calc(13px * var(--fs,1));}
+.pace-btn{font-family:'Barlow Condensed',sans-serif;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:3px;padding:5px 9px;font-size:calc(12.5px * var(--fs,1));cursor:pointer;}
+.pace-btn.selected{border-color:var(--gold);background:#2a2000;color:var(--gold);}
+.pace-desc{flex-basis:100%;font-size:calc(12px * var(--fs,1));color:var(--dim);}
+.su-m{grid-template-columns:repeat(2,minmax(0,1fr));}
+.su-f select{background:var(--panel2);border:1px solid var(--border2);border-radius:4px;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:calc(17px * var(--fs,1));padding:8px 10px;}
+.bx-pts{display:flex;flex-direction:column;gap:5px;margin-top:4px;}
+.bx-pt{display:flex;align-items:center;gap:5px;}
+.bx-pt span{width:64px;font-size:calc(12.5px * var(--fs,1));color:var(--dim);letter-spacing:.5px;}
+.bx-pt b{width:34px;text-align:center;font-family:'Share Tech Mono',monospace;color:var(--gold);}
+.bx-pt .btn{padding:2px 8px;min-width:32px;}
 </style>
 </head>
 <body>
@@ -1499,7 +1513,7 @@ function serializeGame(){
   const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
   return{
     v:3,savedAt:Date.now(),uid:UID,
-    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p']),
+    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap']),
     fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
@@ -1722,7 +1736,7 @@ function repTick(){
   if(S.rep>cap){S.rep--;if(!S._repCapMsg||S.week-S._repCapMsg>12){S._repCapMsg=S.week;const g=REP_GATES.find(x=>x.rep===cap+1);log(`📉 The boxing world isn't buying the hype — Syndicate HQ's standing slips. To stay at the top table: ${g?g.need.toLowerCase():'win titles'}.`,'red');}}
   if(S.cash<0&&S.week%4===0&&S.rep>0){S.rep--;if((S.redWeeks||0)===1)log('📉 Word gets around that Syndicate HQ can\'t pay its bills. Reputation suffers while you\'re in the red.','red');}
 }
-function getRepTier(){return REP_MS.slice().reverse().find(m=>S.rep>=m.rep)||{name:'Unknown Gym',desc:'Just getting started'};}
+function getRepTier(){if(isBoxer())return BOXER_REP.slice().reverse().find(m=>S.rep>=m.rep)||{name:'Unknown',desc:'Nobody knows your name yet'};return REP_MS.slice().reverse().find(m=>S.rep>=m.rep)||{name:'Unknown Gym',desc:'Just getting started'};}
 
 function initBelts(){
   S.belts=[];
@@ -2139,6 +2153,7 @@ function settleFight(fight,result){
   const promoter=fight.promoter==='player'||(fight.venue&&!fight.promoter);
   const L=[],p=fight.purse;
   const cut=cutOf(myF);
+  if(isBoxer()&&myF.boxer)return fight._settle=boxerSettle(fight,result,{myF,opp,win,cut,ppv,tv,ctx,hype});
   if(win&&!result.draw)L.push({l:`Commission — ${pct(cut)} of ${myF.name}'s ${money(p)} purse`,v:Math.round(p*cut),k:`${myF.name} WIN (${pct(cut)})`});
   else if(result.draw)L.push({l:`Commission — ${pct(cut)} of ${myF.name}'s ${money(p)} purse (draw)`,v:Math.round(p*cut),k:`${myF.name} DRAW (${pct(cut)})`});
   else{L.push({l:`Commission — ${pct(cut)} of ${myF.name}'s ${money(p)} purse (paid win or lose)`,v:Math.round(p*cut),k:`${myF.name} purse (${pct(cut)})`});L.push({l:`Loss — camp & medical costs (10% of purse)`,v:-Math.round(p*.1),k:`${myF.name} loss costs`});}
@@ -2319,7 +2334,7 @@ function orderCardsHTML(){
       </div>
       <div class="of-acts" style="min-width:150px">
         <button class="btn g" data-oact="sign" data-oid="${o.id}">SIGN AT MARKET</button>
-        <button class="btn o" data-oact="bid" data-oid="${o.id}">🔨 PURSE BID</button>
+        ${isBoxer()?'':`<button class="btn o" data-oact="bid" data-oid="${o.id}">🔨 PURSE BID</button>`}
         ${champMine&&!(b&&b.stepAsides>=2)?`<button class="btn b" data-oact="stepaside" data-oid="${o.id}">PAY STEP-ASIDE ${money(fee)}</button>`:''}
         ${o.stepAsideOffer?`<button class="btn b" data-oact="takestep" data-oid="${o.id}">TAKE STEP-ASIDE ${money(o.stepAsideOffer)}</button>`:''}
         ${champMine?`<button class="btn r" data-oact="vacate" data-oid="${o.id}">VACATE BELT</button>`:''}
@@ -2459,6 +2474,7 @@ function resolvePoach(p){
 
 // ── Retirement
 function retireMine(f){
+  if(f.boxer)boxerSnap(f);
   const titles=f.titlesWon||0;
   getBelts(f.id).forEach(b=>stripBelt(b.dIdx,ORGS.indexOf(b.org),`vacated — ${f.name} retires`));
   S.orders.filter(o=>o.aId===f.id||o.bId===f.id).forEach(o=>cancelOrder(o,`${f.name} has retired`));
@@ -2473,6 +2489,7 @@ function retireMine(f){
   log(`🏛️ ${f.name} retires at ${f.age} — ${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}${titles?`, ${titles}× world champion`:''}. Inducted into the Syndicate Hall of Legends. Rep +${rep}.`,'hot');
   toast(`🏛️ ${f.name} retires — Hall of Legends`,'t',5000);
   rebuildR();recalcSp();
+  if(f.boxer&&isBoxer()&&S.career&&!S.career.ended)endCareer('retired');
 }
 
 // ── Injuries
@@ -2610,7 +2627,7 @@ function careerTick(evts){
       if(Math.random()<risk)injure(f,wpick({hand:3,ribs:3,cut:2,knee:.6,shoulder:.6}),inCamp?'in camp':'in training');
     }
     const sp=f.starPower||0;
-    if(sp>=35&&!f.injury){const e=Math.round(Math.pow(sp-30,1.6)*1.5*personaEndorse(f));endorse+=Math.round(e*cutOf(f));f.earnings=(f.earnings||0)+e*(1-cutOf(f));}
+    if(sp>=35&&!f.injury){const e=Math.round(Math.pow(sp-30,1.6)*1.5*personaEndorse(f));endorse+=Math.round(e*cutOf(f));f.earnings=(f.earnings||0)+e*fighterTake(f);}
     if(!f.bookedOnCard&&!activeOrderFor(f.id)&&!S.decisions.some(d=>d.fid===f.id)&&S.week>=(f.retireTalk||0)){
       const drop=(f.peakRating||f.rating)-f.rating;
       if((f.age>=38||(f.wear||0)>=85||(f.age>=34&&drop>=8)||(f.age>=33&&f.life&&f.life.fam==='married+kids'&&Math.random()<.03))&&!(f.life&&f.life.broke&&f.age<40)){
@@ -2831,7 +2848,8 @@ function sparkSVG(arr,w=240,h=40){
 function careerHTML(f){
   const ph=careerPhase(f),w=Math.round(f.wear||0),st=Math.max(1,Math.min(5,Math.round((potOf(f)-50)/9)));
   let con='';
-  if(f.myFighter&&f.contract){const c=f.contract;
+  if(f.myFighter&&f.contract&&f.contract.boxer)con=`You keep ${pct(cutOf(f))} of every purse — your manager & trainer take ${pct(1-cutOf(f))}`;
+  else if(f.myFighter&&f.contract){const c=f.contract;
     con=c.fightsRemaining===0?`<span style="color:var(--red)">Expired — leaves Week ${(c.expiredWeek||S.week)+6} unless re-signed</span>`:`${c.fightsRemaining}/${c.fightsTotal} fights · ${pct(cutOf(f))} cut · $${f.wage||0}/wk`;
     if(f.leavingTo)con+=`<br><span style="color:var(--red)">Agreed to join ${f.leavingTo} when this deal ends</span>`;}
   else if(f.stable&&f.contract?.until!=null){const fee=releaseFee(f);con=`${f.stable} · to Week ${f.contract.until}${fee?` · release fee ${money(fee)}`:' · <span style="color:var(--green)">open to offers</span>'}`;}
@@ -3000,6 +3018,7 @@ function buyoutTV(){
   log(`📺 Syndicate HQ buys its way out of the ${n.name} deal (${money(cost)}).`,'red');renderAll();
 }
 function tvTick(evts){
+  if(isBoxer())return;
   initTV();const t=S.tv,d=t.deal;
   t.offers=t.offers.filter(o=>o.exp>=S.week);
   if(d&&S.week>=d.end){
@@ -3604,17 +3623,18 @@ const ACT_GROUP={card:'fights',offers:'fights',tv:'biz',market:'biz',sponsors:'b
 function navGroupOf(t){return NAV.find(n=>n.tabs.includes(t))||NAV[0];}
 function setTab(t){activeTab=t;renderStage();}
 function syncNav(){
+  if(isBoxer()&&BOXER_HIDE_TABS.has(activeTab))activeTab='home';
   const g=navGroupOf(activeTab);navLast[g.id]=activeTab;
   const items=buildInbox(),cnt={};
   items.forEach(i=>{if(i.type!=='urg'&&i.type!=='wrn')return;const k=i.act?ACT_GROUP[i.act]||'home':'home';cnt[k]=(cnt[k]||0)+1;});
   const bar=document.getElementById('nav-groups');
   if(bar){
-    bar.innerHTML=NAV.map((n,i)=>`<button class="ng${n===g?' on':''}" data-ng="${n.id}" title="Key ${i+1}">${n.label}${cnt[n.id]?`<span class="ng-n">${cnt[n.id]}</span>`:''}</button>`).join('');
+    bar.innerHTML=NAV.filter(n=>navTabs(n).length).map((n,i)=>`<button class="ng${n===g?' on':''}" data-ng="${n.id}" title="Key ${i+1}">${n.label}${cnt[n.id]?`<span class="ng-n">${cnt[n.id]}</span>`:''}</button>`).join('');
     bar.querySelectorAll('[data-ng]').forEach(b=>b.onclick=()=>{const n=NAV.find(x=>x.id===b.dataset.ng);setTab(navLast[n.id]||n.tabs[0]);});
   }
   const sub=document.getElementById('subtabs');
-  if(sub)sub.style.display=g.tabs.length>1?'':'none';
-  document.querySelectorAll('.tab').forEach(t=>{t.style.display=g.tabs.includes(t.dataset.tab)?'':'none';t.classList.toggle('on',t.dataset.tab===activeTab);});
+  if(sub)sub.style.display=navTabs(g).length>1?'':'none';
+  document.querySelectorAll('.tab').forEach(t=>{t.style.display=navTabs(g).includes(t.dataset.tab)?'':'none';t.classList.toggle('on',t.dataset.tab===activeTab);});
 }
 
 function homeAction(i,idx){
@@ -3641,15 +3661,15 @@ function renderHome(el){
         <span class="hp-when">${wo<=0?'Fight night is tonight':wo===1?'Fight night next week':`Fight night in ${wo} weeks`} · Week ${next.fightWeek} · ${fightLoc(next).city}</span></div>
       <div class="hp-match">${sideHTML(next.fa,'blue')}<div class="hp-vs">vs</div>${sideHTML(next.fb,'red')}</div>
       <div class="hp-foot"><div class="hp-chips">${fightChips(next,bill).replace(/<span class="chip hype">.*?<\/span>/,'')}</div>
-        <div class="hp-purse">${money(next.purse)} purse · your ${pct(cutOf(me))}</div></div>
+        <div class="hp-purse">${money(next.purse)} purse · ${isBoxer()?'you keep':'your'} ${pct(cutOf(me))}</div></div>
       ${next.fw?`<div class="hp-hype"><span>Hype ${Math.round(next.fw.hype)}</span><div><i style="width:${Math.round(next.fw.hype)}%"></i></div></div>`:''}
       <div class="hp-acts">${watch}${fwBtn}<button class="btn" id="hp-card">Fight card${mine.length>1?` (${mine.length} fights)`:''}</button></div>
     </section>`;
   } else {
     const ready=S.myF.filter(f=>!f.bookedOnCard&&f.coolUntil<=S.week&&!f.injury);
     h+=`<section class="hero-poster empty"><div class="hp-top"><span class="hp-bill">No fight booked</span><span class="hp-when">Week ${S.week}</span></div>
-      <div class="hp-empty">${ready.length?`${ready.length} of your fighters ${ready.length===1?'is':'are'} ready to fight.`:'Your fighters are resting.'} Fights pay the bills — take an offer or put on your own show.</div>
-      <div class="hp-acts"><button class="btn g" id="hp-offers">See offers (${S.offers.length})</button><button class="btn o" id="hp-promote">Promote your own event</button></div></section>`;
+      <div class="hp-empty">${isBoxer()?(ready.length?'You\'re fit and ready. Fights pay the bills — pick an offer that moves you up the rankings.':meF()&&meF().injury?`You\'re injured — back around Week ${meF().injury.until}.`:'You\'re resting between fights. Train, and wait for the right offer.'):`${ready.length?`${ready.length} of your fighters ${ready.length===1?'is':'are'} ready to fight.`:'Your fighters are resting.'} Fights pay the bills — take an offer or put on your own show.`}</div>
+      <div class="hp-acts"><button class="btn g" id="hp-offers">See offers (${S.offers.length})</button>${isBoxer()?(meF()?'<button class="btn" id="hp-me">Your profile & training</button>':''):'<button class="btn o" id="hp-promote">Promote your own event</button>'}</div></section>`;
   }
   const acts=items.filter(i=>i.type==='urg'||i.type==='wrn'||i.btns);
   const rest=items.length-Math.min(6,acts.length);
@@ -3662,15 +3682,15 @@ function renderHome(el){
       ${rest>0?`<button class="linkbtn" data-hgo="inbox">${rest} more item${rest>1?'s':''} in the inbox</button>`:''}
     </section>
     <section class="hcol">
-      <h3 class="hh">Business</h3>
+      <h3 class="hh">${isBoxer()?'Money':'Business'}</h3>
       <div class="kv"><span>Cash</span><b class="${S.cash<OH()*4?'neg':''}">${money(S.cash)}</b></div>
       <div class="kv"><span>Each week</span><b class="${net<0?'neg':'pos'}">${net>=0?'+':''}${money(net)}</b></div>
       ${runway!=null?`<div class="kv"><span>Runway without fights</span><b class="${runway<8?'neg':''}">${runway} weeks</b></div>`:''}
       <div class="kv"><span>Reputation</span><b>${S.rep} · ${getRepTier().name}</b></div>
-      <div class="kv"><span>TV</span><b>${d?`${netById(d.net).name}: ${d.delivered}/${d.fights} fights`:'No deal — fights sold one at a time'}</b></div>
-      <div class="kv"><span>Academy</span><b>${A&&A.level?`${A.squad.length} amateurs${nextAm?` · ${nextAm.name} wk ${nextAm.wk}`:''}`:'Not open'}</b></div>
-      ${S.story?`<div class="kv"><span>Rivals</span><b><button class="linkbtn" style="padding:0" data-hgo="rivalry">Chapter ${S.story.act}: ${ACTS[S.story.act].name}${S.story.act===5?` · vs Kross ${krossTotals().me}–${krossTotals().kr}`:S.story.act<4?` · war ${warTotals().me}–${warTotals().iron}`:''}</button></b></div>`:''}
-      <h3 class="hh" style="margin-top:16px">Stable <span class="hh-btns"><button class="linkbtn" id="hs-scout">Scout ($1k)</button><button class="linkbtn" id="hs-promo">Promote</button></span></h3>
+      ${isBoxer()?'':`<div class="kv"><span>TV</span><b>${d?`${netById(d.net).name}: ${d.delivered}/${d.fights} fights`:'No deal — fights sold one at a time'}</b></div>
+      <div class="kv"><span>Academy</span><b>${A&&A.level?`${A.squad.length} amateurs${nextAm?` · ${nextAm.name} wk ${nextAm.wk}`:''}`:'Not open'}</b></div>`}
+      ${S.story&&!isBoxer()?`<div class="kv"><span>Rivals</span><b><button class="linkbtn" style="padding:0" data-hgo="rivalry">Chapter ${S.story.act}: ${ACTS[S.story.act].name}${S.story.act===5?` · vs Kross ${krossTotals().me}–${krossTotals().kr}`:S.story.act<4?` · war ${warTotals().me}–${warTotals().iron}`:''}</button></b></div>`:''}
+      <h3 class="hh" style="margin-top:16px">${isBoxer()?'You':'Stable <span class="hh-btns"><button class="linkbtn" id="hs-scout">Scout ($1k)</button><button class="linkbtn" id="hs-promo">Promote</button></span>'}</h3>
       ${S.myF.map(f=>{const bl=getBelts(f.id);const st=f.injury?['Injured','neg']:f.bookedOnCard?['Booked','']:f.coolUntil>S.week?[`Rest ${f.coolUntil-S.week}w`,'']:f.contract&&f.contract.fightsRemaining===0?['Contract up','neg']:['Ready','pos'];
         return `<button class="hs-row" data-hf="${f.id}"><span class="hs-n">${nbf(f.nat)} ${f.name}${f.homegrown?' 🎓':''}${bl.length?` <em>${bl.map(b=>b.org).join(' ')}</em>`:''}</span><span class="hs-m">${DIVS[f.dIdx].abbr} #${f.rank} · ${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</span><span class="hs-s ${st[1]}">${st[0]}</span></button>`;}).join('')||'<div class="ha-empty">No fighters signed. Find free agents in Business → Market.</div>'}
       <h3 class="hh" style="margin-top:16px">Latest</h3>
@@ -3678,7 +3698,7 @@ function renderHome(el){
     </section></div>`;
   el.innerHTML=h;
   const on=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn;};
-  on('hp-card',()=>setTab('card'));on('hp-offers',()=>setTab('offers'));on('hp-promote',openPromote);
+  on('hp-card',()=>setTab('card'));on('hp-me',()=>{const f=meF();if(f)showProfile(f);});on('hp-offers',()=>setTab('offers'));on('hp-promote',openPromote);
   on('hs-scout',()=>document.getElementById('scout-btn').click());on('hs-promo',openPromote);
   on('hp-fw',()=>openFightWeek(next));
   on('hp-watch',()=>{setTab('card');const i=S.card.indexOf(next);const b=document.querySelector(`[data-fi="${i}"]`);if(b&&!b.disabled)b.click();});
@@ -3856,6 +3876,7 @@ function storyLost(f,to){initStory();if(to==='Iron Syndicate'){S.story.war.iron+
 
 // Weekly
 function storyTick(evts){
+  if(isBoxer())return;
   initStory();const t=S.story,W=warTotals();
   t.calls.slice().forEach(c=>{if(S.week>=c.exp)storyChoice(c.id,c.def||c.choices[c.choices.length-1].k);});
   if(t.act===1&&!t.flags.intro&&S.week>=2){t.flags.intro=1;
@@ -3935,7 +3956,7 @@ const DIFFS={
 };
 const TIERS=[[0,'Journeyman Promoter'],[200,'Local Operator'],[500,'Respected Matchmaker'],[1000,'Power Broker'],[1700,'Kingmaker'],[2700,'Hall of Famer'],[4000,'Immortal']];
 const HOF_KEY='shq_hof';
-const memberIncome=()=>Math.round((400+S.rep*12)*DIFF().purse/10)*10;
+const memberIncome=()=>isBoxer()?0:Math.round((400+S.rep*12)*DIFF().purse/10)*10;
 const DIFF=()=>DIFFS[(S.career&&S.career.diff)||'pro']||DIFFS.pro;
 let pendingCareer=null;
 
@@ -3948,15 +3969,16 @@ function initCareerMode(){
 }
 function milestone(icon,text){if(!S.career)return;S.career.timeline.unshift({wk:S.week,icon,text});if(S.career.timeline.length>80)S.career.timeline.pop();}
 function applyDifficultyStart(){
-  const d=DIFF();S.cash=d.cash;S.cashHistory=[S.cash];
+  const d=DIFF();S.cash=isBoxer()?Math.round(d.cash*.6):d.cash;S.cashHistory=[S.cash];
   if(d.stat)S.myF.forEach(f=>{['power','speed','chin'].forEach(k=>f[k]=Math.max(25,Math.min(95,f[k]+d.stat)));f.rating=Math.round((f.power+f.speed+f.chin)/3);f.peakRating=f.rating;f.rH=[f.rating];});
   if(S.rival)S.rival.power=d.rival;
   rebuildR();
-  milestone('🥊',`${S.career.manager?S.career.manager+' opens':'You open'} ${S.career.gym} — ${d.name} difficulty${S.career.years?`, a ${S.career.years}-season career`:''}.`);
+  milestone('🥊',isBoxer()?`${S.career.gym} turns pro — ${d.name} difficulty${S.career.years?`, a ${S.career.years}-season career`:''}.`:`${S.career.manager?S.career.manager+' opens':'You open'} ${S.career.gym} — ${d.name} difficulty${S.career.years?`, a ${S.career.years}-season career`:''}.`);
 }
 
 // ── Legacy score
 function legacyRows(){
+  if(isBoxer())return boxerRows();
   const A=S.academy||{},L=S.legends||[],C=S.career;
   const rows=[
     ['Fight wins',S.totalWins||0,2],['Knockouts',S.totalKOs||0,1],
@@ -3975,7 +3997,7 @@ function legacyRows(){
   return rows.map(r=>({l:r[0],n:r[1],each:r[2],pts:r[1]*r[2]}));
 }
 function legacyScore(){if(S.career&&S.career.ended&&S.career.final)return S.career.final;const base=legacyRows().reduce((t,r)=>t+r.pts,0);return{base,total:Math.round(base*DIFF().mult)};}
-function legacyTier(sc){let t=TIERS[0];TIERS.forEach(x=>{if(sc>=x[0])t=x;});const i=TIERS.indexOf(t),nx=TIERS[i+1];return{name:t[1],floor:t[0],next:nx?nx[0]:null,nextName:nx?nx[1]:null};}
+function legacyTier(sc){const T=isBoxer()?BOXER_TIERS:TIERS;let t=T[0];T.forEach(x=>{if(sc>=x[0])t=x;});const i=T.indexOf(t),nx=T[i+1];return{name:t[1],floor:t[0],next:nx?nx[0]:null,nextName:nx?nx[1]:null};}
 
 // ── Weekly
 function careerModeTick(){
@@ -4012,13 +4034,13 @@ function showCareerSummary(){
       <div class="cs-gym">${C.gym}</div><div class="cs-sub">${C.manager?C.manager+' · ':''}${DIFF().name} · ${getYear()} season${getYear()>1?'s':''}</div></div>
     <div class="cs-score"><div><b>${sc.total.toLocaleString()}</b><span>Legacy score</span></div><div><b class="cs-tier">${tier.name}</b><span>${C.hofRank?`#${C.hofRank} in your Hall of Fame`:''}</span></div></div>
     <div class="cs-grid">
-      <div><h4>Record</h4><p>${S.totalWins}-${Math.max(0,S.totalFights-S.totalWins)} as a promoter · ${S.totalKOs} KOs</p><p>${C.titles} world title${C.titles!==1?'s':''} · ${C.defences} defences</p>${bf?`<p>Greatest fighter: <b>${bf.name}</b> (${bf.w}-${bf.l}${bf.t?`, ${bf.t}× champion`:''})</p>`:''}</div>
+      <div><h4>Record</h4><p>${isBoxer()&&S.boxerSnap?`${S.boxerSnap.w}-${S.boxerSnap.l}${S.boxerSnap.d?'-'+S.boxerSnap.d:''} as a pro`:isBoxer()&&meF()?`${recTxt(meF())} as a pro`:`${S.totalWins}-${Math.max(0,S.totalFights-S.totalWins)} as a promoter`} · ${S.totalKOs} KOs</p><p>${C.titles} world title${C.titles!==1?'s':''} · ${C.defences} defences</p>${bf?`<p>Greatest fighter: <b>${bf.name}</b> (${bf.w}-${bf.l}${bf.t?`, ${bf.t}× champion`:''})</p>`:''}</div>
       <div><h4>Where the points came from</h4>${rows.sort((a,b)=>b.pts-a.pts).slice(0,6).map(r=>`<p class="cs-row"><span>${r.l} (${r.n})</span><b>${r.pts}</b></p>`).join('')}${DIFF().mult!==1?`<p class="cs-row"><span>${DIFF().name} difficulty</span><b>×${DIFF().mult}</b></p>`:''}</div>
     </div>
     ${wrapHTML()}<h4 style="margin-top:12px">Moments</h4>
     <div class="cs-tl">${C.timeline.slice(0,10).map(t=>`<div><span>Wk ${t.wk}</span>${t.icon} ${t.text}</div>`).join('')}</div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-      ${broke?'':'<button class="btn g" id="cs-cont" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">Keep playing (score is locked)</button>'}
+      ${broke||(isBoxer()&&!meF())?'':'<button class="btn g" id="cs-cont" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">Keep playing (score is locked)</button>'}
       <button class="btn ${broke?'g':''}" id="cs-new" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">Start a new career</button>
     </div>`;
   document.getElementById('cs-bg').classList.add('on');
@@ -4037,9 +4059,12 @@ function showSetup(){
   const box=document.getElementById('splash-setup');
   document.getElementById('splash-menu').classList.remove('on');
   document.getElementById('splash-tip').style.display='none';
-  let diff='pro',years=0;
+  let diff='pro',years=0,mode='stable';
   box.innerHTML=`<div class="su-t">New career</div>
-    <div class="su-f"><label>Your name<input id="su-man" maxlength="24" placeholder="e.g. Dbag"></label><label>Gym name<input id="su-gym" maxlength="28" value="Syndicate HQ"></label></div>
+    <div class="su-l">Game mode</div>
+    <div class="su-d su-m"><button class="su-o on" data-mode="stable"><b>🏢 Stable</b><span>Run a gym: sign fighters, book their fights, promote shows, build a dynasty.</span></button><button class="su-o" data-mode="boxer"><b>🥊 Boxer</b><span>Be the fighter: one career from your pro debut to retirement. You fight every round.</span></button></div>
+    <div id="su-stable"><div class="su-f"><label>Your name<input id="su-man" maxlength="24" placeholder="e.g. Dbag"></label><label>Gym name<input id="su-gym" maxlength="28" value="Syndicate HQ"></label></div></div>
+    <div id="su-boxer" style="display:none">${boxerSetupHTML()}</div>
     <div class="su-l">Difficulty</div>
     <div class="su-d">${Object.entries(DIFFS).map(([k,v])=>`<button class="su-o${k===diff?' on':''}" data-diff="${k}"><b>${v.name}</b><span>${v.desc}</span><em>$${v.cash.toLocaleString()} to start · score ×${v.mult}</em></button>`).join('')}</div>
     <div class="su-l">Career length</div>
@@ -4049,12 +4074,20 @@ function showSetup(){
     ${hofHTML(5)}`;
   box.classList.add('on');
   {const bk=document.getElementById('su-back');if(bk)bk.onclick=()=>{box.classList.remove('on');showStartMenu();};}
+  const bxSpec=boxerSetupWire(box);
+  box.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;box.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));
+    box.querySelector('#su-stable').style.display=mode==='boxer'?'none':'';box.querySelector('#su-boxer').style.display=mode==='boxer'?'':'none';});
   box.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diff=b.dataset.diff;box.querySelectorAll('[data-diff]').forEach(x=>x.classList.toggle('on',x===b));});
   box.querySelectorAll('[data-yrs]').forEach(b=>b.onclick=()=>{years=+b.dataset.yrs;box.querySelectorAll('[data-yrs]').forEach(x=>x.classList.toggle('on',x===b));});
   document.getElementById('su-go').onclick=()=>{
     if(pendingCareer)return;
+    if(mode==='boxer'){const sp=bxSpec();if(!sp.name){toast('Give your fighter a name.','r');return;}
+      if(sp.pts.power+sp.pts.speed+sp.pts.chin<BOXER_POINTS){toast(`You still have ${BOXER_POINTS-sp.pts.power-sp.pts.speed-sp.pts.chin} ability points to spend.`,'r');return;}
+      document.getElementById('su-go').disabled=true;
+      pendingCareer={diff,years,mode:'boxer',boxer:sp,manager:sp.name,gym:sp.name};}
+    else{
     document.getElementById('su-go').disabled=true;
-    pendingCareer={diff,years,manager:document.getElementById('su-man').value.trim(),gym:document.getElementById('su-gym').value.trim()||'Syndicate HQ'};
+    pendingCareer={diff,years,manager:document.getElementById('su-man').value.trim(),gym:document.getElementById('su-gym').value.trim()||'Syndicate HQ'};}
     try{localStorage.removeItem(SAVE_KEY);}catch(e){}
     closeSplash(()=>init());
   };
@@ -5533,19 +5566,21 @@ function lifeWeightGain(f){const L=f.life;return L?(L.style==='lavish'?1.6:L.sty
 const styleUp=s=>s==='modest'?'flashy':'lavish';
 
 function lifeTick(){
-  S.lifeQ=S.lifeQ||[];
+  S.lifeQ=S.lifeQ||[];boxerBankSync();
   const adv=S.myF.filter(f=>lifeOf(f).adv).length;if(adv)ledger('Financial advisers',-adv*ADVISER_FEE);
   S.myF.forEach(f=>{
     const L=lifeOf(f);
     // money in, money out
     const inc=Math.max(0,(f.earnings||0)-L.lastEarn);L.lastEarn=f.earnings||0;
-    L.bank+=Math.round(inc*.7+payOf(f)*.8-lifeSpend(L));
+    if(!(f.boxer&&isBoxer()))L.bank+=Math.round(inc*.7+payOf(f)*.8-lifeSpend(L)); // a boxer's living costs are in OH()
     if(L.adv&&L.bank>0)L.bank=Math.round(L.bank*1.0015);
     // fame changes how a man lives
     const sp=f.starPower||0,drift=L.adv?.5:1;
+    if(f.boxer&&isBoxer()){if(L.style!=='modest'){boostStar(f,L.style==='lavish'?.6:.25);adjM(f,L.style==='lavish'?.6:.3);}} // you choose how you live
+    else{
     if(L.style==='modest'&&sp>=45&&Math.random()<.02*drift)L.style='flashy';
     else if(L.style==='flashy'&&sp>=70&&Math.random()<.015*drift)L.style='lavish';
-    if(sp>=40&&L.ent<8&&Math.random()<.01*drift)L.ent++;
+    if(sp>=40&&L.ent<8&&Math.random()<.01*drift)L.ent++;}
     // the tax man
     if(!L.adv&&L.style!=='modest'&&Math.random()<.01){const t=Math.round(Math.max(8000,(f.earnings||0)*.08)/500)*500;L.bank-=t;log(`🧾 ${f.name} gets a tax bill for ${money(t)}. Nobody told him to put money aside.`,'red');}
     // broke
@@ -5567,6 +5602,7 @@ function lifeTick(){
     const broke=(x.life&&x.life.bank<20000);
     if(Math.random()<(broke?.03:.003))S.lifeQ.push({id:++S.decSeq,type:'comeback',xid:x.id,exp:S.week+3});
   });
+  boxerBankSync();
 }
 const LIFE_EV={
   splurge:{auto:'talk'},trouble:{auto:'leave'},cousin:{auto:'no'},circus:{auto:'keep'},wedding:{auto:'congrats'},baby:{auto:'congrats'},venture:{auto:'talk'},comeback:{auto:'no'},
@@ -5614,6 +5650,7 @@ function lifeChoice(id,k){
       if(k==='back'){L.bank-=q.amt;S.lifeQ.push({id:++S.decSeq,type:'ventureDue',fid:f.id,amt:q.amt,what:q.what,due:S.week+8});log(`📊 ${f.name} puts ${money(q.amt)} into a ${q.what}.`,'purple');}
       else{adjM(f,-2);}break;
   }
+  boxerBankSync();
 }
 function lifeInbox(items){
   (S.lifeQ||[]).forEach(q=>{
@@ -5668,11 +5705,17 @@ function lifePanel(f){
   return `<div class="life-box"><div class="life-h">LIFE OUTSIDE THE RING</div>
     <div class="life-r"><span>Bank</span><b style="color:${L.broke?'var(--red)':L.bank>100000?'var(--green)':'inherit'}">${money(L.bank)}${L.broke?' — BROKE':''}</b></div>
     <div class="life-r"><span>Lifestyle</span><b>${LIFESTYLE[L.style].name} · spends ${money(lifeSpend(L))}/wk</b></div>
-    <div class="life-r"><span>Entourage</span><b>${L.ent} ${L.ent>=5?'— a distraction':''}</b></div>
+    ${f.boxer&&isBoxer()?`<div class="life-r"><span></span><span>${Object.entries(LIFESTYLE).map(([k,s])=>`<button class="btn ${k===L.style?'g':''}" data-lstyle="${k}" style="font-size:calc(12px * var(--fs,1));padding:2px 8px">${s.name} ${money(s.spend)}/wk</button>`).join(' ')}</span></div>
+    <div class="life-r" style="color:var(--dim);font-size:calc(12px * var(--fs,1))"><span></span><span>Flashy and lavish living builds your star power and mood — and costs money and focus in camp.</span></div>`:''}
+    <div class="life-r"><span>Entourage</span><b>${L.ent} ${L.ent>=5?'— a distraction':''}</b>${f.boxer&&isBoxer()&&L.ent>0?` <button class="btn" data-lent="${f.id}" style="font-size:calc(12px * var(--fs,1));padding:2px 8px">CUT ONE LOOSE</button>`:''}</div>
     <div class="life-r"><span>Family</span><b>${FAMILY[L.fam]}</b></div>
     <div class="life-r"><span>Financial adviser</span><b>${L.adv?`Yes · ${money(ADVISER_FEE)}/wk`:'None'}</b> <button class="btn ${L.adv?'r':'g'}" data-adv="${f.id}" style="font-size:calc(12px * var(--fs,1));padding:2px 8px">${L.adv?'DROP':`HIRE ${money(ADVISER_FEE)}/WK`}</button></div>
   </div>`;
 }
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lstyle],[data-lent]');if(!b)return;const f=meF();if(!f)return;const L=lifeOf(f);
+  if(b.dataset.lstyle){L.style=b.dataset.lstyle;log(`🏠 ${f.name} goes ${LIFESTYLE[L.style].name.toLowerCase()} — ${money(lifeSpend(L))} a week.`,'blue');}
+  else if(L.ent>0){L.ent--;adjM(f,-1);log(`${f.name} trims the entourage.`,'blue');}
+  showProfile(f);renderAll();});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-adv]');if(!b)return;const f=fById(+b.dataset.adv);if(!f)return;const L=lifeOf(f);L.adv=!L.adv;log(L.adv?`💼 ${f.name} gets a financial adviser. Fewer impulse buys, no surprise tax bills, and his savings earn interest.`:`💼 ${f.name}'s financial adviser is let go.`,'');showProfile(f);});
 
 // ═══════════════════════════════════════════════
@@ -6113,6 +6156,7 @@ function mgrAsk(f,a){
 }
 // ── Renegotiation demands after a breakthrough
 function renegDemand(f,why){
+  if(f.boxer)return;
   S.mgrQ=S.mgrQ||[];if(S.mgrQ.some(q=>q.fid===f.id)||!f.contract||f.contract.fightsRemaining<1)return;
   const c=f.contract,fair=fighterAsk(f,'resign').maxCut;
   if(c.cut<=fair&&why!=='title')return; // already on fair terms
@@ -6152,6 +6196,7 @@ function optAfter(fight,res,myF,oppF){
   if(fight.opt.side==='mine'&&fight.opt.demand&&res.winner===oppF){S.optHeld=S.optHeld||[];S.optHeld.push({fid:oppF.id,left:OPT_FIGHTS,lastWk:S.week});log(`⚖ ${oppF.name} took the belt — but you hold options on his next ${OPT_FIGHTS} fights.`,'blue');}
 }
 function mgrTick(){
+  if(isBoxer())return;
   // options you hold pay out whenever that fighter fights
   (S.optHeld||[]).slice().forEach(o=>{const f=fById(o.fid);if(!f||f.myFighter||f.retired){S.optHeld=S.optHeld.filter(x=>x!==o);return;}
     const h=(f.hist||[])[0];if(h&&h.week>o.lastWk){o.lastWk=h.week;o.left--;
@@ -6164,6 +6209,7 @@ function mgrTick(){
   if(S.week%4===0)S.myF.forEach(f=>{const m=(f.morale||60);mgrRelAdj(f,m>=70?1:m<40?-2:0);});
 }
 function mgrInbox(items){
+  if(isBoxer())return;
   (S.mgrQ||[]).forEach(q=>{const f=fById(q.fid);if(!f)return;const m=mgrOf(f);
     items.push({type:'urg',icon:'📞',title:`${m.name.toUpperCase()} WANTS TO RENEGOTIATE — ${f.name.toUpperCase()}`,
       desc:`${q.why==='title'?`${f.name} is a world champion now`:`${f.name} is one of the best in the world now`} and he's on a ${pct(f.contract.cut)} deal. ${MT(f).lbl}: ${MT(f).desc} Ignore it and he's held to his contract.`,
@@ -6795,6 +6841,7 @@ function auctionAsk(f,a){
   return a;
 }
 function auctionInbox(items){
+  if(isBoxer())return;
   (S.auctions||[]).filter(A=>!A.done).slice(0,2).forEach(A=>{const f=fById(A.fid);if(!f||f.stable)return;
     items.push({type:'wrn',icon:'🔨',title:`BIDDING WAR — ${f.name.toUpperCase()}`,
       desc:`${DIVS[f.dIdx].name} #${f.rank} · age ${f.age}. ${A.top?`Best bid: ${A.top.by} at ${money(A.top.bonus)} up front, ${pct(A.top.cut)} cut.`:'No bids yet.'} ${A.bidders.length} promoter${A.bidders.length>1?'s':''} still in. Closes Week ${A.closes}.`,
@@ -7115,7 +7162,7 @@ const SEASON_TARGETS=[
 ];
 function getYear(){return Math.ceil(S.week/YEAR_WEEKS);}
 function getYearWeek(){return((S.week-1)%YEAR_WEEKS)+1;}
-function getTargets(){return SEASON_TARGETS[Math.min(getYear()-1,SEASON_TARGETS.length-1)];}
+function getTargets(){const T=seasonT();return T[Math.min(getYear()-1,T.length-1)];}
 function updateSeasonBar(){
   const year=getYear(),yw=getYearWeek();
   const el=document.getElementById('season-label');
@@ -7132,7 +7179,7 @@ function updateSeasonBar(){
 }
 function triggerYearEnd(){
   const year=getYear()-1;
-  const t=SEASON_TARGETS[Math.min(year-1,SEASON_TARGETS.length-1)];
+  const T=seasonT(),t=T[Math.min(year-1,T.length-1)];
   if(!t)return;
   const winsOK=S.totalWins>=t.wins,cashOK=S.cash>=t.cash,repOK=S.rep>=t.rep,beltsOK=myBeltCount()>=t.belts||t.belts===0;
   const met=[winsOK,cashOK,repOK,beltsOK].filter(Boolean).length;
@@ -7148,7 +7195,7 @@ function triggerYearEnd(){
   } else if(grade==='A'){
     const bonus=25000+(year*5000);ledger('Year-end bonus',bonus);gainRep(10);
     bon=`Performance bonus: +$${bonus.toLocaleString()} · Rep +10`;
-    toast(`★ MANAGER OF THE YEAR — Year ${year}!`,'t',6000);
+    toast(isBoxer()?`★ A YEAR TO REMEMBER — Year ${year}!`:`★ MANAGER OF THE YEAR — Year ${year}!`,'t',6000);
   } else if(grade==='B'){
     ledger('Solid season bonus',10000);gainRep(5);bon='Bonus: +$10,000 · Rep +5';
   }
@@ -7183,7 +7230,7 @@ function triggerYearEnd(){
     ${cons?`<div class="review-consequence">⚠ ${cons}</div>`:''}
     ${bon?`<div class="review-bonus">★ ${bon}</div>`:''}
     <div style="margin-top:12px;font-size:calc(13.5px * var(--fs,1));color:var(--dim);padding:8px;background:#191613;border-radius:3px">
-      <b style="color:var(--text)">YEAR ${year+1} TARGETS:</b> ${SEASON_TARGETS[Math.min(year,SEASON_TARGETS.length-1)]?.label||'Keep building the dynasty'}
+      <b style="color:var(--text)">YEAR ${year+1} TARGETS:</b> ${T[Math.min(year,T.length-1)]?.label||'Keep building the dynasty'}
     </div>
     <button class="btn g" onclick="document.getElementById('review-bg').classList.remove('on')" style="width:100%;padding:9px;margin-top:12px;font-size:calc(15px * var(--fs,1))">BEGIN YEAR ${year+1} ▶</button>`;
   document.getElementById('review-bg').classList.add('on');
@@ -7196,7 +7243,7 @@ function initRival(){
     f.rating=Math.round((f.power+f.speed+f.chin)/3);S.fighters.push(f);S.rival.fighters.push(f.id);
   }
   rebuildR();
-  log('⚔ IRON SYNDICATE has entered the sport — a ruthless rival operation. Year 1 targets await.','red');
+  if(!isBoxer())log('⚔ IRON SYNDICATE has entered the sport — a ruthless rival operation. Year 1 targets await.','red');
 }
 function rivalTick(){
   if(!S.rival)return;
@@ -7407,7 +7454,7 @@ const GOALS=[
 ];
 function chkGoals(){
   let any=false;
-  GOALS.forEach(g=>{
+  goalList().forEach(g=>{
     if(S.goals.has(g.id))return;
     if(g.chk(S)){
       S.goals.add(g.id);milestone(g.icon,`${g.name} — ${g.desc.charAt(0).toLowerCase()+g.desc.slice(1)}.`);
@@ -7420,9 +7467,9 @@ function chkGoals(){
   if(any)updGoalBadge();
 }
 function updGoalBadge(){
-  const n=GOALS.filter(g=>!S.goals.has(g.id)).length;
+  const G=goalList(),n=G.filter(g=>!S.goals.has(g.id)).length;
   const t=document.getElementById('goals-tab');
-  if(t)t.textContent=`Goals (${GOALS.length-n}/${GOALS.length})`;
+  if(t)t.textContent=`Goals (${G.length-n}/${G.length})`;
 }
 
 // ═══════════════════════════════════════════════
@@ -7552,7 +7599,7 @@ document.addEventListener('keydown',e=>{
   if(hudEl?.classList.contains('on')){
     // In-fight controls: 1-4 pick a corner call, Space/Enter rings the bell
     const btns=document.querySelectorAll('#corner-panel-wrap .corner-btn');
-    if(btns.length&&e.key>='1'&&e.key<='4'){btns[parseInt(e.key)-1]?.click();return;}
+    if(btns.length&&e.key>='1'&&e.key<=String(btns.length)){btns[parseInt(e.key)-1]?.click();return;}
     if(e.key===' '||e.key==='Enter'){
       e.preventDefault();
       const nb2=document.getElementById('corner-next-btn');
@@ -7644,7 +7691,7 @@ const EVENTS=[
 ];
 
 function triggerEvent(){
-  const elig=EVENTS.filter(e=>e.cond(S));
+  const elig=EVENTS.filter(e=>e.cond(S)&&!(isBoxer()&&BOXER_SKIP_EV.has(e.title)));
   if(!elig.length||Math.random()>.3)return;
   const ev=elig[Math.floor(Math.random()*elig.length)];
   const tF=S.myF.length?S.myF[Math.floor(Math.random()*S.myF.length)]:null;
@@ -7680,7 +7727,7 @@ const S={
   orders:[],orderSeq:0,undisputed:{},tv:null,academy:null,story:null,career:null,feuds:[],maxHype:0,shortWins:0,legends:[],poach:[],decisions:[],decSeq:0,coups:0,careersV:0,ppvHeadlined:0,bidsWon:0,unificationsWon:0,undisputedWon:0,
 };
 const wages=()=>S.myF.reduce((s,f)=>s+payOf(f),0);
-const OH=()=>Math.round((S.baseOH+(Math.max(0,S.myF.length-1))*250+wages()+staffCost()+academyUpkeep())*DIFF().oh);
+const OH=()=>Math.round((S.baseOH+(Math.max(0,S.myF.length-1))*250+wages()+staffCost()+academyUpkeep()+(meF()?lifeSpend(lifeOf(meF())):0))*DIFF().oh);
 function log(msg,type=''){msg=gtx(msg);S.news.unshift({msg,type,week:S.week});if(S.news.length>120)S.news.pop();}
 function ledger(msg,amt){S.finLog.unshift({msg,amt,week:S.week});S.cash+=amt;if(S.finLog.length>60)S.finLog.pop();}
 
@@ -7797,12 +7844,13 @@ function weeklyTrain(){
     if(f.trait?.id==='hothead')adjM(f,(Math.random()<.3?3:-4)*sb.moraleDecayMult);
     if(f.trait?.id==='journeyman'){f.power=Math.min(80,f.power);f.speed=Math.min(80,f.speed);f.chin=Math.min(80,f.chin);}
     f.rating=Math.round((f.power+f.speed+f.chin)/3);
-    adjM(f,(f.wage||0)>=300?.3:(f.wage||0)>=150?0:-.3);
+    if(!f.boxer)adjM(f,(f.wage||0)>=300?.3:(f.wage||0)>=150?0:-.3);
     if(f.wins>0&&Math.random()<.12)boostStar(f,0.5);
   });
 }
 function spendTP(f,attr){
   if(!(f.trainPts||0)||f[attr]>=99)return;
+  if(f.boxer&&isBoxer()&&f.rating>=potOf(f))return; // you can't train past your ceiling
   const cost=f[attr]>=85?3:f[attr]>=70?2:1;
   if((f.trainPts||0)<cost)return;
   f.trainPts-=cost;f[attr]=Math.min(99,f[attr]+1);
@@ -7910,7 +7958,8 @@ function fightRound(fs,tA,tB){
     const att=fs.sides[x],def=fs.sides[y],Ta=T[x],Td=T[y];
     const af=att.f,df=def.f;
     // Volume and accuracy
-    const thrown=3+Math.floor(Math.random()*4)+(af.styleKey==='SWARMER'?1:0);
+    const Pc=PACE[att.pace]||PACE.steady;
+    const thrown=Math.max(1,Math.round((3+Math.floor(Math.random()*4)+(af.styleKey==='SWARMER'?1:0))*Pc.vol));
     const accBase=(.24+af.speed/420)*(att.st.sM||1)*Ta.acc*att.accCamp*(1-Math.min(.25,(df.speed-50)/400))*(att.sta/100*.4+.6)*(att.focus||1)*(att.cut&&att.cutSev>=2?.94:1)*(att.swell>=2?.88:1)*(1+(att.stBon||0))*(1-(att.stPen||0));
     const landed=Math.max(0,Math.min(thrown,Math.round(thrown*accBase*(.7+Math.random()*.6))));
     att.punches.thrown+=thrown;att.punches.landed+=landed;
@@ -7921,12 +7970,12 @@ function fightRound(fs,tA,tB){
     let n=landed*FK.chip*pw*Ta.dmg*staF*(1-guard)*(.6+Math.random()*.8);
     // ...plus the occasional big shot that can change a fight
     const hurtSwing=att.h<35&&Math.random()<.1;
-    const bigChance=landed>0?FK.big*Math.pow(af.power/70,2)*(att.st.pM||1)*Ta.kdMult*(Td.id==='box'?.75:1)*(hurtSwing?2:1):0;
+    const bigChance=landed>0?FK.big*Math.pow(af.power/70,2)*(att.st.pM||1)*Ta.kdMult*(Td.bigDef||(Td.id==='box'?.75:1))*(hurtSwing?2:1):0;
     const bigShot=Math.random()<bigChance;
     if(bigShot)n+=FK.bigDmg*pw*(1.2-df.chin/150)*(.6+Math.random()*.8)*staF;
     def.h-=n;taken[y]+=n;
     if(n>8&&Math.random()<.12*(af.power/70))def.swell=(def.swell||0)+.5+Math.random()*.4;
-    att.sta-=(2.2+Math.random()*1.8)*Ta.staCost;
+    att.sta-=(2.2+Math.random()*1.8)*Ta.staCost*Pc.sta;
     def.sta-=(1+Math.random()*1.2)*Ta.bodyDrain;
     if(Ta.id==='body')def.body+=n*FK.bodyAcc;
     // Knockdown — only off a big shot, more likely the more worn down the fighter is
@@ -8004,8 +8053,9 @@ function fightRound(fs,tA,tB){
   if(!fs.winner){
     for(const k of ['a','b']){
       const s=fs.sides[k];
-      s.h=Math.min(100,s.h+FK.rec+s.f.chin/40+(s.trRec||0)*.5);
-      s.sta=Math.min(s.maxSta,s.sta+Math.max(3,FK.staRec-s.body*.12)+(s.homeEdge||0)*.5+(s.trRec||0));
+      const Pc=PACE[s.pace]||PACE.steady,Tl=TACTICS[s.tactics[s.tactics.length-1]];
+      s.h=Math.min(100,s.h+FK.rec+s.f.chin/40+(s.trRec||0)*.5+((Tl&&Tl.heal)||0));
+      s.sta=Math.min(s.maxSta,s.sta+Math.max(3,FK.staRec-s.body*.12)+(s.homeEdge||0)*.5+(s.trRec||0)+Pc.rec);
     }
   }
 
@@ -8249,7 +8299,7 @@ function processDraw(fight,result){
   S.totalFights++;
   if(fight.isMine){
     st.lines.forEach(L=>{if(L.v)ledger(L.k||L.l,L.v);});
-    myF.earnings=(myF.earnings||0)+fight.purse*(1-cutOf(myF));
+    myF.earnings=(myF.earnings||0)+fight.purse*fighterTake(myF);
     recordBroadcast(fight,st,myF);
     if(ctx.title&&S.career)S.career.titleShots=(S.career.titleShots||0)+1;
     if(holder===myF)gainRep(1);
@@ -8418,7 +8468,7 @@ function advWeek(){
     const oh=OH();
     ledger(`Wk${S.week} overhead`,-oh);
     if(S.sponsorInc>0)ledger('Sponsor income',S.sponsorInc);
-    ledger('Gym memberships',memberIncome());
+    if(!isBoxer())ledger('Gym memberships',memberIncome());
     weeklyTrain();fireWorldTicker();
 
     const weekEvents=[];
@@ -8635,7 +8685,8 @@ function startHUD(fa,fb,fight,onDone){
   const tf=bill.title;
   const mySide=fa.myFighter?'a':fb.myFighter?'b':null;
   const myF=mySide?fsx.sides[mySide].f:null;
-  let myTactic='balanced';
+  let myTactic='balanced',myPace='steady';
+  const tKeys=isBoxer()?[...TACTIC_KEYS,'clinch']:TACTIC_KEYS;
 
   const titleEl=document.getElementById('hud-title');
   titleEl.textContent=(bill.label?bill.label+'  ·  ':'')+DIVS[fa.dIdx].name.toUpperCase()+' BOUT'+(bill.ppv?'  ·  📺 PPV':'');
@@ -8700,6 +8751,7 @@ function startHUD(fa,fb,fight,onDone){
   function beginRound(){
     const tA=mySide==='a'?myTactic:aiTactic(fsx,'a');
     const tB=mySide==='b'?myTactic:aiTactic(fsx,'b');
+    if(mySide&&isBoxer())fsx.sides[mySide].pace=myPace;
     const ev=fightRound(fsx,tA,tB);
     if(!ev){endFight();return;}
     document.getElementById('hrnd').textContent=ev.round;
@@ -8756,6 +8808,7 @@ function startHUD(fa,fb,fight,onDone){
     return `${tag} · HP ${hp} · Stamina ${st}${s.cut?` · <span style="color:#ff6688">🩸 ${s.cutSev>=3?'BAD CUT':'CUT'}</span>`:''}${s.swell>=2?' · <span style="color:#ff6688">👁 EYE CLOSING</span>':s.swell>=1?' · <span style="color:#ff6688">👁 SWELLING</span>':''}${s.kd?` · <span style="color:#ffcc00">${s.kd} KD</span>`:''}${fsx.fouls&&fsx.fouls[k].ded?` · <span style="color:#ff9200">−${fsx.fouls[k].ded} PT</span>`:fsx.fouls&&fsx.fouls[k].warn?` · <span style="color:#ff9200">⚠ WARNED</span>`:''}${s.body>12?' · body hurting':''}`;
   }
 
+  function cornerCall(){return TACTICS[myTactic].name+(isBoxer()&&myPace!=='steady'?' · '+PACE[myPace].name:'');}
   function showCornerPanel(ev){
     document.getElementById('corner-panel-wrap')?.remove();
     const wrap=document.createElement('div');wrap.id='corner-panel-wrap';
@@ -8784,8 +8837,8 @@ function startHUD(fa,fb,fight,onDone){
         </div>
         ${cutmanReport(fsx,mySide)}
         <div style="font-size:calc(13.5px * var(--fs,1));margin-bottom:9px;padding:6px 9px;border-left:3px solid var(--gold);background:#1a1400">🗣 <b style="color:var(--gold)">${trainerTitle(myF)}:</b> "${adv.why}" <span style="color:var(--dim)">— suggests ${TACTICS[adv.t].name}</span></div>
-        <div class="corner-choices cc4">
-          ${TACTIC_KEYS.map((k,i)=>{const t=TACTICS[k];return `<div class="corner-btn ${k===myTactic?'selected':''}" data-corner="${k}">
+        <div class="corner-choices cc${tKeys.length}">
+          ${tKeys.map((k,i)=>{const t=TACTICS[k];return `<div class="corner-btn ${k===myTactic?'selected':''}" data-corner="${k}">
             <span class="corner-btn-icon">${t.icon}</span>
             <div class="corner-btn-name">${t.name}</div>
             <div class="corner-btn-desc">${t.desc}</div>
@@ -8793,7 +8846,8 @@ function startHUD(fa,fb,fight,onDone){
             <div style="font-size:calc(11.5px * var(--fs,1));color:var(--dim);margin-top:4px">Key ${i+1}</div>
           </div>`;}).join('')}
         </div>
-        <button class="corner-next" id="corner-next-btn">${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${TACTICS[myTactic].name})</span></button>
+        ${isBoxer()?`<div class="pace-row"><span class="pace-lbl">PACE</span>${Object.entries(PACE).map(([k,p])=>`<button class="pace-btn ${k===myPace?'selected':''}" data-pace="${k}" title="${p.desc}">${p.icon} ${p.name}</button>`).join('')}<span class="pace-desc" id="pace-desc">${PACE[myPace].desc}</span></div>`:''}
+        <button class="corner-next" id="corner-next-btn">${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${cornerCall()})</span></button>
       </div>`;
     }
     hud.appendChild(wrap);
@@ -8802,7 +8856,15 @@ function startHUD(fa,fb,fight,onDone){
       btn.onclick=()=>{
         myTactic=btn.dataset.corner;
         wrap.querySelectorAll('.corner-btn').forEach(b=>b.classList.toggle('selected',b===btn));
-        document.getElementById('corner-next-btn').innerHTML=`${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${TACTICS[myTactic].name})</span>`;
+        document.getElementById('corner-next-btn').innerHTML=`${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${cornerCall()})</span>`;
+      };
+    });
+    wrap.querySelectorAll('.pace-btn').forEach(btn=>{
+      btn.onclick=()=>{
+        myPace=btn.dataset.pace;
+        wrap.querySelectorAll('.pace-btn').forEach(b=>b.classList.toggle('selected',b===btn));
+        document.getElementById('pace-desc').textContent=PACE[myPace].desc;
+        document.getElementById('corner-next-btn').innerHTML=`${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${cornerCall()})</span>`;
       };
     });
     document.getElementById('corner-next-btn').onclick=()=>{wrap.remove();beginRound();};
@@ -9235,7 +9297,7 @@ function gpFinish(t,evts){
   if(W.myFighter){
     const cut=cutOf(W);
     S.gpWon=(S.gpWon||0)+1;ledger(`${t.name} prize — your ${pct(cut)} of ${money(t.pot)}`,Math.round(t.pot*cut));
-    W.earnings=(W.earnings||0)+Math.round(t.pot*(1-cut));
+    W.earnings=(W.earnings||0)+Math.round(t.pot*fighterTake(W));
     gainRep(12);boostStar(W,15);adjM(W,15);
     log(`🏆 ${W.name} WINS THE ${t.name.toUpperCase()}! The trophy, a ${money(t.pot)} prize — and ${ORGS[t.oi]} mandatory challenger status.`,'hot');
     setTimeout(()=>showCelebration(W.name,'GRAND PRIX',DIVS[t.d].name),600);
@@ -9306,6 +9368,123 @@ GOALS.push(
 );
 GUIDE.splice(5,0,['🏆 Grand Prix &amp; pound for pound',`Once or twice a year a division holds a <b>Grand Prix</b>: eight contenders, quarter-finals, semis and a final. If one of yours is ranked in the top 16 you're invited (one entry per gym, answer from the inbox or the Grand Prix tab). The winner gets prize money and becomes a mandatory challenger. The <b>pound-for-pound</b> lists (Rankings tab) rank the best men and women in the world at any weight. Watch out for <b>southpaws</b>: they give fighters who rarely see them trouble, and a southpaw sparring partner in camp helps.`]);
 // ═══════════════════════════════════════════════
+// BOXER MODE — you are the fighter: one career, debut to retirement.
+// Your fighter is the only one in S.myF, S.cash is your own bank, and
+// cutOf() is your share of every purse once the team has been paid.
+// ═══════════════════════════════════════════════
+const isBoxer=()=>S.mode==='boxer';
+const meF=()=>isBoxer()&&S.myF[0]||null;
+const BOXER_KEEP=.75;                       // manager and trainer take the rest
+const BOXER_BASE=42,BOXER_POINTS=45,BOXER_CAP=75;
+const BOXER_HIDE_TABS=new Set(['market','tv','academy']);
+const BOXER_SKIP_EV=new Set(['HOT PROSPECT AVAILABLE','WAGE DISPUTE','LOCKER ROOM TENSION']);
+const BOXER_SKIP_GOALS=new Set(['3f','7f','prom','coup','legend','acad','amgold','olygold','homegrown','tvdeal','bid','war','war3','tri3','vane1','heir','slayer']);
+const BOXER_TARGETS=[
+  {year:1,wins:3, cash:12000, rep:10,belts:0,label:'Win your first fights'},
+  {year:2,wins:7, cash:25000, rep:22,belts:0,label:'Break into the rankings'},
+  {year:3,wins:11,cash:50000, rep:40,belts:0,label:'Become a contender'},
+  {year:4,wins:15,cash:100000,rep:60,belts:1,label:'Win a world title'},
+  {year:5,wins:19,cash:180000,rep:75,belts:1,label:'Defend it — and get paid'},
+];
+const BOXER_REP=[
+  {rep:10,name:'Local Name',     desc:'Known around your local fight scene'},
+  {rep:25,name:'Regional Draw',  desc:'Promoters know you can sell a few tickets'},
+  {rep:45,name:'National Name',  desc:'TV wants you on its cards'},
+  {rep:65,name:'World Contender',desc:'The big fights start calling'},
+  {rep:80,name:'Star',           desc:'Your name sells the show'},
+  {rep:95,name:'Legend',         desc:'One of the faces of the sport'},
+];
+const BOXER_TIERS=[[0,'Club Fighter'],[200,'Prospect'],[500,'Contender'],[1000,'World Champion'],[1700,'Elite Champion'],[2700,'Hall of Famer'],[4000,'All-Time Great']];
+function seasonT(){return isBoxer()?BOXER_TARGETS:SEASON_TARGETS;}
+function goalList(){return isBoxer()?GOALS.filter(g=>!BOXER_SKIP_GOALS.has(g.id)):GOALS;}
+const navTabs=n=>n.tabs.filter(t=>!(isBoxer()&&BOXER_HIDE_TABS.has(t)));
+// what the fighter himself keeps of money paid to him: in Boxer mode that's you
+const fighterTake=f=>f&&f.boxer&&isBoxer()?cutOf(f):1-cutOf(f);
+
+function startBoxer(spec){
+  S.mode='boxer';
+  const f=newF({mine:true,dIdx:spec.d});
+  const nat=NATIONS.find(n=>n.code===spec.nat)||f.nat;
+  Object.assign(f,{name:spec.name,nat,styleKey:spec.style,stance:spec.stance,age:20,wins:0,losses:0,draws:0,kos:0,hist:[],streak:0,
+    power:BOXER_BASE+spec.pts.power,speed:BOXER_BASE+spec.pts.speed,chin:BOXER_BASE+spec.pts.chin,wage:0,boxer:true,starPower:3,morale:75,pot:null});
+  f.trait=assignTrait(f);f.chin=Math.min(99,f.chin+(f.trait.chinBonus||0));
+  f.rating=Math.round((f.power+f.speed+f.chin)/3);f.peakRating=f.rating;f.rH=[f.rating];
+  f.pot=Math.min(96,f.rating+26+rnd(8)+(DIFFS[(pendingCareer&&pendingCareer.diff)||'pro']||DIFFS.pro).stat);
+  f.nick=spec.nick||genNick(f);
+  f.contract={fightsTotal:999,fightsRemaining:999,signedWeek:S.week,cut:BOXER_KEEP,wage:0,boxer:true};
+  f.life={style:'modest',ent:0,fam:'single',adv:false,bank:0,lastEarn:0,broke:false};
+  S.fighters.push(f);S.myF=[f];S.baseOH=0;S.boxerId=f.id;
+  rebuildR();
+  return f;
+}
+// a snapshot so the legacy page still knows who you were after you retire
+function boxerSnap(f){S.boxerSnap={name:f.name,nick:f.nick||'',w:f.wins,l:f.losses,d:f.draws||0,peak:f.peakRating||f.rating,earn:Math.round(f.earnings||0)};}
+function boxerRows(){
+  const C=S.career,f=meF(),snap=f?{name:f.name,peak:f.peakRating||f.rating}:S.boxerSnap||{peak:0};
+  const rows=[
+    ['Wins',S.totalWins||0,3],['Knockouts',S.totalKOs||0,2],
+    ['World titles won',C.titles,40],['Successful title defences',C.defences,10],
+    ['Unification wins',S.unificationsWon||0,40],['Became undisputed champion',S.undisputedWon||0,100],
+    ['Pay-per-view headliners',S.ppvHeadlined||0,12],['Grand Prix wins',S.gpWon||0,30],
+    ['Weeks as pound-for-pound No.1',(S.p4p&&S.p4p.topWks)||0,2],['Peak rating',snap.peak||0,2],
+    ['Goals completed',S.goals.size,3],['Peak bank balance (per $25,000)',Math.floor((C.peakCash||0)/25000),2],
+  ];
+  return rows.map(r=>({l:r[0],n:r[1],each:r[2],pts:r[1]*r[2]}));
+}
+// Life outside the ring keeps its own bank for fighters; in Boxer mode that bank is yours
+function boxerBankSync(){
+  const f=meF();if(!f||!f.life)return;const L=f.life;
+  if(L.sync!=null&&L.bank!==L.sync)ledger('Life outside the ring',Math.round(L.bank-L.sync));
+  L.bank=S.cash;L.sync=S.cash;L.lastEarn=f.earnings||0;
+}
+function boxerSettle(fight,result,o){
+  const{myF,opp,win,cut,ppv,tv,ctx,hype}=o,p=fight.purse,L=[];
+  L.push({l:`Purse ${money(p)} — you keep ${pct(cut)}, your manager & trainer take ${pct(1-cut)}`,v:Math.round(p*cut),k:`Fight purse (${pct(cut)})`});
+  if(!win&&!result.draw)L.push({l:'Loss — medical & recovery costs (10% of purse)',v:-Math.round(p*.1),k:'Medical costs'});
+  if(myF.optOwed&&myF.optOwed.left>0)fight._optCharged=true;
+  if(ppv&&(myF.starPower||0)>=(opp.starPower||0))L.push({l:`PPV upside — A-side bonus on ${money(ppv.gross)} gross`,v:Math.round(ppv.gross*PPV_ASIDE*cut),k:'PPV bonus'});
+  else if(ppv)L.push({l:`PPV — ${ppv.buys.toLocaleString()} buys (B-side: no PPV share)`,v:0});
+  if(hype>=10)L.push({l:`Fight-week hype ${hype} — a bigger audience for you`,v:0});
+  const viewers=tvViewers(tv,fight,ctx,result);
+  return{lines:L,total:L.reduce((t,x)=>t+x.v,0),ppv,win,ctx,tv,viewers};
+}
+function boxerChrome(){
+  const b=isBoxer();
+  ['scout-btn','promote-btn'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=b?'none':'';});
+  const t=document.querySelector('.left .ptitle');if(t)t.textContent=b?'YOUR BOXER':'MY STABLE';
+}
+
+// ── In the ring: how hard you go this round (Boxer mode corner)
+const PACE={
+  easy:  {name:'CONSERVE',      icon:'🫁',vol:.75,sta:.6, rec:4, desc:'Fewer punches, bank some energy. Likely to lose the round.'},
+  steady:{name:'STEADY',        icon:'⏱',vol:1,  sta:1,  rec:0, desc:'Your normal work rate.'},
+  all:   {name:'EMPTY THE TANK',icon:'🔥',vol:1.3,sta:1.6,rec:-2,desc:'Throw everything. Wins rounds, drains you fast.'},
+};
+TACTICS.clinch={id:'clinch',name:'CLINCH & SURVIVE',icon:'🤼',dmg:.55,def:1.25,staCost:.7,bodyDrain:.8,acc:.8,kdMult:.5,bigDef:.55,heal:3,
+  desc:'Tie him up, smother his work, buy time to clear your head.',fx:'+25% defence · far fewer big shots land · recover between rounds · lose the round'};
+
+// ── Character creation on the setup screen
+function boxerSetupHTML(){
+  const nats=NATIONS.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select>`;
+  return `<div class="su-f"><label>Fighter name<input id="bx-name" maxlength="24" placeholder="e.g. Danny Bevan"></label><label>Nickname (optional)<input id="bx-nick" maxlength="20" placeholder="leave blank and the press will pick one"></label></div>
+    <div class="su-f"><label>Country${sel('bx-nat',nats.map(n=>[n.code,n.name]),'UK')}</label><label>Division${sel('bx-div',DIVS.map((d,i)=>[String(i),d.name]),'6')}</label></div>
+    <div class="su-f"><label>Style${sel('bx-style',SK.map(k=>[k,STYLES[k].name]),'BOXER_P')}</label><label>Stance${sel('bx-stance',Object.entries(STANCES).map(([k,s])=>[k,s.name]),'O')}</label></div>
+    <div class="su-l">Ability — <span id="bx-left">${BOXER_POINTS}</span> points to spend <span style="color:var(--dim)">(each starts at ${BOXER_BASE}, max ${BOXER_CAP})</span></div>
+    <div class="bx-pts">${['power','speed','chin'].map(k=>`<div class="bx-pt"><span>${k.toUpperCase()}</span><button class="btn" data-bx="${k}:-5">−5</button><button class="btn" data-bx="${k}:-1">−</button><b id="bx-v-${k}">${BOXER_BASE+15}</b><button class="btn" data-bx="${k}:1">+</button><button class="btn" data-bx="${k}:5">+5</button></div>`).join('')}</div>
+    <div class="snote" style="margin-top:6px">You start at 20 with no pro fights. Train between fights, pick your opponents, and fight every round yourself. Retire when you choose — your career ends when you do.</div>`;
+}
+function boxerSetupWire(box){
+  const pts={power:15,speed:15,chin:15};
+  const upd=()=>{const used=pts.power+pts.speed+pts.chin;box.querySelector('#bx-left').textContent=BOXER_POINTS-used;['power','speed','chin'].forEach(k=>box.querySelector('#bx-v-'+k).textContent=BOXER_BASE+pts[k]);};
+  box.querySelectorAll('[data-bx]').forEach(b=>b.onclick=()=>{const[k,dv]=b.dataset.bx.split(':');const used=pts.power+pts.speed+pts.chin;
+    let n=+dv;if(n>0)n=Math.min(n,BOXER_POINTS-used,BOXER_CAP-BOXER_BASE-pts[k]);else n=Math.max(n,-pts[k]);pts[k]+=n;upd();});
+  upd();
+  return()=>({name:box.querySelector('#bx-name').value.trim(),nick:box.querySelector('#bx-nick').value.trim(),nat:box.querySelector('#bx-nat').value,
+    d:+box.querySelector('#bx-div').value,style:box.querySelector('#bx-style').value,stance:box.querySelector('#bx-stance').value,pts:{...pts}});
+}
+GUIDE.splice(1,0,['🥊 Game modes',`<b>Stable</b>: you run a gym — sign fighters, book their fights, promote shows. <b>Boxer</b>: you are the fighter. Create him (or her), spend your ability points, then live one career. You keep 75% of every purse (your manager and trainer take the rest) and pay your own way — your team and your lifestyle. Train between fights up to your potential, choose your offers, and fight every round: pick a game plan and a <b>pace</b> each round, and <b>clinch</b> to survive when you're hurt. Your career ends when you retire.`]);
+// ═══════════════════════════════════════════════
 // PROCESS FIGHT RESULT
 // ═══════════════════════════════════════════════
 function processFight(fight,result){
@@ -9363,7 +9542,7 @@ function processFight(fight,result){
   if(fight.isMine){
     const isWin=winner===myF;
     st.lines.forEach(L=>{if(L.v)ledger(L.k||L.l,L.v);});
-    myF.earnings=(myF.earnings||0)+fight.purse*(1-cutOf(myF));
+    myF.earnings=(myF.earnings||0)+fight.purse*fighterTake(myF);
     recordBroadcast(fight,st,myF);
     storyFightHook(fight,result);
     if(ctx.title&&S.career)S.career.titleShots=(S.career.titleShots||0)+1;
@@ -9474,12 +9653,13 @@ function showProfile(f){
   const campEl=document.getElementById('prof-camp');
   if(f.myFighter){
     const pts=f.trainPts||0;
-    campEl.innerHTML=`<div class="msec"><div class="msec-title">TRAINING — ${pts}pt available</div>
+    const capped=f.boxer&&isBoxer()&&f.rating>=potOf(f);
+    campEl.innerHTML=`<div class="msec"><div class="msec-title">TRAINING — ${pts}pt available${f.boxer&&isBoxer()?` · ceiling ${potOf(f)}`:''}</div>${capped?'<div style="font-size:calc(12px * var(--fs,1));color:var(--gold);margin-bottom:6px">You\'ve reached your ceiling. From here it\'s about experience, ring IQ and picking the right fights.</div>':''}
       <div style="font-size:calc(12px * var(--fs,1));color:var(--dim);margin-bottom:6px">Cost: 1pt (≤70) · 2pt (≤85) · 3pt (86+)</div>
       ${[['POWER',f.power,'#dd4400'],['SPEED',f.speed,'#0088bb'],['CHIN',f.chin,'#8844cc']].map(([k,v,c])=>`
         <div class="trow"><div class="tlbl">${k} <b>${v}</b></div>
         <div class="tbg"><div class="tfill" style="width:${v}%;background:${c}"></div></div>
-        <button class="tbtn" data-attr="${k.toLowerCase()}" ${pts<(v>=85?3:v>=70?2:1)?'disabled':''}>+1</button></div>`).join('')}
+        <button class="tbtn" data-attr="${k.toLowerCase()}" ${pts<(v>=85?3:v>=70?2:1)||capped?'disabled':''}>+1</button></div>`).join('')}
       <div style="margin-top:8px"><div style="font-size:calc(13px * var(--fs,1));color:var(--gold);font-family:'Bebas Neue',Impact,'Arial Narrow Bold','Arial Narrow',sans-serif;letter-spacing:1px;margin-bottom:4px">FIGHT CAMP FOCUS</div>
         ${['power','speed','conditioning'].map(fc=>`<button class="cbtn ${f.campFocus===fc?'sel':''}" data-camp="${fc}">${fc.toUpperCase()}</button>`).join('')}
         <div style="font-size:calc(12px * var(--fs,1));color:var(--dim);margin-top:3px">Power +12% · Speed +8% · Conditioning +10% stamina</div>
@@ -9502,6 +9682,8 @@ function showProfile(f){
   if(!f.myFighter){
     const m=dealMode(f),fee=releaseFee(f);
     addBtn(m==='blocked'?'r':'g',m==='sign'?'✍️ NEGOTIATE — FREE AGENT':m==='poach'?(fee?`✍️ APPROACH (release fee ${money(fee)})`:'✍️ APPROACH — DEAL ENDING'):`UNDER CONTRACT TO IRON SYNDICATE`,()=>{closeP();openDeal(f);},m==='blocked'||S.myF.length>=8);
+  } else if(f.boxer&&isBoxer()){
+    addBtn('r','🏛️ RETIRE — END MY CAREER',()=>{if(!confirm(`Retire ${f.name} at ${f.age}? Your career ends and your legacy score is locked.`))return;retireMine(f);closeP();renderAll();});
   } else {
     addBtn('b','✍️ NEGOTIATE NEW DEAL',()=>{closeP();openDeal(f,'resign');});
     addBtn('r','RELEASE (buyout)',()=>{const bo=Math.max(0,(f.wage||0)*4);if(bo>S.cash){toast(`Buyout costs $${bo.toLocaleString()}!`,'r');return;}if(!confirm(`Release ${f.name}? Buyout $${bo.toLocaleString()}.`))return;if(bo>0)ledger(`Buyout: ${f.name}`,-bo);departFighter(f,null);closeP();renderAll();});
@@ -9578,7 +9760,7 @@ function buildInbox(){
     const myF=f.fa.myFighter?f.fa:f.fb;
     if(!myF.campFocus)items.push({type:'inf',icon:'🏋️',title:`SET CAMP FOCUS — ${myF.name}`,desc:`Fight Week ${f.fightWeek} (${f.fightWeek-S.week}wks). No focus set — visit profile!`,act:null});
   });
-  GOALS.filter(g=>!S.goals.has(g.id)).forEach(g=>{
+  goalList().filter(g=>!S.goals.has(g.id)).forEach(g=>{
     const p=g.pg(S);if(p.m>1&&p.c===p.m-1)items.push({type:'gd',icon:g.icon,title:`ALMOST: ${g.name}`,desc:`${p.c}/${p.m} — one step from +$${g.rw.$.toLocaleString()} +${g.rw.r}Rep`,act:'goals'});
   });
   return items;
@@ -9649,7 +9831,7 @@ function renderStable(){
       <div class="fc-nick">"${f.nick||''}" ${f.trait?`<span class="trait-badge ${f.trait.cls}">${f.trait.name}</span>`:''} ${phaseBadge(f)} <span style="font-size:calc(11.5px * var(--fs,1));color:var(--dim)">${f.age}y</span></div>
       <div class="fc-r2"><span class="fc-meta">${DIVS[f.dIdx].abbr}${tp>0?` · <span style="color:var(--blue)">${tp}pt</span>`:''}</span><span class="fc-rec">${f.wins}W-${f.losses}L${f.draws?'-'+f.draws+'D':''}${(f.streak||0)>=2?` 🔥${f.streak}`:''}</span></div>
       <div class="fc-st ${sc}">${st}</div>${orderLine(f)}
-      ${f.contract?`<div style="font-size:calc(11.5px * var(--fs,1));color:${f.contract.fightsRemaining===0||f.leavingTo?'var(--red)':f.contract.fightsRemaining===1?'var(--gold)':'var(--blue)'};margin-top:2px">📋 ${f.contract.fightsRemaining===0?`EXPIRED — leaves Wk ${(f.contract.expiredWeek||S.week)+6}`:`${f.contract.fightsRemaining}/${f.contract.fightsTotal} fights · ${pct(cutOf(f))} cut`}${f.leavingTo?` · ➜ ${f.leavingTo}`:''}</div>`:''}
+      ${f.contract&&!f.contract.boxer?`<div style="font-size:calc(11.5px * var(--fs,1));color:${f.contract.fightsRemaining===0||f.leavingTo?'var(--red)':f.contract.fightsRemaining===1?'var(--gold)':'var(--blue)'};margin-top:2px">📋 ${f.contract.fightsRemaining===0?`EXPIRED — leaves Wk ${(f.contract.expiredWeek||S.week)+6}`:`${f.contract.fightsRemaining}/${f.contract.fightsTotal} fights · ${pct(cutOf(f))} cut`}${f.leavingTo?` · ➜ ${f.leavingTo}`:''}</div>`:''}
       ${f.injury?`<div style="font-size:calc(11.5px * var(--fs,1));color:var(--red);margin-top:1px">🏥 ${f.injury.name} — back Wk ${f.injury.until}</div>`:''}
       ${sp>0?`<div class="star-bar-wrap"><span style="font-size:calc(11.5px * var(--fs,1));color:var(--gold-dim)">⭐${sp}</span><div class="star-bar-bg" style="flex:1"><div class="star-bar-fill" style="width:${sp}%"></div></div></div>`:''}
       <div class="fc-mb"><div class="fc-mf" style="width:${m}%;background:${mCol(m)}"></div></div>
@@ -10018,8 +10200,8 @@ function renderBelts(el){
 
 function renderGoals(el){
   document.getElementById('bcast-txt').textContent=`MANAGER GOALS — WEEK ${S.week}`;
-  const act=GOALS.filter(g=>!S.goals.has(g.id)),done=GOALS.filter(g=>S.goals.has(g.id));
-  let html=`<div class="snote">${done.length}/${GOALS.length} completed. Each goal rewards cash and reputation.</div>`;
+  const G=goalList(),act=G.filter(g=>!S.goals.has(g.id)),done=G.filter(g=>S.goals.has(g.id));
+  let html=`<div class="snote">${done.length}/${G.length} completed. Each goal rewards cash and reputation.</div>`;
   if(act.length){
     html+=`<div class="ptitle" style="margin-bottom:8px">IN PROGRESS (${act.length})</div>`;
     act.forEach(g=>{const p=g.pg(S);const pct=Math.round((p.c/p.m)*100);
@@ -10189,7 +10371,7 @@ function renderFin(){
 }
 
 function renderAll(){
-  renderStable();renderStage();renderNews();renderFin();
+  boxerChrome();renderStable();renderStage();renderNews();renderFin();
   updInboxBadge(buildInbox().length);
   queueSave();
 }
@@ -10303,15 +10485,17 @@ document.getElementById('newgame-link').onclick=()=>{
 };
 
 function init(){
-  buildWorld();buildStable();initBelts();initRival();initCareers();initTV();initAcademy();initStory();
+  buildWorld();if(pendingCareer&&pendingCareer.mode==='boxer')startBoxer(pendingCareer.boxer);else buildStable();initBelts();initRival();initCareers();initTV();initAcademy();initStory();
   if(pendingCareer)S.career={...pendingCareer,startWeek:1,titles:0,defences:0,timeline:[],ended:false,bailout:false};
   initCareerMode();applyDifficultyStart();genCard();genOffers();recalcSp();updGoalBadge();
   S.cashHistory=[S.cash];
   updateSeasonBar();
-  log('Welcome to Syndicate HQ. Build your stable. Win titles. Dominate boxing.','hot');
+  if(!isBoxer())log('Welcome to Syndicate HQ. Build your stable. Win titles. Dominate boxing.','hot');
   if(lsGet('shq_guide','0')!=='1')setTimeout(()=>{try{openGuide(true);}catch(e){}},900);
-  log('⚔ IRON SYNDICATE has entered the sport — your rival grows stronger each year.','red');
-  log('Year 1 target: 3 wins · $30k cash · Rep 15 · Survive. Press SPACE to begin.','blue');
+  if(isBoxer()){const f=meF(),t=seasonT()[0];log(`${f.name} turns pro: a 20-year-old ${DIVS[f.dIdx].name.toLowerCase()} with everything to prove. Take an offer, set your camp, and fight every round yourself.`,'hot');
+    log(`Year 1 target: ${t.wins} wins · ${money(t.cash)} in the bank · Rep ${t.rep}. Press SPACE to begin.`,'blue');}
+  else{log('⚔ IRON SYNDICATE has entered the sport — your rival grows stronger each year.','red');
+  log('Year 1 target: 3 wins · $30k cash · Rep 15 · Survive. Press SPACE to begin.','blue');}
   gameReady=true;
   renderAll();
   saveGame();

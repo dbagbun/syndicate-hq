@@ -94,6 +94,7 @@ function resolvePoach(p){
 
 // ── Retirement
 function retireMine(f){
+  if(f.boxer)boxerSnap(f);
   const titles=f.titlesWon||0;
   getBelts(f.id).forEach(b=>stripBelt(b.dIdx,ORGS.indexOf(b.org),`vacated — ${f.name} retires`));
   S.orders.filter(o=>o.aId===f.id||o.bId===f.id).forEach(o=>cancelOrder(o,`${f.name} has retired`));
@@ -108,6 +109,7 @@ function retireMine(f){
   log(`🏛️ ${f.name} retires at ${f.age} — ${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}${titles?`, ${titles}× world champion`:''}. Inducted into the Syndicate Hall of Legends. Rep +${rep}.`,'hot');
   toast(`🏛️ ${f.name} retires — Hall of Legends`,'t',5000);
   rebuildR();recalcSp();
+  if(f.boxer&&isBoxer()&&S.career&&!S.career.ended)endCareer('retired');
 }
 
 // ── Injuries
@@ -245,7 +247,7 @@ function careerTick(evts){
       if(Math.random()<risk)injure(f,wpick({hand:3,ribs:3,cut:2,knee:.6,shoulder:.6}),inCamp?'in camp':'in training');
     }
     const sp=f.starPower||0;
-    if(sp>=35&&!f.injury){const e=Math.round(Math.pow(sp-30,1.6)*1.5*personaEndorse(f));endorse+=Math.round(e*cutOf(f));f.earnings=(f.earnings||0)+e*(1-cutOf(f));}
+    if(sp>=35&&!f.injury){const e=Math.round(Math.pow(sp-30,1.6)*1.5*personaEndorse(f));endorse+=Math.round(e*cutOf(f));f.earnings=(f.earnings||0)+e*fighterTake(f);}
     if(!f.bookedOnCard&&!activeOrderFor(f.id)&&!S.decisions.some(d=>d.fid===f.id)&&S.week>=(f.retireTalk||0)){
       const drop=(f.peakRating||f.rating)-f.rating;
       if((f.age>=38||(f.wear||0)>=85||(f.age>=34&&drop>=8)||(f.age>=33&&f.life&&f.life.fam==='married+kids'&&Math.random()<.03))&&!(f.life&&f.life.broke&&f.age<40)){
@@ -466,7 +468,8 @@ function sparkSVG(arr,w=240,h=40){
 function careerHTML(f){
   const ph=careerPhase(f),w=Math.round(f.wear||0),st=Math.max(1,Math.min(5,Math.round((potOf(f)-50)/9)));
   let con='';
-  if(f.myFighter&&f.contract){const c=f.contract;
+  if(f.myFighter&&f.contract&&f.contract.boxer)con=`You keep ${pct(cutOf(f))} of every purse — your manager & trainer take ${pct(1-cutOf(f))}`;
+  else if(f.myFighter&&f.contract){const c=f.contract;
     con=c.fightsRemaining===0?`<span style="color:var(--red)">Expired — leaves Week ${(c.expiredWeek||S.week)+6} unless re-signed</span>`:`${c.fightsRemaining}/${c.fightsTotal} fights · ${pct(cutOf(f))} cut · $${f.wage||0}/wk`;
     if(f.leavingTo)con+=`<br><span style="color:var(--red)">Agreed to join ${f.leavingTo} when this deal ends</span>`;}
   else if(f.stable&&f.contract?.until!=null){const fee=releaseFee(f);con=`${f.stable} · to Week ${f.contract.until}${fee?` · release fee ${money(fee)}`:' · <span style="color:var(--green)">open to offers</span>'}`;}

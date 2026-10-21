@@ -144,6 +144,7 @@ function buyoutTV(){
   log(`📺 Syndicate HQ buys its way out of the ${n.name} deal (${money(cost)}).`,'red');renderAll();
 }
 function tvTick(evts){
+  if(isBoxer())return;
   initTV();const t=S.tv,d=t.deal;
   t.offers=t.offers.filter(o=>o.exp>=S.week);
   if(d&&S.week>=d.end){

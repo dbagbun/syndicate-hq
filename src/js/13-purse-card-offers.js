@@ -94,7 +94,7 @@ function processDraw(fight,result){
   S.totalFights++;
   if(fight.isMine){
     st.lines.forEach(L=>{if(L.v)ledger(L.k||L.l,L.v);});
-    myF.earnings=(myF.earnings||0)+fight.purse*(1-cutOf(myF));
+    myF.earnings=(myF.earnings||0)+fight.purse*fighterTake(myF);
     recordBroadcast(fight,st,myF);
     if(ctx.title&&S.career)S.career.titleShots=(S.career.titleShots||0)+1;
     if(holder===myF)gainRep(1);
@@ -263,7 +263,7 @@ function advWeek(){
     const oh=OH();
     ledger(`Wk${S.week} overhead`,-oh);
     if(S.sponsorInc>0)ledger('Sponsor income',S.sponsorInc);
-    ledger('Gym memberships',memberIncome());
+    if(!isBoxer())ledger('Gym memberships',memberIncome());
     weeklyTrain();fireWorldTicker();
 
     const weekEvents=[];
@@ -480,7 +480,8 @@ function startHUD(fa,fb,fight,onDone){
   const tf=bill.title;
   const mySide=fa.myFighter?'a':fb.myFighter?'b':null;
   const myF=mySide?fsx.sides[mySide].f:null;
-  let myTactic='balanced';
+  let myTactic='balanced',myPace='steady';
+  const tKeys=isBoxer()?[...TACTIC_KEYS,'clinch']:TACTIC_KEYS;
 
   const titleEl=document.getElementById('hud-title');
   titleEl.textContent=(bill.label?bill.label+'  ·  ':'')+DIVS[fa.dIdx].name.toUpperCase()+' BOUT'+(bill.ppv?'  ·  📺 PPV':'');
@@ -545,6 +546,7 @@ function startHUD(fa,fb,fight,onDone){
   function beginRound(){
     const tA=mySide==='a'?myTactic:aiTactic(fsx,'a');
     const tB=mySide==='b'?myTactic:aiTactic(fsx,'b');
+    if(mySide&&isBoxer())fsx.sides[mySide].pace=myPace;
     const ev=fightRound(fsx,tA,tB);
     if(!ev){endFight();return;}
     document.getElementById('hrnd').textContent=ev.round;
@@ -601,6 +603,7 @@ function startHUD(fa,fb,fight,onDone){
     return `${tag} · HP ${hp} · Stamina ${st}${s.cut?` · <span style="color:#ff6688">🩸 ${s.cutSev>=3?'BAD CUT':'CUT'}</span>`:''}${s.swell>=2?' · <span style="color:#ff6688">👁 EYE CLOSING</span>':s.swell>=1?' · <span style="color:#ff6688">👁 SWELLING</span>':''}${s.kd?` · <span style="color:#ffcc00">${s.kd} KD</span>`:''}${fsx.fouls&&fsx.fouls[k].ded?` · <span style="color:#ff9200">−${fsx.fouls[k].ded} PT</span>`:fsx.fouls&&fsx.fouls[k].warn?` · <span style="color:#ff9200">⚠ WARNED</span>`:''}${s.body>12?' · body hurting':''}`;
   }
 
+  function cornerCall(){return TACTICS[myTactic].name+(isBoxer()&&myPace!=='steady'?' · '+PACE[myPace].name:'');}
   function showCornerPanel(ev){
     document.getElementById('corner-panel-wrap')?.remove();
     const wrap=document.createElement('div');wrap.id='corner-panel-wrap';
@@ -629,8 +632,8 @@ function startHUD(fa,fb,fight,onDone){
         </div>
         ${cutmanReport(fsx,mySide)}
         <div style="font-size:calc(13.5px * var(--fs,1));margin-bottom:9px;padding:6px 9px;border-left:3px solid var(--gold);background:#1a1400">🗣 <b style="color:var(--gold)">${trainerTitle(myF)}:</b> "${adv.why}" <span style="color:var(--dim)">— suggests ${TACTICS[adv.t].name}</span></div>
-        <div class="corner-choices cc4">
-          ${TACTIC_KEYS.map((k,i)=>{const t=TACTICS[k];return `<div class="corner-btn ${k===myTactic?'selected':''}" data-corner="${k}">
+        <div class="corner-choices cc${tKeys.length}">
+          ${tKeys.map((k,i)=>{const t=TACTICS[k];return `<div class="corner-btn ${k===myTactic?'selected':''}" data-corner="${k}">
             <span class="corner-btn-icon">${t.icon}</span>
             <div class="corner-btn-name">${t.name}</div>
             <div class="corner-btn-desc">${t.desc}</div>
@@ -638,7 +641,8 @@ function startHUD(fa,fb,fight,onDone){
             <div style="font-size:calc(11.5px * var(--fs,1));color:var(--dim);margin-top:4px">Key ${i+1}</div>
           </div>`;}).join('')}
         </div>
-        <button class="corner-next" id="corner-next-btn">${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${TACTICS[myTactic].name})</span></button>
+        ${isBoxer()?`<div class="pace-row"><span class="pace-lbl">PACE</span>${Object.entries(PACE).map(([k,p])=>`<button class="pace-btn ${k===myPace?'selected':''}" data-pace="${k}" title="${p.desc}">${p.icon} ${p.name}</button>`).join('')}<span class="pace-desc" id="pace-desc">${PACE[myPace].desc}</span></div>`:''}
+        <button class="corner-next" id="corner-next-btn">${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${cornerCall()})</span></button>
       </div>`;
     }
     hud.appendChild(wrap);
@@ -647,7 +651,15 @@ function startHUD(fa,fb,fight,onDone){
       btn.onclick=()=>{
         myTactic=btn.dataset.corner;
         wrap.querySelectorAll('.corner-btn').forEach(b=>b.classList.toggle('selected',b===btn));
-        document.getElementById('corner-next-btn').innerHTML=`${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${TACTICS[myTactic].name})</span>`;
+        document.getElementById('corner-next-btn').innerHTML=`${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${cornerCall()})</span>`;
+      };
+    });
+    wrap.querySelectorAll('.pace-btn').forEach(btn=>{
+      btn.onclick=()=>{
+        myPace=btn.dataset.pace;
+        wrap.querySelectorAll('.pace-btn').forEach(b=>b.classList.toggle('selected',b===btn));
+        document.getElementById('pace-desc').textContent=PACE[myPace].desc;
+        document.getElementById('corner-next-btn').innerHTML=`${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${cornerCall()})</span>`;
       };
     });
     document.getElementById('corner-next-btn').onclick=()=>{wrap.remove();beginRound();};

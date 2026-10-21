@@ -255,7 +255,7 @@ function gpFinish(t,evts){
   if(W.myFighter){
     const cut=cutOf(W);
     S.gpWon=(S.gpWon||0)+1;ledger(`${t.name} prize — your ${pct(cut)} of ${money(t.pot)}`,Math.round(t.pot*cut));
-    W.earnings=(W.earnings||0)+Math.round(t.pot*(1-cut));
+    W.earnings=(W.earnings||0)+Math.round(t.pot*fighterTake(W));
     gainRep(12);boostStar(W,15);adjM(W,15);
     log(`🏆 ${W.name} WINS THE ${t.name.toUpperCase()}! The trophy, a ${money(t.pot)} prize — and ${ORGS[t.oi]} mandatory challenger status.`,'hot');
     setTimeout(()=>showCelebration(W.name,'GRAND PRIX',DIVS[t.d].name),600);

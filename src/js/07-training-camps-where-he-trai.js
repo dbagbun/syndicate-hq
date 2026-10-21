@@ -459,19 +459,21 @@ function lifeWeightGain(f){const L=f.life;return L?(L.style==='lavish'?1.6:L.sty
 const styleUp=s=>s==='modest'?'flashy':'lavish';
 
 function lifeTick(){
-  S.lifeQ=S.lifeQ||[];
+  S.lifeQ=S.lifeQ||[];boxerBankSync();
   const adv=S.myF.filter(f=>lifeOf(f).adv).length;if(adv)ledger('Financial advisers',-adv*ADVISER_FEE);
   S.myF.forEach(f=>{
     const L=lifeOf(f);
     // money in, money out
     const inc=Math.max(0,(f.earnings||0)-L.lastEarn);L.lastEarn=f.earnings||0;
-    L.bank+=Math.round(inc*.7+payOf(f)*.8-lifeSpend(L));
+    if(!(f.boxer&&isBoxer()))L.bank+=Math.round(inc*.7+payOf(f)*.8-lifeSpend(L)); // a boxer's living costs are in OH()
     if(L.adv&&L.bank>0)L.bank=Math.round(L.bank*1.0015);
     // fame changes how a man lives
     const sp=f.starPower||0,drift=L.adv?.5:1;
+    if(f.boxer&&isBoxer()){if(L.style!=='modest'){boostStar(f,L.style==='lavish'?.6:.25);adjM(f,L.style==='lavish'?.6:.3);}} // you choose how you live
+    else{
     if(L.style==='modest'&&sp>=45&&Math.random()<.02*drift)L.style='flashy';
     else if(L.style==='flashy'&&sp>=70&&Math.random()<.015*drift)L.style='lavish';
-    if(sp>=40&&L.ent<8&&Math.random()<.01*drift)L.ent++;
+    if(sp>=40&&L.ent<8&&Math.random()<.01*drift)L.ent++;}
     // the tax man
     if(!L.adv&&L.style!=='modest'&&Math.random()<.01){const t=Math.round(Math.max(8000,(f.earnings||0)*.08)/500)*500;L.bank-=t;log(`🧾 ${f.name} gets a tax bill for ${money(t)}. Nobody told him to put money aside.`,'red');}
     // broke
@@ -493,6 +495,7 @@ function lifeTick(){
     const broke=(x.life&&x.life.bank<20000);
     if(Math.random()<(broke?.03:.003))S.lifeQ.push({id:++S.decSeq,type:'comeback',xid:x.id,exp:S.week+3});
   });
+  boxerBankSync();
 }
 const LIFE_EV={
   splurge:{auto:'talk'},trouble:{auto:'leave'},cousin:{auto:'no'},circus:{auto:'keep'},wedding:{auto:'congrats'},baby:{auto:'congrats'},venture:{auto:'talk'},comeback:{auto:'no'},
@@ -540,6 +543,7 @@ function lifeChoice(id,k){
       if(k==='back'){L.bank-=q.amt;S.lifeQ.push({id:++S.decSeq,type:'ventureDue',fid:f.id,amt:q.amt,what:q.what,due:S.week+8});log(`📊 ${f.name} puts ${money(q.amt)} into a ${q.what}.`,'purple');}
       else{adjM(f,-2);}break;
   }
+  boxerBankSync();
 }
 function lifeInbox(items){
   (S.lifeQ||[]).forEach(q=>{
@@ -594,10 +598,16 @@ function lifePanel(f){
   return `<div class="life-box"><div class="life-h">LIFE OUTSIDE THE RING</div>
     <div class="life-r"><span>Bank</span><b style="color:${L.broke?'var(--red)':L.bank>100000?'var(--green)':'inherit'}">${money(L.bank)}${L.broke?' — BROKE':''}</b></div>
     <div class="life-r"><span>Lifestyle</span><b>${LIFESTYLE[L.style].name} · spends ${money(lifeSpend(L))}/wk</b></div>
-    <div class="life-r"><span>Entourage</span><b>${L.ent} ${L.ent>=5?'— a distraction':''}</b></div>
+    ${f.boxer&&isBoxer()?`<div class="life-r"><span></span><span>${Object.entries(LIFESTYLE).map(([k,s])=>`<button class="btn ${k===L.style?'g':''}" data-lstyle="${k}" style="font-size:calc(12px * var(--fs,1));padding:2px 8px">${s.name} ${money(s.spend)}/wk</button>`).join(' ')}</span></div>
+    <div class="life-r" style="color:var(--dim);font-size:calc(12px * var(--fs,1))"><span></span><span>Flashy and lavish living builds your star power and mood — and costs money and focus in camp.</span></div>`:''}
+    <div class="life-r"><span>Entourage</span><b>${L.ent} ${L.ent>=5?'— a distraction':''}</b>${f.boxer&&isBoxer()&&L.ent>0?` <button class="btn" data-lent="${f.id}" style="font-size:calc(12px * var(--fs,1));padding:2px 8px">CUT ONE LOOSE</button>`:''}</div>
     <div class="life-r"><span>Family</span><b>${FAMILY[L.fam]}</b></div>
     <div class="life-r"><span>Financial adviser</span><b>${L.adv?`Yes · ${money(ADVISER_FEE)}/wk`:'None'}</b> <button class="btn ${L.adv?'r':'g'}" data-adv="${f.id}" style="font-size:calc(12px * var(--fs,1));padding:2px 8px">${L.adv?'DROP':`HIRE ${money(ADVISER_FEE)}/WK`}</button></div>
   </div>`;
 }
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lstyle],[data-lent]');if(!b)return;const f=meF();if(!f)return;const L=lifeOf(f);
+  if(b.dataset.lstyle){L.style=b.dataset.lstyle;log(`🏠 ${f.name} goes ${LIFESTYLE[L.style].name.toLowerCase()} — ${money(lifeSpend(L))} a week.`,'blue');}
+  else if(L.ent>0){L.ent--;adjM(f,-1);log(`${f.name} trims the entourage.`,'blue');}
+  showProfile(f);renderAll();});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-adv]');if(!b)return;const f=fById(+b.dataset.adv);if(!f)return;const L=lifeOf(f);L.adv=!L.adv;log(L.adv?`💼 ${f.name} gets a financial adviser. Fewer impulse buys, no surprise tax bills, and his savings earn interest.`:`💼 ${f.name}'s financial adviser is let go.`,'');showProfile(f);});
 

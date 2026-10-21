@@ -184,7 +184,7 @@ const GOALS=[
 ];
 function chkGoals(){
   let any=false;
-  GOALS.forEach(g=>{
+  goalList().forEach(g=>{
     if(S.goals.has(g.id))return;
     if(g.chk(S)){
       S.goals.add(g.id);milestone(g.icon,`${g.name} — ${g.desc.charAt(0).toLowerCase()+g.desc.slice(1)}.`);
@@ -197,9 +197,9 @@ function chkGoals(){
   if(any)updGoalBadge();
 }
 function updGoalBadge(){
-  const n=GOALS.filter(g=>!S.goals.has(g.id)).length;
+  const G=goalList(),n=G.filter(g=>!S.goals.has(g.id)).length;
   const t=document.getElementById('goals-tab');
-  if(t)t.textContent=`Goals (${GOALS.length-n}/${GOALS.length})`;
+  if(t)t.textContent=`Goals (${G.length-n}/${G.length})`;
 }
 
 // ═══════════════════════════════════════════════
@@ -329,7 +329,7 @@ document.addEventListener('keydown',e=>{
   if(hudEl?.classList.contains('on')){
     // In-fight controls: 1-4 pick a corner call, Space/Enter rings the bell
     const btns=document.querySelectorAll('#corner-panel-wrap .corner-btn');
-    if(btns.length&&e.key>='1'&&e.key<='4'){btns[parseInt(e.key)-1]?.click();return;}
+    if(btns.length&&e.key>='1'&&e.key<=String(btns.length)){btns[parseInt(e.key)-1]?.click();return;}
     if(e.key===' '||e.key==='Enter'){
       e.preventDefault();
       const nb2=document.getElementById('corner-next-btn');
@@ -421,7 +421,7 @@ const EVENTS=[
 ];
 
 function triggerEvent(){
-  const elig=EVENTS.filter(e=>e.cond(S));
+  const elig=EVENTS.filter(e=>e.cond(S)&&!(isBoxer()&&BOXER_SKIP_EV.has(e.title)));
   if(!elig.length||Math.random()>.3)return;
   const ev=elig[Math.floor(Math.random()*elig.length)];
   const tF=S.myF.length?S.myF[Math.floor(Math.random()*S.myF.length)]:null;
@@ -457,7 +457,7 @@ const S={
   orders:[],orderSeq:0,undisputed:{},tv:null,academy:null,story:null,career:null,feuds:[],maxHype:0,shortWins:0,legends:[],poach:[],decisions:[],decSeq:0,coups:0,careersV:0,ppvHeadlined:0,bidsWon:0,unificationsWon:0,undisputedWon:0,
 };
 const wages=()=>S.myF.reduce((s,f)=>s+payOf(f),0);
-const OH=()=>Math.round((S.baseOH+(Math.max(0,S.myF.length-1))*250+wages()+staffCost()+academyUpkeep())*DIFF().oh);
+const OH=()=>Math.round((S.baseOH+(Math.max(0,S.myF.length-1))*250+wages()+staffCost()+academyUpkeep()+(meF()?lifeSpend(lifeOf(meF())):0))*DIFF().oh);
 function log(msg,type=''){msg=gtx(msg);S.news.unshift({msg,type,week:S.week});if(S.news.length>120)S.news.pop();}
 function ledger(msg,amt){S.finLog.unshift({msg,amt,week:S.week});S.cash+=amt;if(S.finLog.length>60)S.finLog.pop();}
 

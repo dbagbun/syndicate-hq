@@ -16,7 +16,7 @@ The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click 
 - `npm install` then `npm run build`
 - `npm test` - builds and runs the whole regression (~8 min). Prints only failures, then `REGRESSION DONE`.
 - Single test: `node tests/e2e47.js dist/syndicate-hq.html tests/fixtures/backup-pre-ranks.html` (2nd arg is an older build; e2e3-8 use backup-post-authentic, most others backup-post-fixes1, e2e47 backup-pre-ranks)
-- **Known flaky** (random sims; rerun before investigating): e2e2 (rematch), e2e7 (hype), e2e8, e2e10 (goal payout), e2e13 (NY vs Tijuana stoppage %), e2e3 (poach needs a fighter worth $4k+), e2e47 (amateur-star count / quality-win rank)
+- **Known flaky** (random sims; rerun before investigating): e2e2 (rematch), e2e7 (hype), e2e8, e2e10 (goal payout), e2e13 (NY vs Tijuana stoppage %), e2e3 (poach needs a fighter worth $4k+), e2e47 (amateur-star count / quality-win rank), e2e30 (full card: house fight can fall off)
 - Balance/ranking scripts: `tests/balance.js`, `botcareer.js`, `botrob.js` (bot careers by difficulty), `rankstat.js` (division/ranking distribution over 2 years)
 
 ## Key architecture
@@ -29,6 +29,7 @@ The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click 
 - Stance: `f.stance` O/S/X (`stanceOf(f)` fills old saves from the id). `stanceEdge` feeds `stBon`/`stPen` into accuracy in `fightRound`; `f.spExp` (bouts vs left-handers, via `recordBout`) and the `lefty` camp sparring partner shrink it.
 - Pound for pound: `p4pTick` rebuilds `S.p4p.m`/`.w` (top 10 ids) weekly from `p4pScore`; `f.p4pBest`, `f.p4pTopWks`, `S.p4p.topWks` (yours at No.1).
 - Grand Prix: `S.gp` {cur, next, done}. `gpTick` announces (invites your top-16 fighter), runs AI bouts on round weeks and advances the bracket; your bouts are normal `S.card` fights tagged `gpId`/`gpR`, settled through `gpAfter` (called from `processFight`/`processDraw`). Entrants are in `lockedIds()` and skipped by `orgPick`/`genOffers`. Winner gets `elimFor` (orgScore +25) and the body's next mandatory is brought forward.
+- Game modes: `S.mode` is undefined (Stable, the default) or `'boxer'` (`isBoxer()`, `meF()` = your fighter, `f.boxer`). Boxer mode reuses the stable code with one fighter: `S.cash` is his bank, `cutOf(f)` is his share (`BOXER_KEEP` .75, contract `{boxer:true,fightsRemaining:999}`), `settleFight` hands off to `boxerSettle`, `OH()` adds his lifestyle (`lifeSpend`), `boxerBankSync` mirrors `f.life.bank` to `S.cash`. Gym systems are gated with `isBoxer()` (TV, story, managers, auctions, memberships, purse bids, gym events) and tabs hidden via `navTabs`/`BOXER_HIDE_TABS`; goals via `goalList()`, season targets via `seasonT()`, legacy via `boxerRows`/`BOXER_TIERS`. Retiring (`retireMine`) ends the career (`S.boxerSnap` keeps the record). In the ring, Boxer mode adds a per-round `PACE` (`side.pace`) and the `clinch` tactic (`TACTICS.clinch`, never chosen by `aiTactic`). Training stops at `potOf(f)`.
 - Ring animation = canvas `makeRing`; sound = `SFX` (WebAudio, no assets); settings in `openSettings()`, guide `openGuide()`.
 
 ## Gotchas
@@ -51,4 +52,5 @@ The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click 
 - `src/js/12-fighter-factory.js` (469 lines): FIGHTER FACTORY; TRAINING; WEIGHT MOVE; RICH COMMENTARY ENGINE
 - `src/js/13-purse-card-offers.js` (824 lines): PURSE / CARD / OFFERS; PROMOTE EVENT; ADVANCE WEEK; HUD
 - `src/js/13b-stance-p4p-grand-prix.js`: STANCE; POUND FOR POUND; GRAND PRIX (also adds goals, a guide section and the southpaw sparring partner)
+- `src/js/13c-boxer-mode.js`: BOXER MODE (mode helpers, character creation, boxer money/legacy/targets, pace & clinch, guide entry)
 - `src/js/14-process-fight-result.js` (1008 lines): PROCESS FIGHT RESULT; PROFILE MODAL; INBOX + WEEK SUMMARY; RENDER FUNCTIONS; CONTROLS; SPLASH + INIT
