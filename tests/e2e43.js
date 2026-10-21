@@ -9,7 +9,7 @@ async function boot(store){
     w.addEventListener('error',e=>errors.push('window.error: '+e.message));Object.entries(store||{}).forEach(([k,v])=>w.localStorage.setItem(k,v));}});
   const w=dom.window,d=w.document,E=x=>w.eval(x);
   for(let i=0;i<300&&!(d.getElementById('su-go')||E('gameReady'));i++)await sleep(15);
-  const g=d.getElementById('su-go');if(g)g.click();
+  const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}
   for(let i=0;i<300&&!E('gameReady');i++)await sleep(15);
   return{dom,w,d,E};
 }

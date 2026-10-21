@@ -23,17 +23,20 @@ function genCard(){
 }
 
 function genOffers(){
+  if(isPromo())return; // a closed league: your fighters only fight on your shows
   const ex=new Set(S.offers.map(o=>o.fighter.id));
   const locked=lockedIds();
   S.myF.forEach(mf=>{
     if(ex.has(mf.id))return;
-    if(mf.bookedOnCard||mf.weightCamp>S.week||activeOrderFor(mf.id)||mf.injury||(mf.contract&&mf.contract.fightsRemaining===0)||mf.leavingTo&&mf.contract?.fightsRemaining===0)return;
+    if(mf.bookedOnCard||gpLocked(mf.id)||mf.weightCamp>S.week||activeOrderFor(mf.id)||mf.injury||(mf.contract&&mf.contract.fightsRemaining===0)||mf.leavingTo&&mf.contract?.fightsRemaining===0)return;
     const wl=Math.max(0,mf.coolUntil-S.week),d=mf.dIdx,myB=beltsIn(mf,d);
     const okOpp=f=>f&&!f.myFighter&&!f.bookedOnCard&&!locked.has(f.id)&&f.id!==mf.id&&f.coolUntil<=S.week+6;
     let opp=null;
     // Champions get unification offers from the other belt-holders
     if(myB.length&&myB.length<4&&Math.random()<.4)opp=S.belts[d].filter(b=>b&&b.hId!==mf.id).map(b=>fById(b.hId)).find(okOpp)||null;
     let devF=false;
+    // decorated amateurs skip the long climb: men well above them in the rankings, but beatable
+    if(!opp&&!myB.length&&fastTrackOn(mf)){const ft=S.rankings[d].filter(f=>okOpp(f)&&f.rank>=8&&f.rank<=mf.rank-10&&f.rank>=mf.rank-40&&f.rating<=mf.rating+4);if(ft.length)opp=ft[0];}
     if(!opp&&!myB.length&&isProspect(mf)&&Math.random()<.45){const j=S.rankings[d].filter(f=>okOpp(f)&&f.rating<=mf.rating-3&&f.rank>mf.rank).slice(-8);if(j.length){opp=pick(j);devF=true;}}
     if(!opp)opp=S.rankings[d].find(f=>okOpp(f)&&Math.abs(f.rank-mf.rank)<=5);
     if(!opp)return;
@@ -94,7 +97,7 @@ function processDraw(fight,result){
   S.totalFights++;
   if(fight.isMine){
     st.lines.forEach(L=>{if(L.v)ledger(L.k||L.l,L.v);});
-    myF.earnings=(myF.earnings||0)+fight.purse*(1-cutOf(myF));
+    myF.earnings=(myF.earnings||0)+fight.purse*fighterTake(myF);
     recordBroadcast(fight,st,myF);
     if(ctx.title&&S.career)S.career.titleShots=(S.career.titleShots||0)+1;
     if(holder===myF)gainRep(1);
@@ -117,6 +120,7 @@ function processDraw(fight,result){
       else if(myF.contract.fightsRemaining===1)log(`📋 ${myF.name} has 1 fight left on their contract.`,'blue');
     }
   }
+  gpAfter(fight,result);
   recalcSp();rebuildR();chkGoals();saveGame();
 }
 // A fighter (or his opponent) already on a card can't be booked again.
@@ -159,7 +163,7 @@ function acceptOffer(o,silent){
 // PROMOTE EVENT
 // ═══════════════════════════════════════════════
 function openPromote(){
-  const elig=S.myF.filter(f=>!f.bookedOnCard&&!S.card.some(c=>c.fa===f||c.fb===f)&&!S.offers.some(o=>o.fighter===f&&o.forced)&&f.coolUntil<=S.week&&f.weightCamp<=S.week&&!activeOrderFor(f.id)&&!(f.contract&&f.contract.fightsRemaining===0));
+  const elig=S.myF.filter(f=>!f.bookedOnCard&&!gpLocked(f.id)&&!S.card.some(c=>c.fa===f||c.fb===f)&&!S.offers.some(o=>o.fighter===f&&o.forced)&&f.coolUntil<=S.week&&f.weightCamp<=S.week&&!activeOrderFor(f.id)&&!(f.contract&&f.contract.fightsRemaining===0));
   if(!elig.length){toast('No available fighters.','r');return;}
   const locked=lockedIds();
   const body=document.getElementById('promo-body');
@@ -243,6 +247,7 @@ function advWeek(){
   if(document.getElementById('hud')?.classList.contains('on'))return;
   // Fight night: your fighters' bouts must be settled before the week moves on
   if(dueFights().length){openFightNight();return;}
+  if(prEventDue()){openPrEvent();return;}
   // Show overlay
   const overlay=document.getElementById('advance-overlay');
   const eventsEl=document.getElementById('adv-events');
@@ -262,11 +267,11 @@ function advWeek(){
     const oh=OH();
     ledger(`Wk${S.week} overhead`,-oh);
     if(S.sponsorInc>0)ledger('Sponsor income',S.sponsorInc);
-    ledger('Gym memberships',memberIncome());
+    if(!isBoxer())ledger('Gym memberships',memberIncome());
     weeklyTrain();fireWorldTicker();
 
     const weekEvents=[];
-    careerTick(weekEvents);tvTick(weekEvents);academyTick(weekEvents);fightWeekTick(weekEvents);storyTick(weekEvents);careerModeTick();disputeTick();dopeTick();weightTick();campTick();trainerTick();mediaTick();lifeTick();loanTick();repTick();fixDoubleBookings();mgrTick();chemTick();linealTick();scarTick();rivalryTick();promoTick();
+    careerTick(weekEvents);tvTick(weekEvents);academyTick(weekEvents);boxerAmTick(weekEvents);fightWeekTick(weekEvents);storyTick(weekEvents);careerModeTick();disputeTick();dopeTick();weightTick();campTick();trainerTick();staffTick();mediaTick();lifeTick();loanTick();repTick();fixDoubleBookings();mgrTick();chemTick();linealTick();scarTick();rivalryTick();promoTick();
     const used=lockedIds();
     S.fighters.forEach(f=>{
       if(f.myFighter||used.has(f.id)||f.coolUntil>S.week)return;
@@ -321,7 +326,7 @@ function advWeek(){
       }
     });
     S.card=S.card.filter(f=>f.isMine);
-    rebuildR();sanctionTick(weekEvents);genCard();genOffers();
+    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);genCard();genOffers();
     // Rematch clauses that weren't answered are enforced
     S.offers.filter(o=>o.forced&&o.exp<=S.week).forEach(o=>{acceptOffer(o,true);weekEvents.push(`🔁 Rematch enforced: ${o.fighter.name} vs ${o.opp.name}`);});
 
@@ -380,7 +385,7 @@ function showPreFight(fa,fb,fight,onOK){
         <div class="pf-fname" style="color:var(--blue)">${fa.name}</div>
         <div class="pf-nick">"${fa.nick||'The Fighter'}"</div>
         <div class="hf-rec">${recBig(fa)}</div>
-        <div class="pf-meta">${nbf(fa.nat)} ${fa.nat.name} | Age ${fa.age} | Rank #${fa.rank}<br/>${STYLES[fa.styleKey||'BOXER_P'].name}<br/>Form: ${dots(fa)}${fa.myFighter&&fa.campFocus?`<br/>Camp: <span style="color:var(--orange)">${fa.campFocus.toUpperCase()}</span>`:''}</div>
+        <div class="pf-meta">${nbf(fa.nat)} ${fa.nat.name} | Age ${fa.age} | Rank #${fa.rank}<br/>${STYLES[fa.styleKey||'BOXER_P'].name} · ${stanceName(fa)}<br/>Form: ${dots(fa)}${fa.myFighter&&fa.campFocus?`<br/>Camp: <span style="color:var(--orange)">${fa.campFocus.toUpperCase()}</span>`:''}</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
         <div class="pf-odds"><div class="pf-odds-n" style="color:var(--blue)">${odds.oA}</div><div class="pf-odds-l">BLUE CORNER</div></div>
@@ -391,7 +396,7 @@ function showPreFight(fa,fb,fight,onOK){
         <div class="pf-fname" style="color:var(--red)">${fb.name}</div>
         <div class="pf-nick">"${fb.nick||'The Fighter'}"</div>
         <div class="hf-rec">${recBig(fb)}</div>
-        <div class="pf-meta">${nbf(fb.nat)} ${fb.nat.name} | Age ${fb.age} | Rank #${fb.rank}<br/>${STYLES[fb.styleKey||'BOXER_P'].name}<br/>Form: ${dots(fb)}</div>
+        <div class="pf-meta">${nbf(fb.nat)} ${fb.nat.name} | Age ${fb.age} | Rank #${fb.rank}<br/>${STYLES[fb.styleKey||'BOXER_P'].name} · ${stanceName(fb)}<br/>Form: ${dots(fb)}</div>
       </div>
     </div>
     <div class="pf-sec">
@@ -405,6 +410,7 @@ function showPreFight(fa,fb,fight,onOK){
     <div class="pf-sec">
       <div class="pf-sec-title">MATCHUP BREAKDOWN</div>
       <div class="pf-row"><span class="pf-lbl">Style Edge</span><span class="pf-val">${stEdge}</span></div>
+      <div class="pf-row"><span class="pf-lbl">Stance</span><span class="pf-val">${stanceLine(fa,fb)}</span></div>
       <div class="pf-row"><span class="pf-lbl">Discipline</span><span class="pf-val">${[fa,fb].map(f=>`${f.name.split(' ')[0]} ${(roughTag(f)||['Average'])[0]}`).join(' · ')}</span></div>
       <div class="pf-row"><span class="pf-lbl">KO Ratio</span><span class="pf-val">${fa.name.split(' ')[0]} ${koPct(fa)}% · ${fb.name.split(' ')[0]} ${koPct(fb)}%</span></div>
       <div class="pf-row"><span class="pf-lbl">Power</span><span class="pf-val">${fa.power>fb.power?fa.name.split(' ')[0]:fb.name.split(' ')[0]} +${Math.abs(fa.power-fb.power)}</span></div>
@@ -476,9 +482,10 @@ function startHUD(fa,fb,fight,onDone){
   hud.dataset.live='1';
   const bill=fightBill(fight);
   const tf=bill.title;
-  const mySide=fa.myFighter?'a':fb.myFighter?'b':null;
+  const mySide=fight.neutral?null:fa.myFighter?'a':fb.myFighter?'b':null;
   const myF=mySide?fsx.sides[mySide].f:null;
-  let myTactic='balanced';
+  let myTactic='balanced',myPace='steady';
+  const tKeys=isBoxer()?[...TACTIC_KEYS,'clinch']:TACTIC_KEYS;
 
   const titleEl=document.getElementById('hud-title');
   titleEl.textContent=(bill.label?bill.label+'  ·  ':'')+DIVS[fa.dIdx].name.toUpperCase()+' BOUT'+(bill.ppv?'  ·  📺 PPV':'');
@@ -543,6 +550,7 @@ function startHUD(fa,fb,fight,onDone){
   function beginRound(){
     const tA=mySide==='a'?myTactic:aiTactic(fsx,'a');
     const tB=mySide==='b'?myTactic:aiTactic(fsx,'b');
+    if(mySide&&isBoxer())fsx.sides[mySide].pace=myPace;
     const ev=fightRound(fsx,tA,tB);
     if(!ev){endFight();return;}
     document.getElementById('hrnd').textContent=ev.round;
@@ -599,6 +607,7 @@ function startHUD(fa,fb,fight,onDone){
     return `${tag} · HP ${hp} · Stamina ${st}${s.cut?` · <span style="color:#ff6688">🩸 ${s.cutSev>=3?'BAD CUT':'CUT'}</span>`:''}${s.swell>=2?' · <span style="color:#ff6688">👁 EYE CLOSING</span>':s.swell>=1?' · <span style="color:#ff6688">👁 SWELLING</span>':''}${s.kd?` · <span style="color:#ffcc00">${s.kd} KD</span>`:''}${fsx.fouls&&fsx.fouls[k].ded?` · <span style="color:#ff9200">−${fsx.fouls[k].ded} PT</span>`:fsx.fouls&&fsx.fouls[k].warn?` · <span style="color:#ff9200">⚠ WARNED</span>`:''}${s.body>12?' · body hurting':''}`;
   }
 
+  function cornerCall(){return TACTICS[myTactic].name+(isBoxer()&&myPace!=='steady'?' · '+PACE[myPace].name:'');}
   function showCornerPanel(ev){
     document.getElementById('corner-panel-wrap')?.remove();
     const wrap=document.createElement('div');wrap.id='corner-panel-wrap';
@@ -627,8 +636,8 @@ function startHUD(fa,fb,fight,onDone){
         </div>
         ${cutmanReport(fsx,mySide)}
         <div style="font-size:calc(13.5px * var(--fs,1));margin-bottom:9px;padding:6px 9px;border-left:3px solid var(--gold);background:#1a1400">🗣 <b style="color:var(--gold)">${trainerTitle(myF)}:</b> "${adv.why}" <span style="color:var(--dim)">— suggests ${TACTICS[adv.t].name}</span></div>
-        <div class="corner-choices cc4">
-          ${TACTIC_KEYS.map((k,i)=>{const t=TACTICS[k];return `<div class="corner-btn ${k===myTactic?'selected':''}" data-corner="${k}">
+        <div class="corner-choices cc${tKeys.length}">
+          ${tKeys.map((k,i)=>{const t=TACTICS[k];return `<div class="corner-btn ${k===myTactic?'selected':''}" data-corner="${k}">
             <span class="corner-btn-icon">${t.icon}</span>
             <div class="corner-btn-name">${t.name}</div>
             <div class="corner-btn-desc">${t.desc}</div>
@@ -636,7 +645,8 @@ function startHUD(fa,fb,fight,onDone){
             <div style="font-size:calc(11.5px * var(--fs,1));color:var(--dim);margin-top:4px">Key ${i+1}</div>
           </div>`;}).join('')}
         </div>
-        <button class="corner-next" id="corner-next-btn">${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${TACTICS[myTactic].name})</span></button>
+        ${isBoxer()?`<div class="pace-row"><span class="pace-lbl">PACE</span>${Object.entries(PACE).map(([k,p])=>`<button class="pace-btn ${k===myPace?'selected':''}" data-pace="${k}" title="${p.desc}">${p.icon} ${p.name}</button>`).join('')}<span class="pace-desc" id="pace-desc">${PACE[myPace].desc}</span></div>`:''}
+        <button class="corner-next" id="corner-next-btn">${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${cornerCall()})</span></button>
       </div>`;
     }
     hud.appendChild(wrap);
@@ -645,7 +655,15 @@ function startHUD(fa,fb,fight,onDone){
       btn.onclick=()=>{
         myTactic=btn.dataset.corner;
         wrap.querySelectorAll('.corner-btn').forEach(b=>b.classList.toggle('selected',b===btn));
-        document.getElementById('corner-next-btn').innerHTML=`${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${TACTICS[myTactic].name})</span>`;
+        document.getElementById('corner-next-btn').innerHTML=`${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${cornerCall()})</span>`;
+      };
+    });
+    wrap.querySelectorAll('.pace-btn').forEach(btn=>{
+      btn.onclick=()=>{
+        myPace=btn.dataset.pace;
+        wrap.querySelectorAll('.pace-btn').forEach(b=>b.classList.toggle('selected',b===btn));
+        document.getElementById('pace-desc').textContent=PACE[myPace].desc;
+        document.getElementById('corner-next-btn').innerHTML=`${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${cornerCall()})</span>`;
       };
     });
     document.getElementById('corner-next-btn').onclick=()=>{wrap.remove();beginRound();};
@@ -664,7 +682,7 @@ function finishHUD(result,fight,onDone){
   try{document.querySelector('#analytics-wrap .analytics-panel')?.insertAdjacentHTML('beforeend',punchStatsHTML(result));
     const hl=document.getElementById('hlog');broadcastResult(result,fight).forEach(l=>{const el=document.createElement('div');el.className='intro ann';el.textContent=l;hl.prepend(el);});}catch(e){console.error(e);}
   buildPFS(result,fight);
-  const myF=result.fa.myFighter?result.fa:result.fb.myFighter?result.fb:null;
+  const myF=fight.neutral?null:result.fa.myFighter?result.fa:result.fb.myFighter?result.fb:null;
   const tw=myF&&!result.draw&&result.winner===myF&&S.belts[myF.dIdx].some(b=>b&&b.hId===result.loser.id);
   const resEl=document.getElementById('h-result');
   if(result.nc){resEl.textContent=`🚫 NO CONTEST — ${(result.stopReason||'').toUpperCase()} · RD ${result.koRnd}`;resEl.className='h-result draw';}

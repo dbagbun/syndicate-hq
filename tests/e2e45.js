@@ -22,7 +22,7 @@ async function waitFor(fn,ms=20000,label=''){const t=Date.now();while(Date.now()
 const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
 (async()=>{
   let dom=makeDom(html);let w=dom.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init');
   d.getElementById('gd-ok')&&d.getElementById('gd-ok').click();
   console.log('Timelines, camp events, new goals');
   E('S.week=120');
@@ -45,7 +45,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   ok(before,'Goals unlock: Shaking Off the Rust and Late Show');
   E('S.warsWon=3;S.trilogyWins=1;chkGoals()');
   ok(E('S.goals.has("war")&&S.goals.has("war3")&&S.goals.has("tril")'),'Bidding-war and trilogy goals unlock');
-  ok(E('GOALS.length')===42,'42 goals in total ('+E('GOALS.length')+')');
+  ok(E('goalList().length')===45,'45 goals in total ('+E('goalList().length')+')');
   // camp
   E(`window.__f={fa:__a,fb:__b,isMine:true,fightWeek:S.week+1,camp:null};const c=campOf(__f);c.wks=6;c.site='fighttown';c.spar=['elite','mimic'];c.int='std';window.__c=c;`);
   E('(()=>{const o=Math.random;let i=0;Math.random=()=>0.07;try{campEvent(__f,__c,__a,__b)}finally{Math.random=o}})()');

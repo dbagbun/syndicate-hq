@@ -7,7 +7,7 @@ function newF(opts={}){
   const base=apex?62:35;
   const nat=rn();const sk=SK[Math.floor(Math.random()*SK.length)];
   const f={
-    id:UID++,name:isW(dIdx)?rnameW():rname(),age:18+Math.floor(Math.random()*18),dIdx,nat,styleKey:sk,
+    id:UID++,name:fighterName(nat.code,isW(dIdx)),age:18+Math.floor(Math.random()*18),dIdx,nat,styleKey:sk,stance:rollStance(),
     stable:apex?RIVALS[Math.floor(Math.random()*RIVALS.length)]:null,
     power:base+Math.floor(Math.random()*(100-base)),
     speed:base+Math.floor(Math.random()*(100-base)),
@@ -47,7 +47,7 @@ function buildWorld(){
     const mix=POOL_MIX(d);
     Object.entries(mix).forEach(([tier,n])=>{for(let i=0;i<n;i++)S.fighters.push(newF({dIdx:d,apex:tier==='apex',tier}));});
   }
-  S.poolV=3;rebuildR();
+  S.poolV=4;rebuildR();
 }
 function rebuildR(){
   S.rankings=[];
@@ -82,6 +82,7 @@ function processRetirements(){
   const locked=lockedIds();S.offers.forEach(o=>locked.add(o.opp.id));
   const ret=S.fighters.filter(f=>!f.myFighter&&!locked.has(f.id)&&shouldRetire(f));
   ret.forEach(f=>{
+    try{trFromRetired(f);}catch(e){}
     S.belts.forEach((div,d)=>div.forEach((b,i)=>{
       if(!b)return;
       if(b.hId===f.id){S.belts[d][i]=null;log(`👋 ${b.org} ${DIVS[d].name} champion ${f.name} retires — the title is vacant.`,'world');}
@@ -97,6 +98,7 @@ function processRetirements(){
 // TRAINING
 // ═══════════════════════════════════════════════
 function weeklyTrain(){
+  if(isPromo())return; // your roster trains in its own gyms
   S.myF.forEach(f=>{
     if(f.bookedOnCard||f.coolUntil>S.week||f.weightCamp>S.week)return;
     const sb=getStaffBonus();
@@ -106,17 +108,18 @@ function weeklyTrain(){
     const upF=S.card.find(fight=>fight.isMine&&(fight.fa===f||fight.fb===f)&&fight.fightWeek>S.week);
     const inCamp=upF&&(upF.fightWeek-S.week)<=8;
     const campMult=(inCamp?(hasStaff('sparring_coach')&&f.rank<=10?sb.campMult:1.5):1)*(inCamp?campTrainMult(upF):1)*gymTrainMult();
-    f.trainPts=(f.trainPts||0)+Math.round(ageFactor*traitMult*prospectBoost*(1.5+Math.random()*1.5)*campMult*sb.trainMult*trainerDevMult(f));
+    f.trainPts=(f.trainPts||0)+Math.round(ageFactor*traitMult*prospectBoost*(1.5+Math.random()*1.5)*campMult*sb.trainMult*trainerDevMult(f)*(f.boxer?.35:1)); // one man's career should be a climb, not a sprint
     if(inCamp&&f.campFocus)adjM(f,2);else if(inCamp)adjM(f,-1);
     if(f.trait?.id==='hothead')adjM(f,(Math.random()<.3?3:-4)*sb.moraleDecayMult);
     if(f.trait?.id==='journeyman'){f.power=Math.min(80,f.power);f.speed=Math.min(80,f.speed);f.chin=Math.min(80,f.chin);}
     f.rating=Math.round((f.power+f.speed+f.chin)/3);
-    adjM(f,(f.wage||0)>=300?.3:(f.wage||0)>=150?0:-.3);
+    if(!f.boxer)adjM(f,(f.wage||0)>=300?.3:(f.wage||0)>=150?0:-.3);
     if(f.wins>0&&Math.random()<.12)boostStar(f,0.5);
   });
 }
 function spendTP(f,attr){
   if(!(f.trainPts||0)||f[attr]>=99)return;
+  if(f.boxer&&isBoxer()&&f.rating>=potOf(f))return; // you can't train past your ceiling
   const cost=f[attr]>=85?3:f[attr]>=70?2:1;
   if((f.trainPts||0)<cost)return;
   f.trainPts-=cost;f[attr]=Math.min(99,f[attr]+1);
@@ -129,6 +132,7 @@ function spendTP(f,attr){
 // ═══════════════════════════════════════════════
 function openWM(f){
   if(activeOrderFor(f.id)){toast(`${f.name} is under a sanctioning-body order — settle it first.`,'r',4000);return;}
+  if(gpLocked(f.id)){toast(`${f.name} is in the ${gpCur().name} — he can't change division until he's out of it.`,'r',4000);return;}
   document.getElementById('wm-title').textContent=`MOVE ${f.name.toUpperCase()}`;
   const body=document.getElementById('wm-body');
   let html=`<p style="font-size:calc(13.5px * var(--fs,1));color:var(--dim);margin-bottom:10px">2-week weight camp required — no fights during this period.</p>
@@ -170,7 +174,7 @@ const FK={chip:.55,big:.06,bigDmg:16,kd:.45,bodyAcc:.25,rec:4,staRec:13,judgeNoi
 function createFight(fa,fb,fight){
   const sb=getStaffBonus();
   const mk=(f,o)=>{
-    const st=STYLES[f.styleKey||'BOXER_P'];
+    const st=STYLES[f.styleKey||'BOXER_P'],se=stanceEdge(f,o);
     const sta=Math.min(110,100*(st.stM||1)*(f.campFocus==='conditioning'?1.1:1)*(f.tempFatigue?.92:1)*(f.drained?.9:1));
     return{
       f,st,mm:SM[f.styleKey||'BOXER_P'][o.styleKey||'BOXER_P'],
@@ -179,7 +183,7 @@ function createFight(fa,fb,fight){
       morale:mMod(f.morale||60)*(1+(f.fwEdge||0)),focus:1+(f.fwEdge||0)*1.5,
       chinBonus:(f.myFighter?sb.chinBonus:0)+(f.trait?.chinBonus||0),
       h:100,sta,maxSta:sta,kd:0,cut:false,cutSev:0,body:0,
-      punches:{thrown:0,landed:0},tactics:[],
+      punches:{thrown:0,landed:0},tactics:[],stBon:se.bon,stPen:se.pen,
     };
   };
   const _r=foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight));
@@ -223,8 +227,9 @@ function fightRound(fs,tA,tB){
     const att=fs.sides[x],def=fs.sides[y],Ta=T[x],Td=T[y];
     const af=att.f,df=def.f;
     // Volume and accuracy
-    const thrown=3+Math.floor(Math.random()*4)+(af.styleKey==='SWARMER'?1:0);
-    const accBase=(.24+af.speed/420)*(att.st.sM||1)*Ta.acc*att.accCamp*(1-Math.min(.25,(df.speed-50)/400))*(att.sta/100*.4+.6)*(att.focus||1)*(att.cut&&att.cutSev>=2?.94:1)*(att.swell>=2?.88:1);
+    const Pc=PACE[att.pace]||PACE.steady;
+    const thrown=Math.max(1,Math.round((3+Math.floor(Math.random()*4)+(af.styleKey==='SWARMER'?1:0))*Pc.vol));
+    const accBase=(.24+af.speed/420)*(att.st.sM||1)*Ta.acc*att.accCamp*(1-Math.min(.25,(df.speed-50)/400))*(att.sta/100*.4+.6)*(att.focus||1)*(att.cut&&att.cutSev>=2?.94:1)*(att.swell>=2?.88:1)*(1+(att.stBon||0))*(1-(att.stPen||0));
     const landed=Math.max(0,Math.min(thrown,Math.round(thrown*accBase*(.7+Math.random()*.6))));
     att.punches.thrown+=thrown;att.punches.landed+=landed;
     // Damage: steady attrition from clean punches...
@@ -234,12 +239,12 @@ function fightRound(fs,tA,tB){
     let n=landed*FK.chip*pw*Ta.dmg*staF*(1-guard)*(.6+Math.random()*.8);
     // ...plus the occasional big shot that can change a fight
     const hurtSwing=att.h<35&&Math.random()<.1;
-    const bigChance=landed>0?FK.big*Math.pow(af.power/70,2)*(att.st.pM||1)*Ta.kdMult*(Td.id==='box'?.75:1)*(hurtSwing?2:1):0;
+    const bigChance=landed>0?FK.big*Math.pow(af.power/70,2)*(att.st.pM||1)*Ta.kdMult*(Td.bigDef||(Td.id==='box'?.75:1))*(hurtSwing?2:1):0;
     const bigShot=Math.random()<bigChance;
     if(bigShot)n+=FK.bigDmg*pw*(1.2-df.chin/150)*(.6+Math.random()*.8)*staF;
     def.h-=n;taken[y]+=n;
     if(n>8&&Math.random()<.12*(af.power/70))def.swell=(def.swell||0)+.5+Math.random()*.4;
-    att.sta-=(2.2+Math.random()*1.8)*Ta.staCost;
+    att.sta-=(2.2+Math.random()*1.8)*Ta.staCost*Pc.sta;
     def.sta-=(1+Math.random()*1.2)*Ta.bodyDrain;
     if(Ta.id==='body')def.body+=n*FK.bodyAcc;
     // Knockdown — only off a big shot, more likely the more worn down the fighter is
@@ -317,8 +322,9 @@ function fightRound(fs,tA,tB){
   if(!fs.winner){
     for(const k of ['a','b']){
       const s=fs.sides[k];
-      s.h=Math.min(100,s.h+FK.rec+s.f.chin/40+(s.trRec||0)*.5);
-      s.sta=Math.min(s.maxSta,s.sta+Math.max(3,FK.staRec-s.body*.12)+(s.homeEdge||0)*.5+(s.trRec||0));
+      const Pc=PACE[s.pace]||PACE.steady,Tl=TACTICS[s.tactics[s.tactics.length-1]];
+      s.h=Math.min(100,s.h+FK.rec+s.f.chin/40+(s.trRec||0)*.5+((Tl&&Tl.heal)||0));
+      s.sta=Math.min(s.maxSta,s.sta+Math.max(3,FK.staRec-s.body*.12)+(s.homeEdge||0)*.5+(s.trRec||0)+Pc.rec);
     }
   }
 

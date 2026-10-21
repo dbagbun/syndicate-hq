@@ -44,7 +44,7 @@ function serializeGame(){
   const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
   return{
     v:3,savedAt:Date.now(),uid:UID,
-    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks']),
+    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls']),
     fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
@@ -230,7 +230,7 @@ function getQ(f,win,ko){const p=ko?(win?QWK:QLK):(win?QW:QL);return p[Math.floor
 
 function calcOdds(fa,fb,fight){
   const cl=fight?crowdLean(fa,fb,fightLoc(fight)):0;
-  const ra=fa.rating*(0.9+(fa.morale||60)/600)*(1+.05*cl),rb=fb.rating*(0.9+(fb.morale||60)/600)*(1-.05*cl);
+  const ra=fa.rating*(0.9+(fa.morale||60)/600)*(1+.05*cl)*(1+(stanceMult(fa,fb)-1)*.5),rb=fb.rating*(0.9+(fb.morale||60)/600)*(1-.05*cl)*(1+(stanceMult(fb,fa)-1)*.5);
   const pA=Math.round((ra/(ra+rb))*100),pB=100-pA;
   const ods=p=>p>=50?`-${Math.round((p/(100-p))*100)}`:`+${Math.round(((100-p)/p)*100)}`;
   return{pA,pB,oA:ods(pA),oB:ods(pB)};
@@ -267,7 +267,7 @@ function repTick(){
   if(S.rep>cap){S.rep--;if(!S._repCapMsg||S.week-S._repCapMsg>12){S._repCapMsg=S.week;const g=REP_GATES.find(x=>x.rep===cap+1);log(`📉 The boxing world isn't buying the hype — Syndicate HQ's standing slips. To stay at the top table: ${g?g.need.toLowerCase():'win titles'}.`,'red');}}
   if(S.cash<0&&S.week%4===0&&S.rep>0){S.rep--;if((S.redWeeks||0)===1)log('📉 Word gets around that Syndicate HQ can\'t pay its bills. Reputation suffers while you\'re in the red.','red');}
 }
-function getRepTier(){return REP_MS.slice().reverse().find(m=>S.rep>=m.rep)||{name:'Unknown Gym',desc:'Just getting started'};}
+function getRepTier(){if(isBoxer())return BOXER_REP.slice().reverse().find(m=>S.rep>=m.rep)||{name:'Unknown',desc:'Nobody knows your name yet'};return REP_MS.slice().reverse().find(m=>S.rep>=m.rep)||{name:'Unknown Gym',desc:'Just getting started'};}
 
 function initBelts(){
   S.belts=[];
@@ -309,7 +309,7 @@ function holdsBeltIn(f,d){return beltsIn(f,d).length>0;}
 function activeOrderFor(id){return S.orders.find(o=>o.aId===id||o.bId===id);}
 function orderOf(d,oi){return S.orders.find(o=>o.d===d&&o.oi===oi);}
 function myCardIds(){const s=new Set();S.card.forEach(c=>{if(c.isMine){s.add(c.fa.id);s.add(c.fb.id);}});return s;}
-function lockedIds(){const s=myCardIds();houseLocked().forEach(x=>s.add(x));S.orders.forEach(o=>{s.add(o.aId);s.add(o.bId);});S.offers.forEach(o=>{if(o.isRematch)s.add(o.opp.id);});return s;}
+function lockedIds(){const s=myCardIds();houseLocked().forEach(x=>s.add(x));S.orders.forEach(o=>{s.add(o.aId);s.add(o.bId);});S.offers.forEach(o=>{if(o.isRematch)s.add(o.opp.id);});gpAlive(gpCur()).forEach(x=>s.add(x));return s;}
 function orderPlayerSide(o){const A=fById(o.aId),B=fById(o.bId);return A&&A.myFighter?'a':B&&B.myFighter?'b':null;}
 function bestVenue(){return VENUES.filter(v=>S.rep>=v.minRep).slice(-1)[0];}
 function venueGate(v){const fill=Math.min(.95,.3+(S.rep/100)*.6);const att=Math.round(v.cap*fill);return{att,rev:att*v.tick};}
@@ -355,6 +355,7 @@ function fightBill(fight){
   else if(ctx.undisputed)label='👑 UNDISPUTED CHAMPIONSHIP';
   else if(ctx.unif)label=`★ UNIFICATION — ${ctx.orgs.join(' · ')}`;
   else if(ctx.orgs.length)label=`★ ${ctx.orgs.join(' · ')} WORLD TITLE`;
+  else if(fight.gpId)label=`🏆 GRAND PRIX ${GP_RND[fight.gpR]?GP_RND[fight.gpR].toUpperCase():''}`;
   else if(fight.elim)label=`${ORGS[fight.elim.oi]} FINAL ELIMINATOR`;
   if(!label&&fight.billing)label=fight.billing==='co'?'CO-MAIN EVENT':'UNDERCARD';
   else if(!label&&fight.eventMain)label='MAIN EVENT';
@@ -397,7 +398,7 @@ function orgPick(d,oi,exclude=new Set()){
   const remat=new Set(S.offers.filter(o=>o.isRematch).flatMap(o=>[o.fighter.id,o.opp.id]));
   const pool=S.orgR[d][oi].map(fById).filter(Boolean).filter(f=>!exclude.has(f.id)&&!remat.has(f.id)&&!holdsBeltIn(f,d)&&!activeOrderFor(f.id)
     &&!(mine.has(f.id)&&!f.myFighter)&&f.coolUntil<=S.week+8&&(f.weightCamp||0)<=S.week
-    &&!(f.vacatedWeek&&S.week-f.vacatedWeek<20)&&f.age<38);
+    &&!(f.vacatedWeek&&S.week-f.vacatedWeek<20)&&f.age<38&&!gpLocked(f.id)&&!(isPromo()&&f.myFighter));
   if(!pool.length)return null;
   const elim=pool.find(f=>f.elimFor&&f.elimFor.d===d&&f.elimFor.oi===oi&&S.week-f.elimFor.week<40);
   if(elim)return elim;
@@ -683,10 +684,11 @@ function settleFight(fight,result){
   const promoter=fight.promoter==='player'||(fight.venue&&!fight.promoter);
   const L=[],p=fight.purse;
   const cut=cutOf(myF);
+  if(isBoxer()&&myF.boxer)return fight._settle=boxerSettle(fight,result,{myF,opp,win,cut,ppv,tv,ctx,hype});
   if(win&&!result.draw)L.push({l:`Commission — ${pct(cut)} of ${myF.name}'s ${money(p)} purse`,v:Math.round(p*cut),k:`${myF.name} WIN (${pct(cut)})`});
   else if(result.draw)L.push({l:`Commission — ${pct(cut)} of ${myF.name}'s ${money(p)} purse (draw)`,v:Math.round(p*cut),k:`${myF.name} DRAW (${pct(cut)})`});
-  if(myF.optOwed&&myF.optOwed.left>0){fight._optCharged=true;L.push({l:`Option fight — ${myF.optOwed.by} co-promote: ${Math.round(OPT_SHARE*100)}% of your commission`,v:-Math.round(p*cut*OPT_SHARE),k:`Option fight share — ${myF.optOwed.by}`});}
   else{L.push({l:`Commission — ${pct(cut)} of ${myF.name}'s ${money(p)} purse (paid win or lose)`,v:Math.round(p*cut),k:`${myF.name} purse (${pct(cut)})`});L.push({l:`Loss — camp & medical costs (10% of purse)`,v:-Math.round(p*.1),k:`${myF.name} loss costs`});}
+  if(myF.optOwed&&myF.optOwed.left>0){fight._optCharged=true;L.push({l:`Option fight — ${myF.optOwed.by} co-promote: ${Math.round(OPT_SHARE*100)}% of your commission`,v:-Math.round(p*cut*OPT_SHARE),k:`Option fight share — ${myF.optOwed.by}`});}
   if(promoter){
     if(fight.bidTotal){
       L.push({l:'Purse bid — full purse paid to both fighters',v:-fight.bidTotal,k:'Purse bid payout'});
@@ -863,7 +865,7 @@ function orderCardsHTML(){
       </div>
       <div class="of-acts" style="min-width:150px">
         <button class="btn g" data-oact="sign" data-oid="${o.id}">SIGN AT MARKET</button>
-        <button class="btn o" data-oact="bid" data-oid="${o.id}">🔨 PURSE BID</button>
+        ${isBoxer()?'':`<button class="btn o" data-oact="bid" data-oid="${o.id}">🔨 PURSE BID</button>`}
         ${champMine&&!(b&&b.stepAsides>=2)?`<button class="btn b" data-oact="stepaside" data-oid="${o.id}">PAY STEP-ASIDE ${money(fee)}</button>`:''}
         ${o.stepAsideOffer?`<button class="btn b" data-oact="takestep" data-oid="${o.id}">TAKE STEP-ASIDE ${money(o.stepAsideOffer)}</button>`:''}
         ${champMine?`<button class="btn r" data-oact="vacate" data-oid="${o.id}">VACATE BELT</button>`:''}

@@ -24,7 +24,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   console.log('Save slots');
   // 1. fresh start goes straight to setup, saves to slot 1
   let dom=makeDom(html);let w=dom.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init');
   ok(E('SAVE_SLOT')===0&&!!w.localStorage.getItem('shq_save_v3'),'Fresh start saves in slot 1 (original key)');
   E('S.cash=77000;saveGame()');
   const s1=w.localStorage.getItem('shq_save_v3');dom.window.close();
@@ -38,7 +38,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   ok(E('SAVE_SLOT')===1&&d.getElementById('btn-continue').style.display==='none','Selecting empty slot hides Continue');
   d.getElementById('btn-newgame').click();await sleep(30);
   ok(!!d.getElementById('su-back'),'Setup has a back-to-slots button');
-  d.getElementById('su-go').click();
+  d.querySelector('[data-roster="classic"]')?.click();d.querySelector('[data-prroster="founding"]')?.click();d.getElementById('su-go').click();
   await waitFor(()=>E('gameReady'),8000,'init2');
   E('S.cash=11111;saveGame()');
   ok(!!w.localStorage.getItem('shq_save_v3_s2')&&w.localStorage.getItem('shq_save_v3')===s1,'Slot 2 written; slot 1 untouched');

@@ -20,6 +20,7 @@ function orgScore(f,oi){
   if(org==='IBF'){s+=Math.max(-6,Math.min(6,((f.wins||0)-(f.losses||0)*2)*.15));if(idle>30)s-=6;}
   if(org==='WBO'){s+=recent.filter(h=>h.r==='W').length*1.5;if(ORG_EURLAT.has(f.nat.code))s+=1.5;}
   if(org==='WBA')s+=(f.starPower||0)*.1;
+  if(f.elimFor&&f.elimFor.oi===oi&&f.elimFor.d===f.dIdx&&S.week-f.elimFor.week<40)s+=25; // a body ranks its own mandatory challenger near the top
   if(f.myFighter)s+=(orgRel(oi)-50)/8;
   s+=(hashU(f.id*7+oi*131)-.5)*7;
   return s;
@@ -164,6 +165,7 @@ function mateWeek(fight,c,me){
 function mateInit(s,c){if(!c||!c.mate)return;const m=Math.min(1,(c.mateWks||0)/4);s.accCamp*=1+.02*m;s.camp*=1+.01*m;}
 // weekly: the mood of the gym, jealousy and everyday friction
 function chemTick(){
+  if(isPromo())return;
   const F=S.myF;if(F.length<2)return;
   // drift back toward neutral
   if(S.week%4===0){S.chem=S.chem||{};Object.keys(S.chem).forEach(k=>{const v=S.chem[k];S.chem[k]=v+(v<55?1:v>55?-1:0);});}
@@ -358,6 +360,7 @@ function hName(f){return f?f.name:'?';}
 // Every fight's result passes through here (yours and the world's)
 function recordBout(fa,fb,res,ctx){
   if(!fa||!fb||!res)return;
+  stanceAfter(fa,fb);
   S.h2h=S.h2h||{};const k=pairKey(fa,fb);
   (S.h2h[k]=S.h2h[k]||[]).push({wk:S.week,w:res.nc?-1:res.draw?0:res.winner.id,m:res.method,r:res.koRnd||null});
   const keys=Object.keys(S.h2h);if(keys.length>H2H_MAX)delete S.h2h[keys[0]];

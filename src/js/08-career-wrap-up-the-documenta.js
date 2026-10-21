@@ -154,7 +154,7 @@ function sellContract(f){
   S.offers=S.offers.filter(o=>o.fighter!==f);rebuildR();recalcSp();
   ledger(`Sold ${f.name}'s contract to ${to}`,fee);log(`💼 ${to} buy ${f.name}'s contract for ${money(fee)}.`,'purple');
 }
-function cutStaff(){const n=(S.staff?S.staff.size:0)+(myCutman()?1:0);if(!n)return;S.staff.clear();S.cutman=null;log(`✂ You let all ${n} staff go to save money.`,'red');}
+function cutStaff(){const n=(S.staff?S.staff.size:0)+(myCutman()?1:0);if(!n)return;S.staff.clear();S.staffP={};S.cutman=null;log(`✂ You let all ${n} staff go to save money.`,'red');}
 function safetyInbox(items){
   (S.banQ||[]).forEach(q=>{const f=fById(q.fid);if(!f)return;
     items.push({type:'urg',icon:'⛔',title:`${f.name.toUpperCase()} IS BANNED — WHAT ABOUT HIS CONTRACT?`,desc:`He's out until Week ${f.drugBan} and still on ${money(f.wage||0)} a week. Release him, invoke the morality clause and stop his pay until he's back, or stand by him on full pay. Unanswered, your lawyers freeze his pay.`,
@@ -436,6 +436,7 @@ function mgrAsk(f,a){
 }
 // ── Renegotiation demands after a breakthrough
 function renegDemand(f,why){
+  if(f.boxer||isPromo())return;
   S.mgrQ=S.mgrQ||[];if(S.mgrQ.some(q=>q.fid===f.id)||!f.contract||f.contract.fightsRemaining<1)return;
   const c=f.contract,fair=fighterAsk(f,'resign').maxCut;
   if(c.cut<=fair&&why!=='title')return; // already on fair terms
@@ -475,6 +476,7 @@ function optAfter(fight,res,myF,oppF){
   if(fight.opt.side==='mine'&&fight.opt.demand&&res.winner===oppF){S.optHeld=S.optHeld||[];S.optHeld.push({fid:oppF.id,left:OPT_FIGHTS,lastWk:S.week});log(`⚖ ${oppF.name} took the belt — but you hold options on his next ${OPT_FIGHTS} fights.`,'blue');}
 }
 function mgrTick(){
+  if(isBoxer()||isPromo())return;
   // options you hold pay out whenever that fighter fights
   (S.optHeld||[]).slice().forEach(o=>{const f=fById(o.fid);if(!f||f.myFighter||f.retired){S.optHeld=S.optHeld.filter(x=>x!==o);return;}
     const h=(f.hist||[])[0];if(h&&h.week>o.lastWk){o.lastWk=h.week;o.left--;
@@ -487,6 +489,7 @@ function mgrTick(){
   if(S.week%4===0)S.myF.forEach(f=>{const m=(f.morale||60);mgrRelAdj(f,m>=70?1:m<40?-2:0);});
 }
 function mgrInbox(items){
+  if(isBoxer()||isPromo())return;
   (S.mgrQ||[]).forEach(q=>{const f=fById(q.fid);if(!f)return;const m=mgrOf(f);
     items.push({type:'urg',icon:'📞',title:`${m.name.toUpperCase()} WANTS TO RENEGOTIATE — ${f.name.toUpperCase()}`,
       desc:`${q.why==='title'?`${f.name} is a world champion now`:`${f.name} is one of the best in the world now`} and he's on a ${pct(f.contract.cut)} deal. ${MT(f).lbl}: ${MT(f).desc} Ignore it and he's held to his contract.`,

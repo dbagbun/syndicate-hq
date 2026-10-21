@@ -130,6 +130,7 @@ function auctionAsk(f,a){
   return a;
 }
 function auctionInbox(items){
+  if(isBoxer()||isPromo())return;
   (S.auctions||[]).filter(A=>!A.done).slice(0,2).forEach(A=>{const f=fById(A.fid);if(!f||f.stable)return;
     items.push({type:'wrn',icon:'🔨',title:`BIDDING WAR — ${f.name.toUpperCase()}`,
       desc:`${DIVS[f.dIdx].name} #${f.rank} · age ${f.age}. ${A.top?`Best bid: ${A.top.by} at ${money(A.top.bonus)} up front, ${pct(A.top.cut)} cut.`:'No bids yet.'} ${A.bidders.length} promoter${A.bidders.length>1?'s':''} still in. Closes Week ${A.closes}.`,
@@ -394,10 +395,10 @@ function campEvent(fight,c,me,opp){
 // ═══════════════════════════════════════════════
 // RESUME RANKINGS & REALISTIC DIVISIONS — records, quality wins, form and activity decide the order
 // ═══════════════════════════════════════════════
-const poolTarget=d=>isW(d)?56:80;
+const poolTarget=d=>isW(d)?75:110;
 // [stat base, stat spread, min age, age spread, min wins, win spread, min losses, loss spread]
 const FTIERS={apex:[62,38,26,9,14,19,0,5],contender:[54,34,25,9,9,16,1,6],vet:[48,32,29,9,12,22,6,13],journeyman:[38,32,28,10,8,21,12,24],prospect:[46,34,19,6,3,9,0,3],debut:[40,30,18,5,0,4,0,2]};
-const POOL_MIX=d=>isW(d)?{apex:7,contender:12,vet:10,journeyman:10,prospect:10,debut:7}:{apex:10,contender:18,vet:16,journeyman:14,prospect:14,debut:8};
+const POOL_MIX=d=>isW(d)?{apex:9,contender:16,vet:14,journeyman:13,prospect:13,debut:10}:{apex:14,contender:24,vet:22,journeyman:20,prospect:18,debut:12};
 const qwValue=r=>r<=3?27:r<=5?24:r<=10?20:r<=15?11:r<=25?5:r<=40?2:0.3;
 // decorated amateur turning pro: older, polished, and fast-tracked into ranked company
 function amStar(f){
@@ -424,7 +425,7 @@ function newImport(d,tier){
   tier=tier||['contender','vet','journeyman','vet','contender'][rnd(5)];
   const f=newF({dIdx:d,tier});
   f.pot=Math.min(95,f.rating+rnd(6));f.nick=genNick(f);f.starPower=rnd(tier==='contender'?16:8);f.rH=[f.rating];
-  if(Math.random()<.6){f.stable=RIVALS[rnd(RIVALS.length)];f.contract={until:S.week+30+rnd(70)};}else{f.stable=null;f.contract=null;}
+  if(Math.random()<.5){f.stable=RIVALS[rnd(RIVALS.length)];f.contract={until:S.week+30+rnd(70)};}else{f.stable=null;f.contract=null;}
   f.wear=Math.max(0,Math.round((f.age-22)*2.2+Math.min(f.losses||0,12)*2+rnd(8)));
   S.fighters.push(f);return f;
 }
@@ -450,7 +451,7 @@ const SEASON_TARGETS=[
 ];
 function getYear(){return Math.ceil(S.week/YEAR_WEEKS);}
 function getYearWeek(){return((S.week-1)%YEAR_WEEKS)+1;}
-function getTargets(){return SEASON_TARGETS[Math.min(getYear()-1,SEASON_TARGETS.length-1)];}
+function getTargets(){const T=seasonT();return T[Math.max(0,Math.min(seasonIdx(getYear())-1,T.length-1))];}
 function updateSeasonBar(){
   const year=getYear(),yw=getYearWeek();
   const el=document.getElementById('season-label');
@@ -467,7 +468,9 @@ function updateSeasonBar(){
 }
 function triggerYearEnd(){
   const year=getYear()-1;
-  const t=SEASON_TARGETS[Math.min(year-1,SEASON_TARGETS.length-1)];
+  if(isPromo()){const P=prState();milestone('📋',`Season ${year}: ${P.stats.events} events so far, legitimacy ${Math.round(P.legit)}, ${Math.round(prShare()*100)}% of the world top 10s.`);return;}
+  if(inAmateurs()){const a=S.boxerAm;milestone('📋',`Amateur season ${year}: ${a.amW}-${a.amL}${a.medals.length?' '+a.medals.map(m=>MEDAL_ICON[m.medal]).join(''):''}.`);return;}
+  const T=seasonT(),si=seasonIdx(year);if(si<1)return;const t=T[Math.min(si-1,T.length-1)];
   if(!t)return;
   const winsOK=S.totalWins>=t.wins,cashOK=S.cash>=t.cash,repOK=S.rep>=t.rep,beltsOK=myBeltCount()>=t.belts||t.belts===0;
   const met=[winsOK,cashOK,repOK,beltsOK].filter(Boolean).length;
@@ -483,7 +486,7 @@ function triggerYearEnd(){
   } else if(grade==='A'){
     const bonus=25000+(year*5000);ledger('Year-end bonus',bonus);gainRep(10);
     bon=`Performance bonus: +$${bonus.toLocaleString()} · Rep +10`;
-    toast(`★ MANAGER OF THE YEAR — Year ${year}!`,'t',6000);
+    toast(isBoxer()?`★ A YEAR TO REMEMBER — Year ${year}!`:`★ MANAGER OF THE YEAR — Year ${year}!`,'t',6000);
   } else if(grade==='B'){
     ledger('Solid season bonus',10000);gainRep(5);bon='Bonus: +$10,000 · Rep +5';
   }
@@ -518,7 +521,7 @@ function triggerYearEnd(){
     ${cons?`<div class="review-consequence">⚠ ${cons}</div>`:''}
     ${bon?`<div class="review-bonus">★ ${bon}</div>`:''}
     <div style="margin-top:12px;font-size:calc(13.5px * var(--fs,1));color:var(--dim);padding:8px;background:#191613;border-radius:3px">
-      <b style="color:var(--text)">YEAR ${year+1} TARGETS:</b> ${SEASON_TARGETS[Math.min(year,SEASON_TARGETS.length-1)]?.label||'Keep building the dynasty'}
+      <b style="color:var(--text)">YEAR ${year+1} TARGETS:</b> ${T[Math.min(si,T.length-1)]?.label||'Keep building the dynasty'}
     </div>
     <button class="btn g" onclick="document.getElementById('review-bg').classList.remove('on')" style="width:100%;padding:9px;margin-top:12px;font-size:calc(15px * var(--fs,1))">BEGIN YEAR ${year+1} ▶</button>`;
   document.getElementById('review-bg').classList.add('on');
@@ -531,7 +534,7 @@ function initRival(){
     f.rating=Math.round((f.power+f.speed+f.chin)/3);S.fighters.push(f);S.rival.fighters.push(f.id);
   }
   rebuildR();
-  log('⚔ IRON SYNDICATE has entered the sport — a ruthless rival operation. Year 1 targets await.','red');
+  if(!isBoxer()&&!isPromo())log('⚔ IRON SYNDICATE has entered the sport — a ruthless rival operation. Year 1 targets await.','red');
 }
 function rivalTick(){
   if(!S.rival)return;

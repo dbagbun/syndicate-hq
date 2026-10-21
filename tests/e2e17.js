@@ -23,7 +23,7 @@ async function waitFor(fn,ms=20000,label=''){const t=Date.now();while(Date.now()
 const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
 (async()=>{
   let dom=makeDom(html);let w=dom.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init');
   const closeAll=()=>['ev-bg','wsum-bg','review-bg','press-bg','celeb','prof-bg','am-bg','fw-bg','deal-bg','cs-bg','promo-bg','pf-bg','wm-bg','camp-bg'].forEach(id=>d.getElementById(id)?.classList.remove('on'));
   const adv=async()=>{const wk=E('S.week');E('S.cash=Math.max(S.cash,400000);advWeek()');
     if(d.getElementById('fn-bg').classList.contains('on')){while(d.querySelector('[data-fns]')){d.querySelector('[data-fns]').click();await sleep(5);}d.getElementById('fn-done').click();E('advWeek()');}
@@ -31,12 +31,12 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   E(`window.injure=()=>{};window.campRisk=()=>0;S.cash=400000;S.myF.forEach(f=>{if(f.contract)f.contract.fightsRemaining=8;f.dirty=false;});window.withR=(x,fn)=>{const R=Math.random;Math.random=()=>x;try{return fn()}finally{Math.random=R}};window.ME=S.myF[0];`);
 
   console.log('1. The trainers');
-  ok(E('trPool().length')===26,'26 trainers, e.g. '+E('trPool().slice(0,3).map(t=>t.name+" "+t.stars+"★ "+TR_PHIL[t.phil].name).join("; ")'));
+  ok(E('trPool().length')===60,'60 trainers, e.g. '+E('trPool().slice(0,3).map(t=>t.name+" "+t.stars+"★ "+TR_PHIL[t.phil].name).join("; ")'));
   ok(E('trPool().filter(t=>t.aiId&&fById(t.aiId).trainerId===t.id).length')>=5,'The famous corners work with top AI fighters: '+E('(()=>{const t=trPool().find(t=>t.aiId);return t.name+" with "+fById(t.aiId).name})()'));
 
   console.log('2. Hiring and assigning');
   E("setTab('trainers')");await sleep(20);
-  ok(d.querySelectorAll('#stage [data-trsel]').length===E('S.myF.length')&&d.querySelectorAll('#stage [data-trhire]').length===26,'Trainers page: a corner for each fighter, 26 to hire');
+  ok(d.querySelectorAll('#stage [data-trsel]').length===E('S.myF.length')&&d.querySelectorAll('#stage [data-trhire]').length===60,'Trainers page: a corner for each fighter, 60 to hire');
   const tid=E(`trPool().find(t=>!t.aiId&&t.stars===3&&TR_PHIL[t.phil].fits.includes(ME.styleKey||'BOXER_P'))?.id||trPool().find(t=>!t.aiId&&t.stars===3).id`);
   const c0=E('S.cash');d.querySelector(`[data-trhire="${tid}"]`).click();await sleep(20);
   ok(E(`trById(${tid}).hired`)&&c0-E('S.cash')===600,'Hired a 3★ trainer for $600');
@@ -82,11 +82,11 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   ok(E('JSON.stringify([S.myF[0].trainerId,trPool().filter(t=>t.hired).map(t=>t.id)])')===sig,'Trainers and assignments survive a reload');
   for(let i=0;i<20;i++)await adv();ok(true,'Played 20 weeks → week '+E('S.week'));
   dom.window.close();
-  let od=makeDom(oldHtml);await waitFor(()=>{const g=od.window.document.getElementById('su-go');if(g)g.click();return od.window.eval('gameReady');},8000,'old');
+  let od=makeDom(oldHtml);await waitFor(()=>{const g=od.window.document.getElementById('su-go');if(g){od.window.document.querySelector('[data-roster="classic"]')?.click();g.click();}return od.window.eval('gameReady');},8000,'old');
   od.window.eval('saveGame()');const os=od.window.localStorage.getItem('shq_save_v3');od.window.close();
   dom=makeDom(html,os);w=dom.window;d=w.document;E=x=>w.eval(x);
   await waitFor(()=>d.getElementById('splash-menu').classList.contains('on'),8000,'m2');d.getElementById('btn-continue').click();await waitFor(()=>E('gameReady'),5000,'c2');
-  E("setTab('trainers')");await sleep(20);for(let i=0;i<6;i++)await adv();ok(E('trPool().length===26'),'Old save gets the trainers and plays on → week '+E('S.week'));
+  E("setTab('trainers')");await sleep(20);for(let i=0;i<6;i++)await adv();ok(E('trPool().length>=60'),'Old save gets the trainers and plays on → week '+E('S.week'));
   console.log('\nERRORS:',errors.length?'\n'+[...new Set(errors)].slice(0,12).join('\n'):'none');
   process.exit(0);
 })().catch(e=>{console.log('TEST FAILED:',e.message,e.stack?.split('\n')[1]);console.log('ERRORS:',[...new Set(errors)].join('\n'));process.exit(1);});

@@ -23,7 +23,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
 
 (async()=>{
   let dom=makeDom();let w=dom.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init');
   const closeAll=()=>['ev-bg','wsum-bg','review-bg','press-bg','celeb','prof-bg'].forEach(id=>d.getElementById(id)?.classList.remove('on'));
   // counters
   E(`window.T={orders:{mandatory:0,vacant:0,interim:0},aiTitleFights:0,bids:0,stripped:0,undisputed:0,ppv:0,elevated:0,myOrders:0};

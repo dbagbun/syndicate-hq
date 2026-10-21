@@ -28,7 +28,9 @@ function traitBadge(f){
 // STAR POWER (media profile 0-100)
 // ═══════════════════════════════════════════════
 function getStarLabel(s){return s>=80?'★★★ SUPERSTAR':s>=60?'★★ CONTENDER':s>=40?'★ RISING':s>=20?'KNOWN':'UNKNOWN';}
-function boostStar(f,amt){f.starPower=Math.min(100,Math.max(0,(f.starPower||0)+amt));}
+// Fame comes slower the more famous you are: a debut win is news, a 30th is expected
+const STAR_RATE=.6;
+function boostStar(f,amt){if(amt>0)amt*=STAR_RATE*(1-Math.min(100,f.starPower||0)/125);f.starPower=Math.min(100,Math.max(0,(f.starPower||0)+amt));}
 function starGateMulti(f){return 1+(((f.starPower||0)/100)*0.6);} // up to 60% gate bonus for superstars
 
 // ═══════════════════════════════════════════════
@@ -42,16 +44,17 @@ const GYM_STAFF=[
   {id:'team_doctor',    icon:'⚕️', name:'Team Doctor & Physio', role:'Medical and rehab specialist',    cost:550,  effect:'Injury layoffs 30% shorter, training injuries halved',bonus:()=>{}},
   {id:'sports_psych',   icon:'🧘', name:'Sports Psychologist', role:'Mental performance coach',         cost:450,  effect:'Morale decays slower, recovers faster after losses',bonus:()=>{}},
 ];
-function staffCost(){const c=myCutman();return GYM_STAFF.filter(s=>S.staff&&S.staff.has(s.id)).reduce((t,s)=>t+s.cost,0)+(c?c.cost:0);}
+function staffCost(){const c=myCutman();return GYM_STAFF.filter(s=>S.staff&&S.staff.has(s.id)).reduce((t,s)=>t+((staffPerson(s.id)||{}).fee??s.cost),0)+(c?c.cost:0);}
 function hasStaff(id){if(id==='cutman')return !!myCutman();return S.staff&&S.staff.has(id);}
 function getStaffBonus(){
   const b={trainMult:1,recovMult:1,chinBonus:0,campMult:1,moraleDecayMult:1};
-  if(hasStaff('head_trainer'))b.trainMult+=0.25;
-  if(hasStaff('strength_coach'))b.trainMult+=0.15;
-  if(hasStaff('nutritionist'))b.recovMult=0.8;
-  if(hasStaff('sparring_coach'))b.campMult=2.0;
-  if(hasStaff('sports_psych'))b.moraleDecayMult=0.6;
-  b.injMult=hasStaff('team_doctor')?.7:1;b.injRisk=hasStaff('team_doctor')?.5:1;
+  // a 3★ person gives the standard effect; better staff give more
+  if(hasStaff('head_trainer'))b.trainMult+=0.25*staffQf('head_trainer');
+  if(hasStaff('strength_coach'))b.trainMult+=0.15*staffQf('strength_coach');
+  if(hasStaff('nutritionist'))b.recovMult=1-0.2*staffQf('nutritionist');
+  if(hasStaff('sparring_coach'))b.campMult=1+staffQf('sparring_coach');
+  if(hasStaff('sports_psych'))b.moraleDecayMult=1-0.4*staffQf('sports_psych');
+  b.injMult=hasStaff('team_doctor')?1-.3*staffQf('team_doctor'):1;b.injRisk=hasStaff('team_doctor')?1-.5*staffQf('team_doctor'):1;
   return b;
 }
 
@@ -184,7 +187,7 @@ const GOALS=[
 ];
 function chkGoals(){
   let any=false;
-  GOALS.forEach(g=>{
+  goalList().forEach(g=>{
     if(S.goals.has(g.id))return;
     if(g.chk(S)){
       S.goals.add(g.id);milestone(g.icon,`${g.name} — ${g.desc.charAt(0).toLowerCase()+g.desc.slice(1)}.`);
@@ -197,9 +200,9 @@ function chkGoals(){
   if(any)updGoalBadge();
 }
 function updGoalBadge(){
-  const n=GOALS.filter(g=>!S.goals.has(g.id)).length;
+  const G=goalList(),n=G.filter(g=>!S.goals.has(g.id)).length;
   const t=document.getElementById('goals-tab');
-  if(t)t.textContent=`Goals (${GOALS.length-n}/${GOALS.length})`;
+  if(t)t.textContent=`Goals (${G.length-n}/${G.length})`;
 }
 
 // ═══════════════════════════════════════════════
@@ -329,7 +332,7 @@ document.addEventListener('keydown',e=>{
   if(hudEl?.classList.contains('on')){
     // In-fight controls: 1-4 pick a corner call, Space/Enter rings the bell
     const btns=document.querySelectorAll('#corner-panel-wrap .corner-btn');
-    if(btns.length&&e.key>='1'&&e.key<='4'){btns[parseInt(e.key)-1]?.click();return;}
+    if(btns.length&&e.key>='1'&&e.key<=String(btns.length)){btns[parseInt(e.key)-1]?.click();return;}
     if(e.key===' '||e.key==='Enter'){
       e.preventDefault();
       const nb2=document.getElementById('corner-next-btn');
@@ -421,7 +424,7 @@ const EVENTS=[
 ];
 
 function triggerEvent(){
-  const elig=EVENTS.filter(e=>e.cond(S));
+  const elig=EVENTS.filter(e=>e.cond(S)&&!((isBoxer()||isPromo())&&BOXER_SKIP_EV.has(e.title)));
   if(!elig.length||Math.random()>.3)return;
   const ev=elig[Math.floor(Math.random()*elig.length)];
   const tF=S.myF.length?S.myF[Math.floor(Math.random()*S.myF.length)]:null;
@@ -457,7 +460,7 @@ const S={
   orders:[],orderSeq:0,undisputed:{},tv:null,academy:null,story:null,career:null,feuds:[],maxHype:0,shortWins:0,legends:[],poach:[],decisions:[],decSeq:0,coups:0,careersV:0,ppvHeadlined:0,bidsWon:0,unificationsWon:0,undisputedWon:0,
 };
 const wages=()=>S.myF.reduce((s,f)=>s+payOf(f),0);
-const OH=()=>Math.round((S.baseOH+(Math.max(0,S.myF.length-1))*250+wages()+staffCost()+academyUpkeep())*DIFF().oh);
+const OH=()=>Math.round((S.baseOH+(Math.max(0,S.myF.length-1))*250+wages()+staffCost()+academyUpkeep()+(meF()?lifeSpend(lifeOf(meF())):0))*DIFF().oh);
 function log(msg,type=''){msg=gtx(msg);S.news.unshift({msg,type,week:S.week});if(S.news.length>120)S.news.pop();}
 function ledger(msg,amt){S.finLog.unshift({msg,amt,week:S.week});S.cash+=amt;if(S.finLog.length>60)S.finLog.pop();}
 

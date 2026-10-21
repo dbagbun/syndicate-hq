@@ -15,7 +15,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
     w.addEventListener('error',e=>errors.push('window.error: '+e.message));}});
   const w=dom.window,d=w.document,E=x=>w.eval(x);
   for(let i=0;i<200&&!(d.getElementById('su-go')||E('gameReady'));i++)await sleep(15);
-  const g=d.getElementById('su-go');if(g)g.click();
+  const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}
   for(let i=0;i<300&&!E('gameReady');i++)await sleep(15);
   console.log('Sound');
   ok(!!d.getElementById('snd-btn'),'Sound button in the header');

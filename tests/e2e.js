@@ -20,7 +20,7 @@ async function waitFor(fn,ms=20000,label=''){const t=Date.now();while(Date.now()
 (async()=>{
   // ── 1. Fresh career
   let dom=makeDom();let w=dom.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init');
   console.log('1. New career started. Week',E('S.week'),'| fighters',E('S.myF.length'),'| cash',E('S.cash'));
   console.log('   Save written on start:',!!w.localStorage.getItem('shq_save_v3'));
 

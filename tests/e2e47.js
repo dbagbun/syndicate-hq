@@ -24,7 +24,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   console.log('Big world + quality-win rankings + amateur stars');
   // 1. an old save (22 per division, rating-sorted) migrates
   let old=makeDom(fs.readFileSync(process.argv[3],'utf8'));let w=old.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init-old');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init-old');
   for(let i=0;i<20;i++){E('advWeek()');await sleep(10);['ev-bg','wsum-bg','review-bg','press-bg','celeb','prof-bg','am-bg','fw-bg','deal-bg','promo-bg','pf-bg','wm-bg','camp-bg','fn-bg'].forEach(id=>d.getElementById(id)?.classList.remove('on'));}
   E('saveGame()');const sv=w.localStorage.getItem('shq_save_v3');const oldSize=E('S.fighters.length');old.window.close();
   let dom=makeDom(html,{shq_save_v3:sv});w=dom.window;d=w.document;E=x=>w.eval(x);
@@ -32,7 +32,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   d.getElementById('btn-continue').click();await waitFor(()=>E('gameReady'),8000,'cont');
   const sizes=E('S.rankings.map(r=>r.length)');
   ok(oldSize<1000&&sizes.every((n,i)=>n>=(E(`DIVS[${i}].w`)?56:80)),'Old save: divisions topped up to 80 (women 56): '+sizes.join(','));
-  ok(E('S.poolV')===3,'Migration flagged so it only runs once');
+  ok(E('S.poolV')===4,'Migration flagged so it only runs once');
   const worstTop=E('Math.max(...S.rankings.map((R,d)=>DIVS[d].w?0:R.slice(0,15).filter(f=>(f.wins||0)+(f.losses||0)<=3&&!S.belts[d].some(b=>b&&b.hId===f.id)).length))');
   console.log('   top15 low-bout:',E('JSON.stringify(S.rankings.flatMap((R,d)=>R.slice(0,15).filter(f=>(f.wins||0)+(f.losses||0)<=3).map(f=>[f.name,d,f.rank,f.wins,f.losses,f.rating,f.myFighter,f.apex,!!(S.belts[d].some(b=>b&&b.hId===f.id))])))'));
   ok(worstTop===0,'No non-champion with 3 or fewer pro fights is in any men\'s top 15');

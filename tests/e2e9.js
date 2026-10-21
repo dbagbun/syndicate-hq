@@ -23,7 +23,7 @@ async function waitFor(fn,ms=20000,label=''){const t=Date.now();while(Date.now()
 const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
 (async()=>{
   let dom=makeDom(html);let w=dom.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init');
   const closeAll=()=>['ev-bg','wsum-bg','review-bg','press-bg','celeb','prof-bg','am-bg','fw-bg','deal-bg','cs-bg'].forEach(id=>d.getElementById(id)?.classList.remove('on'));
   const stage=()=>d.getElementById('stage').textContent;
   const adv=async()=>{const wk=E('S.week');E('S.cash=Math.max(S.cash,400000);advWeek()');
@@ -95,7 +95,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   ok(E(sig)===s1,'Chapter 5 state restored');
   for(let i=0;i<10;i++)await adv();ok(true,'Played 10 weeks on → week '+E('S.week'));
   dom.window.close();
-  let od=makeDom(oldHtml);await waitFor(()=>{const g=od.window.document.getElementById('su-go');if(g)g.click();return od.window.eval('gameReady');},8000,'old');
+  let od=makeDom(oldHtml);await waitFor(()=>{const g=od.window.document.getElementById('su-go');if(g){od.window.document.querySelector('[data-roster="classic"]')?.click();g.click();}return od.window.eval('gameReady');},8000,'old');
   od.window.eval('S.story.act=4;S.story.flags.slayer=true;S.story.cd.vane=S.week-5;saveGame()');const os=od.window.localStorage.getItem('shq_save_v3');od.window.close();
   dom=makeDom(html,os);w=dom.window;d=w.document;E=x=>w.eval(x);
   await waitFor(()=>d.getElementById('splash-menu').classList.contains('on'),8000,'m2');d.getElementById('btn-continue').click();await waitFor(()=>E('gameReady'),5000,'c2');

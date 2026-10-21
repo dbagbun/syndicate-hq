@@ -23,7 +23,7 @@ async function waitFor(fn,ms=20000,label=''){const t=Date.now();while(Date.now()
 const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
 (async()=>{
   let dom=makeDom(html);let w=dom.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init');
   const closeAll=()=>['ev-bg','wsum-bg','review-bg','press-bg','celeb','prof-bg','am-bg','fw-bg','deal-bg','promo-bg','pf-bg','wm-bg','camp-bg','fn-bg'].forEach(id=>d.getElementById(id)?.classList.remove('on'));
   const adv=async()=>{const wk=E('S.week');E('advWeek()');
     if(d.getElementById('fn-bg').classList.contains('on')){while(d.querySelector('[data-fns]')){d.querySelector('[data-fns]').click();await sleep(5);}d.getElementById('fn-done').click();E('advWeek()');}
@@ -31,7 +31,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   console.log("Women's boxing");
   ok(E('DIVS.filter(d=>d.w).length')===4&&E('S.belts.length')===E('DIVS.length'),"Four women's divisions with belts");
   const wd=E('DIVS.findIndex(d=>d.w)');
-  ok(E(`S.rankings[${wd}].length`)>=20&&E(`S.rankings[${wd}].every(f=>FNW.includes(f.name.split(' ')[0]))`),'Divisions filled with women fighters: '+E(`S.rankings[${wd}].slice(0,3).map(f=>f.name).join(', ')`));
+  ok(E(`S.rankings[${wd}].length`)>=20&&E(`S.rankings[${wd}].every(f=>Object.values(NAME_POOLS).some(p=>p[1].includes(f.name.split(' ')[0])))`),'Divisions filled with women fighters: '+E(`S.rankings[${wd}].slice(0,3).map(f=>f.name).join(', ')`));
   ok(E(`S.belts[${wd}].every(b=>b&&isFem(fById(b.hId)))`),'Women champions in every belt');
   // ten 2-minute rounds
   const fr=JSON.parse(E(`(()=>{const R=S.rankings[${wd}];let maxR=0,dec=0,n=0,ko=0;for(let i=0;i<400;i++){const a=R[i%10],b=R[(i%10)+1];const r=simulate(a,b);n++;const rr=r.judges[0].rounds.length;maxR=Math.max(maxR,rr);if(/Decision|Draw/.test(r.method)){dec++;}else ko++;}return JSON.stringify({maxR,decPct:Math.round(dec/n*100),koPct:Math.round(ko/n*100)});})()`));
