@@ -22,7 +22,7 @@ async function waitFor(fn,ms=20000,label=''){const t=Date.now();while(Date.now()
 const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
 (async()=>{
   let dom=makeDom(html);let w=dom.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init');
   console.log('Ring rust, scars, worn bodies');
   E('S.week=200');
   const mk=(h,age,extra)=>`Object.assign({id:${Math.floor(Math.random()*1e6)+700000},name:'Rusty Joe',nat:NATIONS[0],power:60,speed:60,chin:60,rating:60,styleKey:'BOXER_P',morale:60,dIdx:1,wins:9,losses:1,rank:12,age:${age||27},hist:${h}},${extra||'{}'})`;

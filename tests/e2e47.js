@@ -24,7 +24,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   console.log('Big world + quality-win rankings + amateur stars');
   // 1. an old save (22 per division, rating-sorted) migrates
   let old=makeDom(fs.readFileSync(process.argv[3],'utf8'));let w=old.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init-old');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init-old');
   for(let i=0;i<20;i++){E('advWeek()');await sleep(10);['ev-bg','wsum-bg','review-bg','press-bg','celeb','prof-bg','am-bg','fw-bg','deal-bg','promo-bg','pf-bg','wm-bg','camp-bg','fn-bg'].forEach(id=>d.getElementById(id)?.classList.remove('on'));}
   E('saveGame()');const sv=w.localStorage.getItem('shq_save_v3');const oldSize=E('S.fighters.length');old.window.close();
   let dom=makeDom(html,{shq_save_v3:sv});w=dom.window;d=w.document;E=x=>w.eval(x);

@@ -7,7 +7,7 @@ const html=fs.readFileSync(process.argv[2],'utf8');const sleep=ms=>new Promise(r
     const st=w.setTimeout.bind(w);w.setTimeout=(f,ms,...a)=>st(f,Math.min(ms||0,8),...a);const si=w.setInterval.bind(w);w.setInterval=(f,ms,...a)=>si(f,Math.min(ms||0,8),...a);}});
   const w=dom.window,d=w.document,E=x=>w.eval(x);
   for(let i=0;i<300&&!(d.getElementById('su-go')||E('gameReady'));i++)await sleep(15);
-  const g=d.getElementById('su-go');if(g)g.click();for(let i=0;i<300&&!E('gameReady');i++)await sleep(15);
+  const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}for(let i=0;i<300&&!E('gameReady');i++)await sleep(15);
   const stat=()=>E(`(()=>{const out={size:S.fighters.length,perDiv:[],top15Bouts:[],le15:0,tot:0,worst:[],le3Top15:0};
     S.rankings.forEach((R,d)=>{out.perDiv.push(R.length);const t=R.slice(0,15);t.forEach(f=>{const n=(f.wins||0)+(f.losses||0)+(f.draws||0);out.top15Bouts.push(n);out.tot++;if(n<=15)out.le15++;if(n<=3)out.le3Top15++;});
       const bad=R.slice(0,15).filter(f=>(f.wins||0)+(f.losses||0)<=3).length;out.worst.push(bad);});

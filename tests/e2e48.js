@@ -34,7 +34,7 @@ async function adv(w,d,E){
 }
 (async()=>{
   let dom=makeDom(html);let w=dom.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init');
   d.getElementById('gd-ok')&&d.getElementById('gd-ok').click();
 
   console.log('Stance');
@@ -152,7 +152,7 @@ async function adv(w,d,E){
   // old save migrates
   if(process.argv[3]){
     let old=makeDom(fs.readFileSync(process.argv[3],'utf8'));let ow=old.window,od=ow.document,OE=x=>ow.eval(x);
-    await waitFor(()=>{const g=od.getElementById('su-go');if(g)g.click();return OE('gameReady');},8000,'init-old');
+    await waitFor(()=>{const g=od.getElementById('su-go');if(g){od.querySelector('[data-roster="classic"]')?.click();g.click();}return OE('gameReady');},8000,'init-old');
     for(let i=0;i<3;i++){OE('advWeek()');await sleep(10);MODALS.concat('fn-bg').forEach(id=>od.getElementById(id)?.classList.remove('on'));}
     OE('saveGame()');const sv=ow.localStorage.getItem('shq_save_v3');old.window.close();
     dom=makeDom(html,{shq_save_v3:sv});w=dom.window;d=w.document;E=x=>w.eval(x);

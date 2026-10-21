@@ -295,6 +295,7 @@ function prTick(evts){
 function prInbox(items){
   if(!isPromo())return;const e=prEv(),P=prState();if(!e)return;
   const wo=e.wk-S.week;
+  if(S.myF.length<4)items.push({type:'urg',icon:'✍️',title:S.myF.length?`ONLY ${S.myF.length} FIGHTER${S.myF.length>1?'S':''} ON YOUR ROSTER`:'YOUR ROSTER IS EMPTY',desc:`${P.abbr} ${e.num} is in Week ${e.wk}. Sign at least two fighters in the same division to make a fight — free agents and journeymen come cheap.`,btns:[{l:'SIGN FIGHTERS',c:'g',fn:()=>setTab('market')}]});
   if(!e.bouts.length&&wo<=2)items.push({type:'urg',icon:'🎪',title:`${P.abbr} ${e.num} HAS NO FIGHTS — WEEK ${e.wk}`,desc:'Book a card or the event is cancelled and your legitimacy takes a hit.',btns:[{l:'🤖 LET THE MATCHMAKER FILL IT',c:'g',fn:()=>prAutoFill()},{l:'OPEN THE EVENT',c:'b',fn:()=>setTab('event')}]});
   else if(wo<=0)items.push({type:'urg',icon:'🎪',title:`FIGHT NIGHT — ${P.abbr} ${e.num}`,desc:'Advance the week to put the show on.',act:'event'});
   else if(e.bouts.length<3&&wo<=3)items.push({type:'wrn',icon:'🎪',title:`${P.abbr} ${e.num} — ONLY ${e.bouts.length} BOUT${e.bouts.length>1?'S':''}`,desc:'A thin card draws a thin crowd.',act:'event'});
@@ -303,12 +304,13 @@ function prStart(spec){
   S.mode='promo';const P=prState();
   P.name=spec.name||P.name;P.abbr=(spec.abbr||P.abbr).toUpperCase().slice(0,5);P.interval=4;
   S.baseOH=PR_OH;
-  // the founding roster: four journeymen and prospects in each of your home divisions
-  (spec.divs||[6,8,4]).forEach(d=>{
+  // the founding roster (optional): four journeymen and prospects in each of your home divisions
+  P.home=(spec.divs||[6,8,4]).slice();
+  if(spec.founding)P.home.forEach(d=>{
     S.rankings[d].filter(f=>!f.myFighter&&f.rank>=30&&f.rank<=75&&!getBelts(f.id).length&&!f.apex&&f.age<34&&f.stable!=='Iron Syndicate').sort(()=>Math.random()-.5).slice(0,4)
       .forEach(f=>{prSign(f,false,true);});
   });
-  S.rep=P.legit;prNewEvent(S.week+4);rebuildR();
+  S.rep=P.legit;prNewEvent(S.week+(spec.founding?4:6));rebuildR();
 }
 
 // ── Screens
@@ -371,7 +373,7 @@ let prMktDiv='home';
 function renderPrMarket(el){
   const P=prState();
   document.getElementById('bcast-txt').textContent=`SIGN FIGHTERS — ${P.abbr}`;
-  const divs=prMktDiv==='home'?prDivs():prMktDiv==='all'?DIVS.map((_,i)=>i):[+prMktDiv];
+  const divs=prMktDiv==='home'?(prDivs().length?prDivs():(P.home||[6,8,4])):prMktDiv==='all'?DIVS.map((_,i)=>i):[+prMktDiv];
   const pool=S.fighters.filter(f=>!f.myFighter&&divs.includes(f.dIdx)&&f.rank<=40&&f.age<37).sort((a,b)=>a.dIdx-b.dIdx||a.rank-b.rank);
   el.innerHTML=`<div class="snote">Your legitimacy is <b>${Math.round(P.legit)}</b>. Contenders want a big stage: if your legitimacy is too low they'll only sign if you overpay (50% more, and it counts for 20 legitimacy). Signing a sanctioning-body champion costs him his belt. Roster ${S.myF.length}/${PR_CAP}.</div>
     <div class="div-filter"><button class="dft-btn ${prMktDiv==='home'?'on':''}" data-pmd="home">YOUR DIVISIONS</button><button class="dft-btn ${prMktDiv==='all'?'on':''}" data-pmd="all">ALL</button>${DIVS.map((d,i)=>`<button class="dft-btn ${prMktDiv===String(i)?'on':''}" data-pmd="${i}">${d.abbr}</button>`).join('')}</div>
@@ -418,16 +420,19 @@ function prRows(){
 // setup screen
 function promoSetupHTML(){
   return `<div class="su-f"><label>Promotion name<input id="pr-name" maxlength="36" value="Syndicate Fighting Championship"></label><label>Short name<input id="pr-abbr" maxlength="5" value="SFC"></label></div>
-    <div class="su-l">Home divisions — your founding roster (4 fighters each)</div>
+    <div class="su-l">Home divisions — where you'll build first</div>
     <div class="pr-hd">${DIVS.map((d,i)=>`<button class="dft-btn ${[6,8,4].includes(i)?'on':''}" data-prhd="${i}">${d.abbr}</button>`).join('')}</div>
-    <div class="snote" style="margin-top:6px">You start with $200,000, a small founding roster and your first event in four weeks. Book cards, sign better fighters as your legitimacy grows, crown your own champions — and take over the sport.</div>`;
+    <div class="su-l">Starting roster</div>
+    <div class="su-d su-m"><button class="su-o on" data-prroster="none"><b>Nobody — sign them yourself</b><span>An empty roster and six weeks until your first event. Every fighter on it is one you chose.</span></button><button class="su-o" data-prroster="founding"><b>A founding roster</b><span>Quick start: four fighters already signed in each home division (paid for out of your $200,000).</span></button></div>
+    <div class="snote" style="margin-top:6px">You start with $200,000 and your first event a few weeks away. Book cards, sign better fighters as your legitimacy grows, crown your own champions — and take over the sport.</div>`;
 }
 function promoSetupWire(box){
-  let divs=[6,8,4];
+  let divs=[6,8,4],founding=false;
+  box.querySelectorAll('[data-prroster]').forEach(b=>b.onclick=()=>{founding=b.dataset.prroster==='founding';box.querySelectorAll('[data-prroster]').forEach(x=>x.classList.toggle('on',x===b));});
   box.querySelectorAll('[data-prhd]').forEach(b=>b.onclick=()=>{const d=+b.dataset.prhd;
     if(divs.includes(d)){if(divs.length>1)divs=divs.filter(x=>x!==d);}else if(divs.length<5)divs.push(d);else{toast('Five home divisions at most.','r');return;}
     box.querySelectorAll('[data-prhd]').forEach(x=>x.classList.toggle('on',divs.includes(+x.dataset.prhd)));});
-  return()=>({name:box.querySelector('#pr-name').value.trim(),abbr:box.querySelector('#pr-abbr').value.trim(),divs:divs.slice()});
+  return()=>({name:box.querySelector('#pr-name').value.trim(),abbr:box.querySelector('#pr-abbr').value.trim(),divs:divs.slice(),founding});
 }
 GOALS.push(
   {id:'pr1',  icon:'🎪',name:'Lights, Camera',       desc:'Run your first event',               mode:'promo',rw:{$:10000,r:0},chk:s=>(s.pr?.stats?.events||0)>=1, pg:s=>({c:Math.min(1,s.pr?.stats?.events||0),m:1})},

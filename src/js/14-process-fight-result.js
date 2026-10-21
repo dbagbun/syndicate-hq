@@ -250,6 +250,7 @@ function buildInbox(){
   if(S.tv){const d=S.tv.deal;
     if(d){const owed=d.fights-d.delivered,left=d.end-S.week;if(owed>0&&left<owed*7)items.push({type:'urg',icon:'📺',title:`${netById(d.net).name.toUpperCase()} DEAL BEHIND SCHEDULE`,desc:`${owed} fight${owed>1?'s':''} still owed in ${left} weeks — ${money(d.penalty)} clawed back for each one you miss.`,act:'tv'});}
     if(!d&&S.tv.offers.length)items.push({type:'wrn',icon:'📺',title:`${S.tv.offers.length} TV DEAL OFFER${S.tv.offers.length>1?'S':''} ON THE TABLE`,desc:S.tv.offers.map(o=>`${netById(o.net).name}: ${o.fights} fights × ${money(o.fee)}`).join(' · '),act:'tv'});}
+  if(!isBoxer()&&!isPromo()&&!S.myF.length)items.push({type:'urg',icon:'🥊',title:'YOUR GYM HAS NO FIGHTERS',desc:'No fighters, no fights, no money. Sign a free agent or two — cheap ones ask a few thousand up front — or scout a prospect.',btns:[{l:'FIND FIGHTERS',c:'g',fn:()=>setTab('market')},{l:'SCOUT ($1,000)',c:'b',fn:()=>document.getElementById('scout-btn').click()}]});
   S.myF.filter(f=>f.injury).forEach(f=>items.push({type:'inf',icon:'🏥',title:`${f.name} — ${f.injury.name}`,desc:`Back around Week ${f.injury.until}.`,act:null}));
   S.orders.filter(o=>o.status==='negotiating'&&orderPlayerSide(o)).forEach(o=>{
     const A=fById(o.aId),B=fById(o.bId);if(!A||!B)return;
@@ -332,7 +333,7 @@ function showWSum(){
 function renderStable(){
   const el=document.getElementById('stable-list');
   if(inAmateurs()){el.innerHTML=amPanelHTML();return;}
-  if(!S.myF.length){el.innerHTML='<div class="stable-empty" style="padding:20px;text-align:center;color:var(--dim);font-size:calc(13px * var(--fs,1));line-height:1.8">No fighters signed.<br>Scout or check Offers tab.</div>';return;}
+  if(!S.myF.length){el.innerHTML='<div class="stable-empty" style="padding:20px;text-align:center;color:var(--dim);font-size:calc(13px * var(--fs,1));line-height:1.8">No fighters yet.<br>Sign free agents (Business → Contracts)<br>or scout a prospect.</div>';return;}
   el.innerHTML=S.myF.map(f=>{
     const wl=Math.max(0,f.coolUntil-S.week),wc=Math.max(0,f.weightCamp-S.week);
     const belts=getBelts(f.id),bltBadge=belts.map(b=>`<span class="fc-belt">${b.org}</span>`).join('');
@@ -911,7 +912,7 @@ document.getElementById('scout-btn').onclick=()=>{
   if(S.cash<1000){toast('Need $1,000 to scout!','r');return;}
   const d=Math.floor(Math.random()*DIVS.length);
   const minR=S.rep>=50?60:S.rep>=25?45:30;
-  const prospects=S.rankings[d].filter(f=>!f.myFighter&&!f.apex&&f.rating>=minR).slice(0,6);
+  const prospects=S.rankings[d].filter(f=>!f.myFighter&&!f.apex&&f.rating>=minR&&f.age<=26&&!getBelts(f.id).length&&potOf(f)-f.rating>=6).sort((a,b)=>prospectScore(b)-prospectScore(a)).slice(0,6);
   if(!prospects.length){toast('No prospects found. Try next week.','');return;}
   const p=prospects[Math.floor(Math.random()*prospects.length)];
   ledger('Scouting fee',-1000);
@@ -1008,7 +1009,7 @@ document.getElementById('newgame-link').onclick=()=>{
 };
 
 function init(){
-  buildWorld();if(pendingCareer&&pendingCareer.mode==='boxer')startBoxer(pendingCareer.boxer);else if(pendingCareer&&pendingCareer.mode==='promo')S.mode='promo';else buildStable();initBelts();initRival();initCareers();initTV();initAcademy();initStory();
+  buildWorld();if(pendingCareer&&pendingCareer.mode==='boxer')startBoxer(pendingCareer.boxer);else if(pendingCareer&&pendingCareer.mode==='promo')S.mode='promo';else if(!pendingCareer||pendingCareer.roster!=='none')buildStable();initBelts();initRival();initCareers();initTV();initAcademy();initStory();
   if(pendingCareer)S.career={...pendingCareer,startWeek:1,titles:0,defences:0,timeline:[],ended:false,bailout:false};
   initCareerMode();applyDifficultyStart();if(isPromo())prStart(pendingCareer.promo);genCard();genOffers();recalcSp();updGoalBadge();
   S.cashHistory=[S.cash];

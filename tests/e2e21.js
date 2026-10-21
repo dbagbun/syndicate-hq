@@ -23,7 +23,7 @@ async function waitFor(fn,ms=20000,label=''){const t=Date.now();while(Date.now()
 const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
 (async()=>{
   let dom=makeDom(html);let w=dom.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init');
   const closeAll=()=>['ev-bg','wsum-bg','review-bg','press-bg','celeb','prof-bg','am-bg','fw-bg','deal-bg','promo-bg','pf-bg','wm-bg','camp-bg','fn-bg'].forEach(id=>d.getElementById(id)?.classList.remove('on'));
   E(`window.injure=()=>{};window.campRisk=()=>0;S.cash=400000;S.myF.forEach(f=>{if(f.contract)f.contract.fightsRemaining=8;f.dirty=false;});
      window.book=(me,wks,o)=>{o=o||S.fighters.find(x=>!x.myFighter&&x.dIdx===me.dIdx&&!x.bookedOnCard);me.bookedOnCard=false;me.coolUntil=S.week;me.injury=null;me.drugBan=0;me.medSusp=0;

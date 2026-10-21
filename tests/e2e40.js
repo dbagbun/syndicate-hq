@@ -22,7 +22,7 @@ async function waitFor(fn,ms=20000,label=''){const t=Date.now();while(Date.now()
 const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
 (async()=>{
   let dom=makeDom(html);let w=dom.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init');
   console.log('Rivalries');
   E('S.week=100');
   const F=E('S.fighters.filter(f=>f.dIdx===1&&!f.myFighter).slice(0,2).map(f=>f.id)');

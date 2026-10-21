@@ -43,14 +43,14 @@ async function adv(d,E){
   // take all the points out of chin, then try to start with points unspent
   for(let i=0;i<4;i++)d.querySelector('[data-bx="chin:-5"]').click();
   ok(d.getElementById('bx-left').textContent==='15','Points can be taken back (15 unspent)');
-  d.getElementById('su-go').click();await sleep(30);
+  d.querySelector('[data-roster="classic"]')?.click();d.querySelector('[data-prroster="founding"]')?.click();d.getElementById('su-go').click();await sleep(30);
   ok(!E('gameReady'),'Can\'t start with points left to spend');
   for(let i=0;i<3;i++)d.querySelector('[data-bx="speed:-5"]').click();
   for(let i=0;i<6;i++)d.querySelector('[data-bx="power:5"]').click();
   ok(d.getElementById('bx-v-power').textContent==='75'&&d.getElementById('bx-left').textContent==='12','Points cap each attribute at 75');
   for(let i=0;i<3;i++)d.querySelector('[data-bx="speed:5"]').click();
   ok(d.getElementById('bx-left').textContent==='0','All 45 points spent');
-  d.getElementById('su-go').click();
+  d.querySelector('[data-roster="classic"]')?.click();d.querySelector('[data-prroster="founding"]')?.click();d.getElementById('su-go').click();
   await waitFor(()=>E('gameReady'),10000,'start');
   const me=JSON.parse(E('JSON.stringify((f=>({n:f.name,nat:f.nat.code,d:f.dIdx,st:f.styleKey,sta:f.stance,age:f.age,w:f.wins,l:f.losses,p:f.power,s:f.speed,c:f.chin,boxer:f.boxer,cut:cutOf(f)}))(S.myF[0]))'));
   console.log('   ',JSON.stringify(me));
@@ -148,7 +148,7 @@ async function adv(d,E){
 
   console.log('Stable mode untouched');
   dom.window.close();dom=makeDom(html,{shq_guide:'1'});w=dom.window;d=w.document;E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'stable');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'stable');
   ok(!E('isBoxer()')&&E('S.myF.length')===3&&E('S.baseOH')===1000&&d.getElementById('scout-btn').style.display!=='none','Default new game is Stable mode, as before');
   ok(E('goalList().length')===E('GOALS.filter(g=>g.mode!=="promo").length')&&E('legacyTier(0).name')==='Journeyman Promoter','Stable goals and tiers unchanged');
   console.log(errors.length?'ERRORS:\n'+errors.join('\n'):'ERRORS: none');

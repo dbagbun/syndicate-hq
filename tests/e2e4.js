@@ -23,7 +23,7 @@ async function waitFor(fn,ms=20000,label=''){const t=Date.now();while(Date.now()
 const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
 (async()=>{
   let dom=makeDom(html);let w=dom.window,d=w.document,E=x=>w.eval(x);
-  await waitFor(()=>{const g=d.getElementById('su-go');if(g)g.click();return E('gameReady');},8000,'init');E('window.campRisk=()=>0');
+  await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'init');E('window.campRisk=()=>0');
   const closeAll=()=>['ev-bg','wsum-bg','review-bg','press-bg','celeb','prof-bg'].forEach(id=>d.getElementById(id)?.classList.remove('on'));
   // helper: book & settle a fight for my fighter
   E(`window.mk=(f,opts={})=>{const o=opts.opp||S.rankings[f.dIdx].find(x=>!x.myFighter&&!lockedIds().has(x.id)&&x!==f);f.coolUntil=0;f.injury=null;

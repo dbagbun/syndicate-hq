@@ -61,8 +61,8 @@ function renderHome(el){
   } else {
     const ready=S.myF.filter(f=>!f.bookedOnCard&&f.coolUntil<=S.week&&!f.injury);
     h+=`<section class="hero-poster empty"><div class="hp-top"><span class="hp-bill">No fight booked</span><span class="hp-when">Week ${S.week}</span></div>
-      <div class="hp-empty">${isBoxer()?(ready.length?'You\'re fit and ready. Fights pay the bills — pick an offer that moves you up the rankings.':meF()&&meF().injury?`You\'re injured — back around Week ${meF().injury.until}.`:'You\'re resting between fights. Train, and wait for the right offer.'):`${ready.length?`${ready.length} of your fighters ${ready.length===1?'is':'are'} ready to fight.`:'Your fighters are resting.'} Fights pay the bills — take an offer or put on your own show.`}</div>
-      <div class="hp-acts"><button class="btn g" id="hp-offers">See offers (${S.offers.length})</button>${isBoxer()?(meF()?'<button class="btn" id="hp-me">Your profile & training</button>':''):'<button class="btn o" id="hp-promote">Promote your own event</button>'}</div></section>`;
+      <div class="hp-empty">${!isBoxer()&&!S.myF.length?'Your gym is empty. Sign free agents in Business → Contracts & free agents, or pay a scout to find a prospect nobody else has spotted.':isBoxer()?(ready.length?'You\'re fit and ready. Fights pay the bills — pick an offer that moves you up the rankings.':meF()&&meF().injury?`You\'re injured — back around Week ${meF().injury.until}.`:'You\'re resting between fights. Train, and wait for the right offer.'):`${ready.length?`${ready.length} of your fighters ${ready.length===1?'is':'are'} ready to fight.`:'Your fighters are resting.'} Fights pay the bills — take an offer or put on your own show.`}</div>
+      <div class="hp-acts">${!isBoxer()&&!S.myF.length?'<button class="btn g" id="hp-market">Find fighters</button><button class="btn" id="hp-scout">Scout a prospect ($1,000)</button>':`<button class="btn g" id="hp-offers">See offers (${S.offers.length})</button>`}${isBoxer()?(meF()?'<button class="btn" id="hp-me">Your profile & training</button>':''):S.myF.length?'<button class="btn o" id="hp-promote">Promote your own event</button>':''}</div></section>`;
   }
   const acts=items.filter(i=>i.type==='urg'||i.type==='wrn'||i.btns);
   const rest=items.length-Math.min(6,acts.length);
@@ -91,7 +91,7 @@ function renderHome(el){
     </section></div>`;
   el.innerHTML=h;
   const on=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn;};
-  on('hp-card',()=>setTab('card'));on('hp-me',()=>{const f=meF();if(f)showProfile(f);});on('hp-offers',()=>setTab('offers'));on('hp-promote',openPromote);
+  on('hp-card',()=>setTab('card'));on('hp-market',()=>setTab('market'));on('hp-scout',()=>document.getElementById('scout-btn').click());on('hp-me',()=>{const f=meF();if(f)showProfile(f);});on('hp-offers',()=>setTab('offers'));on('hp-promote',openPromote);
   on('hs-scout',()=>document.getElementById('scout-btn').click());on('hs-promo',openPromote);
   on('hp-fw',()=>openFightWeek(next));
   on('hp-watch',()=>{setTab('card');const i=S.card.indexOf(next);const b=document.querySelector(`[data-fi="${i}"]`);if(b&&!b.disabled)b.click();});
@@ -349,6 +349,7 @@ const DIFFS={
 };
 const TIERS=[[0,'Journeyman Promoter'],[200,'Local Operator'],[500,'Respected Matchmaker'],[1000,'Power Broker'],[1700,'Kingmaker'],[2700,'Hall of Famer'],[4000,'Immortal']];
 const HOF_KEY='shq_hof';
+const STABLE_EMPTY_CASH=12000; // replaces the three fighters a quick start hands you
 const memberIncome=()=>isPromo()?0:isBoxer()?(S.boxerAm?amStipend(S.boxerAm):0):Math.round((400+S.rep*12)*DIFF().purse/10)*10;
 const DIFF=()=>DIFFS[(S.career&&S.career.diff)||'pro']||DIFFS.pro;
 let pendingCareer=null;
@@ -362,7 +363,7 @@ function initCareerMode(){
 }
 function milestone(icon,text){if(!S.career)return;S.career.timeline.unshift({wk:S.week,icon,text});if(S.career.timeline.length>80)S.career.timeline.pop();}
 function applyDifficultyStart(){
-  const d=DIFF();S.cash=pendingCareer&&pendingCareer.mode==='promo'?Math.round(200000*(d.purse||1)/1000)*1000:isBoxer()?(S.boxerAm?Math.round(d.cash*.2):Math.round(d.cash*.6)):d.cash;S.cashHistory=[S.cash];
+  const d=DIFF();S.cash=pendingCareer&&pendingCareer.mode==='promo'?Math.round(200000*(d.purse||1)/1000)*1000:isBoxer()?(S.boxerAm?Math.round(d.cash*.2):Math.round(d.cash*.6)):d.cash+(pendingCareer&&pendingCareer.roster==='none'?STABLE_EMPTY_CASH:0);S.cashHistory=[S.cash];
   if(d.stat)S.myF.forEach(f=>{['power','speed','chin'].forEach(k=>f[k]=Math.max(25,Math.min(95,f[k]+d.stat)));f.rating=Math.round((f.power+f.speed+f.chin)/3);f.peakRating=f.rating;f.rH=[f.rating];});
   if(S.rival)S.rival.power=d.rival;
   rebuildR();
@@ -453,11 +454,13 @@ function showSetup(){
   const box=document.getElementById('splash-setup');
   document.getElementById('splash-menu').classList.remove('on');
   document.getElementById('splash-tip').style.display='none';
-  let diff='pro',years=0,mode='stable';
+  let diff='pro',years=0,mode='stable',roster='none';
   box.innerHTML=`<div class="su-t">New career</div>
     <div class="su-l">Game mode</div>
     <div class="su-d su-m"><button class="su-o on" data-mode="stable"><b>🏢 Stable</b><span>Run a gym: sign fighters, book their fights, promote shows, build a dynasty.</span></button><button class="su-o" data-mode="boxer"><b>🥊 Boxer</b><span>Be the fighter: one career from your pro debut to retirement. You fight every round.</span></button><button class="su-o" data-mode="promo"><b>🏟 Promotion</b><span>Run your own league: an exclusive roster, your own events and champions — take over the sport.</span></button></div>
-    <div id="su-stable"><div class="su-f"><label>Your name<input id="su-man" maxlength="24" placeholder="e.g. Dbag"></label><label>Gym name<input id="su-gym" maxlength="28" value="Syndicate HQ"></label></div></div>
+    <div id="su-stable"><div class="su-f"><label>Your name<input id="su-man" maxlength="24" placeholder="e.g. Dbag"></label><label>Gym name<input id="su-gym" maxlength="28" value="Syndicate HQ"></label></div>
+      <div class="su-l">Starting fighters</div>
+      <div class="su-d su-m"><button class="su-o on" data-roster="none"><b>Nobody — build it yourself</b><span>An empty gym and $${(STABLE_EMPTY_CASH).toLocaleString()} extra. Sign free agents or scout a prospect to get going.</span></button><button class="su-o" data-roster="classic"><b>Three fighters</b><span>Quick start: three fighters already signed to your gym.</span></button></div></div>
     <div id="su-boxer" style="display:none">${boxerSetupHTML()}</div>
     <div id="su-promo" style="display:none">${promoSetupHTML()}</div>
     <div class="su-l">Difficulty</div>
@@ -470,6 +473,7 @@ function showSetup(){
   box.classList.add('on');
   {const bk=document.getElementById('su-back');if(bk)bk.onclick=()=>{box.classList.remove('on');showStartMenu();};}
   const bxSpec=boxerSetupWire(box),prSpec=promoSetupWire(box);
+  box.querySelectorAll('[data-roster]').forEach(b=>b.onclick=()=>{roster=b.dataset.roster;box.querySelectorAll('[data-roster]').forEach(x=>x.classList.toggle('on',x===b));});
   box.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;box.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));
     box.querySelector('#su-stable').style.display=mode==='stable'?'':'none';box.querySelector('#su-boxer').style.display=mode==='boxer'?'':'none';box.querySelector('#su-promo').style.display=mode==='promo'?'':'none';});
   box.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diff=b.dataset.diff;box.querySelectorAll('[data-diff]').forEach(x=>x.classList.toggle('on',x===b));});
@@ -485,7 +489,7 @@ function showSetup(){
       pendingCareer={diff,years,mode:'boxer',boxer:sp,manager:sp.name,gym:sp.name};}
     else{
     document.getElementById('su-go').disabled=true;
-    pendingCareer={diff,years,manager:document.getElementById('su-man').value.trim(),gym:document.getElementById('su-gym').value.trim()||'Syndicate HQ'};}
+    pendingCareer={diff,years,roster,manager:document.getElementById('su-man').value.trim(),gym:document.getElementById('su-gym').value.trim()||'Syndicate HQ'};}
     try{localStorage.removeItem(SAVE_KEY);}catch(e){}
     closeSplash(()=>init());
   };

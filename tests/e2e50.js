@@ -41,7 +41,7 @@ async function adv(d,E){
   ok(/starts at 42, max 75/.test(d.getElementById('bx-rule').textContent),'Switching to a pro start changes the numbers');
   d.querySelector('[data-bxstart="am"]').click();
   d.getElementById('bx-name').value='Kid Galahad';d.getElementById('bx-div').value='8';d.getElementById('bx-stance').value='S';
-  d.getElementById('su-go').click();
+  d.querySelector('[data-roster="classic"]')?.click();d.querySelector('[data-prroster="founding"]')?.click();d.getElementById('su-go').click();
   await waitFor(()=>E('gameReady'),10000,'start');
   ok(E('inAmateurs()')&&E('S.myF.length')===0&&E('S.boxerAm.age')===17&&E('S.boxerAm.rating')===47,'You are a 17-year-old amateur, rating 47, not yet in the pro rankings');
   ok(E('S.cash')===3000,'Start with $3,000');
@@ -99,7 +99,7 @@ async function adv(d,E){
   console.log('Auto turn-pro at 25');
   dom.window.close();dom=makeDom(html,{shq_guide:'1'});w=dom.window;d=w.document;E=x=>w.eval(x);
   await waitFor(()=>d.querySelector('[data-mode="boxer"]'),8000,'setup2');
-  d.querySelector('[data-mode="boxer"]').click();d.getElementById('bx-name').value='Old Amateur';d.getElementById('su-go').click();
+  d.querySelector('[data-mode="boxer"]').click();d.getElementById('bx-name').value='Old Amateur';d.querySelector('[data-roster="classic"]')?.click();d.querySelector('[data-prroster="founding"]')?.click();d.getElementById('su-go').click();
   await waitFor(()=>E('gameReady'),10000,'start2');
   E('S.boxerAm.age=24;S.boxerAm.bday=(S.week+1)%52');E('advWeek()');await sleep(40);MODALS.concat('fn-bg').forEach(id=>d.getElementById(id)?.classList.remove('on'));
   ok(!E('S.boxerAm')&&E('meF()&&meF().age')===25,'At 25 you turn pro whether you like it or not');

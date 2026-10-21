@@ -61,7 +61,7 @@ window.botWeek=function(){
     }});
     const w=dom.window,d=w.document,E=x=>w.eval(x);
     await waitFor(()=>d.getElementById('su-go'));
-    d.querySelector(`[data-diff="${diff}"]`).click();d.querySelector(`[data-yrs="${YEARS}"]`).click();d.getElementById('su-go').click();
+    d.querySelector(`[data-diff="${diff}"]`).click();d.querySelector(`[data-yrs="${YEARS}"]`).click();d.querySelector('[data-roster="classic"]')?.click();d.querySelector('[data-prroster="founding"]')?.click();d.getElementById('su-go').click();
     await waitFor(()=>E('gameReady'));
     if(OV)E(`Object.assign(DIFFS['${diff}'],${OV});`);
     E(BOT);

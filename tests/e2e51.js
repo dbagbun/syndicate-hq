@@ -43,7 +43,7 @@ async function advP(d,E,watch){
   ok(d.getElementById('su-promo').style.display===''&&d.getElementById('su-stable').style.display==='none','Promotion mode shows its own setup');
   d.getElementById('pr-name').value='Bevan Boxing League';d.getElementById('pr-abbr').value='bbl';
   d.querySelector('[data-prhd="4"]').click();d.querySelector('[data-prhd="0"]').click(); // drop MW, add HW → HW, WW, LW
-  d.getElementById('su-go').click();
+  d.querySelector('[data-roster="classic"]')?.click();d.querySelector('[data-prroster="founding"]')?.click();d.getElementById('su-go').click();
   await waitFor(()=>E('gameReady'),10000,'start');
   ok(E('S.mode')==='promo'&&E('S.pr.name')==='Bevan Boxing League'&&E('S.pr.abbr')==='BBL','Name and short name');
   ok(E('S.myF.length')===12&&E('JSON.stringify(prDivs())')==='[0,6,8]','Founding roster: 4 fighters in each of 3 home divisions');
