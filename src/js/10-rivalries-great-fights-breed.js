@@ -395,10 +395,10 @@ function campEvent(fight,c,me,opp){
 // ═══════════════════════════════════════════════
 // RESUME RANKINGS & REALISTIC DIVISIONS — records, quality wins, form and activity decide the order
 // ═══════════════════════════════════════════════
-const poolTarget=d=>isW(d)?56:80;
+const poolTarget=d=>isW(d)?75:110;
 // [stat base, stat spread, min age, age spread, min wins, win spread, min losses, loss spread]
 const FTIERS={apex:[62,38,26,9,14,19,0,5],contender:[54,34,25,9,9,16,1,6],vet:[48,32,29,9,12,22,6,13],journeyman:[38,32,28,10,8,21,12,24],prospect:[46,34,19,6,3,9,0,3],debut:[40,30,18,5,0,4,0,2]};
-const POOL_MIX=d=>isW(d)?{apex:7,contender:12,vet:10,journeyman:10,prospect:10,debut:7}:{apex:10,contender:18,vet:16,journeyman:14,prospect:14,debut:8};
+const POOL_MIX=d=>isW(d)?{apex:9,contender:16,vet:14,journeyman:13,prospect:13,debut:10}:{apex:14,contender:24,vet:22,journeyman:20,prospect:18,debut:12};
 const qwValue=r=>r<=3?27:r<=5?24:r<=10?20:r<=15?11:r<=25?5:r<=40?2:0.3;
 // decorated amateur turning pro: older, polished, and fast-tracked into ranked company
 function amStar(f){
@@ -425,7 +425,7 @@ function newImport(d,tier){
   tier=tier||['contender','vet','journeyman','vet','contender'][rnd(5)];
   const f=newF({dIdx:d,tier});
   f.pot=Math.min(95,f.rating+rnd(6));f.nick=genNick(f);f.starPower=rnd(tier==='contender'?16:8);f.rH=[f.rating];
-  if(Math.random()<.6){f.stable=RIVALS[rnd(RIVALS.length)];f.contract={until:S.week+30+rnd(70)};}else{f.stable=null;f.contract=null;}
+  if(Math.random()<.5){f.stable=RIVALS[rnd(RIVALS.length)];f.contract={until:S.week+30+rnd(70)};}else{f.stable=null;f.contract=null;}
   f.wear=Math.max(0,Math.round((f.age-22)*2.2+Math.min(f.losses||0,12)*2+rnd(8)));
   S.fighters.push(f);return f;
 }

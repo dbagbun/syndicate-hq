@@ -44,16 +44,17 @@ const GYM_STAFF=[
   {id:'team_doctor',    icon:'⚕️', name:'Team Doctor & Physio', role:'Medical and rehab specialist',    cost:550,  effect:'Injury layoffs 30% shorter, training injuries halved',bonus:()=>{}},
   {id:'sports_psych',   icon:'🧘', name:'Sports Psychologist', role:'Mental performance coach',         cost:450,  effect:'Morale decays slower, recovers faster after losses',bonus:()=>{}},
 ];
-function staffCost(){const c=myCutman();return GYM_STAFF.filter(s=>S.staff&&S.staff.has(s.id)).reduce((t,s)=>t+s.cost,0)+(c?c.cost:0);}
+function staffCost(){const c=myCutman();return GYM_STAFF.filter(s=>S.staff&&S.staff.has(s.id)).reduce((t,s)=>t+((staffPerson(s.id)||{}).fee??s.cost),0)+(c?c.cost:0);}
 function hasStaff(id){if(id==='cutman')return !!myCutman();return S.staff&&S.staff.has(id);}
 function getStaffBonus(){
   const b={trainMult:1,recovMult:1,chinBonus:0,campMult:1,moraleDecayMult:1};
-  if(hasStaff('head_trainer'))b.trainMult+=0.25;
-  if(hasStaff('strength_coach'))b.trainMult+=0.15;
-  if(hasStaff('nutritionist'))b.recovMult=0.8;
-  if(hasStaff('sparring_coach'))b.campMult=2.0;
-  if(hasStaff('sports_psych'))b.moraleDecayMult=0.6;
-  b.injMult=hasStaff('team_doctor')?.7:1;b.injRisk=hasStaff('team_doctor')?.5:1;
+  // a 3★ person gives the standard effect; better staff give more
+  if(hasStaff('head_trainer'))b.trainMult+=0.25*staffQf('head_trainer');
+  if(hasStaff('strength_coach'))b.trainMult+=0.15*staffQf('strength_coach');
+  if(hasStaff('nutritionist'))b.recovMult=1-0.2*staffQf('nutritionist');
+  if(hasStaff('sparring_coach'))b.campMult=1+staffQf('sparring_coach');
+  if(hasStaff('sports_psych'))b.moraleDecayMult=1-0.4*staffQf('sports_psych');
+  b.injMult=hasStaff('team_doctor')?1-.3*staffQf('team_doctor'):1;b.injRisk=hasStaff('team_doctor')?1-.5*staffQf('team_doctor'):1;
   return b;
 }
 

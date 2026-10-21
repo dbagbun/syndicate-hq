@@ -7,7 +7,7 @@ function newF(opts={}){
   const base=apex?62:35;
   const nat=rn();const sk=SK[Math.floor(Math.random()*SK.length)];
   const f={
-    id:UID++,name:isW(dIdx)?rnameW():rname(),age:18+Math.floor(Math.random()*18),dIdx,nat,styleKey:sk,stance:rollStance(),
+    id:UID++,name:fighterName(nat.code,isW(dIdx)),age:18+Math.floor(Math.random()*18),dIdx,nat,styleKey:sk,stance:rollStance(),
     stable:apex?RIVALS[Math.floor(Math.random()*RIVALS.length)]:null,
     power:base+Math.floor(Math.random()*(100-base)),
     speed:base+Math.floor(Math.random()*(100-base)),
@@ -47,7 +47,7 @@ function buildWorld(){
     const mix=POOL_MIX(d);
     Object.entries(mix).forEach(([tier,n])=>{for(let i=0;i<n;i++)S.fighters.push(newF({dIdx:d,apex:tier==='apex',tier}));});
   }
-  S.poolV=3;rebuildR();
+  S.poolV=4;rebuildR();
 }
 function rebuildR(){
   S.rankings=[];
@@ -82,6 +82,7 @@ function processRetirements(){
   const locked=lockedIds();S.offers.forEach(o=>locked.add(o.opp.id));
   const ret=S.fighters.filter(f=>!f.myFighter&&!locked.has(f.id)&&shouldRetire(f));
   ret.forEach(f=>{
+    try{trFromRetired(f);}catch(e){}
     S.belts.forEach((div,d)=>div.forEach((b,i)=>{
       if(!b)return;
       if(b.hId===f.id){S.belts[d][i]=null;log(`👋 ${b.org} ${DIVS[d].name} champion ${f.name} retires — the title is vacant.`,'world');}

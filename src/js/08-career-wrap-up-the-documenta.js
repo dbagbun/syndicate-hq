@@ -154,7 +154,7 @@ function sellContract(f){
   S.offers=S.offers.filter(o=>o.fighter!==f);rebuildR();recalcSp();
   ledger(`Sold ${f.name}'s contract to ${to}`,fee);log(`💼 ${to} buy ${f.name}'s contract for ${money(fee)}.`,'purple');
 }
-function cutStaff(){const n=(S.staff?S.staff.size:0)+(myCutman()?1:0);if(!n)return;S.staff.clear();S.cutman=null;log(`✂ You let all ${n} staff go to save money.`,'red');}
+function cutStaff(){const n=(S.staff?S.staff.size:0)+(myCutman()?1:0);if(!n)return;S.staff.clear();S.staffP={};S.cutman=null;log(`✂ You let all ${n} staff go to save money.`,'red');}
 function safetyInbox(items){
   (S.banQ||[]).forEach(q=>{const f=fById(q.fid);if(!f)return;
     items.push({type:'urg',icon:'⛔',title:`${f.name.toUpperCase()} IS BANNED — WHAT ABOUT HIS CONTRACT?`,desc:`He's out until Week ${f.drugBan} and still on ${money(f.wage||0)} a week. Release him, invoke the morality clause and stop his pay until he's back, or stand by him on full pay. Unanswered, your lawyers freeze his pay.`,

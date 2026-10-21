@@ -254,7 +254,7 @@ function potStars(p){return Math.max(1,Math.min(5,Math.round((p-50)/9)));}
 function newAmateur(){
   const L=ACAD[Math.max(1,S.academy.level)];
   const _ad=rnd(DIVS.length);
-  const a={id:100000+(++S.academy.seq),name:isW(_ad)?rnameW():rname(),nat:rn(),styleKey:SK[rnd(SK.length)],age:17+rnd(3),dIdx:_ad,
+  const _an=rn(),a={id:100000+(++S.academy.seq),name:fighterName(_an.code,isW(_ad)),nat:_an,styleKey:SK[rnd(SK.length)],age:17+rnd(3),dIdx:_ad,
     power:28+rnd(24),speed:28+rnd(24),chin:28+rnd(24),bday:rnd(52),amW:0,amL:0,medals:[],star:0,joined:null,injUntil:0,
     traitId:Math.random()<.4?'prospect':TRAIT_KEYS[rnd(TRAIT_KEYS.length)]};
   a.rating=amR(a);
@@ -332,7 +332,7 @@ function runTournament(ev){
       const stage=rounds-1-r,oppR=ev.lo+(ev.hi-ev.lo)*(r/rounds)*.6+Math.random()*(ev.hi-ev.lo)*.5;
       const p=1/(1+Math.exp(-(amR(a)+(a.medals.length?1:0)-oppR)/5));
       const w=Math.random()<p,on=rn(),sc=pick(AM_SCORE);
-      bouts.push({stage:names(stage),opp:rname(),nat:on.code,w,sc:sc==='RSC'?`RSC R${1+rnd(3)}`:(w?sc:sc.split('-').reverse().join('-'))});
+      bouts.push({stage:names(stage),opp:fighterName(on.code,isW(a.dIdx)),nat:on.code,w,sc:sc==='RSC'?`RSC R${1+rnd(3)}`:(w?sc:sc.split('-').reverse().join('-'))});
       if(Math.random()<.5){const k=pick(['power','speed','chin']);a[k]=Math.min(99,a[k]+1);}
       if(Math.random()<.03)a.injUntil=S.week+3+rnd(4);
       if(w){won++;a.amW++;}else{a.amL++;break;}

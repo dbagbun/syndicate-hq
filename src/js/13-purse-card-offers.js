@@ -271,7 +271,7 @@ function advWeek(){
     weeklyTrain();fireWorldTicker();
 
     const weekEvents=[];
-    careerTick(weekEvents);tvTick(weekEvents);academyTick(weekEvents);boxerAmTick(weekEvents);fightWeekTick(weekEvents);storyTick(weekEvents);careerModeTick();disputeTick();dopeTick();weightTick();campTick();trainerTick();mediaTick();lifeTick();loanTick();repTick();fixDoubleBookings();mgrTick();chemTick();linealTick();scarTick();rivalryTick();promoTick();
+    careerTick(weekEvents);tvTick(weekEvents);academyTick(weekEvents);boxerAmTick(weekEvents);fightWeekTick(weekEvents);storyTick(weekEvents);careerModeTick();disputeTick();dopeTick();weightTick();campTick();trainerTick();staffTick();mediaTick();lifeTick();loanTick();repTick();fixDoubleBookings();mgrTick();chemTick();linealTick();scarTick();rivalryTick();promoTick();
     const used=lockedIds();
     S.fighters.forEach(f=>{
       if(f.myFighter||used.has(f.id)||f.coolUntil>S.week)return;

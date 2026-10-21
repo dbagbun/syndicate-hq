@@ -32,7 +32,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   d.getElementById('btn-continue').click();await waitFor(()=>E('gameReady'),8000,'cont');
   const sizes=E('S.rankings.map(r=>r.length)');
   ok(oldSize<1000&&sizes.every((n,i)=>n>=(E(`DIVS[${i}].w`)?56:80)),'Old save: divisions topped up to 80 (women 56): '+sizes.join(','));
-  ok(E('S.poolV')===3,'Migration flagged so it only runs once');
+  ok(E('S.poolV')===4,'Migration flagged so it only runs once');
   const worstTop=E('Math.max(...S.rankings.map((R,d)=>DIVS[d].w?0:R.slice(0,15).filter(f=>(f.wins||0)+(f.losses||0)<=3&&!S.belts[d].some(b=>b&&b.hId===f.id)).length))');
   console.log('   top15 low-bout:',E('JSON.stringify(S.rankings.flatMap((R,d)=>R.slice(0,15).filter(f=>(f.wins||0)+(f.losses||0)<=3).map(f=>[f.name,d,f.rank,f.wins,f.losses,f.rating,f.myFighter,f.apex,!!(S.belts[d].some(b=>b&&b.hId===f.id))])))'));
   ok(worstTop===0,'No non-champion with 3 or fewer pro fights is in any men\'s top 15');

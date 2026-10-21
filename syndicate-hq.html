@@ -1122,6 +1122,13 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .pr-bar{height:6px;background:var(--panel3);border-radius:3px;overflow:hidden;margin:2px 0 8px;}.pr-bar i{display:block;height:100%;background:var(--gold);}
 .pr-money{margin-top:8px;}
 .pr-hd{display:flex;flex-wrap:wrap;gap:5px;}
+/* world depth */
+.fbio{margin-top:6px;font-size:calc(13px * var(--fs,1));color:var(--dim2);line-height:1.5;font-style:italic;}
+.tr-r{font-size:calc(12px * var(--fs,1));color:var(--dim);margin:3px 0;}
+.st-p{border-top:1px solid var(--border);padding:5px 0;display:flex;flex-direction:column;gap:2px;}
+.st-p .btn{align-self:flex-start;margin-top:3px;}
+.st-m{font-size:calc(12px * var(--fs,1));color:var(--dim);}
+.st-cands{margin-top:4px;}
 </style>
 </head>
 <body>
@@ -1529,7 +1536,7 @@ function serializeGame(){
   const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
   return{
     v:3,savedAt:Date.now(),uid:UID,
-    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr']),
+    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls']),
     fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
@@ -3145,7 +3152,7 @@ function potStars(p){return Math.max(1,Math.min(5,Math.round((p-50)/9)));}
 function newAmateur(){
   const L=ACAD[Math.max(1,S.academy.level)];
   const _ad=rnd(DIVS.length);
-  const a={id:100000+(++S.academy.seq),name:isW(_ad)?rnameW():rname(),nat:rn(),styleKey:SK[rnd(SK.length)],age:17+rnd(3),dIdx:_ad,
+  const _an=rn(),a={id:100000+(++S.academy.seq),name:fighterName(_an.code,isW(_ad)),nat:_an,styleKey:SK[rnd(SK.length)],age:17+rnd(3),dIdx:_ad,
     power:28+rnd(24),speed:28+rnd(24),chin:28+rnd(24),bday:rnd(52),amW:0,amL:0,medals:[],star:0,joined:null,injUntil:0,
     traitId:Math.random()<.4?'prospect':TRAIT_KEYS[rnd(TRAIT_KEYS.length)]};
   a.rating=amR(a);
@@ -3223,7 +3230,7 @@ function runTournament(ev){
       const stage=rounds-1-r,oppR=ev.lo+(ev.hi-ev.lo)*(r/rounds)*.6+Math.random()*(ev.hi-ev.lo)*.5;
       const p=1/(1+Math.exp(-(amR(a)+(a.medals.length?1:0)-oppR)/5));
       const w=Math.random()<p,on=rn(),sc=pick(AM_SCORE);
-      bouts.push({stage:names(stage),opp:rname(),nat:on.code,w,sc:sc==='RSC'?`RSC R${1+rnd(3)}`:(w?sc:sc.split('-').reverse().join('-'))});
+      bouts.push({stage:names(stage),opp:fighterName(on.code,isW(a.dIdx)),nat:on.code,w,sc:sc==='RSC'?`RSC R${1+rnd(3)}`:(w?sc:sc.split('-').reverse().join('-'))});
       if(Math.random()<.5){const k=pick(['power','speed','chin']);a[k]=Math.min(99,a[k]+1);}
       if(Math.random()<.03)a.injUntil=S.week+3+rnd(4);
       if(w){won++;a.amW++;}else{a.amL++;break;}
@@ -5281,10 +5288,11 @@ const TR_CAP=3;
 function genTrainers(){
   const natPool=[];Object.entries(OFF_NATS).forEach(([c,w])=>{for(let i=0;i<w;i++)natPool.push(c);});
   const FEM=new Set(['Doreen','Lucille','Evelyn','Nina','Agnes','Glenda','Carol','Maureen','Siobhan','Aoife','Pilar','Lourdes','Graciela','Rosa','Elena','Mariko','Yoko','Olga','Irina','Ama','Ngozi','Heike','Camille','Anong','Marites','Hyacinth']);
-  const used=new Set(),nm=c=>{const P=OFF_NAMES[OFF_REGION[c]||'anglo'],fn=P[0].filter(x=>!FEM.has(x));let n,g=0;do{n=pick(fn.length?fn:P[0])+' '+pick(P[1]);}while(used.has(n)&&g++<50);used.add(n);return n;};
-  const stars=[5,5,5,4,4,4,4,4,3,3,3,3,3,3,3,3,2,2,2,2,2,2,1,1,1,1];
+  const used=new Set(),nm=c=>{let n,g=0;do{n=fighterName(c,false);}while(used.has(n)&&g++<50);used.add(n);return n;};
+  const stars=[...Array(5).fill(5),...Array(10).fill(4),...Array(18).fill(3),...Array(15).fill(2),...Array(12).fill(1)];
   const phils=Object.keys(TR_PHIL);
-  const T=stars.map((s,i)=>{const nat=pick(natPool);return{id:i+1,name:nm(nat),nat,stars:s,phil:phils[i%phils.length],caution:+(.1+Math.random()*.5).toFixed(2),age:38+rnd(32),fee:TR_FEE[s],hired:false,aiId:null,yw:0,titles:0};});
+  const T=stars.map((s,i)=>{const nat=pick(natPool);return{id:i+1,name:nm(nat),nat,stars:s,phil:phils[i%phils.length],caution:+(.1+Math.random()*.5).toFixed(2),age:38+rnd(32),fee:TR_FEE[s],hired:false,aiId:null,yw:0,titles:0,spec:TR_SPEC_KEYS[rnd(TR_SPEC_KEYS.length)]};});
+  T.forEach(trRecordSeed);
   // the famous corners already work with the best fighters in the world
   const top=S.fighters.filter(f=>!f.myFighter).sort((a,b)=>b.rating-a.rating);
   T.filter(t=>t.stars>=4).forEach((t,i)=>{const f=top[i*2];if(f){t.aiId=f.id;f.trainerId=t.id;f.trBond=60+rnd(30);}});
@@ -5311,6 +5319,9 @@ function trainerInit(fs){
     else if(t.phil==='body'){s.camp*=1+.02*eff;o.maxSta*=1-.03*eff;o.sta=Math.min(o.sta,o.maxSta);}
     else if(t.phil==='motivator')s.morale*=1+.04*eff;
     else if(t.phil==='strategist')s.trRec+=1.2*eff;
+    const sp=trSpec(t);
+    if(sp==='power')s.camp*=1+.02*eff;else if(sp==='speed')s.accCamp*=1+.02*eff;else if(sp==='defence')s.chinBonus+=2*eff;
+    else if(sp==='conditioning'){s.sta*=1+.04*eff;s.maxSta*=1+.04*eff;}else if(sp==='corner')s.trRec+=.6*eff;
   });
   return fs;
 }
@@ -5330,7 +5341,7 @@ function cornerRetire(fs,push,r){
     }
   }
 }
-function trainerDevMult(f){const t=trOf(f);return t&&f.myFighter?1+.04*t.stars*trFit(t,f):1;}
+function trainerDevMult(f){const t=trOf(f);return t&&f.myFighter?(1+.04*t.stars*trFit(t,f))*(trSpec(t)==='prospects'&&f.age<=24?1.15:1):1;}
 
 // Hiring, firing, assigning
 function hireCost(t){return t.aiId?t.fee*12:t.fee;}
@@ -5357,6 +5368,7 @@ function trainerAfter(fight,res){
     if(res.draw)return;
     f.lstreak=won?0:(f.lstreak||0)+1;
     const t=trOf(f);if(!t)return;
+    trRecordSeed(t);if(won){t.w++;if(titleContext(fight.fa,fight.fb,fight).title&&!holdsBeltIn(f,f.dIdx))t.champs++;}else t.l++;
     f.trBond=Math.max(0,Math.min(100,(f.trBond||30)+(won?(res.method==='KO'||res.method==='TKO'?8:6):stopped?-10:-6)));
     if(f.myFighter&&won)t.yw=(t.yw||0)+1;
     if(f.myFighter&&!won&&f.lstreak>=2&&f.trBond<40&&Math.random()<.45&&!(S.trCalls||[]).some(c=>c.fid===f.id)){
@@ -5379,6 +5391,8 @@ function trCall(id,k){
 }
 function trainerTick(){
   const P=trPool();
+  if(P.length<45)while(S.trainers.length<60)newTrainer({stars:pick([1,1,2,2,3,3,4])}); // old saves: a bigger market
+  trTurnover(null);
   const fees=P.filter(t=>t.hired).reduce((s,t)=>s+t.fee,0);if(fees)ledger('Trainers',-fees);
   S.myF.forEach(f=>{if(f.trainerId)f.trBond=Math.min(100,(f.trBond||30)+.5);});
   P.filter(t=>t.hired&&t.stars>=3).forEach(t=>{
@@ -5422,14 +5436,16 @@ function renderTrainers(el){
       <td>${t?`<div class="tr-bond"><div style="width:${Math.round(f.trBond||0)}%"></div></div><span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${Math.round(f.trBond||0)}</span>`:'—'}</td></tr>`;}).join('');
   const card=t=>{const P2=TR_PHIL[t.phil],n=S.myF.filter(f=>f.trainerId===t.id).length,ai=t.aiId?fById(t.aiId):null;
     return `<div class="tr-card${t.hired?' on':''}"><div class="tr-h">${flag(t.nat)} <b>${t.name}</b> <span class="tr-st">${starStr(t.stars)}</span></div>
-      <div class="tr-p">${P2.icon} ${P2.name} · age ${t.age} · ${t.caution>=.45?'protective corner':t.caution<=.2?'lets his fighters go out on their shields':'sensible corner'}${t.titles?` · 🏅 ${t.titles}× Trainer of the Year`:''}</div>
-      <div class="tr-d">${P2.desc}</div>
+      <div class="tr-p">${P2.icon} ${P2.name} · ${TR_SPEC[trSpec(t)].name} · age ${t.age} · ${t.caution>=.45?'protective corner':t.caution<=.2?'lets his fighters go out on their shields':'sensible corner'}${t.titles?` · 🏅 ${t.titles}× Trainer of the Year`:''}</div>
+      <div class="tr-d">${P2.desc} ${TR_SPEC[trSpec(t)].desc}</div>
+      <div class="tr-r">${(trRecordSeed(t),`Record with his fighters ${t.w}-${t.l}${t.champs?` · ${t.champs} world champion${t.champs>1?'s':''}`:''}`)}${t.exF?` · former fighter (${t.exF})`:''}</div>
       <div class="tr-f">${money(t.fee)}/wk${t.hired?` · ${n}/${TR_CAP} fighters`:ai?` · works with ${nbf(ai.nat)} ${ai.name}`:''}</div>
       ${t.hired?`<button class="btn r" data-trfire="${t.id}" style="font-size:calc(13px * var(--fs,1));padding:3px 10px">LET GO</button>`:`<button class="btn g" data-trhire="${t.id}" style="font-size:calc(13px * var(--fs,1));padding:3px 10px">${t.aiId?`PRISE AWAY ${money(hireCost(t))}`:`HIRE ${money(hireCost(t))}`}</button>`}</div>`;};
   el.innerHTML=`<div class="snote">Every fighter needs a corner. A trainer's philosophy suits some styles better than others, and the bond between them grows with time and wins — and breaks with losses. Good trainers develop fighters faster, fix problems between rounds and know when to pull a beaten man out. Each trainer can handle ${TR_CAP} of your fighters.</div>
     <div class="ptitle">YOUR CORNERS</div><div class="off-wrap"><table class="mk-table tr-t"><thead><tr><th>Fighter</th><th>Trainer</th><th>Fit</th><th>Bond</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="ptitle" style="margin-top:14px">YOUR TRAINERS</div>${hired.length?`<div class="tr-grid">${hired.map(card).join('')}</div>`:'<div class="snote">No trainers yet — your fighters work with the gym coaches.</div>'}
-    <div class="ptitle" style="margin-top:14px">AVAILABLE</div><div class="tr-grid">${P.filter(t=>!t.hired).sort((a,b)=>b.stars-a.stars).map(card).join('')}</div>`;
+    <div class="ptitle" style="margin-top:14px">THE MARKET — ${P.filter(t=>!t.hired).length} TRAINERS</div>${trFilterHTML()}<div class="tr-grid">${P.filter(t=>!t.hired&&trShown(t)).sort((a,b)=>b.stars-a.stars||(b.w||0)-(a.w||0)).map(card).join('')}</div>`;
+  el.querySelectorAll('[data-trf]').forEach(b=>b.onclick=()=>{trFilter=b.dataset.trf;renderTrainers(el);});
   el.querySelectorAll('[data-trsel]').forEach(s=>s.onchange=()=>{const f=fById(+s.dataset.trsel);if(f)assignTrainer(f,s.value?+s.value:null);renderTrainers(el);renderFin();});
   el.querySelectorAll('[data-trhire]').forEach(b=>b.onclick=()=>{const t=trById(+b.dataset.trhire);if(t&&hireTrainer(t)){renderTrainers(el);renderFin();}});
   el.querySelectorAll('[data-trfire]').forEach(b=>b.onclick=()=>{const t=trById(+b.dataset.trfire);if(t){fireTrainer(t);renderTrainers(el);}});
@@ -5902,7 +5918,7 @@ function sellContract(f){
   S.offers=S.offers.filter(o=>o.fighter!==f);rebuildR();recalcSp();
   ledger(`Sold ${f.name}'s contract to ${to}`,fee);log(`💼 ${to} buy ${f.name}'s contract for ${money(fee)}.`,'purple');
 }
-function cutStaff(){const n=(S.staff?S.staff.size:0)+(myCutman()?1:0);if(!n)return;S.staff.clear();S.cutman=null;log(`✂ You let all ${n} staff go to save money.`,'red');}
+function cutStaff(){const n=(S.staff?S.staff.size:0)+(myCutman()?1:0);if(!n)return;S.staff.clear();S.staffP={};S.cutman=null;log(`✂ You let all ${n} staff go to save money.`,'red');}
 function safetyInbox(items){
   (S.banQ||[]).forEach(q=>{const f=fById(q.fid);if(!f)return;
     items.push({type:'urg',icon:'⛔',title:`${f.name.toUpperCase()} IS BANNED — WHAT ABOUT HIS CONTRACT?`,desc:`He's out until Week ${f.drugBan} and still on ${money(f.wage||0)} a week. Release him, invoke the morality clause and stop his pay until he's back, or stand by him on full pay. Unanswered, your lawyers freeze his pay.`,
@@ -7135,10 +7151,10 @@ function campEvent(fight,c,me,opp){
 // ═══════════════════════════════════════════════
 // RESUME RANKINGS & REALISTIC DIVISIONS — records, quality wins, form and activity decide the order
 // ═══════════════════════════════════════════════
-const poolTarget=d=>isW(d)?56:80;
+const poolTarget=d=>isW(d)?75:110;
 // [stat base, stat spread, min age, age spread, min wins, win spread, min losses, loss spread]
 const FTIERS={apex:[62,38,26,9,14,19,0,5],contender:[54,34,25,9,9,16,1,6],vet:[48,32,29,9,12,22,6,13],journeyman:[38,32,28,10,8,21,12,24],prospect:[46,34,19,6,3,9,0,3],debut:[40,30,18,5,0,4,0,2]};
-const POOL_MIX=d=>isW(d)?{apex:7,contender:12,vet:10,journeyman:10,prospect:10,debut:7}:{apex:10,contender:18,vet:16,journeyman:14,prospect:14,debut:8};
+const POOL_MIX=d=>isW(d)?{apex:9,contender:16,vet:14,journeyman:13,prospect:13,debut:10}:{apex:14,contender:24,vet:22,journeyman:20,prospect:18,debut:12};
 const qwValue=r=>r<=3?27:r<=5?24:r<=10?20:r<=15?11:r<=25?5:r<=40?2:0.3;
 // decorated amateur turning pro: older, polished, and fast-tracked into ranked company
 function amStar(f){
@@ -7165,7 +7181,7 @@ function newImport(d,tier){
   tier=tier||['contender','vet','journeyman','vet','contender'][rnd(5)];
   const f=newF({dIdx:d,tier});
   f.pot=Math.min(95,f.rating+rnd(6));f.nick=genNick(f);f.starPower=rnd(tier==='contender'?16:8);f.rH=[f.rating];
-  if(Math.random()<.6){f.stable=RIVALS[rnd(RIVALS.length)];f.contract={until:S.week+30+rnd(70)};}else{f.stable=null;f.contract=null;}
+  if(Math.random()<.5){f.stable=RIVALS[rnd(RIVALS.length)];f.contract={until:S.week+30+rnd(70)};}else{f.stable=null;f.contract=null;}
   f.wear=Math.max(0,Math.round((f.age-22)*2.2+Math.min(f.losses||0,12)*2+rnd(8)));
   S.fighters.push(f);return f;
 }
@@ -7345,16 +7361,17 @@ const GYM_STAFF=[
   {id:'team_doctor',    icon:'⚕️', name:'Team Doctor & Physio', role:'Medical and rehab specialist',    cost:550,  effect:'Injury layoffs 30% shorter, training injuries halved',bonus:()=>{}},
   {id:'sports_psych',   icon:'🧘', name:'Sports Psychologist', role:'Mental performance coach',         cost:450,  effect:'Morale decays slower, recovers faster after losses',bonus:()=>{}},
 ];
-function staffCost(){const c=myCutman();return GYM_STAFF.filter(s=>S.staff&&S.staff.has(s.id)).reduce((t,s)=>t+s.cost,0)+(c?c.cost:0);}
+function staffCost(){const c=myCutman();return GYM_STAFF.filter(s=>S.staff&&S.staff.has(s.id)).reduce((t,s)=>t+((staffPerson(s.id)||{}).fee??s.cost),0)+(c?c.cost:0);}
 function hasStaff(id){if(id==='cutman')return !!myCutman();return S.staff&&S.staff.has(id);}
 function getStaffBonus(){
   const b={trainMult:1,recovMult:1,chinBonus:0,campMult:1,moraleDecayMult:1};
-  if(hasStaff('head_trainer'))b.trainMult+=0.25;
-  if(hasStaff('strength_coach'))b.trainMult+=0.15;
-  if(hasStaff('nutritionist'))b.recovMult=0.8;
-  if(hasStaff('sparring_coach'))b.campMult=2.0;
-  if(hasStaff('sports_psych'))b.moraleDecayMult=0.6;
-  b.injMult=hasStaff('team_doctor')?.7:1;b.injRisk=hasStaff('team_doctor')?.5:1;
+  // a 3★ person gives the standard effect; better staff give more
+  if(hasStaff('head_trainer'))b.trainMult+=0.25*staffQf('head_trainer');
+  if(hasStaff('strength_coach'))b.trainMult+=0.15*staffQf('strength_coach');
+  if(hasStaff('nutritionist'))b.recovMult=1-0.2*staffQf('nutritionist');
+  if(hasStaff('sparring_coach'))b.campMult=1+staffQf('sparring_coach');
+  if(hasStaff('sports_psych'))b.moraleDecayMult=1-0.4*staffQf('sports_psych');
+  b.injMult=hasStaff('team_doctor')?1-.3*staffQf('team_doctor'):1;b.injRisk=hasStaff('team_doctor')?1-.5*staffQf('team_doctor'):1;
   return b;
 }
 
@@ -7773,7 +7790,7 @@ function newF(opts={}){
   const base=apex?62:35;
   const nat=rn();const sk=SK[Math.floor(Math.random()*SK.length)];
   const f={
-    id:UID++,name:isW(dIdx)?rnameW():rname(),age:18+Math.floor(Math.random()*18),dIdx,nat,styleKey:sk,stance:rollStance(),
+    id:UID++,name:fighterName(nat.code,isW(dIdx)),age:18+Math.floor(Math.random()*18),dIdx,nat,styleKey:sk,stance:rollStance(),
     stable:apex?RIVALS[Math.floor(Math.random()*RIVALS.length)]:null,
     power:base+Math.floor(Math.random()*(100-base)),
     speed:base+Math.floor(Math.random()*(100-base)),
@@ -7813,7 +7830,7 @@ function buildWorld(){
     const mix=POOL_MIX(d);
     Object.entries(mix).forEach(([tier,n])=>{for(let i=0;i<n;i++)S.fighters.push(newF({dIdx:d,apex:tier==='apex',tier}));});
   }
-  S.poolV=3;rebuildR();
+  S.poolV=4;rebuildR();
 }
 function rebuildR(){
   S.rankings=[];
@@ -7848,6 +7865,7 @@ function processRetirements(){
   const locked=lockedIds();S.offers.forEach(o=>locked.add(o.opp.id));
   const ret=S.fighters.filter(f=>!f.myFighter&&!locked.has(f.id)&&shouldRetire(f));
   ret.forEach(f=>{
+    try{trFromRetired(f);}catch(e){}
     S.belts.forEach((div,d)=>div.forEach((b,i)=>{
       if(!b)return;
       if(b.hId===f.id){S.belts[d][i]=null;log(`👋 ${b.org} ${DIVS[d].name} champion ${f.name} retires — the title is vacant.`,'world');}
@@ -8510,7 +8528,7 @@ function advWeek(){
     weeklyTrain();fireWorldTicker();
 
     const weekEvents=[];
-    careerTick(weekEvents);tvTick(weekEvents);academyTick(weekEvents);boxerAmTick(weekEvents);fightWeekTick(weekEvents);storyTick(weekEvents);careerModeTick();disputeTick();dopeTick();weightTick();campTick();trainerTick();mediaTick();lifeTick();loanTick();repTick();fixDoubleBookings();mgrTick();chemTick();linealTick();scarTick();rivalryTick();promoTick();
+    careerTick(weekEvents);tvTick(weekEvents);academyTick(weekEvents);boxerAmTick(weekEvents);fightWeekTick(weekEvents);storyTick(weekEvents);careerModeTick();disputeTick();dopeTick();weightTick();campTick();trainerTick();staffTick();mediaTick();lifeTick();loanTick();repTick();fixDoubleBookings();mgrTick();chemTick();linealTick();scarTick();rivalryTick();promoTick();
     const used=lockedIds();
     S.fighters.forEach(f=>{
       if(f.myFighter||used.has(f.id)||f.coolUntil>S.week)return;
@@ -9583,7 +9601,7 @@ function amBouts(a,ev,evts){
     const stage=rounds-1-r,oppR=ev.lo+(ev.hi-ev.lo)*(r/rounds)*.6+Math.random()*(ev.hi-ev.lo)*.5;
     const p=1/(1+Math.exp(-(amR(a)+(a.medals.length?1:0)+(isLefty(a)?1:0)-oppR)/5));
     const w=Math.random()<p,on=rn(),sc=pick(AM_SCORE);
-    bouts.push({stage:names(stage),opp:isW(a.dIdx)?rnameW():rname(),nat:on.code,w,sc:sc==='RSC'?`RSC R${1+rnd(3)}`:(w?sc:sc.split('-').reverse().join('-'))});
+    bouts.push({stage:names(stage),opp:fighterName(on.code,isW(a.dIdx)),nat:on.code,w,sc:sc==='RSC'?`RSC R${1+rnd(3)}`:(w?sc:sc.split('-').reverse().join('-'))});
     if(Math.random()<.25&&a.rating<a.pot){const k=pick(['power','speed','chin']);a[k]=Math.min(99,a[k]+1);}
     if(Math.random()<.03)a.injUntil=S.week+3+rnd(4);
     if(w){won++;a.amW++;}else{a.amL++;break;}
@@ -9985,7 +10003,7 @@ function prStart(spec){
   // the founding roster (optional): four journeymen and prospects in each of your home divisions
   P.home=(spec.divs||[6,8,4]).slice();
   if(spec.founding)P.home.forEach(d=>{
-    S.rankings[d].filter(f=>!f.myFighter&&f.rank>=30&&f.rank<=75&&!getBelts(f.id).length&&!f.apex&&f.age<34&&f.stable!=='Iron Syndicate').sort(()=>Math.random()-.5).slice(0,4)
+    S.rankings[d].filter(f=>!f.myFighter&&f.rank>=45&&f.rank<=100&&!getBelts(f.id).length&&!f.apex&&f.age<34&&f.stable!=='Iron Syndicate').sort(()=>Math.random()-.5).slice(0,4)
       .forEach(f=>{prSign(f,false,true);});
   });
   S.rep=P.legit;prNewEvent(S.week+(spec.founding?4:6));rebuildR();
@@ -10052,10 +10070,10 @@ function renderPrMarket(el){
   const P=prState();
   document.getElementById('bcast-txt').textContent=`SIGN FIGHTERS — ${P.abbr}`;
   const divs=prMktDiv==='home'?(prDivs().length?prDivs():(P.home||[6,8,4])):prMktDiv==='all'?DIVS.map((_,i)=>i):[+prMktDiv];
-  const pool=S.fighters.filter(f=>!f.myFighter&&divs.includes(f.dIdx)&&f.rank<=40&&f.age<37).sort((a,b)=>a.dIdx-b.dIdx||a.rank-b.rank);
+  const pool=S.fighters.filter(f=>!f.myFighter&&divs.includes(f.dIdx)&&f.rank<=(divs.length>3?25:40)&&f.age<37).sort((a,b)=>a.dIdx-b.dIdx||a.rank-b.rank);
   el.innerHTML=`<div class="snote">Your legitimacy is <b>${Math.round(P.legit)}</b>. Contenders want a big stage: if your legitimacy is too low they'll only sign if you overpay (50% more, and it counts for 20 legitimacy). Signing a sanctioning-body champion costs him his belt. Roster ${S.myF.length}/${PR_CAP}.</div>
     <div class="div-filter"><button class="dft-btn ${prMktDiv==='home'?'on':''}" data-pmd="home">YOUR DIVISIONS</button><button class="dft-btn ${prMktDiv==='all'?'on':''}" data-pmd="all">ALL</button>${DIVS.map((d,i)=>`<button class="dft-btn ${prMktDiv===String(i)?'on':''}" data-pmd="${i}">${d.abbr}</button>`).join('')}</div>
-    <table class="rtable"><thead><tr><th>DIV</th><th>#</th><th>FIGHTER</th><th>REC</th><th>RTG</th><th>⭐</th><th>CONTRACT</th><th>ASKS</th><th>NEEDS</th><th></th></tr></thead><tbody>${pool.slice(0,80).map(f=>{const a=prAsk(f),fee=releaseFee(f),why=prCanSign(f),ok=P.legit>=a.legit,okO=P.legit+20>=a.legit;
+    <table class="rtable"><thead><tr><th>DIV</th><th>#</th><th>FIGHTER</th><th>REC</th><th>RTG</th><th>⭐</th><th>CONTRACT</th><th>ASKS</th><th>NEEDS</th><th></th></tr></thead><tbody>${pool.slice(0,200).map(f=>{const a=prAsk(f),fee=releaseFee(f),why=prCanSign(f),ok=P.legit>=a.legit,okO=P.legit+20>=a.legit;
       return `<tr data-fid="${f.id}"><td>${DIVS[f.dIdx].abbr}</td><td>${f.rank}</td><td>${nb(f.nat)} ${f.name}${getBelts(f.id).map(b=>` <span class="tag tag-ch">${b.org}</span>`).join('')}</td><td>${recTxt(f)}</td><td style="color:var(--gold)">${f.rating}</td><td>${Math.round(f.starPower||0)}</td>
       <td style="font-size:calc(12px * var(--fs,1))">${f.stable?`${f.stable}${fee?` · buy-out ${money(fee)}`:' · deal ending'}`:'<span class="pos">free agent</span>'}</td><td>${money(a.purse)}/fight · ${money(a.bonus+fee)} now</td>
       <td style="color:${ok?'var(--green)':okO?'var(--gold)':'var(--red)'}">legit ${a.legit}</td>
@@ -10123,6 +10141,234 @@ GOALS.push(
   {id:'prp4p',icon:'💎',name:'Pound-for-Pound Promotion',desc:'Have the P4P No.1 on your roster', mode:'promo',rw:{$:60000,r:0},chk:s=>S.myF.some(f=>p4pPos(f)===1),pg:s=>({c:S.myF.some(f=>p4pPos(f)===1)?1:0,m:1})},
 );
 GUIDE.splice(2,0,['🏟 Promotion mode',`Run your own league. Your fighters are under exclusive contract and only fight each other, on your numbered events every four weeks. Build each card on the <b>Event</b> page (or let the matchmaker fill it), pick a venue, and put big main events on pay-per-view. You pay show money and win bonuses; you keep the gate, TV and PPV. Crown your own champions, sign better fighters as your <b>legitimacy</b> grows, and see how much of the world's top 10 you can bring under one roof.`]);
+// ═══════════════════════════════════════════════
+// WORLD DEPTH — names that fit the country, more countries, fighter
+// backstories, a living trainer market and named gym staff
+// ═══════════════════════════════════════════════
+// [men's first names, women's first names, surnames]
+const NAME_POOLS={
+  anglo:[['James','John','Michael','David','Chris','Daniel','Matthew','Ryan','Tyler','Jake','Billy','Tommy','Lee','Josh','Callum','Jamie','Danny','Ricky','Ben','Sam','Joe','Kyle','Brandon','Cody','Logan','Shane','Wade','Craig','Gavin','Scott','Lewis','Owen','Jack','Harry','George','Charlie','Alfie','Archie','Dean','Wayne','Carl','Gary','Reece','Jordan','Mason','Cole'],
+    ['Sarah','Emma','Jessica','Laura','Katie','Chantelle','Natasha','Savannah','Amanda','Lauren','Hannah','Chloe','Megan','Rachel','Kerry','Stacey','Jodie','Shannon','Holly','Terri','Caroline','Becky','Sophie','Kirsty'],
+    ['Smith','Jones','Williams','Brown','Taylor','Davies','Evans','Thomas','Johnson','Roberts','Walker','Wright','Robinson','Thompson','White','Hughes','Edwards','Green','Hall','Wood','Harris','Martin','Clarke','Turner','Hill','Scott','Cooper','Morris','Ward','Moore','King','Watson','Baker','Harrison','Morgan','Young','Allen','Mitchell','Anderson','Carter','Bennett','Lawson','Fletcher','Holt','Barnes']],
+  afam:[['Terrence','Jermaine','Darnell','Andre','Marcus','Jamal','DeShawn','Tyrell','Malik','Rashad','Devon','Lamont','Dwayne','Shawn','Keyshawn','Jaron','Darius','Lamar','Reggie','Isaiah','Xavier','Quincy','Tavon','Cedric','Antoine','Maurice','Demetrius','Calvin'],
+    ['Tanisha','Keisha','Danyelle','Alicia','Monique','Shanice','Brianna','Jasmine','Imani','Raven','Ebony','Tiara','Aaliyah','Destiny','Crystal','Kiara'],
+    ['Washington','Jefferson','Jackson','Robinson','Harris','Coleman','Jenkins','Booker','Banks','Freeman','Gaines','Mosley','Bradley','Lewis','Hayes','Simmons','Brooks','Pierce','Reed','Rhodes','Dawson','Mack','Fletcher','Cole','Grant','Ellis','Price','Gibson','Bell','Russell','Tucker','Blackwell','Sanders']],
+  latin:[['José','Juan','Luis','Carlos','Miguel','Jesús','Alejandro','Francisco','Javier','Ricardo','Eduardo','Fernando','Roberto','Raúl','Óscar','Rubén','Julio','Andrés','Diego','Emanuel','Gilberto','Erik','Jaime','Marco','Héctor','Isaac','Armando','Orlando','Rigoberto','Edgar','Abraham','Adrián'],
+    ['María','Guadalupe','Alejandra','Daniela','Yesenia','Mariana','Erika','Brenda','Lupita','Esmeralda','Paola','Ximena','Valeria','Karla','Itzel','Yamileth'],
+    ['García','Rodríguez','Martínez','Hernández','López','González','Pérez','Sánchez','Ramírez','Torres','Flores','Rivera','Gómez','Díaz','Cruz','Morales','Reyes','Gutiérrez','Ortiz','Chávez','Ramos','Ruiz','Mendoza','Vargas','Castillo','Jiménez','Moreno','Romero','Herrera','Medina','Aguilar','Vázquez','Castro','Valdez','Navarrete','Soto','Estrada','Zepeda','Cuevas','Arce','Montiel']],
+  cu:[['Yoel','Yunieski','Lázaro','Dainier','Yordan','Reinier','Osvaldo','Yunier','Erislandy','Robeisy','Andy','Yoenis','Luis','Alexei'],
+    ['Yaimara','Yanet','Dayami','Yudelkis','Maydelin'],null],
+  br:[['João','Pedro','Lucas','Gabriel','Rafael','Thiago','Bruno','Felipe','Matheus','Gustavo','Rodrigo','Leandro','Anderson','Wellington','Everton','Robson','Adilson'],
+    ['Ana','Beatriz','Juliana','Camila','Fernanda','Larissa','Bianca','Adriana'],
+    ['Silva','Santos','Oliveira','Souza','Costa','Pereira','Ferreira','Almeida','Lima','Carvalho','Ribeiro','Gomes','Martins','Rocha','Barbosa','Nascimento','Conceição','Freitas']],
+  slav:[['Dmitry','Sergey','Alexander','Andrei','Ivan','Nikolai','Vladimir','Maxim','Artem','Denis','Roman','Oleksandr','Vasyl','Taras','Bohdan','Yevgeny','Mikhail','Pavel','Igor','Viktor','Ruslan','Vadim','Kirill'],
+    ['Natalia','Anna','Olga','Irina','Svetlana','Yulia','Elena','Tatiana','Oksana','Kateryna','Daria','Anastasia'],
+    ['Ivanov','Petrov','Smirnov','Volkov','Kuznetsov','Popov','Sokolov','Lebedev','Kozlov','Morozov','Novikov','Pavlov','Shevchenko','Kovalenko','Bondarenko','Tkachenko','Kravchenko','Melnyk','Boyko','Lysenko','Zinchenko','Yakovenko']],
+  casia:[['Daniyar','Yerlan','Bakhodir','Shakhram','Murodjon','Zhanibek','Sanzhar','Dilshod','Ravshan','Aslan','Bekzod','Nurlan','Temirlan','Azamat','Olzhas','Otabek'],
+    ['Aigerim','Dina','Madina','Zarina','Gulnara','Nigora','Aida'],
+    ['Abdullaev','Karimov','Yusupov','Akhmedov','Rakhimov','Tursunov','Saidov','Zhakupov','Bekmurzaev','Sultanov','Ismoilov','Kenzhebekov','Sadykov','Utegenov']],
+  waf:[['Chukwuma','Emeka','Oluwaseun','Tunde','Adebayo','Ikenna','Obinna','Kelechi','Babatunde','Femi','Kwame','Kofi','Kojo','Yaw','Kwabena','Ebenezer','Isaac','Samuel','Emmanuel','Joseph','Prince','Richard'],
+    ['Ngozi','Chiamaka','Adaeze','Funmi','Yetunde','Abena','Akosua','Esi','Efua','Blessing','Comfort'],
+    ['Okafor','Okonkwo','Adeyemi','Ogunleye','Eze','Nwosu','Balogun','Olaniyan','Mensah','Boateng','Asante','Owusu','Appiah','Agyeman','Ofori','Darko','Addo','Quaye','Tetteh','Lartey']],
+  cm:[['Jean-Pierre','Serge','Hervé','Arsène','Yannick','Didier','Christian','Fabrice','Thierry','Patrice'],
+    ['Ange','Carine','Joëlle','Sandrine'],
+    ['Ndongo','Mballa','Ekane','Nkongo','Fotso','Tchakounté','Essomba','Onana','Mvondo','Biyik','Abega','Kamga']],
+  jm:[['Leon','Delroy','Junior','Desmond','Winston','Errol','Courtney','Andre','Oneil','Kemar','Omar','Damion','Rohan'],
+    ['Shericka','Elaine','Shelly','Natoya','Kimberly','Tanya'],
+    ['Campbell','Brown','Williams','Thompson','Clarke','Grant','Reid','Morgan','Henry','Edwards','Gordon','Bailey','McKenzie','Dixon','Powell']],
+  irish:[['Conor','Seán','Ciarán','Cian','Darragh','Eoin','Paddy','Michael','Niall','Shane','Kieran','Aidan','Ronan','Declan','Cathal'],
+    ['Aoife','Niamh','Siobhán','Ciara','Saoirse','Gráinne','Katie','Orla'],
+    ['Murphy','Kelly',"O'Sullivan",'Walsh',"O'Brien",'Byrne','Ryan',"O'Connor","O'Neill",'Doyle','McCarthy','Gallagher','Doherty','Kennedy','Lynch','Murray','Quinn','McLaughlin','Carroll','Flanagan']],
+  ph:[['Jerwin','Mark','Jonas','Rey','Romero','Vincent','Albert','Melvin','Arnel','Jayson','Rodel','Jerry','Christian','Jhunriel'],
+    ['Josie','Gretchen','Maricel','Joan','Rosalinda'],
+    ['Santos','Reyes','Cruz','Bautista','Ocampo','Garcia','Mendoza','Villanueva','Dela Cruz','Macaraeg','Dizon','Manalo','Aquino','Navarro','Salazar','Tolentino','Panganiban']],
+  jp:[['Takuma','Kenshiro','Daigo','Ryota','Shota','Yuki','Kazuto','Hiroto','Takeshi','Masayuki','Kosei','Junto','Riku','Sho'],
+    ['Yuko','Naoko','Mika','Sumire','Ayaka','Haruka'],
+    ['Tanaka','Suzuki','Takahashi','Watanabe','Ito','Yamamoto','Nakamura','Kobayashi','Kato','Yoshida','Yamada','Sasaki','Inoue','Kimura','Shimizu','Matsumoto','Ishida','Fukuda']],
+  th:[['Somchai','Kittipong','Thammanoon','Chatchai','Sakda','Pongsak','Anucha','Nawaphon','Panya','Surachai'],
+    ['Siriporn','Kanya','Pimchanok','Nong'],
+    ['Srisuk','Chaiyaphum','Rattanakorn','Sombat','Kaewkla','Wongsa','Boonmee','Thongdee','Saelim']],
+  de:[['Felix','Lukas','Maximilian','Jan','Tobias','Florian','Sebastian','Dennis','Marco','Kevin','Patrick','Agit','Artur','Leon'],
+    ['Lena','Anna','Julia','Nina','Sarah','Christina'],
+    ['Müller','Schmidt','Schneider','Fischer','Weber','Meyer','Wagner','Becker','Hoffmann','Schulz','Koch','Richter','Wolf','Krüger','Braun','Zimmermann','Hartmann','Lange','Yildiz','Kaya']],
+  fr:[['Tony','Mohamed','Souleymane','Christian','Brahim','Karim','Yvan','Hugo','Mathieu','Romain','Nicolas','Jordy','Kévin'],
+    ['Estelle','Maïva','Amina','Léa','Manon','Sarah'],
+    ['Martin','Bernard','Dubois','Thomas','Robert','Richard','Petit','Durand','Leroy','Moreau','Simon','Laurent','Lefebvre','Michel','Diallo','Traoré','Benali','Koné','Sylla','Mendy']],
+  it:[['Marco','Luca','Alessandro','Giovanni','Francesco','Emiliano','Fabio','Daniele','Matteo','Salvatore','Michele','Antonio'],
+    ['Giulia','Irma','Francesca','Sara','Chiara'],
+    ['Rossi','Russo','Ferrari','Esposito','Bianchi','Romano','Colombo','Ricci','Marino','Greco','Bruno','Gallo','Conti','De Luca','Mancini','Giordano','Rizzo','Lombardi','Moretti']],
+  pl:[['Krzysztof','Piotr','Tomasz','Łukasz','Mateusz','Kamil','Michał','Damian','Artur','Mariusz','Paweł','Grzegorz'],
+    ['Agnieszka','Karolina','Ewa','Magdalena','Natalia'],
+    ['Nowak','Kowalski','Wiśniewski','Wójcik','Kowalczyk','Kamiński','Lewandowski','Zieliński','Szymański','Woźniak','Dąbrowski','Kozłowski','Jankowski','Mazur']],
+  es:[['Sergio','Kiko','Jon','Aitor','Iker','Javier','Pablo','Álvaro','Unai','Adrián','Gabriel','Samuel'],
+    ['Joana','Miriam','Lucía','Sara','Paula'],
+    ['García','Fernández','González','Rodríguez','López','Martínez','Sánchez','Pérez','Martín','Gómez','Ruiz','Jiménez','Díaz','Moreno','Muñoz','Álvarez','Romero','Navarro']],
+  hu:[['Zsolt','László','Gábor','Attila','Tamás','Balázs','Norbert','Krisztián','Péter','István'],
+    ['Anikó','Zsófia','Réka','Eszter'],
+    ['Nagy','Kovács','Tóth','Szabó','Horváth','Varga','Kiss','Molnár','Németh','Farkas','Balogh','Papp','Takács']],
+};
+// which pools a country draws from (weights)
+const NAT_NAMES={US:{anglo:5,afam:3,latin:2},UK:{anglo:8,irish:1,jm:1},AU:{anglo:1},IE:{irish:1},MX:{latin:1},PR:{latin:1},DR:{latin:1},VE:{latin:1},CO:{latin:1},AR:{latin:1},NI:{latin:1},
+  CU:{cu:1},BR:{br:1},RU:{slav:1},UA:{slav:1},KZ:{casia:1},UZ:{casia:1},NG:{waf:1},GH:{waf:1},CM:{cm:1},JM:{jm:1},PH:{ph:1},JP:{jp:1},TH:{th:1},DE:{de:1},FR:{fr:1},IT:{it:1},PL:{pl:1},ES:{es:1},HU:{hu:1}};
+function namePool(code){const w=NAT_NAMES[code]||{anglo:1};let t=Object.values(w).reduce((a,b)=>a+b,0),r=Math.random()*t;for(const k in w){r-=w[k];if(r<=0)return k;}return 'anglo';}
+function fighterName(code,fem){
+  const k=namePool(code),P=NAME_POOLS[k],last=P[2]||NAME_POOLS.latin[2];
+  return pick(fem?P[1]:P[0])+' '+pick(last);
+}
+// more boxing nations
+[{name:'Italy',code:'IT',w:2},{name:'Poland',code:'PL',w:2},{name:'Spain',code:'ES',w:1},{name:'Uzbekistan',code:'UZ',w:2},{name:'Nicaragua',code:'NI',w:2},{name:'Hungary',code:'HU',w:1}]
+  .forEach(n=>{if(!NATIONS.some(x=>x.code===n.code)){NATIONS.push(n);for(let i=0;i<n.w;i++)NAT_POOL.push(n);}});
+Object.assign(FLAGS,{
+  IT:()=>fVt(['#009246','#fff','#CE2B37']),PL:()=>fHz(['#fff','#DC143C']),ES:()=>fHz(['#AA151B','#F1BF00','#F1BF00','#AA151B']),
+  UZ:()=>fHz(['#0099B5','#fff','#1EB53A']),NI:()=>fHz(['#0067C6','#fff','#0067C6'])+`<circle cx="15" cy="10" r="1.8" fill="#C8A400" opacity=".8"/>`,HU:()=>fHz(['#CE2939','#fff','#477050']),
+});
+Object.assign(CITIES,{IT:['Rome','Naples','Milan'],PL:['Warsaw','Kraków','Gdańsk'],ES:['Madrid','Barcelona','Bilbao'],UZ:['Tashkent','Samarkand'],NI:['Managua','León'],HU:['Budapest','Debrecen']});
+
+// ── Backstories: a couple of lines, the same every time you look
+function seeded(id){let s=(Math.imul(id||1,2654435761)>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+const BIO_START=[
+  'walked into a boxing gym at twelve to stay out of trouble','followed his father into the sport','was dragged to the gym by an older brother and never left',
+  'started out as a kickboxer and switched codes at nineteen','came to boxing late — his first bout was at twenty-one','grew up fighting in the street before a coach took him in',
+  'was a promising footballer until a knee injury pushed him towards the ring','learned to box in a police youth club','took up boxing after watching a world title fight on TV with his grandfather',
+  'started boxing to lose weight and found out he could fight'];
+const BIO_JOB=['worked nights as a security guard','laboured on building sites','drove a delivery van','worked in his family\'s restaurant','stacked shelves in a supermarket','was a firefighter','worked as a mechanic','taught PE at a local school'];
+function bioOf(f){
+  if(f.myFighter&&f.boxer&&isBoxer())return '';
+  const R=seeded(f.id),p=a=>a[Math.floor(R()*a.length)],city=hometown(f).city,n=(f.wins||0)+(f.losses||0);
+  let t=`Born and raised in ${city}, ${surname(f)} ${p(BIO_START)}.`;
+  if(f.fastTrack||(f.medals&&f.medals.length))t+=' A decorated amateur, he turned over with a lot of noise behind him.';
+  else if(f.losses>f.wins&&n>=15)t+=` For years he ${p(BIO_JOB)} by day and took fights at short notice by night — the man promoters call when they need a tough opponent.`;
+  else if(f.age>=33)t+=' A veteran now, he knows every trick in the book.';
+  else if(f.age<=23)t+=` Still young — he ${p(BIO_JOB)} until boxing started to pay.`;
+  else t+=` Before boxing paid the bills, he ${p(BIO_JOB)}.`;
+  if(stanceOf(f)!=='O')t+=stanceOf(f)==='S'?' A natural southpaw.':' Switches stances at will.';
+  return isFem(f)?sheify(t):t;
+}
+
+// ═══════════════════════════════════════════════
+// TRAINER MARKET — specialities, track records, retirements and new faces
+// ═══════════════════════════════════════════════
+const TR_SPEC={
+  power:{name:'Power coach',desc:'Teaches leverage and shot selection — his fighters hit harder.'},
+  speed:{name:'Speed & timing',desc:'Sharper hands, cleaner combinations, better accuracy.'},
+  defence:{name:'Defensive guru',desc:'Head movement and a high guard — his fighters take less.'},
+  conditioning:{name:'Conditioning',desc:'His fighters are still fresh in the championship rounds.'},
+  corner:{name:'Corner craft',desc:'Calm between rounds: better recovery, cuts closed, problems fixed.'},
+  prospects:{name:'Develops young talent',desc:'Young fighters improve much faster in his gym.'},
+};
+const TR_SPEC_KEYS=Object.keys(TR_SPEC);
+const trSpec=t=>t.spec||TR_SPEC_KEYS[(t.id||0)%TR_SPEC_KEYS.length];
+function trRecordSeed(t){if(t.w==null){t.w=Math.round(t.stars*(8+Math.random()*30));t.l=Math.round(t.w*(.25+Math.random()*.35)/(t.stars>=4?1.6:1));t.champs=t.stars>=4?1+rnd(t.stars===5?5:3):t.stars===3&&Math.random()<.3?1:0;}}
+function newTrainer(o){
+  const P=trPool(),id=P.reduce((m,t)=>Math.max(m,t.id),0)+1,nat=o.nat||pick(Object.keys(OFF_NATS));
+  const t={id,name:o.name||fighterName(nat,false),nat,stars:o.stars||1,phil:o.phil||pick(Object.keys(TR_PHIL)),spec:o.spec||pick(TR_SPEC_KEYS),caution:+(.1+Math.random()*.5).toFixed(2),
+    age:o.age||32+rnd(14),fee:TR_FEE[o.stars||1],hired:false,aiId:null,yw:0,titles:0,w:o.w||0,l:o.l||0,champs:o.champs||0,exF:o.exF||null,since:S.week};
+  P.push(t);return t;
+}
+// famous fighters become trainers when they retire
+function trFromRetired(f){
+  if(!(f.wins>=22||(f.titlesWon||0)>0)||Math.random()>.35)return;
+  S.trQueue=S.trQueue||[];if(S.trQueue.length>6)return;
+  const phil=f.styleKey==='SWARMER'||f.styleKey==='SLUGGER'?'pressure':f.styleKey==='OUTBOXER'||f.styleKey==='COUNTER'?'technician':'strategist';
+  const spec=f.power>=f.speed&&f.power>=f.chin?'power':f.speed>=f.chin?'speed':'defence';
+  S.trQueue.push({name:f.name,nat:f.nat.code==='CU'?'US':f.nat.code,phil,spec,stars:(f.titlesWon||0)>=2?3:2,age:Math.max(36,f.age+1),exF:`${f.wins}-${f.losses}${f.titlesWon?`, ${f.titlesWon}× world champion`:''}`});
+}
+function trTurnover(evts){
+  const P=trPool();
+  if(S.week%52===26){
+    P.forEach(t=>{t.age++;});
+    P.slice().forEach(t=>{
+      const old=t.age>=72||(t.age>=67&&Math.random()<.3);if(!old)return;
+      if(t.hired){fireTrainer(t);log(`🧢 ${t.name} hangs up the pads at ${t.age}. Your fighters need new corners.`,'red');}
+      else if(t.aiId){const f=fById(t.aiId);if(f){f.trainerId=null;f.trBond=0;}}
+      S.trainers=S.trainers.filter(x=>x!==t);
+      if(t.stars>=4)log(`🧢 Legendary trainer ${t.name} retires at ${t.age}.`,'world');
+    });
+    // the next generation: ex-fighters and assistants stepping out on their own
+    (S.trQueue||[]).splice(0).forEach(q=>{const t=newTrainer(q);log(`🧢 ${t.name} (${q.exF}) retires from fighting and opens his own gym as a trainer.`,'world');if(evts)evts.push(`🧢 New trainer: ${t.name}`);});
+    while(S.trainers.length<60){const t=newTrainer({stars:Math.random()<.25?2:1});if(Math.random()<.4)log(`🧢 ${t.name}, an assistant for years, sets up as a head trainer.`,'world');}
+    // a good year lifts a trainer's name
+    S.trainers.forEach(t=>{if(!t.hired&&t.stars<4&&(t.w||0)>40&&Math.random()<.08){t.stars++;t.fee=Math.max(t.fee,TR_FEE[t.stars]);}});
+  }
+}
+let trFilter='all';
+function trFilterHTML(){
+  const b=(k,l)=>`<button class="dft-btn ${trFilter===k?'on':''}" data-trf="${k}">${l}</button>`;
+  return `<div class="div-filter">${b('all','ALL')}${b('free','AVAILABLE')}${Object.entries(TR_PHIL).map(([k,p])=>b(k,p.name.toUpperCase())).join('')}${b('exf','EX-FIGHTERS')}</div>`;
+}
+const trShown=t=>trFilter==='all'||(trFilter==='free'&&!t.aiId)||(trFilter==='exf'&&t.exF)||t.phil===trFilter;
+
+// ═══════════════════════════════════════════════
+// NAMED GYM STAFF — real people in every role: quality, fee, personality
+// ═══════════════════════════════════════════════
+const STAFF_Q_FEE=[0,.5,.75,1,1.5,2.3];
+const STAFF_TRAITS={loyal:{name:'Loyal',desc:'Won\'t be tempted away.'},ambitious:{name:'Ambitious',desc:'Gets better quickly — and rival gyms notice.'},steady:{name:'Steady',desc:'Reliable, does the job.'},oldschool:{name:'Old school',desc:'Knows the game inside out; your fighters respect him.'}};
+const staffRole=id=>GYM_STAFF.find(s=>s.id===id);
+function staffPerson(id){
+  S.staffP=S.staffP||{};
+  if(S.staff&&S.staff.has(id)&&!S.staffP[id]){const r=staffRole(id);if(r)S.staffP[id]={name:fighterName(pick(['US','UK','US','IE','MX']),Math.random()<.3),nat:'US',q:3,fee:r.cost,trait:'steady',since:S.week};}
+  return S.staff&&S.staff.has(id)?S.staffP[id]:null;
+}
+const staffQ=id=>{const p=staffPerson(id);return p?p.q:0;};
+const staffQf=id=>staffQ(id)/3; // 3★ is the old standard
+function staffCand(id){
+  const r=staffRole(id),nat=pick(Object.keys(OFF_NATS)),q=Math.max(1,Math.min(5,1+rnd(3)+(S.rep>=40&&Math.random()<.5?1:0)+(S.rep>=70&&Math.random()<.3?1:0)));
+  return{name:fighterName(nat,Math.random()<.35),nat,q,fee:Math.round(r.cost*STAFF_Q_FEE[q]/50)*50,trait:pick(['loyal','ambitious','steady','steady','oldschool'])};
+}
+function staffMkt(){
+  if(!S.staffMkt||S.week>=S.staffMkt.refresh){S.staffMkt={refresh:S.week+8,c:{}};GYM_STAFF.forEach(s=>{S.staffMkt.c[s.id]=[staffCand(s.id),staffCand(s.id),staffCand(s.id)];});}
+  return S.staffMkt;
+}
+function staffHire(id,i){
+  const p=staffMkt().c[id][i];if(!p)return;
+  if(S.cash<p.fee*4){toast(`You need ${money(p.fee*4)} in the bank (four weeks' wages).`,'r');return;}
+  if(S.staff.has(id))staffRelease(id,true);
+  S.staff.add(id);S.staffP=S.staffP||{};S.staffP[id]={...p,since:S.week};staffMkt().c[id].splice(i,1);
+  log(`✍️ ${p.name} joins as ${staffRole(id).name} — ${'★'.repeat(p.q)}, ${money(p.fee)}/wk.`,'green');toast(`✓ ${p.name} hired`,'g',3000);
+}
+function staffRelease(id,quiet){
+  const p=S.staffP&&S.staffP[id];S.staff.delete(id);if(S.staffP)delete S.staffP[id];
+  if(p&&!quiet)log(`${p.name} leaves the ${staffRole(id).name} job.`,'');
+}
+function staffTick(){
+  if(!S.staff||!S.staff.size)return;
+  S.stCalls=S.stCalls||[];
+  [...S.staff].forEach(id=>{const p=staffPerson(id);if(!p)return;
+    if(S.week%52===13&&p.trait==='ambitious'&&p.q<5&&Math.random()<.4){p.q++;log(`📈 ${p.name} is getting better at the job — now ${'★'.repeat(p.q)}.`,'blue');}
+    if(p.q>=4&&p.trait!=='loyal'&&!S.stCalls.some(c=>c.role===id)&&Math.random()<(p.trait==='ambitious'?.008:.004)){
+      const by=pick(RIVALS);S.stCalls.push({id:++S.decSeq,role:id,by,exp:S.week+2});log(`🦈 ${by} want your ${staffRole(id).name}, ${p.name}.`,'red');}
+  });
+  S.stCalls.slice().forEach(c=>{if(S.week>=c.exp)staffCall(c.id,'go');});
+}
+function staffCall(cid,k){
+  const c=(S.stCalls||[]).find(x=>x.id===cid);if(!c)return;S.stCalls=S.stCalls.filter(x=>x!==c);
+  const p=staffPerson(c.role);if(!p)return;
+  if(k==='match'){p.fee=Math.round(p.fee*1.4/50)*50;log(`🤝 ${p.name} stays — on ${money(p.fee)} a week.`,'blue');}
+  else{staffRelease(c.role,true);log(`👋 ${p.name} leaves for ${c.by}.`,'red');}
+}
+function staffInbox(items){
+  (S.stCalls||[]).forEach(c=>{const p=staffPerson(c.role);if(!p)return;
+    items.push({type:'urg',icon:'🦈',title:`${c.by.toUpperCase()} WANT ${p.name.toUpperCase()}`,desc:`Your ${'★'.repeat(p.q)} ${staffRole(c.role).name}. Match their offer (fee rises 40% to ${money(Math.round(p.fee*1.4/50)*50)}/wk) or let them go.`,
+      btns:[{l:'MATCH IT',c:'g',fn:()=>staffCall(c.id,'match')},{l:'LET THEM GO',c:'r',fn:()=>staffCall(c.id,'go')}]});});
+}
+function staffCardHTML(s){
+  const p=staffPerson(s.id),M=staffMkt(),wk=Math.max(0,M.refresh-S.week);
+  const pc=(x,btn)=>`<div class="st-p"><div>${flag(x.nat)} <b>${x.name}</b> <span class="tr-st">${'★'.repeat(x.q)}${'☆'.repeat(5-x.q)}</span></div><div class="st-m">${STAFF_TRAITS[x.trait].name} — ${STAFF_TRAITS[x.trait].desc} · ${money(x.fee)}/wk</div>${btn}</div>`;
+  return `<div class="staff-card ${p?'hired':''}"><div class="staff-icon">${s.icon}</div><div class="staff-info">
+    <div class="staff-name">${s.name}</div><div class="staff-role">${s.role}</div><div class="staff-effect">${s.effect}${p?` <span style="color:var(--gold)">(${Math.round(staffQf(s.id)*100)}% strength)</span>`:''}</div>
+    ${p?pc(p,`<button class="btn r" data-strel="${s.id}" style="font-size:calc(12.5px * var(--fs,1));padding:2px 9px">RELEASE</button>`)
+      :`<div class="st-cands">${M.c[s.id].map((x,i)=>pc(x,`<button class="btn g" data-sthire="${s.id}:${i}" style="font-size:calc(12.5px * var(--fs,1));padding:2px 9px">HIRE</button>`)).join('')||'<div class="st-m">Nobody available.</div>'}<div class="st-m">New candidates in ${wk} week${wk===1?'':'s'}.</div></div>`}
+  </div></div>`;
+}
+
+// ── Old saves: top divisions up to the bigger world
+function poolMigrate4(){
+  if((S.poolV||0)>=4)return;
+  let added=0;
+  for(let d=0;d<DIVS.length;d++){let n=S.fighters.filter(f=>f.dIdx===d).length;while(n<poolTarget(d)){if(Math.random()<.5)newImport(d);else newProspect(d);n++;added++;}}
+  S.poolV=4;rebuildR();
+  if(added)log(`🌍 The boxing world grows: ${added} more fighters across the divisions.`,'world');
+}
 // ═══════════════════════════════════════════════
 // PROCESS FIGHT RESULT
 // ═══════════════════════════════════════════════
@@ -10261,6 +10507,7 @@ function showProfile(f){
     </div>`:'')+
     (f.tempFatigue?`<div class="weight-warn">⚠ Fighter is carrying fatigue from last bout — higher injury risk</div>`:'')+orderLine(f);
   if(isFem(f)){const pm=document.getElementById('prof-meta');pm.innerHTML=sheify(pm.innerHTML);}
+  {const b=bioOf(f);if(b)document.getElementById('prof-meta').insertAdjacentHTML('beforeend',`<div class="fbio">${b}</div>`);}
   const st=document.getElementById('prof-status');
   if(f.injury)st.innerHTML=`<span style="color:var(--red)">🏥 ${f.injury.name}: ${Math.max(0,f.injury.until-S.week)}wk</span>`;
   else if(wc>0)st.innerHTML=`<span style="color:var(--orange)">⚖️ Weight camp: ${wc}wk</span>`;
@@ -10359,7 +10606,7 @@ function buildInbox(){
       btns:[{l:'BEAT THE OFFER',c:'g',fn:()=>openDeal(f,'resign')},{l:'LET HIM GO',c:'r',fn:()=>resolvePoach(p)}]});});
   S.myF.filter(f=>f.contract&&f.contract.fightsRemaining===0).forEach(f=>{
     items.push({type:'urg',icon:'📋',title:`CONTRACT EXPIRED — ${f.name}`,desc:f.leavingTo?`He's agreed to join ${f.leavingTo}. Beat their offer or he's gone.`:`He walks as a free agent in Week ${(f.contract.expiredWeek||S.week)+6} unless you agree a new deal.`,btns:isPromo()?[{l:`✍️ RE-SIGN ${money(prAsk(f).purse)}/FIGHT (${money(prAsk(f).bonus)} NOW)`,c:'g',fn:()=>prResign(f)},{l:'LET HIM GO',c:'r',fn:()=>prRelease(f)}]:[{l:'✍️ NEGOTIATE',c:'g',fn:()=>openDeal(f,'resign')}]});});
-  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);amInbox(items);prInbox(items);
+  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);amInbox(items);prInbox(items);staffInbox(items);
   if(S.story)S.story.calls.forEach(c=>items.push({type:'urg',icon:'📞',title:`${callerName(c)} is on the line`,desc:c.text,btns:c.choices.map(x=>({l:x.l,c:'b',fn:()=>storyChoice(c.id,x.k)}))}));
   S.card.filter(c=>c.isMine&&c.fw&&!c.fw.done&&c.fightWeek>S.week).forEach(c=>{const{me,opp}=fwSides(c);
     items.push(c.fw.pullout?{type:'urg',icon:'🚨',title:`OPPONENT PULLED OUT — ${me.name}`,desc:`${opp.name} ${c.fw.pullout.reason}. Pick a replacement, postpone or cancel — or your matchmaker takes the safe option.`,btns:[{l:'🚨 DECIDE',c:'r',fn:()=>openFightWeek(c)}]}
@@ -10519,27 +10766,9 @@ function renderStaff(el){
   document.getElementById('bcast-txt').textContent=`GYM STAFF — WEEK ${S.week}`;
   const sb=getStaffBonus();
   const totalStaffCost=staffCost();
-  let html=`<div class="snote">Your staff are paid weekly from overhead. Each role provides a specific simulation bonus that makes your fighters develop and recover more realistically.</div>`;
+  let html=`<div class="snote">Every role is a real person: hire from a shortlist that changes every eight weeks. Better staff (more ★) give bigger bonuses and cost more — and the best get poached. Wages come out of overhead.</div>`;
   if(totalStaffCost>0)html+=`<div style="font-family:'Share Tech Mono',monospace;font-size:calc(13.5px * var(--fs,1));color:var(--red);margin-bottom:10px">Total staff wage bill: $${totalStaffCost.toLocaleString()}/wk (included in overhead)</div>`;
-  GYM_STAFF.forEach(s=>{
-    const hired=hasStaff(s.id);
-    const canAfford=S.cash>=s.cost*4; // needs 4 weeks runway
-    html+=`<div class="staff-card ${hired?'hired':''}">
-      <div class="staff-icon">${s.icon}</div>
-      <div class="staff-info">
-        <div class="staff-name">${s.name} ${hired?'<span style="font-size:calc(12px * var(--fs,1));color:var(--green);font-family:\'Bebas Neue\',sans-serif;letter-spacing:1px">● HIRED</span>':''}</div>
-        <div class="staff-role">${s.role}</div>
-        <div class="staff-effect">${s.effect}</div>
-      </div>
-      <div style="text-align:right;flex-shrink:0">
-        <div class="staff-cost">$${s.cost.toLocaleString()}/wk</div>
-        ${hired
-          ?`<button class="btn r" style="margin-top:6px;font-size:calc(13px * var(--fs,1))" data-fire="${s.id}">RELEASE</button>`
-          :`<button class="btn g" style="margin-top:6px;font-size:calc(13px * var(--fs,1))" data-hire="${s.id}" ${!canAfford?'disabled':''}>HIRE</button>`
-        }
-      </div>
-    </div>`;
-  });
+  html+=GYM_STAFF.map(staffCardHTML).join('');
   // Active bonuses summary
   if(S.staff&&S.staff.size>0){
     html+=`<div style="margin-top:12px;background:#0a1a0a;border:1px solid #1a3a1a;border-radius:3px;padding:10px 12px;">
@@ -10554,23 +10783,8 @@ function renderStaff(el){
     </div>`;
   }
   el.innerHTML=html+gymMoodHTML()+cutmenPanelHTML()+dopePanelHTML();bindDope(el);bindCutmen(el,()=>renderStaff(el));
-  el.querySelectorAll('[data-hire]').forEach(b=>{
-    b.onclick=()=>{
-      const s=GYM_STAFF.find(x=>x.id===b.dataset.hire);if(!s)return;
-      S.staff.add(s.id);
-      toast(`✓ ${s.name} hired — $${s.cost.toLocaleString()}/wk added to overhead`,'g',4000);
-      log(`Hired ${s.name} — ${s.effect}`,  'green');
-      renderStaff(el);renderFin();
-    };
-  });
-  el.querySelectorAll('[data-fire]').forEach(b=>{
-    b.onclick=()=>{
-      const s=GYM_STAFF.find(x=>x.id===b.dataset.fire);if(!s)return;
-      S.staff.delete(s.id);
-      toast(`${s.name} released from staff.`,'',3000);
-      renderStaff(el);renderFin();
-    };
-  });
+  el.querySelectorAll('[data-sthire]').forEach(b=>b.onclick=()=>{const[id,i]=b.dataset.sthire.split(':');staffHire(id,+i);renderStaff(el);renderFin();});
+  el.querySelectorAll('[data-strel]').forEach(b=>b.onclick=()=>{staffRelease(b.dataset.strel);renderStaff(el);renderFin();});
 }
 
 function renderCard(el){
@@ -11119,6 +11333,7 @@ function continueGame(d){
   initCareers();initTV();initAcademy();initStory();initCareerMode();
   try{womenMigrate();}catch(e){console.error(e);}
   try{poolMigrate();}catch(e){console.error(e);}
+  try{poolMigrate4();}catch(e){console.error(e);}
   try{fixDoubleBookings();}catch(e){console.error(e);}
   gameReady=true;
   updGoalBadge();updateSeasonBar();

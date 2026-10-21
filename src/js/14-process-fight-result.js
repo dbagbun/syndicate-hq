@@ -136,6 +136,7 @@ function showProfile(f){
     </div>`:'')+
     (f.tempFatigue?`<div class="weight-warn">⚠ Fighter is carrying fatigue from last bout — higher injury risk</div>`:'')+orderLine(f);
   if(isFem(f)){const pm=document.getElementById('prof-meta');pm.innerHTML=sheify(pm.innerHTML);}
+  {const b=bioOf(f);if(b)document.getElementById('prof-meta').insertAdjacentHTML('beforeend',`<div class="fbio">${b}</div>`);}
   const st=document.getElementById('prof-status');
   if(f.injury)st.innerHTML=`<span style="color:var(--red)">🏥 ${f.injury.name}: ${Math.max(0,f.injury.until-S.week)}wk</span>`;
   else if(wc>0)st.innerHTML=`<span style="color:var(--orange)">⚖️ Weight camp: ${wc}wk</span>`;
@@ -234,7 +235,7 @@ function buildInbox(){
       btns:[{l:'BEAT THE OFFER',c:'g',fn:()=>openDeal(f,'resign')},{l:'LET HIM GO',c:'r',fn:()=>resolvePoach(p)}]});});
   S.myF.filter(f=>f.contract&&f.contract.fightsRemaining===0).forEach(f=>{
     items.push({type:'urg',icon:'📋',title:`CONTRACT EXPIRED — ${f.name}`,desc:f.leavingTo?`He's agreed to join ${f.leavingTo}. Beat their offer or he's gone.`:`He walks as a free agent in Week ${(f.contract.expiredWeek||S.week)+6} unless you agree a new deal.`,btns:isPromo()?[{l:`✍️ RE-SIGN ${money(prAsk(f).purse)}/FIGHT (${money(prAsk(f).bonus)} NOW)`,c:'g',fn:()=>prResign(f)},{l:'LET HIM GO',c:'r',fn:()=>prRelease(f)}]:[{l:'✍️ NEGOTIATE',c:'g',fn:()=>openDeal(f,'resign')}]});});
-  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);amInbox(items);prInbox(items);
+  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);amInbox(items);prInbox(items);staffInbox(items);
   if(S.story)S.story.calls.forEach(c=>items.push({type:'urg',icon:'📞',title:`${callerName(c)} is on the line`,desc:c.text,btns:c.choices.map(x=>({l:x.l,c:'b',fn:()=>storyChoice(c.id,x.k)}))}));
   S.card.filter(c=>c.isMine&&c.fw&&!c.fw.done&&c.fightWeek>S.week).forEach(c=>{const{me,opp}=fwSides(c);
     items.push(c.fw.pullout?{type:'urg',icon:'🚨',title:`OPPONENT PULLED OUT — ${me.name}`,desc:`${opp.name} ${c.fw.pullout.reason}. Pick a replacement, postpone or cancel — or your matchmaker takes the safe option.`,btns:[{l:'🚨 DECIDE',c:'r',fn:()=>openFightWeek(c)}]}
@@ -394,27 +395,9 @@ function renderStaff(el){
   document.getElementById('bcast-txt').textContent=`GYM STAFF — WEEK ${S.week}`;
   const sb=getStaffBonus();
   const totalStaffCost=staffCost();
-  let html=`<div class="snote">Your staff are paid weekly from overhead. Each role provides a specific simulation bonus that makes your fighters develop and recover more realistically.</div>`;
+  let html=`<div class="snote">Every role is a real person: hire from a shortlist that changes every eight weeks. Better staff (more ★) give bigger bonuses and cost more — and the best get poached. Wages come out of overhead.</div>`;
   if(totalStaffCost>0)html+=`<div style="font-family:'Share Tech Mono',monospace;font-size:calc(13.5px * var(--fs,1));color:var(--red);margin-bottom:10px">Total staff wage bill: $${totalStaffCost.toLocaleString()}/wk (included in overhead)</div>`;
-  GYM_STAFF.forEach(s=>{
-    const hired=hasStaff(s.id);
-    const canAfford=S.cash>=s.cost*4; // needs 4 weeks runway
-    html+=`<div class="staff-card ${hired?'hired':''}">
-      <div class="staff-icon">${s.icon}</div>
-      <div class="staff-info">
-        <div class="staff-name">${s.name} ${hired?'<span style="font-size:calc(12px * var(--fs,1));color:var(--green);font-family:\'Bebas Neue\',sans-serif;letter-spacing:1px">● HIRED</span>':''}</div>
-        <div class="staff-role">${s.role}</div>
-        <div class="staff-effect">${s.effect}</div>
-      </div>
-      <div style="text-align:right;flex-shrink:0">
-        <div class="staff-cost">$${s.cost.toLocaleString()}/wk</div>
-        ${hired
-          ?`<button class="btn r" style="margin-top:6px;font-size:calc(13px * var(--fs,1))" data-fire="${s.id}">RELEASE</button>`
-          :`<button class="btn g" style="margin-top:6px;font-size:calc(13px * var(--fs,1))" data-hire="${s.id}" ${!canAfford?'disabled':''}>HIRE</button>`
-        }
-      </div>
-    </div>`;
-  });
+  html+=GYM_STAFF.map(staffCardHTML).join('');
   // Active bonuses summary
   if(S.staff&&S.staff.size>0){
     html+=`<div style="margin-top:12px;background:#0a1a0a;border:1px solid #1a3a1a;border-radius:3px;padding:10px 12px;">
@@ -429,23 +412,8 @@ function renderStaff(el){
     </div>`;
   }
   el.innerHTML=html+gymMoodHTML()+cutmenPanelHTML()+dopePanelHTML();bindDope(el);bindCutmen(el,()=>renderStaff(el));
-  el.querySelectorAll('[data-hire]').forEach(b=>{
-    b.onclick=()=>{
-      const s=GYM_STAFF.find(x=>x.id===b.dataset.hire);if(!s)return;
-      S.staff.add(s.id);
-      toast(`✓ ${s.name} hired — $${s.cost.toLocaleString()}/wk added to overhead`,'g',4000);
-      log(`Hired ${s.name} — ${s.effect}`,  'green');
-      renderStaff(el);renderFin();
-    };
-  });
-  el.querySelectorAll('[data-fire]').forEach(b=>{
-    b.onclick=()=>{
-      const s=GYM_STAFF.find(x=>x.id===b.dataset.fire);if(!s)return;
-      S.staff.delete(s.id);
-      toast(`${s.name} released from staff.`,'',3000);
-      renderStaff(el);renderFin();
-    };
-  });
+  el.querySelectorAll('[data-sthire]').forEach(b=>b.onclick=()=>{const[id,i]=b.dataset.sthire.split(':');staffHire(id,+i);renderStaff(el);renderFin();});
+  el.querySelectorAll('[data-strel]').forEach(b=>b.onclick=()=>{staffRelease(b.dataset.strel);renderStaff(el);renderFin();});
 }
 
 function renderCard(el){
@@ -994,6 +962,7 @@ function continueGame(d){
   initCareers();initTV();initAcademy();initStory();initCareerMode();
   try{womenMigrate();}catch(e){console.error(e);}
   try{poolMigrate();}catch(e){console.error(e);}
+  try{poolMigrate4();}catch(e){console.error(e);}
   try{fixDoubleBookings();}catch(e){console.error(e);}
   gameReady=true;
   updGoalBadge();updateSeasonBar();

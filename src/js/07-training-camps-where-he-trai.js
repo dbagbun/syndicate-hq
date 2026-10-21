@@ -146,10 +146,11 @@ const TR_CAP=3;
 function genTrainers(){
   const natPool=[];Object.entries(OFF_NATS).forEach(([c,w])=>{for(let i=0;i<w;i++)natPool.push(c);});
   const FEM=new Set(['Doreen','Lucille','Evelyn','Nina','Agnes','Glenda','Carol','Maureen','Siobhan','Aoife','Pilar','Lourdes','Graciela','Rosa','Elena','Mariko','Yoko','Olga','Irina','Ama','Ngozi','Heike','Camille','Anong','Marites','Hyacinth']);
-  const used=new Set(),nm=c=>{const P=OFF_NAMES[OFF_REGION[c]||'anglo'],fn=P[0].filter(x=>!FEM.has(x));let n,g=0;do{n=pick(fn.length?fn:P[0])+' '+pick(P[1]);}while(used.has(n)&&g++<50);used.add(n);return n;};
-  const stars=[5,5,5,4,4,4,4,4,3,3,3,3,3,3,3,3,2,2,2,2,2,2,1,1,1,1];
+  const used=new Set(),nm=c=>{let n,g=0;do{n=fighterName(c,false);}while(used.has(n)&&g++<50);used.add(n);return n;};
+  const stars=[...Array(5).fill(5),...Array(10).fill(4),...Array(18).fill(3),...Array(15).fill(2),...Array(12).fill(1)];
   const phils=Object.keys(TR_PHIL);
-  const T=stars.map((s,i)=>{const nat=pick(natPool);return{id:i+1,name:nm(nat),nat,stars:s,phil:phils[i%phils.length],caution:+(.1+Math.random()*.5).toFixed(2),age:38+rnd(32),fee:TR_FEE[s],hired:false,aiId:null,yw:0,titles:0};});
+  const T=stars.map((s,i)=>{const nat=pick(natPool);return{id:i+1,name:nm(nat),nat,stars:s,phil:phils[i%phils.length],caution:+(.1+Math.random()*.5).toFixed(2),age:38+rnd(32),fee:TR_FEE[s],hired:false,aiId:null,yw:0,titles:0,spec:TR_SPEC_KEYS[rnd(TR_SPEC_KEYS.length)]};});
+  T.forEach(trRecordSeed);
   // the famous corners already work with the best fighters in the world
   const top=S.fighters.filter(f=>!f.myFighter).sort((a,b)=>b.rating-a.rating);
   T.filter(t=>t.stars>=4).forEach((t,i)=>{const f=top[i*2];if(f){t.aiId=f.id;f.trainerId=t.id;f.trBond=60+rnd(30);}});
@@ -176,6 +177,9 @@ function trainerInit(fs){
     else if(t.phil==='body'){s.camp*=1+.02*eff;o.maxSta*=1-.03*eff;o.sta=Math.min(o.sta,o.maxSta);}
     else if(t.phil==='motivator')s.morale*=1+.04*eff;
     else if(t.phil==='strategist')s.trRec+=1.2*eff;
+    const sp=trSpec(t);
+    if(sp==='power')s.camp*=1+.02*eff;else if(sp==='speed')s.accCamp*=1+.02*eff;else if(sp==='defence')s.chinBonus+=2*eff;
+    else if(sp==='conditioning'){s.sta*=1+.04*eff;s.maxSta*=1+.04*eff;}else if(sp==='corner')s.trRec+=.6*eff;
   });
   return fs;
 }
@@ -195,7 +199,7 @@ function cornerRetire(fs,push,r){
     }
   }
 }
-function trainerDevMult(f){const t=trOf(f);return t&&f.myFighter?1+.04*t.stars*trFit(t,f):1;}
+function trainerDevMult(f){const t=trOf(f);return t&&f.myFighter?(1+.04*t.stars*trFit(t,f))*(trSpec(t)==='prospects'&&f.age<=24?1.15:1):1;}
 
 // Hiring, firing, assigning
 function hireCost(t){return t.aiId?t.fee*12:t.fee;}
@@ -222,6 +226,7 @@ function trainerAfter(fight,res){
     if(res.draw)return;
     f.lstreak=won?0:(f.lstreak||0)+1;
     const t=trOf(f);if(!t)return;
+    trRecordSeed(t);if(won){t.w++;if(titleContext(fight.fa,fight.fb,fight).title&&!holdsBeltIn(f,f.dIdx))t.champs++;}else t.l++;
     f.trBond=Math.max(0,Math.min(100,(f.trBond||30)+(won?(res.method==='KO'||res.method==='TKO'?8:6):stopped?-10:-6)));
     if(f.myFighter&&won)t.yw=(t.yw||0)+1;
     if(f.myFighter&&!won&&f.lstreak>=2&&f.trBond<40&&Math.random()<.45&&!(S.trCalls||[]).some(c=>c.fid===f.id)){
@@ -244,6 +249,8 @@ function trCall(id,k){
 }
 function trainerTick(){
   const P=trPool();
+  if(P.length<45)while(S.trainers.length<60)newTrainer({stars:pick([1,1,2,2,3,3,4])}); // old saves: a bigger market
+  trTurnover(null);
   const fees=P.filter(t=>t.hired).reduce((s,t)=>s+t.fee,0);if(fees)ledger('Trainers',-fees);
   S.myF.forEach(f=>{if(f.trainerId)f.trBond=Math.min(100,(f.trBond||30)+.5);});
   P.filter(t=>t.hired&&t.stars>=3).forEach(t=>{
@@ -287,14 +294,16 @@ function renderTrainers(el){
       <td>${t?`<div class="tr-bond"><div style="width:${Math.round(f.trBond||0)}%"></div></div><span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${Math.round(f.trBond||0)}</span>`:'—'}</td></tr>`;}).join('');
   const card=t=>{const P2=TR_PHIL[t.phil],n=S.myF.filter(f=>f.trainerId===t.id).length,ai=t.aiId?fById(t.aiId):null;
     return `<div class="tr-card${t.hired?' on':''}"><div class="tr-h">${flag(t.nat)} <b>${t.name}</b> <span class="tr-st">${starStr(t.stars)}</span></div>
-      <div class="tr-p">${P2.icon} ${P2.name} · age ${t.age} · ${t.caution>=.45?'protective corner':t.caution<=.2?'lets his fighters go out on their shields':'sensible corner'}${t.titles?` · 🏅 ${t.titles}× Trainer of the Year`:''}</div>
-      <div class="tr-d">${P2.desc}</div>
+      <div class="tr-p">${P2.icon} ${P2.name} · ${TR_SPEC[trSpec(t)].name} · age ${t.age} · ${t.caution>=.45?'protective corner':t.caution<=.2?'lets his fighters go out on their shields':'sensible corner'}${t.titles?` · 🏅 ${t.titles}× Trainer of the Year`:''}</div>
+      <div class="tr-d">${P2.desc} ${TR_SPEC[trSpec(t)].desc}</div>
+      <div class="tr-r">${(trRecordSeed(t),`Record with his fighters ${t.w}-${t.l}${t.champs?` · ${t.champs} world champion${t.champs>1?'s':''}`:''}`)}${t.exF?` · former fighter (${t.exF})`:''}</div>
       <div class="tr-f">${money(t.fee)}/wk${t.hired?` · ${n}/${TR_CAP} fighters`:ai?` · works with ${nbf(ai.nat)} ${ai.name}`:''}</div>
       ${t.hired?`<button class="btn r" data-trfire="${t.id}" style="font-size:calc(13px * var(--fs,1));padding:3px 10px">LET GO</button>`:`<button class="btn g" data-trhire="${t.id}" style="font-size:calc(13px * var(--fs,1));padding:3px 10px">${t.aiId?`PRISE AWAY ${money(hireCost(t))}`:`HIRE ${money(hireCost(t))}`}</button>`}</div>`;};
   el.innerHTML=`<div class="snote">Every fighter needs a corner. A trainer's philosophy suits some styles better than others, and the bond between them grows with time and wins — and breaks with losses. Good trainers develop fighters faster, fix problems between rounds and know when to pull a beaten man out. Each trainer can handle ${TR_CAP} of your fighters.</div>
     <div class="ptitle">YOUR CORNERS</div><div class="off-wrap"><table class="mk-table tr-t"><thead><tr><th>Fighter</th><th>Trainer</th><th>Fit</th><th>Bond</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="ptitle" style="margin-top:14px">YOUR TRAINERS</div>${hired.length?`<div class="tr-grid">${hired.map(card).join('')}</div>`:'<div class="snote">No trainers yet — your fighters work with the gym coaches.</div>'}
-    <div class="ptitle" style="margin-top:14px">AVAILABLE</div><div class="tr-grid">${P.filter(t=>!t.hired).sort((a,b)=>b.stars-a.stars).map(card).join('')}</div>`;
+    <div class="ptitle" style="margin-top:14px">THE MARKET — ${P.filter(t=>!t.hired).length} TRAINERS</div>${trFilterHTML()}<div class="tr-grid">${P.filter(t=>!t.hired&&trShown(t)).sort((a,b)=>b.stars-a.stars||(b.w||0)-(a.w||0)).map(card).join('')}</div>`;
+  el.querySelectorAll('[data-trf]').forEach(b=>b.onclick=()=>{trFilter=b.dataset.trf;renderTrainers(el);});
   el.querySelectorAll('[data-trsel]').forEach(s=>s.onchange=()=>{const f=fById(+s.dataset.trsel);if(f)assignTrainer(f,s.value?+s.value:null);renderTrainers(el);renderFin();});
   el.querySelectorAll('[data-trhire]').forEach(b=>b.onclick=()=>{const t=trById(+b.dataset.trhire);if(t&&hireTrainer(t)){renderTrainers(el);renderFin();}});
   el.querySelectorAll('[data-trfire]').forEach(b=>b.onclick=()=>{const t=trById(+b.dataset.trfire);if(t){fireTrainer(t);renderTrainers(el);}});

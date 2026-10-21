@@ -175,7 +175,7 @@ function amBouts(a,ev,evts){
     const stage=rounds-1-r,oppR=ev.lo+(ev.hi-ev.lo)*(r/rounds)*.6+Math.random()*(ev.hi-ev.lo)*.5;
     const p=1/(1+Math.exp(-(amR(a)+(a.medals.length?1:0)+(isLefty(a)?1:0)-oppR)/5));
     const w=Math.random()<p,on=rn(),sc=pick(AM_SCORE);
-    bouts.push({stage:names(stage),opp:isW(a.dIdx)?rnameW():rname(),nat:on.code,w,sc:sc==='RSC'?`RSC R${1+rnd(3)}`:(w?sc:sc.split('-').reverse().join('-'))});
+    bouts.push({stage:names(stage),opp:fighterName(on.code,isW(a.dIdx)),nat:on.code,w,sc:sc==='RSC'?`RSC R${1+rnd(3)}`:(w?sc:sc.split('-').reverse().join('-'))});
     if(Math.random()<.25&&a.rating<a.pot){const k=pick(['power','speed','chin']);a[k]=Math.min(99,a[k]+1);}
     if(Math.random()<.03)a.injUntil=S.week+3+rnd(4);
     if(w){won++;a.amW++;}else{a.amL++;break;}

@@ -307,7 +307,7 @@ function prStart(spec){
   // the founding roster (optional): four journeymen and prospects in each of your home divisions
   P.home=(spec.divs||[6,8,4]).slice();
   if(spec.founding)P.home.forEach(d=>{
-    S.rankings[d].filter(f=>!f.myFighter&&f.rank>=30&&f.rank<=75&&!getBelts(f.id).length&&!f.apex&&f.age<34&&f.stable!=='Iron Syndicate').sort(()=>Math.random()-.5).slice(0,4)
+    S.rankings[d].filter(f=>!f.myFighter&&f.rank>=45&&f.rank<=100&&!getBelts(f.id).length&&!f.apex&&f.age<34&&f.stable!=='Iron Syndicate').sort(()=>Math.random()-.5).slice(0,4)
       .forEach(f=>{prSign(f,false,true);});
   });
   S.rep=P.legit;prNewEvent(S.week+(spec.founding?4:6));rebuildR();
@@ -374,10 +374,10 @@ function renderPrMarket(el){
   const P=prState();
   document.getElementById('bcast-txt').textContent=`SIGN FIGHTERS — ${P.abbr}`;
   const divs=prMktDiv==='home'?(prDivs().length?prDivs():(P.home||[6,8,4])):prMktDiv==='all'?DIVS.map((_,i)=>i):[+prMktDiv];
-  const pool=S.fighters.filter(f=>!f.myFighter&&divs.includes(f.dIdx)&&f.rank<=40&&f.age<37).sort((a,b)=>a.dIdx-b.dIdx||a.rank-b.rank);
+  const pool=S.fighters.filter(f=>!f.myFighter&&divs.includes(f.dIdx)&&f.rank<=(divs.length>3?25:40)&&f.age<37).sort((a,b)=>a.dIdx-b.dIdx||a.rank-b.rank);
   el.innerHTML=`<div class="snote">Your legitimacy is <b>${Math.round(P.legit)}</b>. Contenders want a big stage: if your legitimacy is too low they'll only sign if you overpay (50% more, and it counts for 20 legitimacy). Signing a sanctioning-body champion costs him his belt. Roster ${S.myF.length}/${PR_CAP}.</div>
     <div class="div-filter"><button class="dft-btn ${prMktDiv==='home'?'on':''}" data-pmd="home">YOUR DIVISIONS</button><button class="dft-btn ${prMktDiv==='all'?'on':''}" data-pmd="all">ALL</button>${DIVS.map((d,i)=>`<button class="dft-btn ${prMktDiv===String(i)?'on':''}" data-pmd="${i}">${d.abbr}</button>`).join('')}</div>
-    <table class="rtable"><thead><tr><th>DIV</th><th>#</th><th>FIGHTER</th><th>REC</th><th>RTG</th><th>⭐</th><th>CONTRACT</th><th>ASKS</th><th>NEEDS</th><th></th></tr></thead><tbody>${pool.slice(0,80).map(f=>{const a=prAsk(f),fee=releaseFee(f),why=prCanSign(f),ok=P.legit>=a.legit,okO=P.legit+20>=a.legit;
+    <table class="rtable"><thead><tr><th>DIV</th><th>#</th><th>FIGHTER</th><th>REC</th><th>RTG</th><th>⭐</th><th>CONTRACT</th><th>ASKS</th><th>NEEDS</th><th></th></tr></thead><tbody>${pool.slice(0,200).map(f=>{const a=prAsk(f),fee=releaseFee(f),why=prCanSign(f),ok=P.legit>=a.legit,okO=P.legit+20>=a.legit;
       return `<tr data-fid="${f.id}"><td>${DIVS[f.dIdx].abbr}</td><td>${f.rank}</td><td>${nb(f.nat)} ${f.name}${getBelts(f.id).map(b=>` <span class="tag tag-ch">${b.org}</span>`).join('')}</td><td>${recTxt(f)}</td><td style="color:var(--gold)">${f.rating}</td><td>${Math.round(f.starPower||0)}</td>
       <td style="font-size:calc(12px * var(--fs,1))">${f.stable?`${f.stable}${fee?` · buy-out ${money(fee)}`:' · deal ending'}`:'<span class="pos">free agent</span>'}</td><td>${money(a.purse)}/fight · ${money(a.bonus+fee)} now</td>
       <td style="color:${ok?'var(--green)':okO?'var(--gold)':'var(--red)'}">legit ${a.legit}</td>
