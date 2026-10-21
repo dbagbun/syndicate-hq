@@ -451,7 +451,7 @@ const SEASON_TARGETS=[
 ];
 function getYear(){return Math.ceil(S.week/YEAR_WEEKS);}
 function getYearWeek(){return((S.week-1)%YEAR_WEEKS)+1;}
-function getTargets(){const T=seasonT();return T[Math.min(getYear()-1,T.length-1)];}
+function getTargets(){const T=seasonT();return T[Math.max(0,Math.min(seasonIdx(getYear())-1,T.length-1))];}
 function updateSeasonBar(){
   const year=getYear(),yw=getYearWeek();
   const el=document.getElementById('season-label');
@@ -468,7 +468,8 @@ function updateSeasonBar(){
 }
 function triggerYearEnd(){
   const year=getYear()-1;
-  const T=seasonT(),t=T[Math.min(year-1,T.length-1)];
+  if(inAmateurs()){const a=S.boxerAm;milestone('📋',`Amateur season ${year}: ${a.amW}-${a.amL}${a.medals.length?' '+a.medals.map(m=>MEDAL_ICON[m.medal]).join(''):''}.`);return;}
+  const T=seasonT(),si=seasonIdx(year);if(si<1)return;const t=T[Math.min(si-1,T.length-1)];
   if(!t)return;
   const winsOK=S.totalWins>=t.wins,cashOK=S.cash>=t.cash,repOK=S.rep>=t.rep,beltsOK=myBeltCount()>=t.belts||t.belts===0;
   const met=[winsOK,cashOK,repOK,beltsOK].filter(Boolean).length;
@@ -519,7 +520,7 @@ function triggerYearEnd(){
     ${cons?`<div class="review-consequence">⚠ ${cons}</div>`:''}
     ${bon?`<div class="review-bonus">★ ${bon}</div>`:''}
     <div style="margin-top:12px;font-size:calc(13.5px * var(--fs,1));color:var(--dim);padding:8px;background:#191613;border-radius:3px">
-      <b style="color:var(--text)">YEAR ${year+1} TARGETS:</b> ${T[Math.min(year,T.length-1)]?.label||'Keep building the dynasty'}
+      <b style="color:var(--text)">YEAR ${year+1} TARGETS:</b> ${T[Math.min(si,T.length-1)]?.label||'Keep building the dynasty'}
     </div>
     <button class="btn g" onclick="document.getElementById('review-bg').classList.remove('on')" style="width:100%;padding:9px;margin-top:12px;font-size:calc(15px * var(--fs,1))">BEGIN YEAR ${year+1} ▶</button>`;
   document.getElementById('review-bg').classList.add('on');

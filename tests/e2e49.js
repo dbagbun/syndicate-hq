@@ -36,6 +36,7 @@ async function adv(d,E){
 
   console.log('Creating a fighter');
   d.querySelector('[data-mode="boxer"]').click();
+  d.querySelector('[data-bxstart="pro"]').click();
   ok(d.getElementById('su-boxer').style.display===''&&d.getElementById('su-stable').style.display==='none','Boxer mode swaps the gym fields for character creation');
   d.getElementById('bx-name').value='Danny Bevan';
   d.getElementById('bx-nat').value='UK';d.getElementById('bx-div').value='6';d.getElementById('bx-style').value='COUNTER';d.getElementById('bx-stance').value='S';

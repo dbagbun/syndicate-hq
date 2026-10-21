@@ -28,7 +28,9 @@ function traitBadge(f){
 // STAR POWER (media profile 0-100)
 // ═══════════════════════════════════════════════
 function getStarLabel(s){return s>=80?'★★★ SUPERSTAR':s>=60?'★★ CONTENDER':s>=40?'★ RISING':s>=20?'KNOWN':'UNKNOWN';}
-function boostStar(f,amt){f.starPower=Math.min(100,Math.max(0,(f.starPower||0)+amt));}
+// Fame comes slower the more famous you are: a debut win is news, a 30th is expected
+const STAR_RATE=.6;
+function boostStar(f,amt){if(amt>0)amt*=STAR_RATE*(1-Math.min(100,f.starPower||0)/125);f.starPower=Math.min(100,Math.max(0,(f.starPower||0)+amt));}
 function starGateMulti(f){return 1+(((f.starPower||0)/100)*0.6);} // up to 60% gate bonus for superstars
 
 // ═══════════════════════════════════════════════

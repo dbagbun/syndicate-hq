@@ -14,7 +14,7 @@ const ACT_GROUP={card:'fights',offers:'fights',tv:'biz',market:'biz',sponsors:'b
 function navGroupOf(t){return NAV.find(n=>n.tabs.includes(t))||NAV[0];}
 function setTab(t){activeTab=t;renderStage();}
 function syncNav(){
-  if(isBoxer()&&BOXER_HIDE_TABS.has(activeTab))activeTab='home';
+  if(isBoxer()&&!navTabs(navGroupOf(activeTab)).includes(activeTab))activeTab='home';
   const g=navGroupOf(activeTab);navLast[g.id]=activeTab;
   const items=buildInbox(),cnt={};
   items.forEach(i=>{if(i.type!=='urg'&&i.type!=='wrn')return;const k=i.act?ACT_GROUP[i.act]||'home':'home';cnt[k]=(cnt[k]||0)+1;});
@@ -34,6 +34,7 @@ function homeAction(i,idx){
 }
 function posterName(f){const p=f.name.split(' ');const last=p.pop();return `<span class="pn-first">${p.join(' ')}</span><span class="pn-last" style="--n:${Math.max(4,last.length)}">${last}</span>`;}
 function renderHome(el){
+  if(inAmateurs()){renderAmHome(el);return;}
   document.getElementById('bcast-txt').textContent=`Year ${getYear()}, week ${getYearWeek()}`;
   const items=buildInbox();
   const mine=S.card.filter(c=>c.isMine).sort((a,b)=>(a.fightWeek||0)-(b.fightWeek||0));
@@ -347,7 +348,7 @@ const DIFFS={
 };
 const TIERS=[[0,'Journeyman Promoter'],[200,'Local Operator'],[500,'Respected Matchmaker'],[1000,'Power Broker'],[1700,'Kingmaker'],[2700,'Hall of Famer'],[4000,'Immortal']];
 const HOF_KEY='shq_hof';
-const memberIncome=()=>isBoxer()?0:Math.round((400+S.rep*12)*DIFF().purse/10)*10;
+const memberIncome=()=>isBoxer()?(S.boxerAm?amStipend(S.boxerAm):0):Math.round((400+S.rep*12)*DIFF().purse/10)*10;
 const DIFF=()=>DIFFS[(S.career&&S.career.diff)||'pro']||DIFFS.pro;
 let pendingCareer=null;
 
@@ -360,11 +361,11 @@ function initCareerMode(){
 }
 function milestone(icon,text){if(!S.career)return;S.career.timeline.unshift({wk:S.week,icon,text});if(S.career.timeline.length>80)S.career.timeline.pop();}
 function applyDifficultyStart(){
-  const d=DIFF();S.cash=isBoxer()?Math.round(d.cash*.6):d.cash;S.cashHistory=[S.cash];
+  const d=DIFF();S.cash=isBoxer()?(S.boxerAm?Math.round(d.cash*.2):Math.round(d.cash*.6)):d.cash;S.cashHistory=[S.cash];
   if(d.stat)S.myF.forEach(f=>{['power','speed','chin'].forEach(k=>f[k]=Math.max(25,Math.min(95,f[k]+d.stat)));f.rating=Math.round((f.power+f.speed+f.chin)/3);f.peakRating=f.rating;f.rH=[f.rating];});
   if(S.rival)S.rival.power=d.rival;
   rebuildR();
-  milestone('🥊',isBoxer()?`${S.career.gym} turns pro — ${d.name} difficulty${S.career.years?`, a ${S.career.years}-season career`:''}.`:`${S.career.manager?S.career.manager+' opens':'You open'} ${S.career.gym} — ${d.name} difficulty${S.career.years?`, a ${S.career.years}-season career`:''}.`);
+  milestone('🥊',S.boxerAm?`${S.career.gym} starts out as an amateur — ${d.name} difficulty.`:isBoxer()?`${S.career.gym} turns pro — ${d.name} difficulty${S.career.years?`, a ${S.career.years}-season career`:''}.`:`${S.career.manager?S.career.manager+' opens':'You open'} ${S.career.gym} — ${d.name} difficulty${S.career.years?`, a ${S.career.years}-season career`:''}.`);
 }
 
 // ── Legacy score
@@ -396,7 +397,7 @@ function careerModeTick(){
   C.peakRep=Math.max(C.peakRep||0,S.rep);C.peakCash=Math.max(C.peakCash||0,S.cash);
   if(S.week%52===1&&S.week>1)milestone('📅',`Season ${getYear()} begins. Legacy ${legacyScore().total}.`);
 }
-function careerOver(){const C=S.career;return C&&C.years&&!C.ended&&S.week>C.years*52;}
+function careerOver(){const C=S.career;if(inAmateurs())return false;return C&&C.years&&!C.ended&&S.week-((isBoxer()&&S.proWeek)?S.proWeek-1:0)>C.years*52;}
 
 // ── Hall of Fame (kept outside the save, across careers)
 function readHOF(){try{return JSON.parse(localStorage.getItem(HOF_KEY))||[];}catch(e){return[];}}

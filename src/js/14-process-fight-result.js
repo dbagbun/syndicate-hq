@@ -229,7 +229,7 @@ function buildInbox(){
       btns:[{l:'BEAT THE OFFER',c:'g',fn:()=>openDeal(f,'resign')},{l:'LET HIM GO',c:'r',fn:()=>resolvePoach(p)}]});});
   S.myF.filter(f=>f.contract&&f.contract.fightsRemaining===0).forEach(f=>{
     items.push({type:'urg',icon:'📋',title:`CONTRACT EXPIRED — ${f.name}`,desc:f.leavingTo?`He's agreed to join ${f.leavingTo}. Beat their offer or he's gone.`:`He walks as a free agent in Week ${(f.contract.expiredWeek||S.week)+6} unless you agree a new deal.`,btns:[{l:'✍️ NEGOTIATE',c:'g',fn:()=>openDeal(f,'resign')}]});});
-  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);
+  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);amInbox(items);
   if(S.story)S.story.calls.forEach(c=>items.push({type:'urg',icon:'📞',title:`${callerName(c)} is on the line`,desc:c.text,btns:c.choices.map(x=>({l:x.l,c:'b',fn:()=>storyChoice(c.id,x.k)}))}));
   S.card.filter(c=>c.isMine&&c.fw&&!c.fw.done&&c.fightWeek>S.week).forEach(c=>{const{me,opp}=fwSides(c);
     items.push(c.fw.pullout?{type:'urg',icon:'🚨',title:`OPPONENT PULLED OUT — ${me.name}`,desc:`${opp.name} ${c.fw.pullout.reason}. Pick a replacement, postpone or cancel — or your matchmaker takes the safe option.`,btns:[{l:'🚨 DECIDE',c:'r',fn:()=>openFightWeek(c)}]}
@@ -326,6 +326,7 @@ function showWSum(){
 // ═══════════════════════════════════════════════
 function renderStable(){
   const el=document.getElementById('stable-list');
+  if(inAmateurs()){el.innerHTML=amPanelHTML();return;}
   if(!S.myF.length){el.innerHTML='<div class="stable-empty" style="padding:20px;text-align:center;color:var(--dim);font-size:calc(13px * var(--fs,1));line-height:1.8">No fighters signed.<br>Scout or check Offers tab.</div>';return;}
   el.innerHTML=S.myF.map(f=>{
     const wl=Math.max(0,f.coolUntil-S.week),wc=Math.max(0,f.weightCamp-S.week);
@@ -1006,7 +1007,8 @@ function init(){
   updateSeasonBar();
   if(!isBoxer())log('Welcome to Syndicate HQ. Build your stable. Win titles. Dominate boxing.','hot');
   if(lsGet('shq_guide','0')!=='1')setTimeout(()=>{try{openGuide(true);}catch(e){}},900);
-  if(isBoxer()){const f=meF(),t=seasonT()[0];log(`${f.name} turns pro: a 20-year-old ${DIVS[f.dIdx].name.toLowerCase()} with everything to prove. Take an offer, set your camp, and fight every round yourself.`,'hot');
+  if(inAmateurs()){const a=S.boxerAm;log(`${a.name}, ${a.age}, laces up as an amateur ${DIVS[a.dIdx].name.toLowerCase()}. Enter tournaments, win medals — and turn pro when you're ready (18 or older).`,'hot');log('Your first step: enter a Regional Championships from the Overview page. Press SPACE to advance.','blue');}
+  else if(isBoxer()){const f=meF(),t=seasonT()[0];log(`${f.name} turns pro: a 20-year-old ${DIVS[f.dIdx].name.toLowerCase()} with everything to prove. Take an offer, set your camp, and fight every round yourself.`,'hot');
     log(`Year 1 target: ${t.wins} wins · ${money(t.cash)} in the bank · Rep ${t.rep}. Press SPACE to begin.`,'blue');}
   else{log('⚔ IRON SYNDICATE has entered the sport — your rival grows stronger each year.','red');
   log('Year 1 target: 3 wins · $30k cash · Rep 15 · Survive. Press SPACE to begin.','blue');}

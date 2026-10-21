@@ -46,7 +46,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   ok(/clout-chasing/.test(E('S.news.find(n=>/ignores/.test(n.msg)).msg')),E('S.news.find(n=>/ignores/.test(n.msg)).msg'));
 
   console.log('3. Reels, charity and the persona');
-  E('ME.mediaCd=0;ME.hist=[{r:"W",method:"KO",opp:"x"}];window.S0=ME.starPower;highlightReel(ME)');ok(E('ME.starPower')>=E('S0')+3,'A KO highlight reel goes viral: '+E('S.news[0].msg'));
+  E('ME.mediaCd=0;ME.hist=[{r:"W",method:"KO",opp:"x"}];window.S0=ME.starPower;highlightReel(ME)');ok(E('ME.starPower')>E('S0'),'A KO highlight reel goes viral: '+E('S.news[0].msg'));
   E('ME.align=0;ME.mediaCd=0;charityEvent(ME)');ok(E('ME.align')===15,'Charity event: +15 toward hero');
   E('ME.align=50');ok(E('persona(ME).k')==='hero'&&E('personaEndorse(ME)')===1.25,'Fan favourite: endorsements ×1.25');
   const lean=E(`(()=>{const o=S.fighters.find(x=>!x.myFighter&&x.nat.code!==ME.nat.code&&!['US','CU'].includes(x.nat.code));o.align=0;ME.align=60;const L={code:'US',city:'Las Vegas'};const a=createFight(ME,o,{fa:ME,fb:o,loc:L}).lean;ME.align=0;const b=createFight(ME,o,{fa:ME,fb:o,loc:L}).lean;return [a,b].map(x=>x.toFixed(2)).join(' vs ')})()`);
@@ -59,7 +59,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   console.log('4. Media requests');
   E('S.mediaQ=[];ME.starPower=40;withR(.01,mediaTick)');ok(E('S.mediaQ.some(q=>q.type==="req"&&q.fid===ME.id)'),'Request: '+E('S.mediaQ.find(q=>q.type==="req").show'));
   E("setTab('inbox')");await sleep(20);ok(/SAY YES/.test(d.getElementById('stage').textContent),'Inbox: say yes or no');
-  E('window.S1=ME.starPower;mediaReq(S.mediaQ.find(q=>q.type==="req").id,"yes")');ok(E('ME.starPower')===E('S1')+2,E('S.news[0].msg'));
+  E('window.S1=ME.starPower;mediaReq(S.mediaQ.find(q=>q.type==="req").id,"yes")');ok(E('ME.starPower')>E('S1'),E('S.news[0].msg'));
 
   console.log('5. Awards');
   E(`(()=>{const A=awardsState();A.foty=[];A.koty=[];A.upset=[];A.wins={};const o=S.fighters.find(x=>!x.myFighter&&x.dIdx===ME.dIdx);o.rating=ME.rating+10;

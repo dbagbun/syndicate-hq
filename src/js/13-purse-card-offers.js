@@ -34,6 +34,8 @@ function genOffers(){
     // Champions get unification offers from the other belt-holders
     if(myB.length&&myB.length<4&&Math.random()<.4)opp=S.belts[d].filter(b=>b&&b.hId!==mf.id).map(b=>fById(b.hId)).find(okOpp)||null;
     let devF=false;
+    // decorated amateurs skip the long climb: men well above them in the rankings, but beatable
+    if(!opp&&!myB.length&&fastTrackOn(mf)){const ft=S.rankings[d].filter(f=>okOpp(f)&&f.rank>=8&&f.rank<=mf.rank-10&&f.rank>=mf.rank-40&&f.rating<=mf.rating+4);if(ft.length)opp=ft[0];}
     if(!opp&&!myB.length&&isProspect(mf)&&Math.random()<.45){const j=S.rankings[d].filter(f=>okOpp(f)&&f.rating<=mf.rating-3&&f.rank>mf.rank).slice(-8);if(j.length){opp=pick(j);devF=true;}}
     if(!opp)opp=S.rankings[d].find(f=>okOpp(f)&&Math.abs(f.rank-mf.rank)<=5);
     if(!opp)return;
@@ -267,7 +269,7 @@ function advWeek(){
     weeklyTrain();fireWorldTicker();
 
     const weekEvents=[];
-    careerTick(weekEvents);tvTick(weekEvents);academyTick(weekEvents);fightWeekTick(weekEvents);storyTick(weekEvents);careerModeTick();disputeTick();dopeTick();weightTick();campTick();trainerTick();mediaTick();lifeTick();loanTick();repTick();fixDoubleBookings();mgrTick();chemTick();linealTick();scarTick();rivalryTick();promoTick();
+    careerTick(weekEvents);tvTick(weekEvents);academyTick(weekEvents);boxerAmTick(weekEvents);fightWeekTick(weekEvents);storyTick(weekEvents);careerModeTick();disputeTick();dopeTick();weightTick();campTick();trainerTick();mediaTick();lifeTick();loanTick();repTick();fixDoubleBookings();mgrTick();chemTick();linealTick();scarTick();rivalryTick();promoTick();
     const used=lockedIds();
     S.fighters.forEach(f=>{
       if(f.myFighter||used.has(f.id)||f.coolUntil>S.week)return;

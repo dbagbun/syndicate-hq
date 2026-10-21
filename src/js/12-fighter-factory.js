@@ -106,7 +106,7 @@ function weeklyTrain(){
     const upF=S.card.find(fight=>fight.isMine&&(fight.fa===f||fight.fb===f)&&fight.fightWeek>S.week);
     const inCamp=upF&&(upF.fightWeek-S.week)<=8;
     const campMult=(inCamp?(hasStaff('sparring_coach')&&f.rank<=10?sb.campMult:1.5):1)*(inCamp?campTrainMult(upF):1)*gymTrainMult();
-    f.trainPts=(f.trainPts||0)+Math.round(ageFactor*traitMult*prospectBoost*(1.5+Math.random()*1.5)*campMult*sb.trainMult*trainerDevMult(f));
+    f.trainPts=(f.trainPts||0)+Math.round(ageFactor*traitMult*prospectBoost*(1.5+Math.random()*1.5)*campMult*sb.trainMult*trainerDevMult(f)*(f.boxer?.35:1)); // one man's career should be a climb, not a sprint
     if(inCamp&&f.campFocus)adjM(f,2);else if(inCamp)adjM(f,-1);
     if(f.trait?.id==='hothead')adjM(f,(Math.random()<.3?3:-4)*sb.moraleDecayMult);
     if(f.trait?.id==='journeyman'){f.power=Math.min(80,f.power);f.speed=Math.min(80,f.speed);f.chin=Math.min(80,f.chin);}
