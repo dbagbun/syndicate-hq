@@ -1,0 +1,43 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    name: Build and static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # duplicate top-level names, the game script compiles, and the playable copy at the root is current
+      - run: node tools/check.js --root
+
+  regression:
+    name: Regression ${{ matrix.shard }}/4
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # every test gets one retry: the sims are random and a few tests are known to be flaky
+      - run: bash tests/runall.sh
+        env:
+          SHARD: ${{ matrix.shard }}/4

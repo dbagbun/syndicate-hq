@@ -951,7 +951,7 @@ function slotRow(){
     `<div class="slot-tools"><a id="slot-exp">⬇ export this slot</a><a id="slot-imp">⬆ import into this slot</a><a id="slot-del">🗑 clear this slot</a></div>`;
   el.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{setSlot(+b.dataset.slot);showStartMenu();});
   const ex=el.querySelector('#slot-exp');ex.onclick=()=>{const raw=localStorage.getItem(SAVE_KEY);if(!raw){toast('Nothing in this slot to export.','r');return;}
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download=`syndicate-hq-slot${SAVE_SLOT+1}.json`;a.click();};
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([saveText(raw)],{type:'application/json'}));a.download=`syndicate-hq-slot${SAVE_SLOT+1}.json`;a.click();};
   el.querySelector('#slot-imp').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
     inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!(d&&d.v===3&&Array.isArray(d.fighters)))throw 0;
       if(readSlot(SAVE_SLOT)&&!confirm(`Overwrite the career in slot ${SAVE_SLOT+1}?`))return;localStorage.setItem(SAVE_KEY,r.result);showStartMenu();}catch(e){alert('That file is not a Syndicate HQ save.');}};r.readAsText(f);};inp.click();};
