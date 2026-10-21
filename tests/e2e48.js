@@ -93,7 +93,7 @@ async function adv(w,d,E){
   console.log('Grand Prix');
   // put one of ours in a men's division top 16, then announce until it's that division
   E(`(()=>{const f=S.myF.find(x=>!isFem(x))||S.myF[0];window.__g=f;S.myF.forEach(x=>{if(x!==f&&x.dIdx===f.dIdx)x.dIdx=DIVS.findIndex((_,d)=>d!==f.dIdx&&isW(d)===isW(f.dIdx));});
-    Object.assign(f,{power:80,speed:80,chin:80,rating:80,wins:14,losses:1,rq:20,coolUntil:0,injury:null,weightCamp:0,age:27,bookedOnCard:false});
+    Object.assign(f,{power:80,speed:80,chin:80,rating:80,wins:14,losses:1,rq:20,coolUntil:0,injury:null,weightCamp:0,age:27,bookedOnCard:false,drugBan:0,medSusp:0,leavingTo:null});S.rankings[f.dIdx].forEach(x=>{if(!x.myFighter)x.coolUntil=Math.min(x.coolUntil,S.week);});
     S.card=S.card.filter(c=>c.fa!==f&&c.fb!==f);S.offers=S.offers.filter(o=>o.fighter!==f);S.orders=S.orders.filter(o=>o.aId!==f.id&&o.bId!==f.id);
     S.belts[f.dIdx].forEach((b,i)=>{if(b&&b.hId===f.id)S.belts[f.dIdx][i]=null;});if(f.contract)f.contract.fightsRemaining=5;rebuildR();})()`);
   console.log('   our man: #'+E('__g.rank'),E('DIVS[__g.dIdx].name'));
@@ -140,9 +140,10 @@ async function adv(w,d,E){
   ok(E(`(()=>{const A={rank:3},B={rank:9};const r={fa:A,fb:B,judges:[{tA:95,tB:95},{tA:96,tB:94},{tA:94,tB:96}]};const t1=gpTiebreak(r,A,B);r.judges[0].tA=94;return t1===A&&gpTiebreak(r,A,B)===B;})()`),'Draws: cards decide, then the higher-ranked man');
 
   // withdrawal gives a walkover and releases the fighter
-  E(`(()=>{Object.assign(__g,{coolUntil:0,injury:null,bookedOnCard:false,wins:16,losses:1,rq:25,leavingTo:null,weightCamp:0});__g.hist=[];S.orders=S.orders.filter(o=>o.aId!==__g.id&&o.bId!==__g.id);S.belts[__g.dIdx].forEach((b,i)=>{if(b&&b.hId===__g.id)S.belts[__g.dIdx][i]=null;});S.card=S.card.filter(c=>c.fa!==__g&&c.fb!==__g);if(__g.contract)__g.contract.fightsRemaining=5;rebuildR();})()`);
+  E(`(()=>{Object.assign(__g,{coolUntil:0,injury:null,bookedOnCard:false,wins:16,losses:1,rq:40,leavingTo:null,weightCamp:0,drugBan:0,medSusp:0,power:85,speed:85,chin:85,rating:85});__g.hist=[];S.orders=S.orders.filter(o=>o.aId!==__g.id&&o.bId!==__g.id);S.belts[__g.dIdx].forEach((b,i)=>{if(b&&b.hId===__g.id)S.belts[__g.dIdx][i]=null;});S.rankings[__g.dIdx].forEach(x=>{if(!x.myFighter)x.coolUntil=Math.min(x.coolUntil,S.week);});S.card=S.card.filter(c=>c.fa!==__g&&c.fb!==__g);if(__g.contract)__g.contract.fightsRemaining=5;rebuildR();})()`);
   tries=0;while(tries++<40){E('S.gp.cur=null;S.gp.next=S.week;gpTick([])');if(E('gpCur()&&gpCur().invite&&gpCur().invite.includes(__g.id)'))break;}
   E('gpEnter(__g.id)');
+  if(!E('gpLocked(__g.id)'))console.log('    second GP: rank',E('__g.rank'),'cur',E('JSON.stringify(gpCur()&&{d:gpCur().d,inv:gpCur().invite,st:gpCur().status})'),'g.d',E('__g.dIdx'),'order',!!E('activeOrderFor(__g.id)'),'card',E('S.card.some(c=>c.fa===__g||c.fb===__g)'),'belts',E('getBelts(__g.id).length'));
   ok(E('gpLocked(__g.id)'),'Entered a second Grand Prix');
   E(`(()=>{__g.injury={name:'Broken hand',until:S.week+20};__g.coolUntil=S.week+20;pullFromFights(__g,'injured');})()`);
   await adv(w,d,E);

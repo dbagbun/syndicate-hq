@@ -423,7 +423,7 @@ const EVENTS=[
 ];
 
 function triggerEvent(){
-  const elig=EVENTS.filter(e=>e.cond(S)&&!(isBoxer()&&BOXER_SKIP_EV.has(e.title)));
+  const elig=EVENTS.filter(e=>e.cond(S)&&!((isBoxer()||isPromo())&&BOXER_SKIP_EV.has(e.title)));
   if(!elig.length||Math.random()>.3)return;
   const ev=elig[Math.floor(Math.random()*elig.length)];
   const tF=S.myF.length?S.myF[Math.floor(Math.random()*S.myF.length)]:null;

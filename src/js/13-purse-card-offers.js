@@ -23,6 +23,7 @@ function genCard(){
 }
 
 function genOffers(){
+  if(isPromo())return; // a closed league: your fighters only fight on your shows
   const ex=new Set(S.offers.map(o=>o.fighter.id));
   const locked=lockedIds();
   S.myF.forEach(mf=>{
@@ -246,6 +247,7 @@ function advWeek(){
   if(document.getElementById('hud')?.classList.contains('on'))return;
   // Fight night: your fighters' bouts must be settled before the week moves on
   if(dueFights().length){openFightNight();return;}
+  if(prEventDue()){openPrEvent();return;}
   // Show overlay
   const overlay=document.getElementById('advance-overlay');
   const eventsEl=document.getElementById('adv-events');
@@ -324,7 +326,7 @@ function advWeek(){
       }
     });
     S.card=S.card.filter(f=>f.isMine);
-    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);genCard();genOffers();
+    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);genCard();genOffers();
     // Rematch clauses that weren't answered are enforced
     S.offers.filter(o=>o.forced&&o.exp<=S.week).forEach(o=>{acceptOffer(o,true);weekEvents.push(`🔁 Rematch enforced: ${o.fighter.name} vs ${o.opp.name}`);});
 
@@ -480,7 +482,7 @@ function startHUD(fa,fb,fight,onDone){
   hud.dataset.live='1';
   const bill=fightBill(fight);
   const tf=bill.title;
-  const mySide=fa.myFighter?'a':fb.myFighter?'b':null;
+  const mySide=fight.neutral?null:fa.myFighter?'a':fb.myFighter?'b':null;
   const myF=mySide?fsx.sides[mySide].f:null;
   let myTactic='balanced',myPace='steady';
   const tKeys=isBoxer()?[...TACTIC_KEYS,'clinch']:TACTIC_KEYS;
@@ -680,7 +682,7 @@ function finishHUD(result,fight,onDone){
   try{document.querySelector('#analytics-wrap .analytics-panel')?.insertAdjacentHTML('beforeend',punchStatsHTML(result));
     const hl=document.getElementById('hlog');broadcastResult(result,fight).forEach(l=>{const el=document.createElement('div');el.className='intro ann';el.textContent=l;hl.prepend(el);});}catch(e){console.error(e);}
   buildPFS(result,fight);
-  const myF=result.fa.myFighter?result.fa:result.fb.myFighter?result.fb:null;
+  const myF=fight.neutral?null:result.fa.myFighter?result.fa:result.fb.myFighter?result.fb:null;
   const tw=myF&&!result.draw&&result.winner===myF&&S.belts[myF.dIdx].some(b=>b&&b.hId===result.loser.id);
   const resEl=document.getElementById('h-result');
   if(result.nc){resEl.textContent=`🚫 NO CONTEST — ${(result.stopReason||'').toUpperCase()} · RD ${result.koRnd}`;resEl.className='h-result draw';}

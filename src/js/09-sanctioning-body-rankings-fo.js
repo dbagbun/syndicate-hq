@@ -165,6 +165,7 @@ function mateWeek(fight,c,me){
 function mateInit(s,c){if(!c||!c.mate)return;const m=Math.min(1,(c.mateWks||0)/4);s.accCamp*=1+.02*m;s.camp*=1+.01*m;}
 // weekly: the mood of the gym, jealousy and everyday friction
 function chemTick(){
+  if(isPromo())return;
   const F=S.myF;if(F.length<2)return;
   // drift back toward neutral
   if(S.week%4===0){S.chem=S.chem||{};Object.keys(S.chem).forEach(k=>{const v=S.chem[k];S.chem[k]=v+(v<55?1:v>55?-1:0);});}

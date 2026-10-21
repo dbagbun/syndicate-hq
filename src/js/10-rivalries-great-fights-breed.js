@@ -130,7 +130,7 @@ function auctionAsk(f,a){
   return a;
 }
 function auctionInbox(items){
-  if(isBoxer())return;
+  if(isBoxer()||isPromo())return;
   (S.auctions||[]).filter(A=>!A.done).slice(0,2).forEach(A=>{const f=fById(A.fid);if(!f||f.stable)return;
     items.push({type:'wrn',icon:'🔨',title:`BIDDING WAR — ${f.name.toUpperCase()}`,
       desc:`${DIVS[f.dIdx].name} #${f.rank} · age ${f.age}. ${A.top?`Best bid: ${A.top.by} at ${money(A.top.bonus)} up front, ${pct(A.top.cut)} cut.`:'No bids yet.'} ${A.bidders.length} promoter${A.bidders.length>1?'s':''} still in. Closes Week ${A.closes}.`,
@@ -468,6 +468,7 @@ function updateSeasonBar(){
 }
 function triggerYearEnd(){
   const year=getYear()-1;
+  if(isPromo()){const P=prState();milestone('📋',`Season ${year}: ${P.stats.events} events so far, legitimacy ${Math.round(P.legit)}, ${Math.round(prShare()*100)}% of the world top 10s.`);return;}
   if(inAmateurs()){const a=S.boxerAm;milestone('📋',`Amateur season ${year}: ${a.amW}-${a.amL}${a.medals.length?' '+a.medals.map(m=>MEDAL_ICON[m.medal]).join(''):''}.`);return;}
   const T=seasonT(),si=seasonIdx(year);if(si<1)return;const t=T[Math.min(si-1,T.length-1)];
   if(!t)return;
@@ -533,7 +534,7 @@ function initRival(){
     f.rating=Math.round((f.power+f.speed+f.chin)/3);S.fighters.push(f);S.rival.fighters.push(f.id);
   }
   rebuildR();
-  if(!isBoxer())log('⚔ IRON SYNDICATE has entered the sport — a ruthless rival operation. Year 1 targets await.','red');
+  if(!isBoxer()&&!isPromo())log('⚔ IRON SYNDICATE has entered the sport — a ruthless rival operation. Year 1 targets await.','red');
 }
 function rivalTick(){
   if(!S.rival)return;

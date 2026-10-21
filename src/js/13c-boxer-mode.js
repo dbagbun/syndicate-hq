@@ -27,11 +27,11 @@ const BOXER_REP=[
   {rep:95,name:'Legend',         desc:'One of the faces of the sport'},
 ];
 const BOXER_TIERS=[[0,'Club Fighter'],[200,'Prospect'],[500,'Contender'],[1000,'World Champion'],[1700,'Elite Champion'],[2700,'Hall of Famer'],[4000,'All-Time Great']];
-function seasonT(){return isBoxer()?BOXER_TARGETS:SEASON_TARGETS;}
+function seasonT(){return isPromo()?PR_TARGETS:isBoxer()?BOXER_TARGETS:SEASON_TARGETS;}
 // for a boxer, season 1 is the year he turned pro
 function seasonIdx(year){return isBoxer()&&S.proWeek?year-Math.ceil(S.proWeek/52)+1:year;}
-function goalList(){return isBoxer()?GOALS.filter(g=>!BOXER_SKIP_GOALS.has(g.id)):GOALS;}
-const navTabs=n=>n.tabs.filter(t=>!(isBoxer()&&(BOXER_HIDE_TABS.has(t)||S.boxerAm&&AM_HIDE_TABS.has(t))));
+function goalList(){return isPromo()?GOALS.filter(g=>g.mode==='promo'||PR_GOALS.has(g.id)):isBoxer()?GOALS.filter(g=>!BOXER_SKIP_GOALS.has(g.id)&&g.mode!=='promo'):GOALS.filter(g=>g.mode!=='promo');}
+const navTabs=n=>n.tabs.filter(t=>isPromo()?!PR_HIDE_TABS.has(t):!PR_ONLY_TABS.has(t)&&!(isBoxer()&&(BOXER_HIDE_TABS.has(t)||S.boxerAm&&AM_HIDE_TABS.has(t))));
 // what the fighter himself keeps of money paid to him: in Boxer mode that's you
 const fighterTake=f=>f&&f.boxer&&isBoxer()?cutOf(f):1-cutOf(f);
 
@@ -91,8 +91,8 @@ function boxerSettle(fight,result,o){
 }
 function boxerChrome(){
   const b=isBoxer();
-  ['scout-btn','promote-btn'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=b?'none':'';});
-  const t=document.querySelector('.left .ptitle');if(t)t.textContent=b?'YOUR BOXER':'MY STABLE';
+  ['scout-btn','promote-btn'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=b||isPromo()?'none':'';});
+  const t=document.querySelector('.left .ptitle');if(t)t.textContent=b?'YOUR BOXER':isPromo()?`${prState().abbr} ROSTER`:'MY STABLE';
 }
 
 // ── In the ring: how hard you go this round (Boxer mode corner)

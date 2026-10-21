@@ -97,6 +97,7 @@ function processRetirements(){
 // TRAINING
 // ═══════════════════════════════════════════════
 function weeklyTrain(){
+  if(isPromo())return; // your roster trains in its own gyms
   S.myF.forEach(f=>{
     if(f.bookedOnCard||f.coolUntil>S.week||f.weightCamp>S.week)return;
     const sb=getStaffBonus();

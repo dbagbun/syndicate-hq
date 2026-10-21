@@ -123,6 +123,7 @@ function gpField(d,excl){
     &&f.age<38&&boutsOf(f)>=6&&(f.drugBan||0)<=S.week&&(f.medSusp||0)<=S.week&&f.coolUntil<=S.week+4&&(f.weightCamp||0)<=S.week);
 }
 function gpEligibleMine(d,qf){
+  if(isPromo())return [];
   return S.myF.filter(f=>f.dIdx===d&&f.rank<=16&&!holdsBeltIn(f,d)&&!activeOrderFor(f.id)&&!f.bookedOnCard&&!S.card.some(c=>c.fa===f||c.fb===f)
     &&!f.injury&&f.coolUntil<=qf-2&&(f.weightCamp||0)<=S.week&&!(f.contract&&f.contract.fightsRemaining===0)&&!f.leavingTo&&(f.drugBan||0)<=S.week);
 }

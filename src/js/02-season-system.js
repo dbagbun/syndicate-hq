@@ -247,7 +247,7 @@ function careerTick(evts){
       if(Math.random()<risk)injure(f,wpick({hand:3,ribs:3,cut:2,knee:.6,shoulder:.6}),inCamp?'in camp':'in training');
     }
     const sp=f.starPower||0;
-    if(sp>=35&&!f.injury){const e=Math.round(Math.pow(sp-30,1.6)*1.5*personaEndorse(f));endorse+=Math.round(e*cutOf(f));f.earnings=(f.earnings||0)+e*fighterTake(f);}
+    if(sp>=35&&!f.injury&&!isPromo()){const e=Math.round(Math.pow(sp-30,1.6)*1.5*personaEndorse(f));endorse+=Math.round(e*cutOf(f));f.earnings=(f.earnings||0)+e*fighterTake(f);}
     if(!f.bookedOnCard&&!activeOrderFor(f.id)&&!S.decisions.some(d=>d.fid===f.id)&&S.week>=(f.retireTalk||0)){
       const drop=(f.peakRating||f.rating)-f.rating;
       if((f.age>=38||(f.wear||0)>=85||(f.age>=34&&drop>=8)||(f.age>=33&&f.life&&f.life.fam==='married+kids'&&Math.random()<.03))&&!(f.life&&f.life.broke&&f.age<40)){
@@ -259,7 +259,7 @@ function careerTick(evts){
   if(endorse>0)ledger('Endorsements — your cut',endorse);
   // Rival promoters circle your fighters in the last fight of their deal
   S.myF.forEach(f=>{
-    const c=f.contract;if(!c||c.fightsRemaining>1||f.leavingTo||S.poach.some(p=>p.fid===f.id))return;
+    const c=f.contract;if(isPromo()||!c||c.fightsRemaining>1||f.leavingTo||S.poach.some(p=>p.fid===f.id))return;
     const v=fighterValue(f);if(v<4000)return;
     const p=(.025+((f.morale||60)<50?.04:0)+(c.fairCut!=null&&c.cut>c.fairCut+.03?.04:0)+Math.min(.04,(f.starPower||0)/2500)+((f.unhappyUntil||0)>S.week?.05:0))*MT(f).poach*(1+(50-mgrRel(f))/100);
     if(Math.random()>=p)return;
@@ -468,7 +468,8 @@ function sparkSVG(arr,w=240,h=40){
 function careerHTML(f){
   const ph=careerPhase(f),w=Math.round(f.wear||0),st=Math.max(1,Math.min(5,Math.round((potOf(f)-50)/9)));
   let con='';
-  if(f.myFighter&&f.contract&&f.contract.boxer)con=`You keep ${pct(cutOf(f))} of every purse — your manager & trainer take ${pct(1-cutOf(f))}`;
+  if(f.myFighter&&f.contract&&f.contract.promo){const c=f.contract;con=c.fightsRemaining===0?`<span style="color:var(--red)">Expired — re-sign him from the inbox or he leaves</span>`:`${c.fightsRemaining}/${c.fightsTotal} fights left · ${money(c.purse)} a fight`;}
+  else if(f.myFighter&&f.contract&&f.contract.boxer)con=`You keep ${pct(cutOf(f))} of every purse — your manager & trainer take ${pct(1-cutOf(f))}`;
   else if(f.myFighter&&f.contract){const c=f.contract;
     con=c.fightsRemaining===0?`<span style="color:var(--red)">Expired — leaves Week ${(c.expiredWeek||S.week)+6} unless re-signed</span>`:`${c.fightsRemaining}/${c.fightsTotal} fights · ${pct(cutOf(f))} cut · $${f.wage||0}/wk`;
     if(f.leavingTo)con+=`<br><span style="color:var(--red)">Agreed to join ${f.leavingTo} when this deal ends</span>`;}

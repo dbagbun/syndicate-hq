@@ -1108,6 +1108,20 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .bx-pt span{width:64px;font-size:calc(12.5px * var(--fs,1));color:var(--dim);letter-spacing:.5px;}
 .bx-pt b{width:34px;text-align:center;font-family:'Share Tech Mono',monospace;color:var(--gold);}
 .bx-pt .btn{padding:2px 8px;min-width:32px;}
+/* promotion mode */
+.pr-bill{font-family:'Bebas Neue',Impact,'Arial Narrow Bold','Arial Narrow',sans-serif;letter-spacing:1px;color:var(--gold);font-size:calc(12.5px * var(--fs,1));}
+.pr-bout{border-top:1px solid rgba(0,0,0,.12);padding:7px 0;}
+.pr-vs{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-weight:700;}
+.pr-vs em{color:var(--dim);font-style:normal;font-weight:400;}
+.pr-bacts{display:flex;gap:10px;margin-top:2px;}
+.pr-venue,.pr-add{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;}
+.pr-venue select,.pr-add select{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:3px;padding:4px 6px;font-family:'Barlow Condensed',sans-serif;font-size:calc(14px * var(--fs,1));max-width:100%;}
+.pr-ppv,.pr-tt{display:flex;gap:4px;align-items:center;}
+.pr-hint{font-size:calc(12px * var(--fs,1));opacity:.7;}
+.pr-proj{margin-top:8px;border-top:1px solid rgba(0,0,0,.12);padding-top:6px;}
+.pr-bar{height:6px;background:var(--panel3);border-radius:3px;overflow:hidden;margin:2px 0 8px;}.pr-bar i{display:block;height:100%;background:var(--gold);}
+.pr-money{margin-top:8px;}
+.pr-hd{display:flex;flex-wrap:wrap;gap:5px;}
 </style>
 </head>
 <body>
@@ -1186,6 +1200,8 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
     <div class="tabs" id="subtabs">
       <div class="tab on" data-tab="home">Overview</div>
       <div class="tab" data-tab="inbox" id="inbox-tab">Inbox</div>
+      <div class="tab" data-tab="event">Next event</div>
+      <div class="tab" data-tab="roster">Roster</div>
       <div class="tab" data-tab="card">Fight card</div>
       <div class="tab" data-tab="offers">Offers</div>
       <div class="tab" data-tab="media">Media</div>
@@ -1513,7 +1529,7 @@ function serializeGame(){
   const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
   return{
     v:3,savedAt:Date.now(),uid:UID,
-    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap']),
+    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr']),
     fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
@@ -1867,7 +1883,7 @@ function orgPick(d,oi,exclude=new Set()){
   const remat=new Set(S.offers.filter(o=>o.isRematch).flatMap(o=>[o.fighter.id,o.opp.id]));
   const pool=S.orgR[d][oi].map(fById).filter(Boolean).filter(f=>!exclude.has(f.id)&&!remat.has(f.id)&&!holdsBeltIn(f,d)&&!activeOrderFor(f.id)
     &&!(mine.has(f.id)&&!f.myFighter)&&f.coolUntil<=S.week+8&&(f.weightCamp||0)<=S.week
-    &&!(f.vacatedWeek&&S.week-f.vacatedWeek<20)&&f.age<38&&!gpLocked(f.id));
+    &&!(f.vacatedWeek&&S.week-f.vacatedWeek<20)&&f.age<38&&!gpLocked(f.id)&&!(isPromo()&&f.myFighter));
   if(!pool.length)return null;
   const elim=pool.find(f=>f.elimFor&&f.elimFor.d===d&&f.elimFor.oi===oi&&S.week-f.elimFor.week<40);
   if(elim)return elim;
@@ -2627,7 +2643,7 @@ function careerTick(evts){
       if(Math.random()<risk)injure(f,wpick({hand:3,ribs:3,cut:2,knee:.6,shoulder:.6}),inCamp?'in camp':'in training');
     }
     const sp=f.starPower||0;
-    if(sp>=35&&!f.injury){const e=Math.round(Math.pow(sp-30,1.6)*1.5*personaEndorse(f));endorse+=Math.round(e*cutOf(f));f.earnings=(f.earnings||0)+e*fighterTake(f);}
+    if(sp>=35&&!f.injury&&!isPromo()){const e=Math.round(Math.pow(sp-30,1.6)*1.5*personaEndorse(f));endorse+=Math.round(e*cutOf(f));f.earnings=(f.earnings||0)+e*fighterTake(f);}
     if(!f.bookedOnCard&&!activeOrderFor(f.id)&&!S.decisions.some(d=>d.fid===f.id)&&S.week>=(f.retireTalk||0)){
       const drop=(f.peakRating||f.rating)-f.rating;
       if((f.age>=38||(f.wear||0)>=85||(f.age>=34&&drop>=8)||(f.age>=33&&f.life&&f.life.fam==='married+kids'&&Math.random()<.03))&&!(f.life&&f.life.broke&&f.age<40)){
@@ -2639,7 +2655,7 @@ function careerTick(evts){
   if(endorse>0)ledger('Endorsements — your cut',endorse);
   // Rival promoters circle your fighters in the last fight of their deal
   S.myF.forEach(f=>{
-    const c=f.contract;if(!c||c.fightsRemaining>1||f.leavingTo||S.poach.some(p=>p.fid===f.id))return;
+    const c=f.contract;if(isPromo()||!c||c.fightsRemaining>1||f.leavingTo||S.poach.some(p=>p.fid===f.id))return;
     const v=fighterValue(f);if(v<4000)return;
     const p=(.025+((f.morale||60)<50?.04:0)+(c.fairCut!=null&&c.cut>c.fairCut+.03?.04:0)+Math.min(.04,(f.starPower||0)/2500)+((f.unhappyUntil||0)>S.week?.05:0))*MT(f).poach*(1+(50-mgrRel(f))/100);
     if(Math.random()>=p)return;
@@ -2848,7 +2864,8 @@ function sparkSVG(arr,w=240,h=40){
 function careerHTML(f){
   const ph=careerPhase(f),w=Math.round(f.wear||0),st=Math.max(1,Math.min(5,Math.round((potOf(f)-50)/9)));
   let con='';
-  if(f.myFighter&&f.contract&&f.contract.boxer)con=`You keep ${pct(cutOf(f))} of every purse — your manager & trainer take ${pct(1-cutOf(f))}`;
+  if(f.myFighter&&f.contract&&f.contract.promo){const c=f.contract;con=c.fightsRemaining===0?`<span style="color:var(--red)">Expired — re-sign him from the inbox or he leaves</span>`:`${c.fightsRemaining}/${c.fightsTotal} fights left · ${money(c.purse)} a fight`;}
+  else if(f.myFighter&&f.contract&&f.contract.boxer)con=`You keep ${pct(cutOf(f))} of every purse — your manager & trainer take ${pct(1-cutOf(f))}`;
   else if(f.myFighter&&f.contract){const c=f.contract;
     con=c.fightsRemaining===0?`<span style="color:var(--red)">Expired — leaves Week ${(c.expiredWeek||S.week)+6} unless re-signed</span>`:`${c.fightsRemaining}/${c.fightsTotal} fights · ${pct(cutOf(f))} cut · $${f.wage||0}/wk`;
     if(f.leavingTo)con+=`<br><span style="color:var(--red)">Agreed to join ${f.leavingTo} when this deal ends</span>`;}
@@ -3018,7 +3035,7 @@ function buyoutTV(){
   log(`📺 Syndicate HQ buys its way out of the ${n.name} deal (${money(cost)}).`,'red');renderAll();
 }
 function tvTick(evts){
-  if(isBoxer())return;
+  if(isBoxer()||isPromo())return;
   initTV();const t=S.tv,d=t.deal;
   t.offers=t.offers.filter(o=>o.exp>=S.week);
   if(d&&S.week>=d.end){
@@ -3612,14 +3629,14 @@ function renderFW(last){
 // ═══════════════════════════════════════════════
 const NAV=[
   {id:'home',   label:'Home',     tabs:['home','inbox']},
-  {id:'fights', label:'Fights',   tabs:['card','offers','media']},
+  {id:'fights', label:'Fights',   tabs:['event','roster','card','offers','media']},
   {id:'world',  label:'World',    tabs:['rankings','belts','gp','history','rivalry','officials']},
   {id:'biz',    label:'Business', tabs:['market','tv','sponsors','staff','trainers']},
   {id:'academy',label:'Academy',  tabs:['academy']},
   {id:'gym',    label:'Gym',      tabs:['gym','goals','legacy']},
 ];
 const navLast={};
-const ACT_GROUP={card:'fights',offers:'fights',tv:'biz',market:'biz',sponsors:'biz',academy:'academy',goals:'gym'};
+const ACT_GROUP={event:'fights',roster:'fights',card:'fights',offers:'fights',tv:'biz',market:'biz',sponsors:'biz',academy:'academy',goals:'gym'};
 function navGroupOf(t){return NAV.find(n=>n.tabs.includes(t))||NAV[0];}
 function setTab(t){activeTab=t;renderStage();}
 function syncNav(){
@@ -3643,6 +3660,7 @@ function homeAction(i,idx){
 }
 function posterName(f){const p=f.name.split(' ');const last=p.pop();return `<span class="pn-first">${p.join(' ')}</span><span class="pn-last" style="--n:${Math.max(4,last.length)}">${last}</span>`;}
 function renderHome(el){
+  if(isPromo()){renderPrHome(el);return;}
   if(inAmateurs()){renderAmHome(el);return;}
   document.getElementById('bcast-txt').textContent=`Year ${getYear()}, week ${getYearWeek()}`;
   const items=buildInbox();
@@ -3877,7 +3895,7 @@ function storyLost(f,to){initStory();if(to==='Iron Syndicate'){S.story.war.iron+
 
 // Weekly
 function storyTick(evts){
-  if(isBoxer())return;
+  if(isBoxer()||isPromo())return;
   initStory();const t=S.story,W=warTotals();
   t.calls.slice().forEach(c=>{if(S.week>=c.exp)storyChoice(c.id,c.def||c.choices[c.choices.length-1].k);});
   if(t.act===1&&!t.flags.intro&&S.week>=2){t.flags.intro=1;
@@ -3957,7 +3975,7 @@ const DIFFS={
 };
 const TIERS=[[0,'Journeyman Promoter'],[200,'Local Operator'],[500,'Respected Matchmaker'],[1000,'Power Broker'],[1700,'Kingmaker'],[2700,'Hall of Famer'],[4000,'Immortal']];
 const HOF_KEY='shq_hof';
-const memberIncome=()=>isBoxer()?(S.boxerAm?amStipend(S.boxerAm):0):Math.round((400+S.rep*12)*DIFF().purse/10)*10;
+const memberIncome=()=>isPromo()?0:isBoxer()?(S.boxerAm?amStipend(S.boxerAm):0):Math.round((400+S.rep*12)*DIFF().purse/10)*10;
 const DIFF=()=>DIFFS[(S.career&&S.career.diff)||'pro']||DIFFS.pro;
 let pendingCareer=null;
 
@@ -3970,7 +3988,7 @@ function initCareerMode(){
 }
 function milestone(icon,text){if(!S.career)return;S.career.timeline.unshift({wk:S.week,icon,text});if(S.career.timeline.length>80)S.career.timeline.pop();}
 function applyDifficultyStart(){
-  const d=DIFF();S.cash=isBoxer()?(S.boxerAm?Math.round(d.cash*.2):Math.round(d.cash*.6)):d.cash;S.cashHistory=[S.cash];
+  const d=DIFF();S.cash=pendingCareer&&pendingCareer.mode==='promo'?Math.round(200000*(d.purse||1)/1000)*1000:isBoxer()?(S.boxerAm?Math.round(d.cash*.2):Math.round(d.cash*.6)):d.cash;S.cashHistory=[S.cash];
   if(d.stat)S.myF.forEach(f=>{['power','speed','chin'].forEach(k=>f[k]=Math.max(25,Math.min(95,f[k]+d.stat)));f.rating=Math.round((f.power+f.speed+f.chin)/3);f.peakRating=f.rating;f.rH=[f.rating];});
   if(S.rival)S.rival.power=d.rival;
   rebuildR();
@@ -3979,6 +3997,7 @@ function applyDifficultyStart(){
 
 // ── Legacy score
 function legacyRows(){
+  if(isPromo())return prRows();
   if(isBoxer())return boxerRows();
   const A=S.academy||{},L=S.legends||[],C=S.career;
   const rows=[
@@ -3998,7 +4017,7 @@ function legacyRows(){
   return rows.map(r=>({l:r[0],n:r[1],each:r[2],pts:r[1]*r[2]}));
 }
 function legacyScore(){if(S.career&&S.career.ended&&S.career.final)return S.career.final;const base=legacyRows().reduce((t,r)=>t+r.pts,0);return{base,total:Math.round(base*DIFF().mult)};}
-function legacyTier(sc){const T=isBoxer()?BOXER_TIERS:TIERS;let t=T[0];T.forEach(x=>{if(sc>=x[0])t=x;});const i=T.indexOf(t),nx=T[i+1];return{name:t[1],floor:t[0],next:nx?nx[0]:null,nextName:nx?nx[1]:null};}
+function legacyTier(sc){const T=isPromo()?PR_TIERS:isBoxer()?BOXER_TIERS:TIERS;let t=T[0];T.forEach(x=>{if(sc>=x[0])t=x;});const i=T.indexOf(t),nx=T[i+1];return{name:t[1],floor:t[0],next:nx?nx[0]:null,nextName:nx?nx[1]:null};}
 
 // ── Weekly
 function careerModeTick(){
@@ -4035,7 +4054,7 @@ function showCareerSummary(){
       <div class="cs-gym">${C.gym}</div><div class="cs-sub">${C.manager?C.manager+' · ':''}${DIFF().name} · ${getYear()} season${getYear()>1?'s':''}</div></div>
     <div class="cs-score"><div><b>${sc.total.toLocaleString()}</b><span>Legacy score</span></div><div><b class="cs-tier">${tier.name}</b><span>${C.hofRank?`#${C.hofRank} in your Hall of Fame`:''}</span></div></div>
     <div class="cs-grid">
-      <div><h4>Record</h4><p>${isBoxer()&&S.boxerSnap?`${S.boxerSnap.w}-${S.boxerSnap.l}${S.boxerSnap.d?'-'+S.boxerSnap.d:''} as a pro`:isBoxer()&&meF()?`${recTxt(meF())} as a pro`:`${S.totalWins}-${Math.max(0,S.totalFights-S.totalWins)} as a promoter`} · ${S.totalKOs} KOs</p><p>${C.titles} world title${C.titles!==1?'s':''} · ${C.defences} defences</p>${bf?`<p>Greatest fighter: <b>${bf.name}</b> (${bf.w}-${bf.l}${bf.t?`, ${bf.t}× champion`:''})</p>`:''}</div>
+      <div><h4>Record</h4><p>${isPromo()?`${prState().stats.events} events · ${prState().stats.ppv} on pay-per-view · ${prState().stats.champs} champions crowned`:isBoxer()&&S.boxerSnap?`${S.boxerSnap.w}-${S.boxerSnap.l}${S.boxerSnap.d?'-'+S.boxerSnap.d:''} as a pro`:isBoxer()&&meF()?`${recTxt(meF())} as a pro`:`${S.totalWins}-${Math.max(0,S.totalFights-S.totalWins)} as a promoter`} · ${S.totalKOs} KOs</p><p>${C.titles} world title${C.titles!==1?'s':''} · ${C.defences} defences</p>${bf?`<p>Greatest fighter: <b>${bf.name}</b> (${bf.w}-${bf.l}${bf.t?`, ${bf.t}× champion`:''})</p>`:''}</div>
       <div><h4>Where the points came from</h4>${rows.sort((a,b)=>b.pts-a.pts).slice(0,6).map(r=>`<p class="cs-row"><span>${r.l} (${r.n})</span><b>${r.pts}</b></p>`).join('')}${DIFF().mult!==1?`<p class="cs-row"><span>${DIFF().name} difficulty</span><b>×${DIFF().mult}</b></p>`:''}</div>
     </div>
     ${wrapHTML()}<h4 style="margin-top:12px">Moments</h4>
@@ -4063,9 +4082,10 @@ function showSetup(){
   let diff='pro',years=0,mode='stable';
   box.innerHTML=`<div class="su-t">New career</div>
     <div class="su-l">Game mode</div>
-    <div class="su-d su-m"><button class="su-o on" data-mode="stable"><b>🏢 Stable</b><span>Run a gym: sign fighters, book their fights, promote shows, build a dynasty.</span></button><button class="su-o" data-mode="boxer"><b>🥊 Boxer</b><span>Be the fighter: one career from your pro debut to retirement. You fight every round.</span></button></div>
+    <div class="su-d su-m"><button class="su-o on" data-mode="stable"><b>🏢 Stable</b><span>Run a gym: sign fighters, book their fights, promote shows, build a dynasty.</span></button><button class="su-o" data-mode="boxer"><b>🥊 Boxer</b><span>Be the fighter: one career from your pro debut to retirement. You fight every round.</span></button><button class="su-o" data-mode="promo"><b>🏟 Promotion</b><span>Run your own league: an exclusive roster, your own events and champions — take over the sport.</span></button></div>
     <div id="su-stable"><div class="su-f"><label>Your name<input id="su-man" maxlength="24" placeholder="e.g. Dbag"></label><label>Gym name<input id="su-gym" maxlength="28" value="Syndicate HQ"></label></div></div>
     <div id="su-boxer" style="display:none">${boxerSetupHTML()}</div>
+    <div id="su-promo" style="display:none">${promoSetupHTML()}</div>
     <div class="su-l">Difficulty</div>
     <div class="su-d">${Object.entries(DIFFS).map(([k,v])=>`<button class="su-o${k===diff?' on':''}" data-diff="${k}"><b>${v.name}</b><span>${v.desc}</span><em>$${v.cash.toLocaleString()} to start · score ×${v.mult}</em></button>`).join('')}</div>
     <div class="su-l">Career length</div>
@@ -4075,14 +4095,17 @@ function showSetup(){
     ${hofHTML(5)}`;
   box.classList.add('on');
   {const bk=document.getElementById('su-back');if(bk)bk.onclick=()=>{box.classList.remove('on');showStartMenu();};}
-  const bxSpec=boxerSetupWire(box);
+  const bxSpec=boxerSetupWire(box),prSpec=promoSetupWire(box);
   box.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;box.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));
-    box.querySelector('#su-stable').style.display=mode==='boxer'?'none':'';box.querySelector('#su-boxer').style.display=mode==='boxer'?'':'none';});
+    box.querySelector('#su-stable').style.display=mode==='stable'?'':'none';box.querySelector('#su-boxer').style.display=mode==='boxer'?'':'none';box.querySelector('#su-promo').style.display=mode==='promo'?'':'none';});
   box.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diff=b.dataset.diff;box.querySelectorAll('[data-diff]').forEach(x=>x.classList.toggle('on',x===b));});
   box.querySelectorAll('[data-yrs]').forEach(b=>b.onclick=()=>{years=+b.dataset.yrs;box.querySelectorAll('[data-yrs]').forEach(x=>x.classList.toggle('on',x===b));});
   document.getElementById('su-go').onclick=()=>{
     if(pendingCareer)return;
-    if(mode==='boxer'){const sp=bxSpec();if(!sp.name){toast('Give your fighter a name.','r');return;}
+    if(mode==='promo'){const sp=prSpec();if(!sp.name){toast('Name your promotion.','r');return;}
+      document.getElementById('su-go').disabled=true;
+      pendingCareer={diff,years,mode:'promo',promo:sp,manager:'',gym:sp.name};}
+    else if(mode==='boxer'){const sp=bxSpec();if(!sp.name){toast('Give your fighter a name.','r');return;}
       if(sp.pts.power+sp.pts.speed+sp.pts.chin<BOXER_POINTS){toast(`You still have ${BOXER_POINTS-sp.pts.power-sp.pts.speed-sp.pts.chin} ability points to spend.`,'r');return;}
       document.getElementById('su-go').disabled=true;
       pendingCareer={diff,years,mode:'boxer',boxer:sp,manager:sp.name,gym:sp.name};}
@@ -6157,7 +6180,7 @@ function mgrAsk(f,a){
 }
 // ── Renegotiation demands after a breakthrough
 function renegDemand(f,why){
-  if(f.boxer)return;
+  if(f.boxer||isPromo())return;
   S.mgrQ=S.mgrQ||[];if(S.mgrQ.some(q=>q.fid===f.id)||!f.contract||f.contract.fightsRemaining<1)return;
   const c=f.contract,fair=fighterAsk(f,'resign').maxCut;
   if(c.cut<=fair&&why!=='title')return; // already on fair terms
@@ -6197,7 +6220,7 @@ function optAfter(fight,res,myF,oppF){
   if(fight.opt.side==='mine'&&fight.opt.demand&&res.winner===oppF){S.optHeld=S.optHeld||[];S.optHeld.push({fid:oppF.id,left:OPT_FIGHTS,lastWk:S.week});log(`⚖ ${oppF.name} took the belt — but you hold options on his next ${OPT_FIGHTS} fights.`,'blue');}
 }
 function mgrTick(){
-  if(isBoxer())return;
+  if(isBoxer()||isPromo())return;
   // options you hold pay out whenever that fighter fights
   (S.optHeld||[]).slice().forEach(o=>{const f=fById(o.fid);if(!f||f.myFighter||f.retired){S.optHeld=S.optHeld.filter(x=>x!==o);return;}
     const h=(f.hist||[])[0];if(h&&h.week>o.lastWk){o.lastWk=h.week;o.left--;
@@ -6210,7 +6233,7 @@ function mgrTick(){
   if(S.week%4===0)S.myF.forEach(f=>{const m=(f.morale||60);mgrRelAdj(f,m>=70?1:m<40?-2:0);});
 }
 function mgrInbox(items){
-  if(isBoxer())return;
+  if(isBoxer()||isPromo())return;
   (S.mgrQ||[]).forEach(q=>{const f=fById(q.fid);if(!f)return;const m=mgrOf(f);
     items.push({type:'urg',icon:'📞',title:`${m.name.toUpperCase()} WANTS TO RENEGOTIATE — ${f.name.toUpperCase()}`,
       desc:`${q.why==='title'?`${f.name} is a world champion now`:`${f.name} is one of the best in the world now`} and he's on a ${pct(f.contract.cut)} deal. ${MT(f).lbl}: ${MT(f).desc} Ignore it and he's held to his contract.`,
@@ -6384,6 +6407,7 @@ function mateWeek(fight,c,me){
 function mateInit(s,c){if(!c||!c.mate)return;const m=Math.min(1,(c.mateWks||0)/4);s.accCamp*=1+.02*m;s.camp*=1+.01*m;}
 // weekly: the mood of the gym, jealousy and everyday friction
 function chemTick(){
+  if(isPromo())return;
   const F=S.myF;if(F.length<2)return;
   // drift back toward neutral
   if(S.week%4===0){S.chem=S.chem||{};Object.keys(S.chem).forEach(k=>{const v=S.chem[k];S.chem[k]=v+(v<55?1:v>55?-1:0);});}
@@ -6842,7 +6866,7 @@ function auctionAsk(f,a){
   return a;
 }
 function auctionInbox(items){
-  if(isBoxer())return;
+  if(isBoxer()||isPromo())return;
   (S.auctions||[]).filter(A=>!A.done).slice(0,2).forEach(A=>{const f=fById(A.fid);if(!f||f.stable)return;
     items.push({type:'wrn',icon:'🔨',title:`BIDDING WAR — ${f.name.toUpperCase()}`,
       desc:`${DIVS[f.dIdx].name} #${f.rank} · age ${f.age}. ${A.top?`Best bid: ${A.top.by} at ${money(A.top.bonus)} up front, ${pct(A.top.cut)} cut.`:'No bids yet.'} ${A.bidders.length} promoter${A.bidders.length>1?'s':''} still in. Closes Week ${A.closes}.`,
@@ -7180,6 +7204,7 @@ function updateSeasonBar(){
 }
 function triggerYearEnd(){
   const year=getYear()-1;
+  if(isPromo()){const P=prState();milestone('📋',`Season ${year}: ${P.stats.events} events so far, legitimacy ${Math.round(P.legit)}, ${Math.round(prShare()*100)}% of the world top 10s.`);return;}
   if(inAmateurs()){const a=S.boxerAm;milestone('📋',`Amateur season ${year}: ${a.amW}-${a.amL}${a.medals.length?' '+a.medals.map(m=>MEDAL_ICON[m.medal]).join(''):''}.`);return;}
   const T=seasonT(),si=seasonIdx(year);if(si<1)return;const t=T[Math.min(si-1,T.length-1)];
   if(!t)return;
@@ -7245,7 +7270,7 @@ function initRival(){
     f.rating=Math.round((f.power+f.speed+f.chin)/3);S.fighters.push(f);S.rival.fighters.push(f.id);
   }
   rebuildR();
-  if(!isBoxer())log('⚔ IRON SYNDICATE has entered the sport — a ruthless rival operation. Year 1 targets await.','red');
+  if(!isBoxer()&&!isPromo())log('⚔ IRON SYNDICATE has entered the sport — a ruthless rival operation. Year 1 targets await.','red');
 }
 function rivalTick(){
   if(!S.rival)return;
@@ -7695,7 +7720,7 @@ const EVENTS=[
 ];
 
 function triggerEvent(){
-  const elig=EVENTS.filter(e=>e.cond(S)&&!(isBoxer()&&BOXER_SKIP_EV.has(e.title)));
+  const elig=EVENTS.filter(e=>e.cond(S)&&!((isBoxer()||isPromo())&&BOXER_SKIP_EV.has(e.title)));
   if(!elig.length||Math.random()>.3)return;
   const ev=elig[Math.floor(Math.random()*elig.length)];
   const tF=S.myF.length?S.myF[Math.floor(Math.random()*S.myF.length)]:null;
@@ -7834,6 +7859,7 @@ function processRetirements(){
 // TRAINING
 // ═══════════════════════════════════════════════
 function weeklyTrain(){
+  if(isPromo())return; // your roster trains in its own gyms
   S.myF.forEach(f=>{
     if(f.bookedOnCard||f.coolUntil>S.week||f.weightCamp>S.week)return;
     const sb=getStaffBonus();
@@ -8232,6 +8258,7 @@ function genCard(){
 }
 
 function genOffers(){
+  if(isPromo())return; // a closed league: your fighters only fight on your shows
   const ex=new Set(S.offers.map(o=>o.fighter.id));
   const locked=lockedIds();
   S.myF.forEach(mf=>{
@@ -8455,6 +8482,7 @@ function advWeek(){
   if(document.getElementById('hud')?.classList.contains('on'))return;
   // Fight night: your fighters' bouts must be settled before the week moves on
   if(dueFights().length){openFightNight();return;}
+  if(prEventDue()){openPrEvent();return;}
   // Show overlay
   const overlay=document.getElementById('advance-overlay');
   const eventsEl=document.getElementById('adv-events');
@@ -8533,7 +8561,7 @@ function advWeek(){
       }
     });
     S.card=S.card.filter(f=>f.isMine);
-    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);genCard();genOffers();
+    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);genCard();genOffers();
     // Rematch clauses that weren't answered are enforced
     S.offers.filter(o=>o.forced&&o.exp<=S.week).forEach(o=>{acceptOffer(o,true);weekEvents.push(`🔁 Rematch enforced: ${o.fighter.name} vs ${o.opp.name}`);});
 
@@ -8689,7 +8717,7 @@ function startHUD(fa,fb,fight,onDone){
   hud.dataset.live='1';
   const bill=fightBill(fight);
   const tf=bill.title;
-  const mySide=fa.myFighter?'a':fb.myFighter?'b':null;
+  const mySide=fight.neutral?null:fa.myFighter?'a':fb.myFighter?'b':null;
   const myF=mySide?fsx.sides[mySide].f:null;
   let myTactic='balanced',myPace='steady';
   const tKeys=isBoxer()?[...TACTIC_KEYS,'clinch']:TACTIC_KEYS;
@@ -8889,7 +8917,7 @@ function finishHUD(result,fight,onDone){
   try{document.querySelector('#analytics-wrap .analytics-panel')?.insertAdjacentHTML('beforeend',punchStatsHTML(result));
     const hl=document.getElementById('hlog');broadcastResult(result,fight).forEach(l=>{const el=document.createElement('div');el.className='intro ann';el.textContent=l;hl.prepend(el);});}catch(e){console.error(e);}
   buildPFS(result,fight);
-  const myF=result.fa.myFighter?result.fa:result.fb.myFighter?result.fb:null;
+  const myF=fight.neutral?null:result.fa.myFighter?result.fa:result.fb.myFighter?result.fb:null;
   const tw=myF&&!result.draw&&result.winner===myF&&S.belts[myF.dIdx].some(b=>b&&b.hId===result.loser.id);
   const resEl=document.getElementById('h-result');
   if(result.nc){resEl.textContent=`🚫 NO CONTEST — ${(result.stopReason||'').toUpperCase()} · RD ${result.koRnd}`;resEl.className='h-result draw';}
@@ -9171,6 +9199,7 @@ function gpField(d,excl){
     &&f.age<38&&boutsOf(f)>=6&&(f.drugBan||0)<=S.week&&(f.medSusp||0)<=S.week&&f.coolUntil<=S.week+4&&(f.weightCamp||0)<=S.week);
 }
 function gpEligibleMine(d,qf){
+  if(isPromo())return [];
   return S.myF.filter(f=>f.dIdx===d&&f.rank<=16&&!holdsBeltIn(f,d)&&!activeOrderFor(f.id)&&!f.bookedOnCard&&!S.card.some(c=>c.fa===f||c.fb===f)
     &&!f.injury&&f.coolUntil<=qf-2&&(f.weightCamp||0)<=S.week&&!(f.contract&&f.contract.fightsRemaining===0)&&!f.leavingTo&&(f.drugBan||0)<=S.week);
 }
@@ -9402,11 +9431,11 @@ const BOXER_REP=[
   {rep:95,name:'Legend',         desc:'One of the faces of the sport'},
 ];
 const BOXER_TIERS=[[0,'Club Fighter'],[200,'Prospect'],[500,'Contender'],[1000,'World Champion'],[1700,'Elite Champion'],[2700,'Hall of Famer'],[4000,'All-Time Great']];
-function seasonT(){return isBoxer()?BOXER_TARGETS:SEASON_TARGETS;}
+function seasonT(){return isPromo()?PR_TARGETS:isBoxer()?BOXER_TARGETS:SEASON_TARGETS;}
 // for a boxer, season 1 is the year he turned pro
 function seasonIdx(year){return isBoxer()&&S.proWeek?year-Math.ceil(S.proWeek/52)+1:year;}
-function goalList(){return isBoxer()?GOALS.filter(g=>!BOXER_SKIP_GOALS.has(g.id)):GOALS;}
-const navTabs=n=>n.tabs.filter(t=>!(isBoxer()&&(BOXER_HIDE_TABS.has(t)||S.boxerAm&&AM_HIDE_TABS.has(t))));
+function goalList(){return isPromo()?GOALS.filter(g=>g.mode==='promo'||PR_GOALS.has(g.id)):isBoxer()?GOALS.filter(g=>!BOXER_SKIP_GOALS.has(g.id)&&g.mode!=='promo'):GOALS.filter(g=>g.mode!=='promo');}
+const navTabs=n=>n.tabs.filter(t=>isPromo()?!PR_HIDE_TABS.has(t):!PR_ONLY_TABS.has(t)&&!(isBoxer()&&(BOXER_HIDE_TABS.has(t)||S.boxerAm&&AM_HIDE_TABS.has(t))));
 // what the fighter himself keeps of money paid to him: in Boxer mode that's you
 const fighterTake=f=>f&&f.boxer&&isBoxer()?cutOf(f):1-cutOf(f);
 
@@ -9466,8 +9495,8 @@ function boxerSettle(fight,result,o){
 }
 function boxerChrome(){
   const b=isBoxer();
-  ['scout-btn','promote-btn'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=b?'none':'';});
-  const t=document.querySelector('.left .ptitle');if(t)t.textContent=b?'YOUR BOXER':'MY STABLE';
+  ['scout-btn','promote-btn'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=b||isPromo()?'none':'';});
+  const t=document.querySelector('.left .ptitle');if(t)t.textContent=b?'YOUR BOXER':isPromo()?`${prState().abbr} ROSTER`:'MY STABLE';
 }
 
 // ── In the ring: how hard you go this round (Boxer mode corner)
@@ -9643,6 +9672,448 @@ function amPanelHTML(){
     <div class="fc-r2"><span class="fc-meta">Rating ${amR(a)}${a.trainPts?` · <span style="color:var(--blue)">${a.trainPts}pt</span>`:''}</span><span class="fc-rec">${a.amW}-${a.amL} ${a.medals.map(m=>MEDAL_ICON[m.medal]).join('')}</span></div>
     <div class="fc-st ${a.injUntil>S.week?'cl':'rd'}">${a.injUntil>S.week?'🏥 Injured':'🥇 Amateur'}</div></div>`;
 }
+// ═══════════════════════════════════════════════
+// PROMOTION MODE — you run a closed league, UFC-style: an exclusive roster,
+// numbered events every few weeks, your own champions and rankings, and a
+// slow takeover of the sport measured in legitimacy and market share.
+// Your roster is S.myF (myFighter), so the world, rankings and P4P see them.
+// ═══════════════════════════════════════════════
+const isPromo=()=>S.mode==='promo';
+const PR_CAP=40,PR_MAX_BOUTS=7,PR_OH=2000,PR_PPV=.08; // promotion's net share of PPV gross, after the platform and the headliners' cut
+const PR_HIDE_TABS=new Set(['card','offers','media','tv','staff','trainers','academy']);
+const PR_ONLY_TABS=new Set(['event','roster']);
+const PR_GOALS=new Set(['r50','wm','lin','wch']);
+const PR_TARGETS=[
+  {year:1,label:'Get the promotion off the ground'},
+  {year:2,label:'Become a regional force'},
+  {year:3,label:'Sign real contenders'},
+  {year:4,label:'Run pay-per-view events'},
+  {year:5,label:'Take over the sport'},
+];
+const PR_TIERS=[[0,'Small-Hall Promoter'],[200,'Regional Promotion'],[500,'National Promotion'],[1000,'Major League'],[1700,'Premier Promotion'],[2700,'The Home of Boxing'],[4000,'The Only Show in Town']];
+const PR_MILESTONES=[
+  {legit:15,icon:'📣',text:'Local press starts covering your events.'},
+  {legit:30,icon:'📺',text:'A national broadcaster takes your events seriously — TV money grows.'},
+  {legit:50,icon:'🏛',text:'The sanctioning bodies start to worry: your champions are talked about as the real ones.'},
+  {legit:70,icon:'🌍',text:'Your promotion is where the best want to fight. Top-10 fighters return your calls.'},
+  {legit:90,icon:'👑',text:'Your belt is the one that matters. The sport runs through your promotion.'},
+];
+function prState(){
+  if(!S.pr)S.pr={name:'Syndicate Fighting Championship',abbr:'SFC',legit:5,peak:5,seq:0,next:null,events:[],belts:{},titleHist:[],ms:[],
+    stats:{events:0,ppv:0,titleFights:0,champs:0,cancelled:0,bouts:0,bestGate:0,bestBuys:0,peakShare:0}};
+  return S.pr;
+}
+const prBelt=d=>prState().belts[d]||null;
+const prChamp=d=>{const b=prBelt(d);return b?fById(b.hId):null;};
+function prBeltCount(){return Object.values(prState().belts).filter(Boolean).length;}
+
+// ── Contracts: show money per fight, a win bonus, a signing bonus
+function prAsk(f){
+  const rk=f.rank||80,sp=f.starPower||0,belts=getBelts(f.id).length;
+  let purse=600+Math.pow(Math.max(0,50-rk),1.6)*14+Math.pow(sp,3)*.25+Math.max(0,f.rating-55)*70; // stars cost a fortune
+  purse*=(belts?1.6:1)*(DIVS[f.dIdx].prestige||1)*(f.myFighter&&(f.morale||60)<40?1.2:1);
+  purse=Math.round(purse/100)*100;
+  const fights=f.trait?.id==='veteran'||f.age>=31?3:f.age<=24?5:4;
+  return{purse,bonus:Math.round(purse*2/500)*500,fights,legit:prLegitReq(f)};
+}
+// the best won't sign with a nobody
+function prLegitReq(f){
+  const rk=f.rank||80;let r=rk<=3?55:rk<=10?35:rk<=20?18:0;
+  if(getBelts(f.id).length)r+=15;if((f.starPower||0)>=60)r+=10;
+  return Math.min(90,r);
+}
+function prCanSign(f){
+  if(f.myFighter||f.retired||!S.fighters.includes(f))return 'unavailable';
+  if(S.myF.length>=PR_CAP)return `the roster is full (${PR_CAP})`;
+  if(f.stable==='Iron Syndicate'&&releaseFee(f)>0)return 'Iron Syndicate won\'t sell';
+  return null;
+}
+function prSign(f,over,silent){
+  const why=prCanSign(f);if(why){if(!silent)toast(`Can't sign ${f.name}: ${why}.`,'r');return false;}
+  const a=prAsk(f),P=prState(),fee=releaseFee(f),mult=over?1.5:1;
+  if(P.legit+(over?20:0)<a.legit){if(!silent)toast(`${f.name} wants a bigger stage — needs legitimacy ${a.legit}${over?'':` (or overpay: ${a.legit-20})`}.`,'r',4500);return false;}
+  const cost=Math.round(a.bonus*mult)+fee;
+  if(!silent&&S.cash<cost){toast(`Signing ${f.name} costs ${money(cost)}.`,'r');return false;}
+  if(cost)ledger(`Signed ${f.name}${fee?` (release fee ${money(fee)})`:''}`,-cost);
+  getBelts(f.id).forEach(b=>stripBelt(b.dIdx,ORGS.indexOf(b.org),`vacated — ${f.name} signs exclusively with ${P.name}`));
+  S.orders.filter(o=>o.aId===f.id||o.bId===f.id).forEach(o=>cancelOrder(o));
+  S.offers=S.offers.filter(o=>o.opp!==f);
+  if(S.rival&&S.rival.fighters)S.rival.fighters=S.rival.fighters.filter(id=>id!==f.id);
+  (S.auctions||[]).forEach(x=>{if(x.fid===f.id)x.done=true;});
+  f.myFighter=true;f.stable=P.name;f.wage=0;f.leavingTo=null;f.prSigned=S.week;
+  f.contract={fightsTotal:a.fights,fightsRemaining:a.fights,signedWeek:S.week,purse:Math.round(a.purse*mult/100)*100,promo:true,expiredWeek:null};
+  if(!S.myF.includes(f))S.myF.push(f);
+  adjM(f,over?10:5);
+  if(!silent){log(`✍️ ${f.name} (#${f.rank} ${DIVS[f.dIdx].name}) signs with ${P.name}: ${money(f.contract.purse)} a fight, ${a.fights} fights.`,'green');toast(`✍️ ${f.name} signs!`,'g',3500);}
+  return true;
+}
+function prResign(f){
+  const a=prAsk(f);
+  if(S.cash<a.bonus){toast(`Re-signing ${f.name} costs ${money(a.bonus)}.`,'r');return;}
+  ledger(`Re-signed ${f.name}`,-a.bonus);
+  f.contract={fightsTotal:a.fights,fightsRemaining:a.fights,signedWeek:S.week,purse:a.purse,promo:true,expiredWeek:null};
+  adjM(f,6);log(`✍️ ${f.name} re-signs: ${money(a.purse)} a fight, ${a.fights} more fights.`,'green');
+}
+function prRelease(f){
+  const c=f.contract&&f.contract.purse||0;
+  if(c)ledger(`Released ${f.name} (one purse)`,-c);
+  prUnbook(f);departFighter(f,null);
+}
+
+// ── Your rankings and champions
+function prScore(f){return (f.prW||0)*3-(f.prL||0)*3+(f.prD||0)+f.rating*.6+(f.starPower||0)*.15+(f.streak||0);}
+function prRanks(d){
+  const ch=prChamp(d);
+  const R=S.myF.filter(f=>f.dIdx===d&&f!==ch).sort((a,b)=>prScore(b)-prScore(a));
+  return ch&&S.myF.includes(ch)?[ch,...R]:R;
+}
+const prDivs=()=>[...new Set(S.myF.map(f=>f.dIdx))].sort((a,b)=>a-b);
+// how much of the world's top 10 fights for you
+function prShare(){
+  let n=0,tot=0;DIVS.forEach((_,d)=>{const t=(S.rankings[d]||[]).slice(0,10);tot+=t.length;n+=t.filter(f=>f.myFighter).length;});
+  return tot?n/tot:0;
+}
+
+// ── Events
+function prNewEvent(wk){
+  const P=prState();P.seq++;
+  const vi=Math.max(0,VENUES.filter(v=>S.rep>=v.minRep).length-1);
+  P.next={num:P.seq,wk,venue:Math.min(vi,Math.max(0,VENUES.findIndex(v=>v.cap>=Math.max(300,S.myF.length*60))) ),bouts:[],ppv:false};
+}
+const prEv=()=>prState().next;
+function prBookedIds(){const e=prEv();return new Set(e?e.bouts.flatMap(b=>[b.a,b.b]):[]);}
+function prUnbook(f){const e=prEv();if(e)e.bouts=e.bouts.filter(b=>b.a!==f.id&&b.b!==f.id);}
+function prFree(f,ev){
+  ev=ev||prEv();
+  return f&&f.myFighter&&!(f.injury&&f.injury.until>=ev.wk)&&(f.coolUntil||0)<=ev.wk&&(f.drugBan||0)<=ev.wk&&(f.weightCamp||0)<=ev.wk
+    &&!(f.contract&&f.contract.fightsRemaining===0)&&!prBookedIds().has(f.id);
+}
+function prTitleOk(a,b){
+  if(a.dIdx!==b.dIdx)return false;
+  const ch=prChamp(a.dIdx);
+  if(ch)return ch===a||ch===b;
+  const top=prRanks(a.dIdx).slice(0,3);return top.includes(a)&&top.includes(b); // vacant: two of the top three
+}
+function prAddBout(aId,bId,title){
+  const e=prEv(),A=fById(aId),B=fById(bId);
+  if(!e||!A||!B||A===B)return false;
+  if(e.bouts.length>=PR_MAX_BOUTS){toast(`${PR_MAX_BOUTS} bouts is a full card.`,'r');return false;}
+  if(A.dIdx!==B.dIdx){toast('Same division only.','r');return false;}
+  if(!prFree(A,e)||!prFree(B,e)){toast('One of them isn\'t available for that date.','r');return false;}
+  const ch=prChamp(A.dIdx),t=(ch===A||ch===B)?true:!!title&&prTitleOk(A,B);
+  e.bouts.push({a:A.id,b:B.id,title:t});
+  if(t&&e.bouts.length>1){const b=e.bouts.pop();e.bouts.unshift(b);} // title fights headline
+  return true;
+}
+function prRemoveBout(i){const e=prEv();if(e)e.bouts.splice(i,1);}
+function prMain(i){const e=prEv();if(!e||!e.bouts[i])return;const b=e.bouts.splice(i,1)[0];e.bouts.unshift(b);}
+// the matchmaker: title fights first, then the best available pairings in each division
+function prAutoFill(){
+  const e=prEv();if(!e)return;
+  prDivs().forEach(d=>{
+    if(e.bouts.length>=PR_MAX_BOUTS)return;
+    const R=prRanks(d).filter(f=>prFree(f,e));
+    const ch=prChamp(d);
+    if(ch&&R[0]===ch&&R[1])prAddBout(ch.id,R[1].id,true);
+    else if(!ch&&R.length>=2&&prTitleOk(R[0],R[1]))prAddBout(R[0].id,R[1].id,true);
+  });
+  for(let pass=0;pass<3&&e.bouts.length<PR_MAX_BOUTS;pass++)prDivs().forEach(d=>{
+    if(e.bouts.length>=PR_MAX_BOUTS)return;
+    const R=prRanks(d).filter(f=>prFree(f,e));
+    if(R.length>=2)prAddBout(R[0].id,R[1].id,false);
+  });
+  e.bouts.sort((x,y)=>(y.title-x.title)||(prDraw(y)-prDraw(x)));
+}
+// how much a fighter is worth to a card: world standing plus fame
+const prRq=f=>Math.max(0,100-((f.rank||80)-1)*1.6);
+const prDraw=b=>{const A=fById(b.a),B=fById(b.b);if(!A||!B)return 0;
+  return ((A.starPower||0)+(B.starPower||0))*.6+(prRq(A)+prRq(B))*.25+(b.title?15:0)+([A,B].filter(f=>p4pPos(f)).length*8);};
+const prW=i=>i===0?1:i===1?.6:.25;
+function prRounds(b){const A=fById(b.a);return b.title?(isW(A.dIdx)?10:12):schedRounds(A,fById(b.b),null);}
+// the quality of a card, 0-100: the level legitimacy drifts towards
+function prQuality(e){
+  const bs=e.bouts.filter(b=>fById(b.a)&&fById(b.b));if(!bs.length)return 0;
+  let t=0,w=0;bs.forEach((b,i)=>{const A=fById(b.a),B=fById(b.b),ww=i===0?3:i===1?2:1;
+    t+=((prRq(A)+prRq(B))/2*.75+((A.starPower||0)+(B.starPower||0))/2*.35+(b.title&&(prRq(A)+prRq(B))/2>40?6:0))*ww;w+=ww;});
+  return Math.min(100,t/w+Math.min(8,bs.length));
+}
+// what the night should bring in
+function prProject(e){
+  const P=prState(),v=VENUES[e.venue],bs=e.bouts.filter(b=>fById(b.a)&&fById(b.b));
+  const draw=bs.reduce((t,b,i)=>t+prDraw(b)*prW(i),0);
+  const demand=(400+Math.pow(draw,1.7)*3)*(.5+P.legit/100);
+  const att=Math.round(Math.min(v.cap*.97,demand)),fill=att/v.cap;
+  const gate=Math.round(att*(15+draw*.35));
+  const tv=Math.round((10000+P.legit*P.legit*18+draw*120)/500)*500;
+  const main=bs[0],A=main&&fById(main.a),B=main&&fById(main.b);
+  const ppvScore_=main?ppvScore(A,B,{title:main.title,unif:false,undisputed:false,rematch:false})+Math.round(P.legit/3):0;
+  const ppvOk=!!main&&ppvScore_>=PPV_MIN&&A.rank<=15&&B.rank<=15;
+  const buys=e.ppv&&ppvOk?Math.round(ppvBuys(ppvScore_)*(.15+P.legit/200)/1000)*1000:0;
+  const ppv=Math.round(buys*PPV_PRICE*PR_PPV);
+  const purses=bs.reduce((t,b)=>t+[b.a,b.b].reduce((s,id)=>s+((fById(id).contract||{}).purse||0),0),0);
+  const bonus=Math.round(purses/2*.5);
+  const prod=1000+800*bs.length+Math.round(v.cap*10)+(e.ppv&&ppvOk?60000:0); // crew, lighting, officials, commission, travel
+  return{v,att,fill,gate,tv,buys,ppv,ppvOk,ppvScore:ppvScore_,purses,bonus,prod,rent:v.rent,draw,q:prQuality(e),
+    net:gate+(e.ppv&&ppvOk?Math.round(tv*.5):tv)+ppv-purses-bonus-prod-v.rent};
+}
+function prEventDue(){const e=isPromo()&&prEv();return !!e&&e.wk<=S.week;}
+
+// ── Fight night
+let prNight=null;
+function openPrEvent(){
+  const P=prState(),e=prEv();
+  const body=document.getElementById('fn-body');
+  if(!e.bouts.length){
+    P.stats.cancelled++;P.legit=Math.max(0,P.legit-6);
+    log(`❌ ${P.abbr} ${e.num} is cancelled — nobody was booked. The TV partner is furious. Legitimacy −6.`,'red');
+    toast(`❌ ${P.abbr} ${e.num} cancelled — no fights booked`,'r',5000);
+    prNewEvent(S.week+(P.interval||4));renderAll();return;
+  }
+  // anyone who got hurt or suspended since booking drops off the card
+  e.bouts=e.bouts.filter(b=>{const A=fById(b.a),B=fById(b.b);const ok=A&&B&&A.myFighter&&B.myFighter&&!(A.injury)&&!(B.injury)&&(A.drugBan||0)<=S.week&&(B.drugBan||0)<=S.week;
+    if(!ok)log(`❌ ${A?A.name:'?'} vs ${B?B.name:'?'} falls off ${P.abbr} ${e.num}.`,'red');return ok;});
+  if(!e.bouts.length){openPrEvent();return;}
+  const pj=prProject(e);
+  body.innerHTML=`<div class="snote"><b>${P.abbr} ${e.num}</b> — ${pj.v.name}, about ${pj.att.toLocaleString()} fans${e.ppv&&pj.ppvOk?' · 📺 pay-per-view':''}. ${e.bouts.length} bout${e.bouts.length>1?'s':''} on the card.</div>
+    ${e.bouts.map((b,i)=>{const A=fById(b.a),B=fById(b.b);return `<div class="fn-fight"><div style="flex:1"><div class="pr-bill">${i===0?'MAIN EVENT':i===1?'CO-MAIN':'UNDERCARD'}${b.title?' · 🏆 '+P.abbr+' '+DIVS[A.dIdx].name.toUpperCase()+' TITLE':''}</div>
+      <div style="font-weight:700">${A.name} <span class="hs-rec">${recTxt(A)}</span> <span style="color:var(--dim)">vs</span> ${B.name} <span class="hs-rec">${recTxt(B)}</span></div></div></div>`;}).join('')}
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn p" id="pr-watch" style="flex:1">▶ WATCH THE MAIN EVENT LIVE</button><button class="btn g" id="pr-sim" style="flex:1">⏩ SIM THE WHOLE CARD</button></div>`;
+  document.getElementById('fn-bg').classList.add('on');
+  document.getElementById('pr-sim').onclick=()=>{prRunCard(false);};
+  document.getElementById('pr-watch').onclick=()=>{prRunCard(true);};
+}
+function prRunCard(watch){
+  const e=prEv(),res=[];prNight={e,res};
+  e.bouts.slice(1).reverse().forEach(b=>res.unshift({b,r:prFight(b)}));
+  const m=e.bouts[0];
+  if(!watch){res.unshift({b:m,r:prFight(m)});prFinish();return;}
+  document.getElementById('fn-bg').classList.remove('on');
+  const A=fById(m.a),B=fById(m.b);
+  const fight={fa:A,fb:B,neutral:true,isMine:false,isTitle:false,rounds:prRounds(m),beltStake:[],venue:null,fightWeek:S.week};
+  runHUD(A,B,fight,r=>{res.unshift({b:m,r:prApply(m,r)});prFinish();});
+}
+function prFight(b){
+  const A=fById(b.a),B=fById(b.b);
+  const fs=createFight(A,B,null);fs.maxR=prRounds(b);
+  while(!fs.winner&&fs.round<fs.maxR)fightRound(fs,aiTactic(fs,'a'),aiTactic(fs,'b'));
+  return prApply(b,finalizeFight(fs));
+}
+// a bout on your card has been fought: records, damage, your belt, contracts
+function prApply(b,res){
+  const A=fById(b.a),B=fById(b.b),P=prState(),d=A.dIdx;
+  recordBout(A,B,res,titleContext(A,B,{beltStake:[]}));awardCand(res,null);
+  const last=res.evts[res.evts.length-1],hpOf=f=>last?(f===res.fa?last.hA:last.hB):50;
+  P.stats.bouts++;S.totalFights++;
+  if(res.draw){drawRecord(A,B,res);[A,B].forEach(f=>{f.prD=(f.prD||0)+1;applyFightDamage(f,hpOf(f),res.method,true);boostStar(f,b.title?3:1);});}
+  else{
+    const w=res.winner,l=res.loser;
+    w.wins++;tallyKO(w,res.method);l.losses++;w.streak=(w.streak||0)+1;l.streak=0;w.prW=(w.prW||0)+1;l.prL=(l.prL||0)+1;
+    [w,l].forEach((x,i)=>{x.hist=x.hist||[];x.hist.unshift({week:S.week,opp:(i?w:l).name,r:i?'L':'W',method:res.method});if(x.hist.length>10)x.hist.pop();});
+    applyFightDamage(w,hpOf(w),res.method,true);applyFightDamage(l,hpOf(l),res.method,false);
+    w.coolUntil=Math.max(w.coolUntil,S.week+calcCD(true,false,w.rank));l.coolUntil=Math.max(l.coolUntil,S.week+calcCD(false,res.method==='KO',l.rank));
+    adjM(w,10);adjM(l,-10);boostStar(w,b.title?10:4);boostStar(l,1);
+    if(isKO(res.method))S.totalKOs++;S.totalWins++;
+  }
+  const stopped=/KO/.test(res.method||'');
+  [A,B].forEach(f=>{const dmg=100-hpOf(f),lost=!res.draw&&f===res.loser;
+    f.wear=Math.min(100,(f.wear||0)+dmg*.1+(lost&&stopped?10:lost?3:0));postFightInjury(f,dmg,lost&&stopped,!lost);
+    f.lastFightWk=S.week;if(f.contract&&f.contract.fightsRemaining>0){f.contract.fightsRemaining--;if(!f.contract.fightsRemaining)f.contract.expiredWeek=S.week;}});
+  if(b.title){
+    P.stats.titleFights++;const old=prBelt(d);
+    if(res.draw){if(old)old.def++;}
+    else if(old&&old.hId===res.winner.id){old.def++;}
+    else{P.belts[d]={hId:res.winner.id,hName:res.winner.name,def:0,wonWeek:S.week};P.stats.champs++;
+      P.titleHist.unshift({wk:S.week,d,w:res.winner.name,l:res.loser.name,m:res.method});if(P.titleHist.length>40)P.titleHist.pop();
+      log(`🏆 NEW ${P.abbr} ${DIVS[d].name.toUpperCase()} CHAMPION: ${res.winner.name} beats ${res.loser.name} by ${res.method}.`,'hot');}
+  }
+  return res;
+}
+function prFinish(){
+  const P=prState(),{e,res}=prNight,pj=prProject(e);
+  const ppvOn=e.ppv&&pj.ppvOk,buys=ppvOn?Math.max(20000,Math.round(pj.buys*(.8+Math.random()*.4)/1000)*1000):0,ppvRev=Math.round(buys*PPV_PRICE*PR_PPV);
+  let bonus=0;res.forEach(x=>{if(!x.r.draw){const w=x.r.winner;bonus+=Math.round(((w.contract||{}).purse||0)*.5);}});
+  const lines=[['Gate',pj.gate],['TV rights',ppvOn?Math.round(pj.tv*.5):pj.tv],['Pay-per-view',ppvRev],['Fighter purses',-pj.purses],['Win bonuses',-bonus],['Production',-pj.prod],['Venue rent',-pj.rent]];
+  lines.forEach(([k,v])=>{if(v)ledger(`${P.abbr} ${e.num} — ${k}`,v);});
+  const net=lines.reduce((t,x)=>t+x[1],0);
+  // how good was the night?
+  const comp=res.filter(x=>isDec(x.r.method)||(x.r.koRnd||0)>=6).length;
+  const score=pj.q+comp+(ppvOn?5:0)+(pj.fill>.85?3:0);
+  const before=P.legit;P.legit=Math.max(0,Math.min(100,P.legit+(Math.min(100,score)-P.legit)*.09));P.peak=Math.max(P.peak,P.legit);
+  P.stats.events++;if(ppvOn){P.stats.ppv++;S.ppvHeadlined=(S.ppvHeadlined||0)+1;}P.stats.bestGate=Math.max(P.stats.bestGate,pj.gate);P.stats.bestBuys=Math.max(P.stats.bestBuys,buys);
+  S.eventsPromoted=(S.eventsPromoted||0)+1;
+  const sum={num:e.num,wk:S.week,venue:pj.v.name,att:pj.att,net,buys,legit:Math.round(P.legit),main:res[0]?`${res[0].r.fa.name} v ${res[0].r.fb.name}`:'',bouts:res.map(x=>({t:x.b.title,a:x.r.fa.name,b:x.r.fb.name,w:x.r.draw?null:x.r.winner.name,m:x.r.method,r:x.r.koRnd||null}))};
+  P.events.unshift(sum);if(P.events.length>30)P.events.pop();
+  log(`🎪 ${P.abbr} ${e.num} at ${pj.v.name}: ${pj.att.toLocaleString()} fans${buys?`, ${buys.toLocaleString()} PPV buys`:''} — ${net>=0?'profit':'loss'} ${money(Math.abs(net))}. Legitimacy ${Math.round(before)} → ${Math.round(P.legit)}.`,net>=0?'green':'red');
+  prNewEvent(S.week+(P.interval||4));prNight=null;
+  rebuildR();chkGoals();saveGame();
+  const body=document.getElementById('fn-body');
+  body.innerHTML=`<div class="snote"><b>${P.abbr} ${sum.num} — results</b> · ${sum.att.toLocaleString()} fans${buys?` · ${buys.toLocaleString()} PPV buys`:''} · legitimacy ${Math.round(before)} → ${Math.round(P.legit)}</div>
+    <div class="fn-results">${sum.bouts.map(x=>`<div>${x.t?'🏆 ':''}${x.w?`<b>${x.w}</b> def. ${x.w===x.a?x.b:x.a}`:`${x.a} and ${x.b} draw`} — ${x.m}${x.r?' Rd '+x.r:''}</div>`).join('')}</div>
+    <div class="pr-money">${lines.filter(x=>x[1]).map(([k,v])=>`<div class="kv"><span>${k}</span><b class="${v<0?'neg':'pos'}">${v<0?'−':'+'}${money(Math.abs(v))}</b></div>`).join('')}<div class="kv"><span><b>Night's result</b></span><b class="${net<0?'neg':'pos'}">${net<0?'−':'+'}${money(Math.abs(net))}</b></div></div>
+    <button class="btn g" id="fn-done" style="width:100%;padding:9px;margin-top:8px">CONTINUE</button>`;
+  document.getElementById('fn-bg').classList.add('on');
+  document.getElementById('fn-done').onclick=()=>{document.getElementById('fn-bg').classList.remove('on');renderAll();};
+}
+
+// ── Weekly
+function prTick(evts){
+  if(!isPromo())return;
+  const P=prState();
+  S.rep=Math.max(1,Math.round(P.legit));
+  if(!P.next)prNewEvent(S.week+(P.interval||4));
+  Object.keys(P.belts).forEach(d=>{const b=P.belts[d];if(b&&!S.myF.some(f=>f.id===b.hId)){log(`The ${P.abbr} ${DIVS[d].name} title is vacant — ${b.hName} has left the promotion.`,'red');delete P.belts[d];}});
+  S.myF.forEach(f=>{if(S.week-(f.lastFightWk||f.prSigned||0)>20)adjM(f,-.8);});
+  const sh=prShare();P.stats.peakShare=Math.max(P.stats.peakShare,sh);
+  PR_MILESTONES.forEach(m=>{if(P.legit>=m.legit&&!P.ms.includes(m.legit)){P.ms.push(m.legit);milestone(m.icon,m.text);log(`${m.icon} ${m.text}`,'hot');if(evts)evts.push(`${m.icon} Legitimacy ${m.legit}`);}});
+}
+function prInbox(items){
+  if(!isPromo())return;const e=prEv(),P=prState();if(!e)return;
+  const wo=e.wk-S.week;
+  if(!e.bouts.length&&wo<=2)items.push({type:'urg',icon:'🎪',title:`${P.abbr} ${e.num} HAS NO FIGHTS — WEEK ${e.wk}`,desc:'Book a card or the event is cancelled and your legitimacy takes a hit.',btns:[{l:'🤖 LET THE MATCHMAKER FILL IT',c:'g',fn:()=>prAutoFill()},{l:'OPEN THE EVENT',c:'b',fn:()=>setTab('event')}]});
+  else if(wo<=0)items.push({type:'urg',icon:'🎪',title:`FIGHT NIGHT — ${P.abbr} ${e.num}`,desc:'Advance the week to put the show on.',act:'event'});
+  else if(e.bouts.length<3&&wo<=3)items.push({type:'wrn',icon:'🎪',title:`${P.abbr} ${e.num} — ONLY ${e.bouts.length} BOUT${e.bouts.length>1?'S':''}`,desc:'A thin card draws a thin crowd.',act:'event'});
+}
+function prStart(spec){
+  S.mode='promo';const P=prState();
+  P.name=spec.name||P.name;P.abbr=(spec.abbr||P.abbr).toUpperCase().slice(0,5);P.interval=4;
+  S.baseOH=PR_OH;
+  // the founding roster: four journeymen and prospects in each of your home divisions
+  (spec.divs||[6,8,4]).forEach(d=>{
+    S.rankings[d].filter(f=>!f.myFighter&&f.rank>=30&&f.rank<=75&&!getBelts(f.id).length&&!f.apex&&f.age<34&&f.stable!=='Iron Syndicate').sort(()=>Math.random()-.5).slice(0,4)
+      .forEach(f=>{prSign(f,false,true);});
+  });
+  S.rep=P.legit;prNewEvent(S.week+4);rebuildR();
+}
+
+// ── Screens
+function prEventHTML(){
+  const P=prState(),e=prEv();if(!e)return '';
+  const pj=prProject(e),avail=VENUES.map((v,i)=>({v,i})).filter(x=>S.rep>=x.v.minRep);
+  const rows=e.bouts.map((b,i)=>{const A=fById(b.a),B=fById(b.b);if(!A||!B)return '';return `<div class="pr-bout">
+      <div class="pr-bill">${i===0?'MAIN EVENT':i===1?'CO-MAIN':'UNDERCARD'} · ${DIVS[A.dIdx].abbr} · ${prRounds(b)} RDS${b.title?` · 🏆 ${prChamp(A.dIdx)?'TITLE':'VACANT TITLE'}`:''}</div>
+      <div class="pr-vs"><span>${nb(A.nat)} ${A.name} <span class="hs-rec">${recTxt(A)}</span> ${stanceTag(A)}</span><em>vs</em><span>${nb(B.nat)} ${B.name} <span class="hs-rec">${recTxt(B)}</span> ${stanceTag(B)}</span></div>
+      <div class="pr-bacts">${i?`<button class="linkbtn" data-prmain="${i}">make main event</button>`:''}<button class="linkbtn" data-prdel="${i}">remove</button></div></div>`;}).join('');
+  const divOpts=prDivs().map(d=>`<option value="${d}">${DIVS[d].name}</option>`).join('');
+  return `<section class="hero-poster${e.bouts.some(b=>b.title)?' title':''}"><div class="hp-top"><span class="hp-bill">${P.abbr} ${e.num}</span><span class="hp-when">${e.wk-S.week<=0?'Fight night is this week':`Week ${e.wk} · in ${e.wk-S.week} week${e.wk-S.week>1?'s':''}`}</span></div>
+    <div class="pr-venue">Venue <select id="pr-venue">${avail.map(x=>`<option value="${x.i}"${x.i===e.venue?' selected':''}>${x.v.name} — ${x.v.cap.toLocaleString()} seats, rent ${money(x.v.rent)}</option>`).join('')}</select>
+      ${pj.ppvOk?`<label class="pr-ppv"><input type="checkbox" id="pr-ppv"${e.ppv?' checked':''}> 📺 Pay-per-view</label>`:`<span class="pr-hint">PPV needs two world top-15 fighters and a big draw in the main event</span>`}</div>
+    ${rows||'<div class="hp-empty">No fights booked yet.</div>'}
+    <div class="pr-add">${e.bouts.length<PR_MAX_BOUTS?`<select id="pr-d">${divOpts}</select><select id="pr-a"></select><span>vs</span><select id="pr-b"></select><label class="pr-tt"><input type="checkbox" id="pr-t"> title</label><button class="btn g" id="pr-addb">ADD BOUT</button>`:''}<button class="btn" id="pr-auto">🤖 MATCHMAKER: FILL THE CARD</button></div>
+    <div class="pr-proj"><div class="kv"><span>Card quality</span><b>${Math.round(pj.q)} <span style="color:var(--dim)">(legitimacy drifts towards it)</span></b></div><div class="kv"><span>Crowd</span><b>~${pj.att.toLocaleString()} (${Math.round(pj.fill*100)}%)</b></div><div class="kv"><span>Gate</span><b class="pos">+${money(pj.gate)}</b></div>
+      <div class="kv"><span>TV rights</span><b class="pos">+${money(e.ppv&&pj.ppvOk?pj.tv*.5:pj.tv)}</b></div>${e.ppv&&pj.ppvOk?`<div class="kv"><span>PPV (~${pj.buys.toLocaleString()} buys)</span><b class="pos">+${money(Math.round(pj.buys*PPV_PRICE*PR_PPV))}</b></div>`:''}
+      <div class="kv"><span>Purses (+ win bonuses ~${money(pj.bonus)})</span><b class="neg">−${money(pj.purses+pj.bonus)}</b></div><div class="kv"><span>Production & rent</span><b class="neg">−${money(pj.prod+pj.rent)}</b></div>
+      <div class="kv"><span><b>Projected</b></span><b class="${pj.net<0?'neg':'pos'}">${pj.net<0?'−':'+'}${money(Math.abs(pj.net))}</b></div></div></section>`;
+}
+function wirePrEvent(el,re){
+  const e=prEv();if(!e)return;
+  const v=el.querySelector('#pr-venue');if(v)v.onchange=()=>{e.venue=+v.value;re();};
+  const pp=el.querySelector('#pr-ppv');if(pp)pp.onchange=()=>{e.ppv=pp.checked;re();};
+  el.querySelectorAll('[data-prdel]').forEach(b=>b.onclick=()=>{prRemoveBout(+b.dataset.prdel);re();});
+  el.querySelectorAll('[data-prmain]').forEach(b=>b.onclick=()=>{prMain(+b.dataset.prmain);re();});
+  const au=el.querySelector('#pr-auto');if(au)au.onclick=()=>{prAutoFill();re();};
+  const ds=el.querySelector('#pr-d');if(!ds)return;
+  const fill=()=>{const d=+ds.value,R=prRanks(d).filter(f=>prFree(f,e));
+    const opt=R.map((f,i)=>`<option value="${f.id}">${prChamp(d)===f?'(C)':'#'+(prRanks(d).indexOf(f)+(prChamp(d)?0:1))} ${f.name} ${f.wins}-${f.losses}</option>`).join('');
+    el.querySelector('#pr-a').innerHTML=opt;el.querySelector('#pr-b').innerHTML=opt;if(R[1])el.querySelector('#pr-b').value=R[1].id;};
+  ds.onchange=fill;fill();
+  el.querySelector('#pr-addb').onclick=()=>{if(prAddBout(+el.querySelector('#pr-a').value,+el.querySelector('#pr-b').value,el.querySelector('#pr-t').checked))re();};
+}
+function renderPrEvent(el){
+  const P=prState();
+  document.getElementById('bcast-txt').textContent=`${P.abbr} ${prEv()?prEv().num:''} — MATCHMAKING`;
+  el.innerHTML=`<div class="snote">Build the card: the first bout is the main event. Champions can only defend against their own division; with no champion, two of the top three can fight for the vacant title. Stars and title fights sell tickets — and only a big main event can go on pay-per-view.</div>`+prEventHTML()+
+    (P.events.length?`<div class="div-hdr" style="margin-top:14px">Past events</div><table class="rtable"><thead><tr><th>EVENT</th><th>MAIN EVENT</th><th>CROWD</th><th>PPV</th><th>RESULT</th></tr></thead><tbody>${P.events.slice(0,12).map(x=>`<tr><td>${P.abbr} ${x.num}</td><td>${x.main}</td><td>${x.att.toLocaleString()}</td><td>${x.buys?x.buys.toLocaleString():'—'}</td><td class="${x.net<0?'neg':'pos'}">${x.net<0?'−':'+'}${money(Math.abs(x.net))}</td></tr>`).join('')}</tbody></table>`:'');
+  wirePrEvent(el,()=>renderPrEvent(el));
+}
+function renderPrRoster(el){
+  const P=prState();
+  document.getElementById('bcast-txt').textContent=`${P.abbr} ROSTER — ${S.myF.length}/${PR_CAP}`;
+  el.innerHTML=`<div class="snote">Your rankings are built inside the promotion: wins over your own roster, ability and star power. The champion sits on top. Fighters who sit idle for months get unhappy — keep them busy.</div>`+
+    prDivs().map(d=>{const R=prRanks(d),ch=prChamp(d),b=prBelt(d),wt=(S.rankings[d]||[]).slice(0,10).filter(f=>f.myFighter).length;
+      return `<div class="div-hdr">${DIVS[d].name} <span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${R.length} fighters · ${wt} of the world top 10${b?` · champion ${b.hName} (${b.def} defence${b.def===1?'':'s'})`:' · title vacant'}</span></div>
+      <table class="rtable"><thead><tr><th>#</th><th>FIGHTER</th><th>IN ${P.abbr}</th><th>RECORD</th><th>WORLD</th><th>RTG</th><th>⭐</th><th>PURSE</th><th>DEAL</th><th>STATUS</th><th></th></tr></thead><tbody>${R.map((f,i)=>{const c=f.contract||{},wl=Math.max(0,(f.coolUntil||0)-S.week);
+        return `<tr class="${f===ch?'rch':''}" data-fid="${f.id}"><td class="rnum">${f===ch?'♛':ch?i:i+1}</td><td>${nb(f.nat)} ${f.name} ${stanceTag(f)}${(f.p4pBest||99)<=10&&p4pPos(f)?` <span class="tag tag-ch">P4P ${p4pPos(f)}</span>`:''}</td>
+        <td style="font-family:'Share Tech Mono',monospace">${f.prW||0}-${f.prL||0}${f.prD?'-'+f.prD:''}</td><td style="font-family:'Share Tech Mono',monospace">${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</td><td>#${f.rank}</td><td style="color:var(--gold)">${f.rating}</td><td>${Math.round(f.starPower||0)}</td>
+        <td>${money(c.purse||0)}</td><td style="color:${c.fightsRemaining===0?'var(--red)':c.fightsRemaining===1?'var(--gold)':'inherit'}">${c.fightsRemaining===0?'EXPIRED':`${c.fightsRemaining} left`}</td>
+        <td style="font-size:calc(12px * var(--fs,1));color:${f.injury?'var(--red)':prBookedIds().has(f.id)?'var(--blue)':wl?'var(--dim)':'var(--green)'}">${f.injury?'🏥 '+f.injury.name:prBookedIds().has(f.id)?'BOOKED':wl?wl+'wk rest':'Ready'}</td>
+        <td><button class="linkbtn" data-prrel="${f.id}">release</button></td></tr>`;}).join('')}</tbody></table>`;}).join('')+
+    (P.titleHist.length?`<div class="div-hdr">Title history</div>${P.titleHist.slice(0,10).map(t=>`<div class="kv"><span>Wk ${t.wk} · ${DIVS[t.d].name}</span><b>${t.w} def. ${t.l} (${t.m})</b></div>`).join('')}`:'');
+  el.querySelectorAll('[data-prrel]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const f=fById(+b.dataset.prrel);if(f&&confirm(`Release ${f.name}? You pay one purse (${money((f.contract||{}).purse||0)}).`)){prRelease(f);renderAll();}});
+  el.querySelectorAll('tr[data-fid]').forEach(r=>{const f=fById(+r.dataset.fid);if(f)r.onclick=()=>showProfile(f);});
+}
+let prMktDiv='home';
+function renderPrMarket(el){
+  const P=prState();
+  document.getElementById('bcast-txt').textContent=`SIGN FIGHTERS — ${P.abbr}`;
+  const divs=prMktDiv==='home'?prDivs():prMktDiv==='all'?DIVS.map((_,i)=>i):[+prMktDiv];
+  const pool=S.fighters.filter(f=>!f.myFighter&&divs.includes(f.dIdx)&&f.rank<=40&&f.age<37).sort((a,b)=>a.dIdx-b.dIdx||a.rank-b.rank);
+  el.innerHTML=`<div class="snote">Your legitimacy is <b>${Math.round(P.legit)}</b>. Contenders want a big stage: if your legitimacy is too low they'll only sign if you overpay (50% more, and it counts for 20 legitimacy). Signing a sanctioning-body champion costs him his belt. Roster ${S.myF.length}/${PR_CAP}.</div>
+    <div class="div-filter"><button class="dft-btn ${prMktDiv==='home'?'on':''}" data-pmd="home">YOUR DIVISIONS</button><button class="dft-btn ${prMktDiv==='all'?'on':''}" data-pmd="all">ALL</button>${DIVS.map((d,i)=>`<button class="dft-btn ${prMktDiv===String(i)?'on':''}" data-pmd="${i}">${d.abbr}</button>`).join('')}</div>
+    <table class="rtable"><thead><tr><th>DIV</th><th>#</th><th>FIGHTER</th><th>REC</th><th>RTG</th><th>⭐</th><th>CONTRACT</th><th>ASKS</th><th>NEEDS</th><th></th></tr></thead><tbody>${pool.slice(0,80).map(f=>{const a=prAsk(f),fee=releaseFee(f),why=prCanSign(f),ok=P.legit>=a.legit,okO=P.legit+20>=a.legit;
+      return `<tr data-fid="${f.id}"><td>${DIVS[f.dIdx].abbr}</td><td>${f.rank}</td><td>${nb(f.nat)} ${f.name}${getBelts(f.id).map(b=>` <span class="tag tag-ch">${b.org}</span>`).join('')}</td><td>${recTxt(f)}</td><td style="color:var(--gold)">${f.rating}</td><td>${Math.round(f.starPower||0)}</td>
+      <td style="font-size:calc(12px * var(--fs,1))">${f.stable?`${f.stable}${fee?` · buy-out ${money(fee)}`:' · deal ending'}`:'<span class="pos">free agent</span>'}</td><td>${money(a.purse)}/fight · ${money(a.bonus+fee)} now</td>
+      <td style="color:${ok?'var(--green)':okO?'var(--gold)':'var(--red)'}">legit ${a.legit}</td>
+      <td>${why?`<span style="color:var(--dim);font-size:calc(12px * var(--fs,1))">${why}</span>`:ok?`<button class="btn g" data-prs="${f.id}" style="padding:1px 8px">SIGN</button>`:okO?`<button class="btn o" data-pro="${f.id}" style="padding:1px 8px">OVERPAY</button>`:''}</td></tr>`;}).join('')}</tbody></table>`;
+  el.querySelectorAll('[data-pmd]').forEach(b=>b.onclick=()=>{prMktDiv=b.dataset.pmd;renderPrMarket(el);});
+  el.querySelectorAll('[data-prs],[data-pro]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const f=fById(+(b.dataset.prs||b.dataset.pro));if(f&&prSign(f,!!b.dataset.pro))renderAll();});
+  el.querySelectorAll('tr[data-fid]').forEach(r=>{const f=fById(+r.dataset.fid);if(f)r.onclick=()=>showProfile(f);});
+}
+function renderPrHome(el){
+  const P=prState(),e=prEv(),items=buildInbox(),acts=items.filter(i=>i.type==='urg'||i.type==='wrn'||i.btns),sh=prShare();
+  document.getElementById('bcast-txt').textContent=`Year ${getYear()}, week ${getYearWeek()} — ${P.name}`;
+  const net=S.sponsorInc-OH();
+  el.innerHTML=prEventHTML()+`<div class="home-grid"><section class="hcol"><h3 class="hh">This week</h3>
+      ${acts.length?acts.slice(0,6).map(i=>homeAction(i,items.indexOf(i))).join(''):'<div class="ha-empty">Nothing needs you this week.</div>'}
+      <h3 class="hh" style="margin-top:16px">Champions</h3>
+      ${prDivs().map(d=>{const b=prBelt(d);return `<div class="kv"><span>${DIVS[d].name}</span><b>${b?`🏆 ${b.hName} <span style="color:var(--dim)">(${b.def})</span>`:'<span style="color:var(--dim)">vacant</span>'}</b></div>`;}).join('')||'<div class="ha-empty">No roster yet.</div>'}
+    </section><section class="hcol"><h3 class="hh">The takeover</h3>
+      <div class="kv"><span>Legitimacy</span><b>${Math.round(P.legit)}/100</b></div><div class="pr-bar"><i style="width:${Math.round(P.legit)}%"></i></div>
+      <div class="kv"><span>World top-10 fighters on your roster</span><b>${Math.round(sh*100)}%</b></div>
+      <div class="kv"><span>Next milestone</span><b>${(PR_MILESTONES.find(m=>P.legit<m.legit)||{legit:'—'}).legit}</b></div>
+      <div class="kv"><span>Events run</span><b>${P.stats.events}${P.stats.ppv?` · ${P.stats.ppv} on PPV`:''}</b></div>
+      <h3 class="hh" style="margin-top:16px">Money</h3>
+      <div class="kv"><span>Cash</span><b class="${S.cash<0?'neg':''}">${money(S.cash)}</b></div><div class="kv"><span>Office & staff each week</span><b class="${net<0?'neg':'pos'}">${net>=0?'+':''}${money(net)}</b></div>
+      <div class="kv"><span>Roster</span><b>${S.myF.length}/${PR_CAP} fighters</b></div>
+      <h3 class="hh" style="margin-top:16px">Latest</h3>${S.news.slice(0,4).map(n=>`<div class="hn ${n.type}">${n.msg}</div>`).join('')}
+    </section></div>`;
+  wirePrEvent(el,()=>renderPrHome(el));
+  el.querySelectorAll('[data-hb]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.hb.split(':').map(Number);items[i].btns[j].fn();renderAll();});
+  el.querySelectorAll('[data-hgo]').forEach(b=>b.onclick=()=>setTab(b.dataset.hgo));
+}
+function prRows(){
+  const P=prState(),C=S.career;
+  const rows=[
+    ['Events run',P.stats.events,4],['Pay-per-view events',P.stats.ppv,25],['Title fights',P.stats.titleFights,6],['Champions crowned',P.stats.champs,15],
+    ['Peak legitimacy',Math.round(P.peak),10],['Peak share of the world top 10 (per %)',Math.round(P.stats.peakShare*100),8],
+    ['Weeks with the pound-for-pound No.1',(S.p4p&&S.p4p.topWks)||0,1],['Goals completed',S.goals.size,3],['Peak bank balance (per $250,000)',Math.floor((C.peakCash||0)/250000),2],
+  ];
+  return rows.map(r=>({l:r[0],n:r[1],each:r[2],pts:r[1]*r[2]}));
+}
+// setup screen
+function promoSetupHTML(){
+  return `<div class="su-f"><label>Promotion name<input id="pr-name" maxlength="36" value="Syndicate Fighting Championship"></label><label>Short name<input id="pr-abbr" maxlength="5" value="SFC"></label></div>
+    <div class="su-l">Home divisions — your founding roster (4 fighters each)</div>
+    <div class="pr-hd">${DIVS.map((d,i)=>`<button class="dft-btn ${[6,8,4].includes(i)?'on':''}" data-prhd="${i}">${d.abbr}</button>`).join('')}</div>
+    <div class="snote" style="margin-top:6px">You start with $200,000, a small founding roster and your first event in four weeks. Book cards, sign better fighters as your legitimacy grows, crown your own champions — and take over the sport.</div>`;
+}
+function promoSetupWire(box){
+  let divs=[6,8,4];
+  box.querySelectorAll('[data-prhd]').forEach(b=>b.onclick=()=>{const d=+b.dataset.prhd;
+    if(divs.includes(d)){if(divs.length>1)divs=divs.filter(x=>x!==d);}else if(divs.length<5)divs.push(d);else{toast('Five home divisions at most.','r');return;}
+    box.querySelectorAll('[data-prhd]').forEach(x=>x.classList.toggle('on',divs.includes(+x.dataset.prhd)));});
+  return()=>({name:box.querySelector('#pr-name').value.trim(),abbr:box.querySelector('#pr-abbr').value.trim(),divs:divs.slice()});
+}
+GOALS.push(
+  {id:'pr1',  icon:'🎪',name:'Lights, Camera',       desc:'Run your first event',               mode:'promo',rw:{$:10000,r:0},chk:s=>(s.pr?.stats?.events||0)>=1, pg:s=>({c:Math.min(1,s.pr?.stats?.events||0),m:1})},
+  {id:'pr10', icon:'🎟️',name:'Regular Fixture',      desc:'Run 10 events',                      mode:'promo',rw:{$:40000,r:0},chk:s=>(s.pr?.stats?.events||0)>=10,pg:s=>({c:Math.min(10,s.pr?.stats?.events||0),m:10})},
+  {id:'prch', icon:'🏆',name:'Crowned',              desc:'Crown your first promotion champion',mode:'promo',rw:{$:20000,r:0},chk:s=>(s.pr?.stats?.champs||0)>=1, pg:s=>({c:Math.min(1,s.pr?.stats?.champs||0),m:1})},
+  {id:'prppv',icon:'📺',name:'Pay to Watch',         desc:'Put an event on pay-per-view',      mode:'promo',rw:{$:50000,r:0},chk:s=>(s.pr?.stats?.ppv||0)>=1,    pg:s=>({c:Math.min(1,s.pr?.stats?.ppv||0),m:1})},
+  {id:'prl50',icon:'🏛',name:'Taken Seriously',      desc:'Reach legitimacy 50',               mode:'promo',rw:{$:50000,r:0},chk:s=>(s.pr?.legit||0)>=50,        pg:s=>({c:Math.min(50,Math.round(s.pr?.legit||0)),m:50})},
+  {id:'prl90',icon:'👑',name:'The Only Show in Town',desc:'Reach legitimacy 90',               mode:'promo',rw:{$:150000,r:0},chk:s=>(s.pr?.legit||0)>=90,       pg:s=>({c:Math.min(90,Math.round(s.pr?.legit||0)),m:90})},
+  {id:'prtop',icon:'🌍',name:'Where the Best Fight', desc:'Have 25% of the world top 10s on your roster',mode:'promo',rw:{$:75000,r:0},chk:s=>prShare()>=.25,pg:s=>({c:Math.min(25,Math.round(prShare()*100)),m:25})},
+  {id:'prp4p',icon:'💎',name:'Pound-for-Pound Promotion',desc:'Have the P4P No.1 on your roster', mode:'promo',rw:{$:60000,r:0},chk:s=>S.myF.some(f=>p4pPos(f)===1),pg:s=>({c:S.myF.some(f=>p4pPos(f)===1)?1:0,m:1})},
+);
+GUIDE.splice(2,0,['🏟 Promotion mode',`Run your own league. Your fighters are under exclusive contract and only fight each other, on your numbered events every four weeks. Build each card on the <b>Event</b> page (or let the matchmaker fill it), pick a venue, and put big main events on pay-per-view. You pay show money and win bonuses; you keep the gate, TV and PPV. Crown your own champions, sign better fighters as your <b>legitimacy</b> grows, and see how much of the world's top 10 you can bring under one roof.`]);
 // ═══════════════════════════════════════════════
 // PROCESS FIGHT RESULT
 // ═══════════════════════════════════════════════
@@ -9838,7 +10309,12 @@ function showProfile(f){
   const actEl=document.getElementById('prof-acts');actEl.innerHTML='';
   const addBtn=(cls,txt,fn,dis)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=txt;if(dis)b.disabled=true;b.onclick=fn;actEl.appendChild(b);};
   const closeP=()=>document.getElementById('prof-bg').classList.remove('on');
-  if(!f.myFighter){
+  if(isPromo()){
+    if(!f.myFighter){const a=prAsk(f),fee=releaseFee(f),P=prState(),ok=P.legit>=a.legit;
+      addBtn(ok?'g':'o',`✍️ ${ok?'SIGN':'OVERPAY'} TO ${P.abbr} — ${money(Math.round(a.bonus*(ok?1:1.5))+fee)}`,()=>{if(prSign(f,!ok)){closeP();renderAll();}},!!prCanSign(f)||P.legit+20<a.legit);}
+    else{addBtn('r','RELEASE (one purse)',()=>{if(!confirm(`Release ${f.name}?`))return;prRelease(f);closeP();renderAll();});
+      if(f.age>=30)addBtn('','🏛️ RETIRE',()=>{if(!confirm(`Retire ${f.name}?`))return;retireMine(f);closeP();chkGoals();renderAll();});}
+  } else if(!f.myFighter){
     const m=dealMode(f),fee=releaseFee(f);
     addBtn(m==='blocked'?'r':'g',m==='sign'?'✍️ NEGOTIATE — FREE AGENT':m==='poach'?(fee?`✍️ APPROACH (release fee ${money(fee)})`:'✍️ APPROACH — DEAL ENDING'):`UNDER CONTRACT TO IRON SYNDICATE`,()=>{closeP();openDeal(f);},m==='blocked'||S.myF.length>=8);
   } else if(f.boxer&&isBoxer()){
@@ -9873,8 +10349,8 @@ function buildInbox(){
     items.push({type:'urg',icon:'🦈',title:`${p.by.toUpperCase()} WANT ${f.name.toUpperCase()}`,desc:`${money(p.bonus)} up front · ${pct(p.cut)} cut · $${p.wage}/wk. Answer by Week ${p.exp}.`,
       btns:[{l:'BEAT THE OFFER',c:'g',fn:()=>openDeal(f,'resign')},{l:'LET HIM GO',c:'r',fn:()=>resolvePoach(p)}]});});
   S.myF.filter(f=>f.contract&&f.contract.fightsRemaining===0).forEach(f=>{
-    items.push({type:'urg',icon:'📋',title:`CONTRACT EXPIRED — ${f.name}`,desc:f.leavingTo?`He's agreed to join ${f.leavingTo}. Beat their offer or he's gone.`:`He walks as a free agent in Week ${(f.contract.expiredWeek||S.week)+6} unless you agree a new deal.`,btns:[{l:'✍️ NEGOTIATE',c:'g',fn:()=>openDeal(f,'resign')}]});});
-  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);amInbox(items);
+    items.push({type:'urg',icon:'📋',title:`CONTRACT EXPIRED — ${f.name}`,desc:f.leavingTo?`He's agreed to join ${f.leavingTo}. Beat their offer or he's gone.`:`He walks as a free agent in Week ${(f.contract.expiredWeek||S.week)+6} unless you agree a new deal.`,btns:isPromo()?[{l:`✍️ RE-SIGN ${money(prAsk(f).purse)}/FIGHT (${money(prAsk(f).bonus)} NOW)`,c:'g',fn:()=>prResign(f)},{l:'LET HIM GO',c:'r',fn:()=>prRelease(f)}]:[{l:'✍️ NEGOTIATE',c:'g',fn:()=>openDeal(f,'resign')}]});});
+  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);amInbox(items);prInbox(items);
   if(S.story)S.story.calls.forEach(c=>items.push({type:'urg',icon:'📞',title:`${callerName(c)} is on the line`,desc:c.text,btns:c.choices.map(x=>({l:x.l,c:'b',fn:()=>storyChoice(c.id,x.k)}))}));
   S.card.filter(c=>c.isMine&&c.fw&&!c.fw.done&&c.fightWeek>S.week).forEach(c=>{const{me,opp}=fwSides(c);
     items.push(c.fw.pullout?{type:'urg',icon:'🚨',title:`OPPONENT PULLED OUT — ${me.name}`,desc:`${opp.name} ${c.fw.pullout.reason}. Pick a replacement, postpone or cancel — or your matchmaker takes the safe option.`,btns:[{l:'🚨 DECIDE',c:'r',fn:()=>openFightWeek(c)}]}
@@ -9902,7 +10378,7 @@ function buildInbox(){
     const myF=f.fa.myFighter?f.fa:f.fb;const wo=f.fightWeek-S.week;
     items.push({type:'wrn',icon:'⏰',title:`FIGHT IN ${wo}WK — ${myF.name}`,desc:`vs ${(f.fa===myF?f.fb:f.fa).name}${!myF.campFocus?' · ⚠ No camp focus set — visit profile!':` · Camp: ${myF.campFocus.toUpperCase()}`}`,act:'card'});
   });
-  S.myF.filter(f=>!f.bookedOnCard&&f.coolUntil<=S.week&&f.weightCamp<=S.week&&!activeOrderFor(f.id)).forEach(f=>{
+  if(!isPromo())S.myF.filter(f=>!f.bookedOnCard&&f.coolUntil<=S.week&&f.weightCamp<=S.week&&!activeOrderFor(f.id)).forEach(f=>{
     const ho=S.offers.find(o=>o.fighter===f);
     items.push({type:'inf',icon:'👊',title:`${f.name} IS AVAILABLE`,desc:ho?`Offer waiting — Fight Week ${ho.fw}`:'No offer yet. Check Offers or Promote Event.',act:'offers'});
   });
@@ -9910,7 +10386,7 @@ function buildInbox(){
     items.push({type:'wrn',icon:'⏳',title:`OFFER EXPIRING — ${o.fighter.name}`,desc:`${o.desc} · $${o.purse.toLocaleString()} · Expires next week.`,act:'offers'});
   });
   S.myF.filter(f=>f.morale<35).forEach(f=>{
-    items.push({type:'urg',icon:'😠',title:`LOW MORALE — ${f.name}`,desc:`Morale ${f.morale||0}/100 — raise wages or organise team event.`,act:null});
+    items.push({type:isPromo()?'inf':'urg',icon:'😠',title:`LOW MORALE — ${f.name}`,desc:isPromo()?`Morale ${f.morale||0}/100 — he wants to fight. Put him on a card.`:`Morale ${f.morale||0}/100 — raise wages or organise team event.`,act:isPromo()?'event':null});
   });
   if(S.cash<OH()*3){
     items.push({type:'urg',icon:'💸',title:'CASH RUNNING LOW',desc:`$${S.cash.toLocaleString()} remaining. Burn: $${Math.max(0,OH()-S.sponsorInc).toLocaleString()}/wk. Check Sponsors tab.`,act:'sponsors'});
@@ -9991,7 +10467,8 @@ function renderStable(){
       <div class="fc-nick">"${f.nick||''}" ${f.trait?`<span class="trait-badge ${f.trait.cls}">${f.trait.name}</span>`:''} ${phaseBadge(f)} <span style="font-size:calc(11.5px * var(--fs,1));color:var(--dim)">${f.age}y</span></div>
       <div class="fc-r2"><span class="fc-meta">${DIVS[f.dIdx].abbr}${tp>0?` · <span style="color:var(--blue)">${tp}pt</span>`:''}</span><span class="fc-rec">${f.wins}W-${f.losses}L${f.draws?'-'+f.draws+'D':''}${(f.streak||0)>=2?` 🔥${f.streak}`:''}</span></div>
       <div class="fc-st ${sc}">${st}</div>${orderLine(f)}
-      ${f.contract&&!f.contract.boxer?`<div style="font-size:calc(11.5px * var(--fs,1));color:${f.contract.fightsRemaining===0||f.leavingTo?'var(--red)':f.contract.fightsRemaining===1?'var(--gold)':'var(--blue)'};margin-top:2px">📋 ${f.contract.fightsRemaining===0?`EXPIRED — leaves Wk ${(f.contract.expiredWeek||S.week)+6}`:`${f.contract.fightsRemaining}/${f.contract.fightsTotal} fights · ${pct(cutOf(f))} cut`}${f.leavingTo?` · ➜ ${f.leavingTo}`:''}</div>`:''}
+      ${f.contract&&f.contract.promo?`<div style="font-size:calc(11.5px * var(--fs,1));color:${f.contract.fightsRemaining===0?'var(--red)':f.contract.fightsRemaining===1?'var(--gold)':'var(--blue)'};margin-top:2px">📋 ${f.contract.fightsRemaining===0?'EXPIRED — re-sign him':`${f.contract.fightsRemaining} fight${f.contract.fightsRemaining>1?'s':''} left · ${money(f.contract.purse)}/fight`}${prBelt(f.dIdx)&&prBelt(f.dIdx).hId===f.id?' · 🏆 CHAMPION':''}</div>`:''}
+      ${f.contract&&!f.contract.boxer&&!f.contract.promo?`<div style="font-size:calc(11.5px * var(--fs,1));color:${f.contract.fightsRemaining===0||f.leavingTo?'var(--red)':f.contract.fightsRemaining===1?'var(--gold)':'var(--blue)'};margin-top:2px">📋 ${f.contract.fightsRemaining===0?`EXPIRED — leaves Wk ${(f.contract.expiredWeek||S.week)+6}`:`${f.contract.fightsRemaining}/${f.contract.fightsTotal} fights · ${pct(cutOf(f))} cut`}${f.leavingTo?` · ➜ ${f.leavingTo}`:''}</div>`:''}
       ${f.injury?`<div style="font-size:calc(11.5px * var(--fs,1));color:var(--red);margin-top:1px">🏥 ${f.injury.name} — back Wk ${f.injury.until}</div>`:''}
       ${sp>0?`<div class="star-bar-wrap"><span style="font-size:calc(11.5px * var(--fs,1));color:var(--gold-dim)">⭐${sp}</span><div class="star-bar-bg" style="flex:1"><div class="star-bar-fill" style="width:${sp}%"></div></div></div>`:''}
       <div class="fc-mb"><div class="fc-mf" style="width:${m}%;background:${mCol(m)}"></div></div>
@@ -10010,7 +10487,9 @@ function renderStage(){
   else if(activeTab==='rankings')renderRankings(el);
   else if(activeTab==='offers')renderOffers(el);
   else if(activeTab==='media')renderMedia(el);
-  else if(activeTab==='market')renderMarket(el);
+  else if(activeTab==='market'){if(isPromo())renderPrMarket(el);else renderMarket(el);}
+  else if(activeTab==='event')renderPrEvent(el);
+  else if(activeTab==='roster')renderPrRoster(el);
   else if(activeTab==='tv')renderTV(el);
   else if(activeTab==='rivalry')renderRivalry(el);
   else if(activeTab==='officials')renderOfficials(el);
@@ -10526,7 +11005,7 @@ function renderFin(){
   document.getElementById('cash-d').className='sv'+(S.cash<3000?' d':S.cash<8000?' w':'');
   document.getElementById('rep-d').textContent=S.rep;
   document.getElementById('rep-bar').style.width=S.rep+'%';
-  document.getElementById('belts-d').textContent=myBeltCount();
+  document.getElementById('belts-d').textContent=isPromo()?prBeltCount():myBeltCount();
   if(S.career)document.getElementById('legacy-d').textContent=legacyScore().total.toLocaleString();
 }
 
@@ -10645,14 +11124,15 @@ document.getElementById('newgame-link').onclick=()=>{
 };
 
 function init(){
-  buildWorld();if(pendingCareer&&pendingCareer.mode==='boxer')startBoxer(pendingCareer.boxer);else buildStable();initBelts();initRival();initCareers();initTV();initAcademy();initStory();
+  buildWorld();if(pendingCareer&&pendingCareer.mode==='boxer')startBoxer(pendingCareer.boxer);else if(pendingCareer&&pendingCareer.mode==='promo')S.mode='promo';else buildStable();initBelts();initRival();initCareers();initTV();initAcademy();initStory();
   if(pendingCareer)S.career={...pendingCareer,startWeek:1,titles:0,defences:0,timeline:[],ended:false,bailout:false};
-  initCareerMode();applyDifficultyStart();genCard();genOffers();recalcSp();updGoalBadge();
+  initCareerMode();applyDifficultyStart();if(isPromo())prStart(pendingCareer.promo);genCard();genOffers();recalcSp();updGoalBadge();
   S.cashHistory=[S.cash];
   updateSeasonBar();
-  if(!isBoxer())log('Welcome to Syndicate HQ. Build your stable. Win titles. Dominate boxing.','hot');
+  if(!isBoxer()&&!isPromo())log('Welcome to Syndicate HQ. Build your stable. Win titles. Dominate boxing.','hot');
   if(lsGet('shq_guide','0')!=='1')setTimeout(()=>{try{openGuide(true);}catch(e){}},900);
   if(inAmateurs()){const a=S.boxerAm;log(`${a.name}, ${a.age}, laces up as an amateur ${DIVS[a.dIdx].name.toLowerCase()}. Enter tournaments, win medals — and turn pro when you're ready (18 or older).`,'hot');log('Your first step: enter a Regional Championships from the Overview page. Press SPACE to advance.','blue');}
+  else if(isPromo()){const P=prState();log(`🏟 ${P.name} is open for business: ${S.myF.length} fighters signed, ${P.abbr} ${P.next.num} in Week ${P.next.wk}. Build the card on the Event page.`,'hot');log('Sign better fighters as your legitimacy grows. Press SPACE to advance.','blue');}
   else if(isBoxer()){const f=meF(),t=seasonT()[0];log(`${f.name} turns pro: a 20-year-old ${DIVS[f.dIdx].name.toLowerCase()} with everything to prove. Take an offer, set your camp, and fight every round yourself.`,'hot');
     log(`Year 1 target: ${t.wins} wins · ${money(t.cash)} in the bank · Rep ${t.rep}. Press SPACE to begin.`,'blue');}
   else{log('⚔ IRON SYNDICATE has entered the sport — your rival grows stronger each year.','red');
