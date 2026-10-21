@@ -1121,3 +1121,4 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .st-p .btn{align-self:flex-start;margin-top:3px;}
 .st-m{font-size:calc(12px * var(--fs,1));color:var(--dim);}
 .st-cands{margin-top:4px;}
+.mkt-sep{display:inline-block;width:10px;}

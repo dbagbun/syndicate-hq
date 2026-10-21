@@ -334,7 +334,7 @@ function showWSum(){
 function renderStable(){
   const el=document.getElementById('stable-list');
   if(inAmateurs()){el.innerHTML=amPanelHTML();return;}
-  if(!S.myF.length){el.innerHTML='<div class="stable-empty" style="padding:20px;text-align:center;color:var(--dim);font-size:calc(13px * var(--fs,1));line-height:1.8">No fighters yet.<br>Sign free agents (Business → Contracts)<br>or scout a prospect.</div>';return;}
+  if(!S.myF.length){el.innerHTML='<div class="stable-empty" style="padding:20px;text-align:center;color:var(--dim);font-size:calc(13px * var(--fs,1));line-height:1.8">No fighters yet.<br>Sign free agents (Business → Contracts)'+(isPromo()?'':'<br>or scout a prospect')+'.</div>';return;}
   el.innerHTML=S.myF.map(f=>{
     const wl=Math.max(0,f.coolUntil-S.week),wc=Math.max(0,f.weightCamp-S.week);
     const belts=getBelts(f.id),bltBadge=belts.map(b=>`<span class="fc-belt">${b.org}</span>`).join('');
@@ -986,7 +986,7 @@ function init(){
   if(!isBoxer()&&!isPromo())log('Welcome to Syndicate HQ. Build your stable. Win titles. Dominate boxing.','hot');
   if(lsGet('shq_guide','0')!=='1')setTimeout(()=>{try{openGuide(true);}catch(e){}},900);
   if(inAmateurs()){const a=S.boxerAm;log(`${a.name}, ${a.age}, laces up as an amateur ${DIVS[a.dIdx].name.toLowerCase()}. Enter tournaments, win medals — and turn pro when you're ready (18 or older).`,'hot');log('Your first step: enter a Regional Championships from the Overview page. Press SPACE to advance.','blue');}
-  else if(isPromo()){const P=prState();log(`🏟 ${P.name} is open for business: ${S.myF.length} fighters signed, ${P.abbr} ${P.next.num} in Week ${P.next.wk}. Build the card on the Event page.`,'hot');log('Sign better fighters as your legitimacy grows. Press SPACE to advance.','blue');}
+  else if(isPromo()){const P=prState();log(S.myF.length?`🏟 ${P.name} is open for business: ${S.myF.length} fighters signed, ${P.abbr} ${P.next.num} in Week ${P.next.wk}. Build the card on the Event page.`:`🏟 ${P.name} is open for business — with an empty roster. ${P.abbr} ${P.next.num} is in Week ${P.next.wk}: sign fighters in Business → Contracts & free agents, then build the card on the Event page.`,'hot');log('Sign better fighters as your legitimacy grows. Press SPACE to advance.','blue');}
   else if(isBoxer()){const f=meF(),t=seasonT()[0];log(`${f.name} turns pro: a 20-year-old ${DIVS[f.dIdx].name.toLowerCase()} with everything to prove. Take an offer, set your camp, and fight every round yourself.`,'hot');
     log(`Year 1 target: ${t.wins} wins · ${money(t.cash)} in the bank · Rep ${t.rep}. Press SPACE to begin.`,'blue');}
   else{log('⚔ IRON SYNDICATE has entered the sport — your rival grows stronger each year.','red');

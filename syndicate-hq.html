@@ -1129,6 +1129,7 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .st-p .btn{align-self:flex-start;margin-top:3px;}
 .st-m{font-size:calc(12px * var(--fs,1));color:var(--dim);}
 .st-cands{margin-top:4px;}
+.mkt-sep{display:inline-block;width:10px;}
 </style>
 </head>
 <body>
@@ -2846,15 +2847,18 @@ function renderMarket(el){
       const status=f.leavingTo?`<span style="color:var(--red)">➜ ${f.leavingTo}</span>`:exp?`<span style="color:var(--red)">EXPIRED · leaves Wk ${(c.expiredWeek||S.week)+6}</span>`:S.poach.some(p=>p.fid===f.id)?'<span style="color:var(--red)">Rival offer</span>':c.fairCut!=null&&c.cut>c.fairCut+.04?'<span style="color:var(--orange)">Feels underpaid</span>':c.fightsRemaining===1?'<span style="color:var(--gold)">Last fight</span>':'<span style="color:var(--green)">Settled</span>';
       return `<tr><td><a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}</td><td>${pct(cutOf(f))}</td><td>${c.fightsRemaining??'—'}/${c.fightsTotal??'—'}</td><td>$${f.wage||0}</td><td>${money(fighterValue(f))}</td><td>${status}</td><td><button class="btn ${exp||f.leavingTo?'r':'b'}" data-mk="deal:${f.id}">${exp?'RE-SIGN':'NEW DEAL'}</button></td></tr>`;}).join('')||'<tr><td colspan="7" style="color:var(--dim)">No fighters signed.</td></tr>')+`</tbody></table></div>`;
   h+=auctionHTML();
-  const fas=S.fighters.filter(f=>!f.myFighter&&!f.stable&&!auctionOf(f)).sort((a,b)=>fighterValue(b)-fighterValue(a)).slice(0,12);
-  h+=`<div class="ptitle" style="margin:12px 0 6px">FREE AGENTS (${S.fighters.filter(f=>!f.myFighter&&!f.stable).length} unsigned)</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>DIV</th><th>AGE</th><th>RTG</th><th>POT</th><th>ASKING</th><th></th></tr></thead><tbody>`+
-    fas.map(f=>{const a=fighterAsk(f,'sign'),st=Math.max(1,Math.min(5,Math.round((potOf(f)-50)/9)));
-      return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}${f.rivalInterest?' 🔥':''}${f.injury?' 🏥':''}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${f.age}</td><td>${f.rating}</td><td style="color:var(--gold)">${'★'.repeat(st)}</td><td>${money(a.bonus)} · ≤${pct(a.maxCut)}</td><td><button class="btn g" data-mk="deal:${f.id}" ${(f.noTalksUntil||0)>S.week?'disabled':''}>NEGOTIATE</button></td></tr>`;}).join('')+`</tbody></table></div>`;
-  const rd=S.fighters.filter(f=>!f.myFighter&&f.stable&&f.contract?.until!=null&&f.contract.until-S.week<=10&&f.rank<=15).sort((a,b)=>fighterValue(b)-fighterValue(a)).slice(0,8);
-  if(rd.length)h+=`<div class="ptitle" style="margin:12px 0 6px">CONTRACTS RUNNING DOWN — OPEN TO APPROACHES</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>DIV</th><th>PROMOTER</th><th>DEAL ENDS</th><th>RELEASE</th><th></th></tr></thead><tbody>`+
-    rd.map(f=>{const fee=releaseFee(f);return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${f.stable}</td><td>Wk ${f.contract.until}</td><td>${fee?money(fee):'<span style="color:var(--green)">none</span>'}</td><td><button class="btn o" data-mk="deal:${f.id}" ${dealMode(f)==='blocked'?'disabled':''}>APPROACH</button></td></tr>`;}).join('')+`</tbody></table></div>`;
+  mktInit();
+  const mdivs=mktF.div==='all'?DIVS.map((_,i)=>i):[+mktF.div];
+  const allF=mktList(mdivs,f=>fighterAsk(f,'sign').bonus+releaseFee(f)).filter(f=>!auctionOf(f)),fas=allF.slice(0,mktF.n);
+  h+=`<div class="ptitle" style="margin:12px 0 6px">THE MARKET — ${S.fighters.filter(f=>!f.myFighter&&!f.stable).length} FREE AGENTS IN THE WORLD</div>${mktBarHTML([['all','ALL'],...DIVS.map((d,i)=>[String(i),d.abbr])])}
+    <div class="snote" style="margin:4px 0">${allF.length} fighter${allF.length===1?'':'s'} match. Fighters still under contract can be approached — you pay their promoter a release fee unless the deal is nearly up.</div>
+    <div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>DIV</th><th>AGE</th><th>RTG</th><th>POT</th><th>CONTRACT</th><th>ASKING</th><th></th></tr></thead><tbody>`+
+    (fas.map(f=>{const a=fighterAsk(f,'sign'),st=Math.max(1,Math.min(5,Math.round((potOf(f)-50)/9))),fee=releaseFee(f),m=dealMode(f);
+      return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}${f.rivalInterest?' 🔥':''}${f.injury?' 🏥':''}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${f.age}</td><td>${f.rating}</td><td style="color:var(--gold)">${'★'.repeat(st)}</td>
+        <td style="font-size:calc(12px * var(--fs,1))">${f.stable?`${f.stable}${fee?` · release ${money(fee)}`:' · deal ending'}`:'<span style="color:var(--green)">free agent</span>'}</td><td>${money(a.bonus)} · ≤${pct(a.maxCut)}</td>
+        <td><button class="btn ${f.stable?'o':'g'}" data-mk="deal:${f.id}" ${(f.noTalksUntil||0)>S.week||m==='blocked'?'disabled':''}>${f.stable?'APPROACH':'NEGOTIATE'}</button></td></tr>`;}).join('')||'<tr><td colspan="8" style="color:var(--dim)">Nobody matches — widen the filters.</td></tr>')+`</tbody></table></div>${mktMoreHTML(allF.length)}`;
   h+=promoterHTML();
-  el.innerHTML=h;
+  el.innerHTML=h;mktWire(el,()=>renderMarket(el));
   el.querySelectorAll('[data-pf]').forEach(a=>{a.onclick=()=>{const f=fById(+a.dataset.pf);if(f)showProfile(f);};});
   el.querySelectorAll('[data-mk]').forEach(b=>{b.onclick=()=>{
     const[act,id]=b.dataset.mk.split(':'),f=fById(+id);if(!f)return;
@@ -10065,20 +10069,22 @@ function renderPrRoster(el){
   el.querySelectorAll('[data-prrel]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const f=fById(+b.dataset.prrel);if(f&&confirm(`Release ${f.name}? You pay one purse (${money((f.contract||{}).purse||0)}).`)){prRelease(f);renderAll();}});
   el.querySelectorAll('tr[data-fid]').forEach(r=>{const f=fById(+r.dataset.fid);if(f)r.onclick=()=>showProfile(f);});
 }
-let prMktDiv='home';
 function renderPrMarket(el){
   const P=prState();
   document.getElementById('bcast-txt').textContent=`SIGN FIGHTERS — ${P.abbr}`;
-  const divs=prMktDiv==='home'?(prDivs().length?prDivs():(P.home||[6,8,4])):prMktDiv==='all'?DIVS.map((_,i)=>i):[+prMktDiv];
-  const pool=S.fighters.filter(f=>!f.myFighter&&divs.includes(f.dIdx)&&f.rank<=(divs.length>3?25:40)&&f.age<37).sort((a,b)=>a.dIdx-b.dIdx||a.rank-b.rank);
-  el.innerHTML=`<div class="snote">Your legitimacy is <b>${Math.round(P.legit)}</b>. Contenders want a big stage: if your legitimacy is too low they'll only sign if you overpay (50% more, and it counts for 20 legitimacy). Signing a sanctioning-body champion costs him his belt. Roster ${S.myF.length}/${PR_CAP}.</div>
-    <div class="div-filter"><button class="dft-btn ${prMktDiv==='home'?'on':''}" data-pmd="home">YOUR DIVISIONS</button><button class="dft-btn ${prMktDiv==='all'?'on':''}" data-pmd="all">ALL</button>${DIVS.map((d,i)=>`<button class="dft-btn ${prMktDiv===String(i)?'on':''}" data-pmd="${i}">${d.abbr}</button>`).join('')}</div>
-    <table class="rtable"><thead><tr><th>DIV</th><th>#</th><th>FIGHTER</th><th>REC</th><th>RTG</th><th>⭐</th><th>CONTRACT</th><th>ASKS</th><th>NEEDS</th><th></th></tr></thead><tbody>${pool.slice(0,200).map(f=>{const a=prAsk(f),fee=releaseFee(f),why=prCanSign(f),ok=P.legit>=a.legit,okO=P.legit+20>=a.legit;
-      return `<tr data-fid="${f.id}"><td>${DIVS[f.dIdx].abbr}</td><td>${f.rank}</td><td>${nb(f.nat)} ${f.name}${getBelts(f.id).map(b=>` <span class="tag tag-ch">${b.org}</span>`).join('')}</td><td>${recTxt(f)}</td><td style="color:var(--gold)">${f.rating}</td><td>${Math.round(f.starPower||0)}</td>
+  mktInit();
+  const home=prDivs().length?prDivs():(P.home||[6,8,4]);
+  const divs=mktF.div==='home'?home:mktF.div==='all'?DIVS.map((_,i)=>i):[+mktF.div];
+  const all=mktList(divs,f=>prAsk(f).bonus+releaseFee(f)),pool=all.slice(0,mktF.n);
+  el.innerHTML=`<div class="snote">Your legitimacy is <b>${Math.round(P.legit)}</b>. Anyone outside the world top 20 will sign with you; contenders want a bigger stage — if your legitimacy is too low they'll only sign if you overpay (50% more, and it counts for 20 legitimacy). Signing a sanctioning-body champion costs him his belt. Roster ${S.myF.length}/${PR_CAP}.</div>
+    ${mktBarHTML([['home','YOUR DIVISIONS'],['all','ALL'],...DIVS.map((d,i)=>[String(i),d.abbr])])}
+    <div class="snote" style="margin:4px 0">${all.length} fighter${all.length===1?'':'s'} match.</div>
+    <table class="rtable"><thead><tr><th>DIV</th><th>#</th><th>FIGHTER</th><th>AGE</th><th>REC</th><th>RTG</th><th>⭐</th><th>CONTRACT</th><th>ASKS</th><th>NEEDS</th><th></th></tr></thead><tbody>${pool.map(f=>{const a=prAsk(f),fee=releaseFee(f),why=prCanSign(f),ok=P.legit>=a.legit,okO=P.legit+20>=a.legit;
+      return `<tr data-fid="${f.id}"><td>${DIVS[f.dIdx].abbr}</td><td>${f.rank}</td><td>${nb(f.nat)} ${f.name}${getBelts(f.id).map(b=>` <span class="tag tag-ch">${b.org}</span>`).join('')}</td><td>${f.age}</td><td>${recTxt(f)}</td><td style="color:var(--gold)">${f.rating}</td><td>${Math.round(f.starPower||0)}</td>
       <td style="font-size:calc(12px * var(--fs,1))">${f.stable?`${f.stable}${fee?` · buy-out ${money(fee)}`:' · deal ending'}`:'<span class="pos">free agent</span>'}</td><td>${money(a.purse)}/fight · ${money(a.bonus+fee)} now</td>
-      <td style="color:${ok?'var(--green)':okO?'var(--gold)':'var(--red)'}">legit ${a.legit}</td>
-      <td>${why?`<span style="color:var(--dim);font-size:calc(12px * var(--fs,1))">${why}</span>`:ok?`<button class="btn g" data-prs="${f.id}" style="padding:1px 8px">SIGN</button>`:okO?`<button class="btn o" data-pro="${f.id}" style="padding:1px 8px">OVERPAY</button>`:''}</td></tr>`;}).join('')}</tbody></table>`;
-  el.querySelectorAll('[data-pmd]').forEach(b=>b.onclick=()=>{prMktDiv=b.dataset.pmd;renderPrMarket(el);});
+      <td style="color:${ok?'var(--green)':okO?'var(--gold)':'var(--red)'}">${a.legit?'legit '+a.legit:'—'}</td>
+      <td>${why?`<span style="color:var(--dim);font-size:calc(12px * var(--fs,1))">${why}</span>`:ok?`<button class="btn g" data-prs="${f.id}" style="padding:1px 8px">SIGN</button>`:okO?`<button class="btn o" data-pro="${f.id}" style="padding:1px 8px">OVERPAY</button>`:''}</td></tr>`;}).join('')||'<tr><td colspan="11" style="color:var(--dim)">Nobody matches — widen the filters.</td></tr>'}</tbody></table>${mktMoreHTML(all.length)}`;
+  mktWire(el,()=>renderPrMarket(el));
   el.querySelectorAll('[data-prs],[data-pro]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const f=fById(+(b.dataset.prs||b.dataset.pro));if(f&&prSign(f,!!b.dataset.pro))renderAll();});
   el.querySelectorAll('tr[data-fid]').forEach(r=>{const f=fById(+r.dataset.fid);if(f)r.onclick=()=>showProfile(f);});
 }
@@ -10368,6 +10374,33 @@ function poolMigrate4(){
   for(let d=0;d<DIVS.length;d++){let n=S.fighters.filter(f=>f.dIdx===d).length;while(n<poolTarget(d)){if(Math.random()<.5)newImport(d);else newProspect(d);n++;added++;}}
   S.poolV=4;rebuildR();
   if(added)log(`🌍 The boxing world grows: ${added} more fighters across the divisions.`,'world');
+}
+
+// ═══════════════════════════════════════════════
+// SIGNING MARKET FILTERS — every fighter in the world, sliced by division,
+// level, contract and price (shared by the Stable and Promotion markets)
+// ═══════════════════════════════════════════════
+const MKT_LEVEL={all:['ALL LEVELS',()=>true],top:['WORLD TOP 25',f=>f.rank<=25],mid:['RANKED 26–60',f=>f.rank>25&&f.rank<=60],low:['61 AND BELOW',f=>f.rank>60]};
+const MKT_CON={free:['FREE AGENTS',f=>!f.stable],ending:['DEALS ENDING',f=>!f.stable||(f.contract?.until!=null&&f.contract.until-S.week<=10)],any:['EVERYONE',()=>true]};
+const MKT_SORT={rank:'WORLD RANK',cheap:'CHEAPEST',young:'YOUNGEST',pot:'MOST POTENTIAL'};
+const mktF={div:null,lvl:'all',con:null,sort:'rank',n:40};
+// each mode opens the market its own way: a promotion on its divisions, a gym on free agents everywhere
+function mktInit(){const m=S.mode||'stable';if(mktF.mode===m)return;Object.assign(mktF,{mode:m,div:isPromo()?'home':'all',lvl:'all',con:isPromo()?'any':'free',sort:'rank',n:40});}
+function mktList(divs,askOf){
+  const L=MKT_LEVEL[mktF.lvl][1],C=MKT_CON[mktF.con][1];
+  const list=S.fighters.filter(f=>!f.myFighter&&!f.retired&&divs.includes(f.dIdx)&&L(f)&&C(f));
+  const key={rank:f=>f.dIdx*1000+(f.rank||999),cheap:askOf,young:f=>f.age*1000+(f.rank||999),pot:f=>-(potOf(f)*1000)+(f.rank||999)}[mktF.sort];
+  return list.sort((a,b)=>key(a)-key(b));
+}
+function mktBarHTML(divOpts){
+  const b=(k,v,l)=>`<button class="dft-btn ${mktF[k]===v?'on':''}" data-mkf="${k}:${v}">${l}</button>`;
+  return `<div class="div-filter">${divOpts.map(([v,l])=>b('div',v,l)).join('')}</div>
+    <div class="div-filter">${Object.entries(MKT_LEVEL).map(([v,[l]])=>b('lvl',v,l)).join('')}<span class="mkt-sep"></span>${Object.entries(MKT_CON).map(([v,[l]])=>b('con',v,l)).join('')}<span class="mkt-sep"></span>${Object.entries(MKT_SORT).map(([v,l])=>b('sort',v,l)).join('')}</div>`;
+}
+function mktMoreHTML(total){return total>mktF.n?`<button class="btn" data-mkmore="1" style="width:100%;margin-top:6px">SHOW MORE (${Math.min(40,total-mktF.n)} of ${total-mktF.n} more)</button>`:'';}
+function mktWire(el,re){
+  el.querySelectorAll('[data-mkf]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.mkf.split(':');mktF[k]=v;mktF.n=40;re();});
+  el.querySelectorAll('[data-mkmore]').forEach(b=>b.onclick=()=>{mktF.n+=40;re();});
 }
 // ═══════════════════════════════════════════════
 // PROCESS FIGHT RESULT
@@ -10705,7 +10738,7 @@ function showWSum(){
 function renderStable(){
   const el=document.getElementById('stable-list');
   if(inAmateurs()){el.innerHTML=amPanelHTML();return;}
-  if(!S.myF.length){el.innerHTML='<div class="stable-empty" style="padding:20px;text-align:center;color:var(--dim);font-size:calc(13px * var(--fs,1));line-height:1.8">No fighters yet.<br>Sign free agents (Business → Contracts)<br>or scout a prospect.</div>';return;}
+  if(!S.myF.length){el.innerHTML='<div class="stable-empty" style="padding:20px;text-align:center;color:var(--dim);font-size:calc(13px * var(--fs,1));line-height:1.8">No fighters yet.<br>Sign free agents (Business → Contracts)'+(isPromo()?'':'<br>or scout a prospect')+'.</div>';return;}
   el.innerHTML=S.myF.map(f=>{
     const wl=Math.max(0,f.coolUntil-S.week),wc=Math.max(0,f.weightCamp-S.week);
     const belts=getBelts(f.id),bltBadge=belts.map(b=>`<span class="fc-belt">${b.org}</span>`).join('');
@@ -11357,7 +11390,7 @@ function init(){
   if(!isBoxer()&&!isPromo())log('Welcome to Syndicate HQ. Build your stable. Win titles. Dominate boxing.','hot');
   if(lsGet('shq_guide','0')!=='1')setTimeout(()=>{try{openGuide(true);}catch(e){}},900);
   if(inAmateurs()){const a=S.boxerAm;log(`${a.name}, ${a.age}, laces up as an amateur ${DIVS[a.dIdx].name.toLowerCase()}. Enter tournaments, win medals — and turn pro when you're ready (18 or older).`,'hot');log('Your first step: enter a Regional Championships from the Overview page. Press SPACE to advance.','blue');}
-  else if(isPromo()){const P=prState();log(`🏟 ${P.name} is open for business: ${S.myF.length} fighters signed, ${P.abbr} ${P.next.num} in Week ${P.next.wk}. Build the card on the Event page.`,'hot');log('Sign better fighters as your legitimacy grows. Press SPACE to advance.','blue');}
+  else if(isPromo()){const P=prState();log(S.myF.length?`🏟 ${P.name} is open for business: ${S.myF.length} fighters signed, ${P.abbr} ${P.next.num} in Week ${P.next.wk}. Build the card on the Event page.`:`🏟 ${P.name} is open for business — with an empty roster. ${P.abbr} ${P.next.num} is in Week ${P.next.wk}: sign fighters in Business → Contracts & free agents, then build the card on the Event page.`,'hot');log('Sign better fighters as your legitimacy grows. Press SPACE to advance.','blue');}
   else if(isBoxer()){const f=meF(),t=seasonT()[0];log(`${f.name} turns pro: a 20-year-old ${DIVS[f.dIdx].name.toLowerCase()} with everything to prove. Take an offer, set your camp, and fight every round yourself.`,'hot');
     log(`Year 1 target: ${t.wins} wins · ${money(t.cash)} in the bank · Rep ${t.rep}. Press SPACE to begin.`,'blue');}
   else{log('⚔ IRON SYNDICATE has entered the sport — your rival grows stronger each year.','red');
