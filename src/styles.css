@@ -1122,3 +1122,17 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .st-m{font-size:calc(12px * var(--fs,1));color:var(--dim);}
 .st-cands{margin-top:4px;}
 .mkt-sep{display:inline-block;width:10px;}
+/* Promotion business */
+.pr-warn{margin:4px 0 8px;padding:6px 10px;border-left:3px solid var(--red);background:rgba(220,60,60,.08);font-size:calc(13px * var(--fs,1));}
+.pr-inv{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:6px 0 10px;}
+.pr-ic{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--border);border-radius:4px;background:var(--panel2);}
+.pr-ic>span{font-size:calc(13px * var(--fs,1));color:var(--dim);line-height:1.4;}
+.pr-ic .btn{align-self:flex-start;}
+.pr-finds{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:calc(12px * var(--fs,1));}
+.kv-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 16px;margin-bottom:10px;}
+#pr-gap{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:3px;padding:2px 4px;}
+@media (max-width:1360px) and (min-width:901px){.topbar .season-bar{width:110px}.sg{padding:0 8px}.topbar{gap:10px}}
+/* Boxer career */
+.bx-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:8px 10px;border:1px solid var(--border);border-radius:4px;background:var(--panel2);}
+.bx-head>span{flex:1;min-width:180px;font-size:calc(14px * var(--fs,1));}
+.pr-ic.on{border-color:var(--gold);}

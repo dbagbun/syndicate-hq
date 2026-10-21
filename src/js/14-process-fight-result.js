@@ -101,7 +101,7 @@ function processFight(fight,result){
       }
     }
   }
-  gpAfter(fight,result);
+  gpAfter(fight,result);bxAfter(fight,result);
   recalcSp();rebuildR();chkGoals();saveGame();
 }
 
@@ -196,9 +196,11 @@ function showProfile(f){
   const closeP=()=>document.getElementById('prof-bg').classList.remove('on');
   if(isPromo()){
     if(!f.myFighter){const a=prAsk(f),fee=releaseFee(f),P=prState(),ok=P.legit>=a.legit;
-      addBtn(ok?'g':'o',`✍️ ${ok?'SIGN':'OVERPAY'} TO ${P.abbr} — ${money(Math.round(a.bonus*(ok?1:1.5))+fee)}`,()=>{if(prSign(f,!ok)){closeP();renderAll();}},!!prCanSign(f)||P.legit+20<a.legit);}
+      addBtn(ok?'g':'o',`✍️ ${ok?'SIGN':'OVERPAY'} TO ${P.abbr} — ${money(prSignCost(f,!ok))}`,()=>{if(prSign(f,!ok)){closeP();renderAll();}},!!prCanSign(f)||P.legit+20<a.legit);}
     else{addBtn('r','RELEASE (one purse)',()=>{if(!confirm(`Release ${f.name}?`))return;prRelease(f);closeP();renderAll();});
       if(f.age>=30)addBtn('','🏛️ RETIRE',()=>{if(!confirm(`Retire ${f.name}?`))return;retireMine(f);closeP();chkGoals();renderAll();});}
+  } else if(isBoxer()&&!f.myFighter){
+    if(meF()&&!S.boxerAm&&f.dIdx===meF().dIdx){const why=bxCanCall(f);addBtn(why?'':'o',why?`📣 CALL OUT — ${why}`:`📣 CALL HIM OUT (${Math.round(bxCallChance(meF(),f)*100)}% he says yes)`,()=>{bxCallOut(f);closeP();renderAll();},!!why);}
   } else if(!f.myFighter){
     const m=dealMode(f),fee=releaseFee(f);
     addBtn(m==='blocked'?'r':'g',m==='sign'?'✍️ NEGOTIATE — FREE AGENT':m==='poach'?(fee?`✍️ APPROACH (release fee ${money(fee)})`:'✍️ APPROACH — DEAL ENDING'):`UNDER CONTRACT TO IRON SYNDICATE`,()=>{closeP();openDeal(f);},m==='blocked'||S.myF.length>=8);
@@ -234,8 +236,8 @@ function buildInbox(){
     items.push({type:'urg',icon:'🦈',title:`${p.by.toUpperCase()} WANT ${f.name.toUpperCase()}`,desc:`${money(p.bonus)} up front · ${pct(p.cut)} cut · $${p.wage}/wk. Answer by Week ${p.exp}.`,
       btns:[{l:'BEAT THE OFFER',c:'g',fn:()=>openDeal(f,'resign')},{l:'LET HIM GO',c:'r',fn:()=>resolvePoach(p)}]});});
   S.myF.filter(f=>f.contract&&f.contract.fightsRemaining===0).forEach(f=>{
-    items.push({type:'urg',icon:'📋',title:`CONTRACT EXPIRED — ${f.name}`,desc:f.leavingTo?`He's agreed to join ${f.leavingTo}. Beat their offer or he's gone.`:`He walks as a free agent in Week ${(f.contract.expiredWeek||S.week)+6} unless you agree a new deal.`,btns:isPromo()?[{l:`✍️ RE-SIGN ${money(prAsk(f).purse)}/FIGHT (${money(prAsk(f).bonus)} NOW)`,c:'g',fn:()=>prResign(f)},{l:'LET HIM GO',c:'r',fn:()=>prRelease(f)}]:[{l:'✍️ NEGOTIATE',c:'g',fn:()=>openDeal(f,'resign')}]});});
-  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);amInbox(items);prInbox(items);staffInbox(items);
+    items.push({type:'urg',icon:'📋',title:`CONTRACT EXPIRED — ${f.name}`,desc:f.leavingTo?`He's agreed to join ${f.leavingTo}. Beat their offer or he's gone.`:`He walks as a free agent in Week ${(f.contract.expiredWeek||S.week)+6} unless you agree a new deal.`,btns:isPromo()?[{l:`✍️ RE-SIGN ${money(Math.round(prAsk(f).purse*(f.prRaid?f.prRaid.mult:1)/100)*100)}/FIGHT (${money(prResignCost(f))} NOW)`,c:'g',fn:()=>prResign(f)},{l:'LET HIM GO',c:'r',fn:()=>prRelease(f)}]:[{l:'✍️ NEGOTIATE',c:'g',fn:()=>openDeal(f,'resign')}]});});
+  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);amInbox(items);prInbox(items);staffInbox(items);bxInbox(items);
   if(S.story)S.story.calls.forEach(c=>items.push({type:'urg',icon:'📞',title:`${callerName(c)} is on the line`,desc:c.text,btns:c.choices.map(x=>({l:x.l,c:'b',fn:()=>storyChoice(c.id,x.k)}))}));
   S.card.filter(c=>c.isMine&&c.fw&&!c.fw.done&&c.fightWeek>S.week).forEach(c=>{const{me,opp}=fwSides(c);
     items.push(c.fw.pullout?{type:'urg',icon:'🚨',title:`OPPONENT PULLED OUT — ${me.name}`,desc:`${opp.name} ${c.fw.pullout.reason}. Pick a replacement, postpone or cancel — or your matchmaker takes the safe option.`,btns:[{l:'🚨 DECIDE',c:'r',fn:()=>openFightWeek(c)}]}
@@ -376,6 +378,8 @@ function renderStage(){
   else if(activeTab==='market'){if(isPromo())renderPrMarket(el);else renderMarket(el);}
   else if(activeTab==='event')renderPrEvent(el);
   else if(activeTab==='roster')renderPrRoster(el);
+  else if(activeTab==='company')renderPrCompany(el);
+  else if(activeTab==='team')renderBxTeam(el);
   else if(activeTab==='tv')renderTV(el);
   else if(activeTab==='rivalry')renderRivalry(el);
   else if(activeTab==='officials')renderOfficials(el);
@@ -583,9 +587,9 @@ function renderOffers(el){
   document.getElementById('bcast-txt').textContent=`PROMOTER OFFERS — WEEK ${S.week}`;
   const oh=orderCardsHTML();
   const bindOrders=()=>el.querySelectorAll('[data-oact]').forEach(b=>{b.onclick=()=>{const o=S.orders.find(x=>x.id===+b.dataset.oid);if(o)orderAction(o,b.dataset.oact);};});
-  if(!S.offers.length){el.innerHTML=oh||'<div class="empty">No offers available.<br>Fighters resting, in weight camp, or already booked.<br>Advance week for new offers, or Promote your own Event.</div>';bindOrders();return;}
+  if(!S.offers.length){el.innerHTML=bxOffersHead()+(oh||'<div class="empty">No offers available.<br>Fighters resting, in weight camp, or already booked.<br>Advance week for new offers, or Promote your own Event.</div>');bindOrders();bxOffersWire(el);return;}
   S.offers.forEach((o,i)=>{o._i=i;if(o.fighter.myFighter)attachOpt(o);});
-  el.innerHTML=oh+`<div class="snote">Offers expire in 2 weeks. Accept to lock in fight date. Counter for +22%. Decline to pass.</div>`
+  el.innerHTML=bxOffersHead()+oh+`<div class="snote">Offers expire in 2 weeks. Accept to lock in fight date. Counter for +22%. Decline to pass.</div>`
     +S.offers.map((o,i)=>{
     offerRefresh(o);const wo=o.fw-S.week;
     const ctx=titleContext(o.fighter,o.opp,{isRematch:o.isRematch}),sc=ppvScore(o.fighter,o.opp,ctx);
@@ -623,7 +627,7 @@ function renderOffers(el){
       </div>
     </div>`;
   }).join('');
-  bindOrders();
+  bindOrders();bxOffersWire(el);
   S.offers.forEach((o,i)=>{if(isFem(o.fighter)){const n=document.getElementById('ofr-'+i);if(n)n.innerHTML=sheify(n.innerHTML);}});
   el.querySelectorAll('[data-optref]').forEach(b=>b.onchange=()=>{const o=S.offers[+b.dataset.optref];if(o&&o.opt){o.opt.refused=b.checked;renderAll();}});
   el.querySelectorAll('[data-optdem]').forEach(b=>b.onchange=()=>{const o=S.offers[+b.dataset.optdem];if(o&&o.opt){o.opt.demand=b.checked;renderAll();}});

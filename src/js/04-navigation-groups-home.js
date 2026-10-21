@@ -3,9 +3,9 @@
 // ═══════════════════════════════════════════════
 const NAV=[
   {id:'home',   label:'Home',     tabs:['home','inbox']},
-  {id:'fights', label:'Fights',   tabs:['event','roster','card','offers','media']},
+  {id:'fights', label:'Fights',   tabs:['event','roster','card','offers','team','media']},
   {id:'world',  label:'World',    tabs:['rankings','belts','gp','history','rivalry','officials']},
-  {id:'biz',    label:'Business', tabs:['market','tv','sponsors','staff','trainers']},
+  {id:'biz',    label:'Business', tabs:['market','company','tv','sponsors','staff','trainers']},
   {id:'academy',label:'Academy',  tabs:['academy']},
   {id:'gym',    label:'Gym',      tabs:['gym','goals','legacy']},
 ];

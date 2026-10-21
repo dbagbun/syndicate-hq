@@ -460,7 +460,7 @@ const S={
   orders:[],orderSeq:0,undisputed:{},tv:null,academy:null,story:null,career:null,feuds:[],maxHype:0,shortWins:0,legends:[],poach:[],decisions:[],decSeq:0,coups:0,careersV:0,ppvHeadlined:0,bidsWon:0,unificationsWon:0,undisputedWon:0,
 };
 const wages=()=>S.myF.reduce((s,f)=>s+payOf(f),0);
-const OH=()=>Math.round((S.baseOH+(Math.max(0,S.myF.length-1))*250+wages()+staffCost()+academyUpkeep()+(meF()?lifeSpend(lifeOf(meF())):0))*DIFF().oh);
+const OH=()=>Math.round((S.baseOH+(Math.max(0,S.myF.length-1))*250+wages()+staffCost()+academyUpkeep()+prUpkeep()+(meF()?lifeSpend(lifeOf(meF())):0))*DIFF().oh);
 function log(msg,type=''){msg=gtx(msg);S.news.unshift({msg,type,week:S.week});if(S.news.length>120)S.news.pop();}
 function ledger(msg,amt){S.finLog.unshift({msg,amt,week:S.week});S.cash+=amt;if(S.finLog.length>60)S.finLog.pop();}
 

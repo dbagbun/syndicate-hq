@@ -30,8 +30,8 @@ const BOXER_TIERS=[[0,'Club Fighter'],[200,'Prospect'],[500,'Contender'],[1000,'
 function seasonT(){return isPromo()?PR_TARGETS:isBoxer()?BOXER_TARGETS:SEASON_TARGETS;}
 // for a boxer, season 1 is the year he turned pro
 function seasonIdx(year){return isBoxer()&&S.proWeek?year-Math.ceil(S.proWeek/52)+1:year;}
-function goalList(){return isPromo()?GOALS.filter(g=>g.mode==='promo'||PR_GOALS.has(g.id)):isBoxer()?GOALS.filter(g=>!BOXER_SKIP_GOALS.has(g.id)&&g.mode!=='promo'):GOALS.filter(g=>g.mode!=='promo');}
-const navTabs=n=>n.tabs.filter(t=>isPromo()?!PR_HIDE_TABS.has(t):!PR_ONLY_TABS.has(t)&&!(isBoxer()&&(BOXER_HIDE_TABS.has(t)||S.boxerAm&&AM_HIDE_TABS.has(t))));
+function goalList(){return isPromo()?GOALS.filter(g=>g.mode==='promo'||PR_GOALS.has(g.id)):isBoxer()?GOALS.filter(g=>!BOXER_SKIP_GOALS.has(g.id)&&g.mode!=='promo'):GOALS.filter(g=>!g.mode);}
+const navTabs=n=>n.tabs.filter(t=>isPromo()?!PR_HIDE_TABS.has(t):!PR_ONLY_TABS.has(t)&&!(t==='team'&&!isBoxer())&&!(isBoxer()&&(BOXER_HIDE_TABS.has(t)||S.boxerAm&&AM_HIDE_TABS.has(t))));
 // what the fighter himself keeps of money paid to him: in Boxer mode that's you
 const fighterTake=f=>f&&f.boxer&&isBoxer()?cutOf(f):1-cutOf(f);
 
@@ -138,7 +138,7 @@ GUIDE.splice(1,0,['🥊 Game modes',`<b>Stable</b>: you run a gym — sign fight
 // Olympics, and the day you decide to turn professional
 // ═══════════════════════════════════════════════
 const inAmateurs=()=>isBoxer()&&!!S.boxerAm;
-const AM_HIDE_TABS=new Set(['card','offers','media','sponsors','staff','trainers']);
+const AM_HIDE_TABS=new Set(['card','offers','media','sponsors','staff','trainers','team']);
 const AM_FEE={regional:150,national:300}; // the national team pays for everything above that
 function startAmateur(spec){
   const a={id:-1,name:spec.name,nick:spec.nick||'',nat:NATIONS.find(n=>n.code===spec.nat)||NATIONS[0],dIdx:spec.d,styleKey:spec.style,stance:spec.stance,

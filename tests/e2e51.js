@@ -113,7 +113,7 @@ async function advP(d,E,watch){
 
   console.log('Signing and contracts');
   const fa=E(`(()=>{const f=S.fighters.find(f=>!f.myFighter&&prDivs().includes(f.dIdx)&&f.rank>25&&f.rank<40&&!prCanSign(f)&&prAsk(f).legit<=S.pr.legit);return f&&f.id;})()`);
-  E('S.cash+=100000');const c1=E('S.cash'),cost=E(`prAsk(fById(${fa})).bonus+releaseFee(fById(${fa}))`);
+  E('S.cash+=100000');const c1=E('S.cash'),cost=E(`prSignCost(fById(${fa}))`);
   ok(E(`prSign(fById(${fa}))`)&&E(`fById(${fa}).myFighter`)&&E('S.cash')===c1-cost,'Signed a contender at his asking price (bonus + any buy-out)');
   const top=E(`S.rankings[0][0].id`);
   ok(!E(`prSign(fById(${top}))`)&&!E(`fById(${top}).myFighter`),'The world No.1 won\'t sign with a small promotion');
