@@ -80,7 +80,7 @@ function serializeGame(){
   const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
   return{
     v:3,savedAt:Date.now(),uid:UID,
-    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob','bxs']),
+    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob','bxs','sst']),
     fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
@@ -748,6 +748,7 @@ function settleFight(fight,result){
   if(fight.tvReq&&tv.kind==='deal'&&tv.net.id===fight.tvReq.net)L.push({l:`Network request bonus — ${tv.label} got the fight it asked for`,v:fight.tvReq.bonus,k:'TV request bonus'});
   if(fight.coPromo)L.push({l:'Co-promotion — your half of the event revenue',v:Math.round(fight.purse*.3),k:'Co-promotion share'});
   if(fight.showdown&&fight.stake&&!result.draw)L.push({l:`Side bet with Cyrus Vane`,v:win?fight.stake:-fight.stake,k:'Showdown side bet'});
+  {const iv=sstInvLine(L);if(iv)L.push(iv);}
   return fight._settle={lines:L,total:L.reduce((t,x)=>t+x.v,0),ppv,win,ctx,tv,viewers};
 }
 

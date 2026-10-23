@@ -166,4 +166,5 @@ function bxStoryHTML(){
     ${B.log.length?`<div class="bxs-log">${B.log.slice(0,8).map(x=>`<div><span>Wk ${x.wk}</span><b>${x.t}</b> — ${x.c}</div>`).join('')}</div>`:'<div class="snote">Your story is just starting.</div>'}`;
 }
 GOALS.push({id:'bxnem',icon:'🔥',name:'Settled It',desc:'Beat your nemesis',mode:'boxer',rw:{$:15000,r:0},chk:s=>(s.bxs?.nemWins||0)>=1,pg:s=>({c:Math.min(1,s.bxs?.nemWins||0),m:1})});
+GUIDE_MODES['📖 Your story (Boxer mode)']='boxer';
 GUIDE.splice(4,0,['📖 Your story (Boxer mode)',`A <b>nemesis</b> turns pro the same year as you — same age, same division, and the press can't stop comparing you. He rises alongside you, and one day the fight everyone wants gets made. Along the way, <b>story moments</b> land in your inbox at the turning points — your first win, your first loss, becoming a contender, the title, family, the crossroads in your thirties — each a choice with consequences. Your story so far is on <b>Fights → Team</b>.`]);

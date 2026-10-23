@@ -52,7 +52,7 @@ const obSteps=()=>OB_STEPS[obModeKey()]||[];
 // the next thing to do: the next checklist step, then a sensible default
 function obHint(){
   const n=obSteps().find(s=>!s.done());if(n&&!obState().hidden)return n.t;
-  const it=buildInbox().find(i=>i.type==='urg');if(it)return `Deal with: ${gtx(it.title).toLowerCase()}`;
+  const it=buildInbox().find(i=>i.type==='urg');if(it)return `Deal with: ${gtx(it.title)}`;
   return 'Advance the week when you\'re ready (Space)';
 }
 function obCardHTML(){
