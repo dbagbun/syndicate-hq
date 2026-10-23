@@ -1166,6 +1166,19 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 @keyframes obPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,184,48,.0)}50%{box-shadow:0 0 0 8px rgba(232,184,48,.35)}}
 .ob-w p{margin:0 0 8px;line-height:1.5;}.ob-w ul{margin:0 0 10px;padding-left:18px;line-height:1.55;}.ob-w li{margin-bottom:4px;}
 .ob-wn{color:var(--dim);font-size:calc(13px * var(--fs,1));}
+/* Phones: scrolling menu rows fade at the edge while there's more to see */
+.nav-groups.ovf:not(.ovf-end),.tabs.ovf:not(.ovf-end){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);}
+@media (max-width:600px){
+  .ng{font-size:calc(16px * var(--fs,1));padding:4px 7px 6px;letter-spacing:.5px;}
+  .stage button:not(.linkbtn),.mbg .modal button:not(.linkbtn){min-height:34px;}
+  .dft-btn{padding:6px 9px;}
+  .linkbtn{padding:6px 2px;}
+  .rk-table th:nth-child(3),.rk-table td:nth-child(3),.rk-table th:nth-child(6),.rk-table td:nth-child(6){display:none;}
+  .rk-table td:nth-child(4){white-space:nowrap;}
+  .ai-fight-row{flex-wrap:wrap;row-gap:2px;}
+  #set-body .btn,#set-body button,[data-bx]{min-height:34px;}
+  [data-bx]{min-width:36px;}
+}
 </style>
 </head>
 <body>
@@ -3737,6 +3750,12 @@ function syncNav(){
   const sub=document.getElementById('subtabs');
   if(sub)sub.style.display=navTabs(g).length>1?'':'none';
   document.querySelectorAll('.tab').forEach(t=>{t.style.display=navTabs(g).includes(t.dataset.tab)?'':'none';t.classList.toggle('on',t.dataset.tab===activeTab);});
+  // on narrow screens the rows scroll sideways: fade the edge while there's more to see, keep the current tab in view
+  const atEnd=x=>x.scrollLeft+x.clientWidth>=x.scrollWidth-2;
+  [bar,sub].forEach(x=>{if(!x)return;x.classList.toggle('ovf',x.scrollWidth>x.clientWidth+2);x.classList.toggle('ovf-end',atEnd(x));
+    if(!x._ovf){x._ovf=1;x.addEventListener('scroll',()=>x.classList.toggle('ovf-end',atEnd(x)),{passive:true});}});
+  const cur=[bar&&bar.querySelector('.ng.on'),sub&&sub.querySelector('.tab.on')];
+  cur.forEach(e=>{const p=e&&e.parentElement;if(p&&p.scrollWidth>p.clientWidth&&e.scrollIntoView)e.scrollIntoView({inline:'nearest',block:'nearest'});});
 }
 
 function homeAction(i,idx){
@@ -7659,7 +7678,9 @@ function genAvatar(f,size=48){
 // ═══════════════════════════════════════════════
 const tooltip=document.getElementById('ftooltip');
 let tooltipTimeout=null;
+const noHover=()=>{try{return matchMedia('(hover: none)').matches;}catch(e){return false;}};
 function showTooltip(f,e){
+  if(noHover())return;   // on a touch screen a tap would leave the card stuck over everything
   clearTimeout(tooltipTimeout);
   const wl=Math.max(0,f.coolUntil-S.week);
   const m=f.morale||60;
@@ -10111,7 +10132,7 @@ function prEventHTML(){
       Venue <select id="pr-venue">${own?`<option value="own"${e.venue==='own'?' selected':''}>🏟 ${own.name} — ${own.cap.toLocaleString()} seats, yours</option>`:''}${avail.map(x=>`<option value="${x.i}"${x.i===e.venue?' selected':''}>${x.v.name} — ${x.v.cap.toLocaleString()} seats, rent ${money(x.v.rent)}</option>`).join('')}</select>
       ${pj.ppvOk?`<label class="pr-ppv"><input type="checkbox" id="pr-ppv"${e.ppv?' checked':''}> 📺 Pay-per-view</label>`:`<span class="pr-hint">${T.ppv?'PPV needs two world top-15 fighters and a big draw in the main event':`No pay-per-view on ${T.n}`}</span>`}</div>
     ${pj.clash?`<div class="pr-warn">⚔ ${pj.clash.n} run ${pj.clash.abbr} on the same night — about ${Math.round(pj.cut*100)}% off your gate and TV. Move the date to avoid it.</div>`:''}
-    ${T.gap<99?`<div class="pr-hint" style="margin:2px 0 6px">📺 ${T.n}: ${T.bouts}+ bouts${prState().lastEv!=null?`, no later than Week ${prState().lastEv+T.gap}`:''}${e.bouts.length<T.bouts||prState().lastEv!=null&&e.wk>prState().lastEv+T.gap?' — <b style="color:var(--red)">you\'ll be fined</b>':''}.</div>`:''}
+    ${T.gap<99?`<div class="pr-hint" style="margin:2px 0 6px">📺 ${T.n}: ${T.bouts}+ bouts${prState().lastEv!=null?`, no later than Week ${prState().lastEv+T.gap}`:''}${(e.bouts.length<T.bouts&&(e.bouts.length||e.wk-S.week<=2))||prState().lastEv!=null&&e.wk>prState().lastEv+T.gap?' — <b style="color:var(--red)">you\'ll be fined</b>':''}.</div>`:''}
     ${rows||'<div class="hp-empty">No fights booked yet.</div>'}
     <div class="pr-add">${e.bouts.length<PR_MAX_BOUTS?`<select id="pr-d">${divOpts}</select><select id="pr-a"></select><span>vs</span><select id="pr-b"></select><label class="pr-tt"><input type="checkbox" id="pr-t"> title</label><button class="btn g" id="pr-addb">ADD BOUT</button>`:''}<button class="btn" id="pr-auto">🤖 MATCHMAKER: FILL THE CARD</button></div>
     <div class="pr-proj"><div class="kv"><span>Card quality</span><b>${Math.round(pj.q)} <span style="color:var(--dim)">(legitimacy drifts towards it)</span></b></div><div class="kv"><span>Crowd</span><b>~${pj.att.toLocaleString()} (${Math.round(pj.fill*100)}%)</b></div><div class="kv"><span>Gate</span><b class="pos">+${money(pj.gate)}</b></div>
@@ -10504,6 +10525,7 @@ function prRivals(){
   const P=prState();
   if(!P.rivals){
     P.rivals=RIVALS.slice().sort(()=>Math.random()-.5).slice(0,3).map(n=>({n,abbr:prAbbrOf(n),legit:16+rnd(20),seq:8+rnd(40),wk:S.week+2+rnd(5),last:null,grudge:0}));
+    P.rivals.forEach(r=>{if(P.next&&r.wk===P.next.wk)r.wk++;});   // nobody counter-programmes a promotion they've never heard of
   }
   return P.rivals;
 }
@@ -11634,7 +11656,7 @@ function renderStable(){
 let activeTab='home';
 function renderStage(){
   const el=document.getElementById('stage');
-  syncNav();obSeen(activeTab);
+  syncNav();obSeen(activeTab);if(typeof tooltip!=='undefined')tooltip.style.display='none';
   if(activeTab==='home')renderHome(el);
   else if(activeTab==='inbox')renderInbox(el);
   else if(activeTab==='card')renderCard(el);
@@ -11818,7 +11840,7 @@ function renderRankings(el){
       </tr>`;
     }).join('');
     return `<div class="div-hdr">${div.name} <span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${div.prestige}× prestige · ${S.rankings[d].length} fighters</span> ${bB} <button class="btn" data-rall="1" style="float:right;padding:1px 8px;font-size:calc(11.5px * var(--fs,1))">${rankAll?'TOP 16':'SHOW ALL'}</button></div>
-      <table class="rtable"><thead><tr><th>#</th><th>FIGHTER</th><th>STYLE</th><th>REC</th><th>RTG</th><th>MOR</th><th>FORM</th><th>STATUS</th></tr></thead><tbody>${rows}</tbody></table>`;
+      <table class="rtable rk-table"><thead><tr><th>#</th><th>FIGHTER</th><th>STYLE</th><th>REC</th><th>RTG</th><th>MOR</th><th>FORM</th><th>STATUS</th></tr></thead><tbody>${rows}</tbody></table>`;
   }).join('');
 
   if(rankOrgFilter==='all')tableHtml=`<div class="snote">Rankings are built on résumés — record, quality wins, recent form and activity — not just rating. Who you beat counts most: a young fighter with a couple of wins over top-10 men can climb fast, and decorated amateurs who turn pro at 23+ get fast-tracked into ranked company. Otherwise a fighter with few bouts is discounted until he has a body of work.</div>`+tableHtml;

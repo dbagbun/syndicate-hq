@@ -263,7 +263,9 @@ function genAvatar(f,size=48){
 // ═══════════════════════════════════════════════
 const tooltip=document.getElementById('ftooltip');
 let tooltipTimeout=null;
+const noHover=()=>{try{return matchMedia('(hover: none)').matches;}catch(e){return false;}};
 function showTooltip(f,e){
+  if(noHover())return;   // on a touch screen a tap would leave the card stuck over everything
   clearTimeout(tooltipTimeout);
   const wl=Math.max(0,f.coolUntil-S.week);
   const m=f.morale||60;

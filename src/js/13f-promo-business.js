@@ -11,6 +11,7 @@ function prRivals(){
   const P=prState();
   if(!P.rivals){
     P.rivals=RIVALS.slice().sort(()=>Math.random()-.5).slice(0,3).map(n=>({n,abbr:prAbbrOf(n),legit:16+rnd(20),seq:8+rnd(40),wk:S.week+2+rnd(5),last:null,grudge:0}));
+    P.rivals.forEach(r=>{if(P.next&&r.wk===P.next.wk)r.wk++;});   // nobody counter-programmes a promotion they've never heard of
   }
   return P.rivals;
 }

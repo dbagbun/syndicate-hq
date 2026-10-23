@@ -26,6 +26,12 @@ function syncNav(){
   const sub=document.getElementById('subtabs');
   if(sub)sub.style.display=navTabs(g).length>1?'':'none';
   document.querySelectorAll('.tab').forEach(t=>{t.style.display=navTabs(g).includes(t.dataset.tab)?'':'none';t.classList.toggle('on',t.dataset.tab===activeTab);});
+  // on narrow screens the rows scroll sideways: fade the edge while there's more to see, keep the current tab in view
+  const atEnd=x=>x.scrollLeft+x.clientWidth>=x.scrollWidth-2;
+  [bar,sub].forEach(x=>{if(!x)return;x.classList.toggle('ovf',x.scrollWidth>x.clientWidth+2);x.classList.toggle('ovf-end',atEnd(x));
+    if(!x._ovf){x._ovf=1;x.addEventListener('scroll',()=>x.classList.toggle('ovf-end',atEnd(x)),{passive:true});}});
+  const cur=[bar&&bar.querySelector('.ng.on'),sub&&sub.querySelector('.tab.on')];
+  cur.forEach(e=>{const p=e&&e.parentElement;if(p&&p.scrollWidth>p.clientWidth&&e.scrollIntoView)e.scrollIntoView({inline:'nearest',block:'nearest'});});
 }
 
 function homeAction(i,idx){

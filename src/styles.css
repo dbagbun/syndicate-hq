@@ -1158,3 +1158,16 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 @keyframes obPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,184,48,.0)}50%{box-shadow:0 0 0 8px rgba(232,184,48,.35)}}
 .ob-w p{margin:0 0 8px;line-height:1.5;}.ob-w ul{margin:0 0 10px;padding-left:18px;line-height:1.55;}.ob-w li{margin-bottom:4px;}
 .ob-wn{color:var(--dim);font-size:calc(13px * var(--fs,1));}
+/* Phones: scrolling menu rows fade at the edge while there's more to see */
+.nav-groups.ovf:not(.ovf-end),.tabs.ovf:not(.ovf-end){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);}
+@media (max-width:600px){
+  .ng{font-size:calc(16px * var(--fs,1));padding:4px 7px 6px;letter-spacing:.5px;}
+  .stage button:not(.linkbtn),.mbg .modal button:not(.linkbtn){min-height:34px;}
+  .dft-btn{padding:6px 9px;}
+  .linkbtn{padding:6px 2px;}
+  .rk-table th:nth-child(3),.rk-table td:nth-child(3),.rk-table th:nth-child(6),.rk-table td:nth-child(6){display:none;}
+  .rk-table td:nth-child(4){white-space:nowrap;}
+  .ai-fight-row{flex-wrap:wrap;row-gap:2px;}
+  #set-body .btn,#set-body button,[data-bx]{min-height:34px;}
+  [data-bx]{min-width:36px;}
+}

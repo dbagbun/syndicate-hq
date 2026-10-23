@@ -370,7 +370,7 @@ function renderStable(){
 let activeTab='home';
 function renderStage(){
   const el=document.getElementById('stage');
-  syncNav();obSeen(activeTab);
+  syncNav();obSeen(activeTab);if(typeof tooltip!=='undefined')tooltip.style.display='none';
   if(activeTab==='home')renderHome(el);
   else if(activeTab==='inbox')renderInbox(el);
   else if(activeTab==='card')renderCard(el);
@@ -554,7 +554,7 @@ function renderRankings(el){
       </tr>`;
     }).join('');
     return `<div class="div-hdr">${div.name} <span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${div.prestige}× prestige · ${S.rankings[d].length} fighters</span> ${bB} <button class="btn" data-rall="1" style="float:right;padding:1px 8px;font-size:calc(11.5px * var(--fs,1))">${rankAll?'TOP 16':'SHOW ALL'}</button></div>
-      <table class="rtable"><thead><tr><th>#</th><th>FIGHTER</th><th>STYLE</th><th>REC</th><th>RTG</th><th>MOR</th><th>FORM</th><th>STATUS</th></tr></thead><tbody>${rows}</tbody></table>`;
+      <table class="rtable rk-table"><thead><tr><th>#</th><th>FIGHTER</th><th>STYLE</th><th>REC</th><th>RTG</th><th>MOR</th><th>FORM</th><th>STATUS</th></tr></thead><tbody>${rows}</tbody></table>`;
   }).join('');
 
   if(rankOrgFilter==='all')tableHtml=`<div class="snote">Rankings are built on résumés — record, quality wins, recent form and activity — not just rating. Who you beat counts most: a young fighter with a couple of wins over top-10 men can climb fast, and decorated amateurs who turn pro at 23+ get fast-tracked into ranked company. Otherwise a fighter with few bouts is discounted until he has a body of work.</div>`+tableHtml;
