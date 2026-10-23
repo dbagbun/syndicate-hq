@@ -405,7 +405,7 @@ function renderPrHome(el){
   const P=prState(),e=prEv(),items=buildInbox(),acts=items.filter(i=>i.type==='urg'||i.type==='wrn'||i.btns),sh=prShare();
   document.getElementById('bcast-txt').textContent=`Year ${getYear()}, week ${getYearWeek()} — ${P.name}`;
   const net=S.sponsorInc-OH();
-  el.innerHTML=prEventHTML()+`<div class="home-grid"><section class="hcol"><h3 class="hh">This week</h3>
+  el.innerHTML=(obCardHTML()||obNextHTML())+prEventHTML()+`<div class="home-grid"><section class="hcol"><h3 class="hh">This week</h3>
       ${acts.length?acts.slice(0,6).map(i=>homeAction(i,items.indexOf(i))).join(''):'<div class="ha-empty">Nothing needs you this week.</div>'}
       <h3 class="hh" style="margin-top:16px">Champions</h3>
       ${prDivs().map(d=>{const b=prBelt(d);return `<div class="kv"><span>${DIVS[d].name}</span><b>${b?`🏆 ${b.hName} <span style="color:var(--dim)">(${b.def})</span>`:'<span style="color:var(--dim)">vacant</span>'}</b></div>`;}).join('')||'<div class="ha-empty">No roster yet.</div>'}
@@ -419,7 +419,7 @@ function renderPrHome(el){
       <div class="kv"><span>Roster</span><b>${S.myF.length}/${PR_CAP} fighters</b></div>
       <h3 class="hh" style="margin-top:16px">Latest</h3>${S.news.slice(0,4).map(n=>`<div class="hn ${n.type}">${n.msg}</div>`).join('')}
     </section></div>`;
-  wirePrEvent(el,()=>renderPrHome(el));
+  wirePrEvent(el,()=>renderPrHome(el));obWire(el);
   el.querySelectorAll('[data-hb]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.hb.split(':').map(Number);items[i].btns[j].fn();renderAll();});
   el.querySelectorAll('[data-hgo]').forEach(b=>b.onclick=()=>setTab(b.dataset.hgo));
 }

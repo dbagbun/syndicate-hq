@@ -211,12 +211,13 @@ const GUIDE=[
  ['💰 Money',`Cash runs the whole game. Purses, sponsors, TV and PPV bring it in; wages, camps, staff and overheads take it out. Run out of cash and you're bankrupt. Watch the finance tab, and don't over-sign.`],
  ['👑 Legacy',`Titles, great fights, rivalries, a Hall of Legends and the History book all build your legacy. Your career has up to three save slots — use the start screen to switch between them.`],
 ];
-function guideHTML(){return GUIDE.map(g=>`<div style="margin-bottom:11px"><div style="font-weight:700;color:var(--gold);margin-bottom:2px">${g[0]}</div><div style="font-size:calc(14px * var(--fs,1));line-height:1.55;color:var(--text)">${g[1]}</div></div>`).join('');}
+function guideHTML(){return GUIDE.filter(g=>{const m=GUIDE_MODES[g[0]];return !m||m===obModeKey()||m==='boxer'&&obModeKey()==='am';}).map(g=>`<div style="margin-bottom:11px"><div style="font-weight:700;color:var(--gold);margin-bottom:2px">${g[0]}</div><div style="font-size:calc(14px * var(--fs,1));line-height:1.55;color:var(--text)">${g[1]}</div></div>`).join('');}
 function openGuide(first){
   const bg=document.getElementById('set-bg'),body=document.getElementById('set-body');
   document.getElementById('set-title').textContent='HOW TO PLAY';
   body.innerHTML=guideHTML()+`<button class="btn g" id="gd-ok" style="width:100%;padding:9px;margin-top:6px">${first?"LET'S GO":'BACK'}</button>`;
   document.getElementById('gd-ok').onclick=()=>{lsSet('shq_guide','1');first?bg.classList.remove('on'):openSettings();};
+  const ag=document.getElementById('ob-again');if(ag)ag.onclick=()=>{obState().hidden=false;bg.classList.remove('on');setTab('home');};
   bg.classList.add('on');
 }
 function openSettings(){

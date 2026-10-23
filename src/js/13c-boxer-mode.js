@@ -157,7 +157,7 @@ function amSpend(attr){
   const a=S.boxerAm;if(!a)return;
   const v=a[attr],cost=v>=85?3:v>=70?2:1;
   if(a.trainPts<cost||v>=99||a.rating>=a.pot)return;
-  a.trainPts-=cost;a[attr]++;a.rating=amR(a);
+  a.trainPts-=cost;a[attr]++;a.rating=amR(a);obMark('amtrain');
 }
 function amEnter(key){
   const a=S.boxerAm,ev=amEventsBetween(S.week,S.week+60).find(e=>e.key===key);if(!a||!ev)return;
@@ -238,7 +238,7 @@ function renderAmHome(el){
   document.getElementById('bcast-txt').textContent=`Year ${getYear()}, week ${getYearWeek()} — amateur`;
   const evs=amEventsBetween(S.week+1,S.week+40);
   const all=buildInbox(),items=all.filter(i=>i.btns);
-  el.innerHTML=`<section class="hero-poster empty"><div class="hp-top"><span class="hp-bill">🥇 Amateur career</span><span class="hp-when">Age ${a.age} · ${DIVS[a.dIdx].name}</span></div>
+  el.innerHTML=(obCardHTML()||obNextHTML())+`<section class="hero-poster empty"><div class="hp-top"><span class="hp-bill">🥇 Amateur career</span><span class="hp-when">Age ${a.age} · ${DIVS[a.dIdx].name}</span></div>
       <div class="am-me">
         <div><div class="hp-name">${posterName(a)}</div><div class="hp-nat">${flag(a.nat.code,'lg')} ${a.nat.name} · ${STYLES[a.styleKey].name} · ${STANCES[a.stance||'O'].name}</div>
           <div class="hp-rec">Amateur record ${a.amW}-${a.amL} ${a.medals.map(m=>MEDAL_ICON[m.medal]).join('')}${a.olyQ&&a.olyQ>=getYear()?' · ✈ Olympic qualified':''}${a.injUntil>S.week?` · 🏥 injured to Wk ${a.injUntil}`:''}</div></div>
@@ -257,7 +257,7 @@ function renderAmHome(el){
       <h3 class="hh" style="margin-top:16px">Latest</h3>${S.news.slice(0,4).map(n=>`<div class="hn ${n.type}">${n.msg}</div>`).join('')}
     </section></div>`;
   el.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{amSpend(b.dataset.amt);renderAll();});
-  el.querySelectorAll('[data-ame]').forEach(b=>b.onclick=()=>{amEnter(b.dataset.ame);renderAll();});
+  obWire(el);el.querySelectorAll('[data-ame]').forEach(b=>b.onclick=()=>{amEnter(b.dataset.ame);renderAll();});
   const p=document.getElementById('am-pro');if(p)p.onclick=()=>{if(confirm('Turn professional now? There\'s no going back to the amateurs.'))turnBoxerPro();};
   el.querySelectorAll('[data-hb]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.hb.split(':').map(Number);all[i].btns[j].fn();renderAll();});
 }

@@ -40,7 +40,7 @@ function renderHome(el){
   const items=buildInbox();
   const mine=S.card.filter(c=>c.isMine).sort((a,b)=>(a.fightWeek||0)-(b.fightWeek||0));
   const next=mine[0];
-  let h='';
+  let h=obCardHTML()||obNextHTML();
   if(next){
     const{me,opp}=fwSides(next),bill=fightBill(next),wo=(next.fightWeek||S.week)-S.week;
     const blueIsMe=next.fa===me;
@@ -89,7 +89,7 @@ function renderHome(el){
       <h3 class="hh" style="margin-top:16px">Latest</h3>
       ${S.news.slice(0,4).map(n=>`<div class="hn ${n.type}">${n.msg}</div>`).join('')}
     </section></div>`;
-  el.innerHTML=h;
+  el.innerHTML=h;obWire(el);
   const on=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn;};
   on('hp-card',()=>setTab('card'));on('hp-market',()=>setTab('market'));on('hp-scout',()=>document.getElementById('scout-btn').click());on('hp-me',()=>{const f=meF();if(f)showProfile(f);});on('hp-offers',()=>setTab('offers'));on('hp-promote',openPromote);
   on('hs-scout',()=>document.getElementById('scout-btn').click());on('hs-promo',openPromote);

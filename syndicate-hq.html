@@ -1145,6 +1145,27 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .bx-head>span{flex:1;min-width:180px;font-size:calc(14px * var(--fs,1));}
 .pr-ic.on{border-color:var(--gold);}
 .fac-lv{color:var(--gold);letter-spacing:2px;font-size:calc(12px * var(--fs,1));margin-left:4px;}
+/* Onboarding */
+.ob-card{border:1px solid var(--gold-dim);border-radius:4px;background:var(--panel2);padding:10px 12px;margin-bottom:12px;}
+.ob-top{display:flex;align-items:center;gap:10px;}
+.ob-top b{flex:1;color:var(--gold);font-size:calc(15px * var(--fs,1));letter-spacing:.3px;}
+.ob-top span{font-family:'Share Tech Mono',monospace;color:var(--dim);}
+.ob-bar{height:4px;background:var(--panel3);border-radius:2px;overflow:hidden;margin:6px 0 8px;}.ob-bar i{display:block;height:100%;background:var(--gold);transition:width .4s;}
+.ob-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;}
+.ob-list li{display:flex;align-items:flex-start;gap:8px;padding:3px 0;font-size:calc(14px * var(--fs,1));}
+.ob-list li>div{flex:1;min-width:0;}
+.ob-list li.ok{color:var(--dim);}.ob-list li.ok .ob-t{text-decoration:line-through;}
+.ob-list li.cur .ob-t{font-weight:700;color:var(--text);}
+.ob-tick{width:16px;text-align:center;color:var(--gold);flex-shrink:0;}
+.ob-list li.ok .ob-tick{color:var(--green);}
+.ob-d{font-size:calc(13px * var(--fs,1));color:var(--dim);line-height:1.45;margin-top:1px;}
+.ob-list .btn{flex-shrink:0;padding:3px 12px;}
+.ob-next{margin-bottom:10px;padding:6px 10px;border-left:3px solid var(--gold);background:var(--panel2);font-size:calc(14px * var(--fs,1));}
+.ob-next span{color:var(--gold);font-weight:700;margin-right:4px;}
+.ob-flash{outline:3px solid var(--gold)!important;outline-offset:2px;animation:obPulse 1s ease-in-out 4;position:relative;z-index:5;}
+@keyframes obPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,184,48,.0)}50%{box-shadow:0 0 0 8px rgba(232,184,48,.35)}}
+.ob-w p{margin:0 0 8px;line-height:1.5;}.ob-w ul{margin:0 0 10px;padding-left:18px;line-height:1.55;}.ob-w li{margin-bottom:4px;}
+.ob-wn{color:var(--dim);font-size:calc(13px * var(--fs,1));}
 </style>
 </head>
 <body>
@@ -1590,7 +1611,7 @@ function serializeGame(){
   const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
   return{
     v:3,savedAt:Date.now(),uid:UID,
-    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins']),
+    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob']),
     fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
@@ -3730,7 +3751,7 @@ function renderHome(el){
   const items=buildInbox();
   const mine=S.card.filter(c=>c.isMine).sort((a,b)=>(a.fightWeek||0)-(b.fightWeek||0));
   const next=mine[0];
-  let h='';
+  let h=obCardHTML()||obNextHTML();
   if(next){
     const{me,opp}=fwSides(next),bill=fightBill(next),wo=(next.fightWeek||S.week)-S.week;
     const blueIsMe=next.fa===me;
@@ -3779,7 +3800,7 @@ function renderHome(el){
       <h3 class="hh" style="margin-top:16px">Latest</h3>
       ${S.news.slice(0,4).map(n=>`<div class="hn ${n.type}">${n.msg}</div>`).join('')}
     </section></div>`;
-  el.innerHTML=h;
+  el.innerHTML=h;obWire(el);
   const on=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn;};
   on('hp-card',()=>setTab('card'));on('hp-market',()=>setTab('market'));on('hp-scout',()=>document.getElementById('scout-btn').click());on('hp-me',()=>{const f=meF();if(f)showProfile(f);});on('hp-offers',()=>setTab('offers'));on('hp-promote',openPromote);
   on('hs-scout',()=>document.getElementById('scout-btn').click());on('hs-promo',openPromote);
@@ -7024,12 +7045,13 @@ const GUIDE=[
  ['💰 Money',`Cash runs the whole game. Purses, sponsors, TV and PPV bring it in; wages, camps, staff and overheads take it out. Run out of cash and you're bankrupt. Watch the finance tab, and don't over-sign.`],
  ['👑 Legacy',`Titles, great fights, rivalries, a Hall of Legends and the History book all build your legacy. Your career has up to three save slots — use the start screen to switch between them.`],
 ];
-function guideHTML(){return GUIDE.map(g=>`<div style="margin-bottom:11px"><div style="font-weight:700;color:var(--gold);margin-bottom:2px">${g[0]}</div><div style="font-size:calc(14px * var(--fs,1));line-height:1.55;color:var(--text)">${g[1]}</div></div>`).join('');}
+function guideHTML(){return GUIDE.filter(g=>{const m=GUIDE_MODES[g[0]];return !m||m===obModeKey()||m==='boxer'&&obModeKey()==='am';}).map(g=>`<div style="margin-bottom:11px"><div style="font-weight:700;color:var(--gold);margin-bottom:2px">${g[0]}</div><div style="font-size:calc(14px * var(--fs,1));line-height:1.55;color:var(--text)">${g[1]}</div></div>`).join('');}
 function openGuide(first){
   const bg=document.getElementById('set-bg'),body=document.getElementById('set-body');
   document.getElementById('set-title').textContent='HOW TO PLAY';
   body.innerHTML=guideHTML()+`<button class="btn g" id="gd-ok" style="width:100%;padding:9px;margin-top:6px">${first?"LET'S GO":'BACK'}</button>`;
   document.getElementById('gd-ok').onclick=()=>{lsSet('shq_guide','1');first?bg.classList.remove('on'):openSettings();};
+  const ag=document.getElementById('ob-again');if(ag)ag.onclick=()=>{obState().hidden=false;bg.classList.remove('on');setTab('home');};
   bg.classList.add('on');
 }
 function openSettings(){
@@ -7962,7 +7984,7 @@ function spendTP(f,attr){
   if(f.boxer&&isBoxer()&&f.rating>=potOf(f))return; // you can't train past your ceiling
   const cost=f[attr]>=85?3:f[attr]>=70?2:1;
   if((f.trainPts||0)<cost)return;
-  f.trainPts-=cost;f[attr]=Math.min(99,f[attr]+1);
+  f.trainPts-=cost;f[attr]=Math.min(99,f[attr]+1);obMark('train');
   f.rating=Math.round((f.power+f.speed+f.chin)/3);
   if(f.rating>f.peakRating)f.peakRating=f.rating;
 }
@@ -9641,7 +9663,7 @@ function amSpend(attr){
   const a=S.boxerAm;if(!a)return;
   const v=a[attr],cost=v>=85?3:v>=70?2:1;
   if(a.trainPts<cost||v>=99||a.rating>=a.pot)return;
-  a.trainPts-=cost;a[attr]++;a.rating=amR(a);
+  a.trainPts-=cost;a[attr]++;a.rating=amR(a);obMark('amtrain');
 }
 function amEnter(key){
   const a=S.boxerAm,ev=amEventsBetween(S.week,S.week+60).find(e=>e.key===key);if(!a||!ev)return;
@@ -9722,7 +9744,7 @@ function renderAmHome(el){
   document.getElementById('bcast-txt').textContent=`Year ${getYear()}, week ${getYearWeek()} — amateur`;
   const evs=amEventsBetween(S.week+1,S.week+40);
   const all=buildInbox(),items=all.filter(i=>i.btns);
-  el.innerHTML=`<section class="hero-poster empty"><div class="hp-top"><span class="hp-bill">🥇 Amateur career</span><span class="hp-when">Age ${a.age} · ${DIVS[a.dIdx].name}</span></div>
+  el.innerHTML=(obCardHTML()||obNextHTML())+`<section class="hero-poster empty"><div class="hp-top"><span class="hp-bill">🥇 Amateur career</span><span class="hp-when">Age ${a.age} · ${DIVS[a.dIdx].name}</span></div>
       <div class="am-me">
         <div><div class="hp-name">${posterName(a)}</div><div class="hp-nat">${flag(a.nat.code,'lg')} ${a.nat.name} · ${STYLES[a.styleKey].name} · ${STANCES[a.stance||'O'].name}</div>
           <div class="hp-rec">Amateur record ${a.amW}-${a.amL} ${a.medals.map(m=>MEDAL_ICON[m.medal]).join('')}${a.olyQ&&a.olyQ>=getYear()?' · ✈ Olympic qualified':''}${a.injUntil>S.week?` · 🏥 injured to Wk ${a.injUntil}`:''}</div></div>
@@ -9741,7 +9763,7 @@ function renderAmHome(el){
       <h3 class="hh" style="margin-top:16px">Latest</h3>${S.news.slice(0,4).map(n=>`<div class="hn ${n.type}">${n.msg}</div>`).join('')}
     </section></div>`;
   el.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{amSpend(b.dataset.amt);renderAll();});
-  el.querySelectorAll('[data-ame]').forEach(b=>b.onclick=()=>{amEnter(b.dataset.ame);renderAll();});
+  obWire(el);el.querySelectorAll('[data-ame]').forEach(b=>b.onclick=()=>{amEnter(b.dataset.ame);renderAll();});
   const p=document.getElementById('am-pro');if(p)p.onclick=()=>{if(confirm('Turn professional now? There\'s no going back to the amateurs.'))turnBoxerPro();};
   el.querySelectorAll('[data-hb]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.hb.split(':').map(Number);all[i].btns[j].fn();renderAll();});
 }
@@ -10159,7 +10181,7 @@ function renderPrHome(el){
   const P=prState(),e=prEv(),items=buildInbox(),acts=items.filter(i=>i.type==='urg'||i.type==='wrn'||i.btns),sh=prShare();
   document.getElementById('bcast-txt').textContent=`Year ${getYear()}, week ${getYearWeek()} — ${P.name}`;
   const net=S.sponsorInc-OH();
-  el.innerHTML=prEventHTML()+`<div class="home-grid"><section class="hcol"><h3 class="hh">This week</h3>
+  el.innerHTML=(obCardHTML()||obNextHTML())+prEventHTML()+`<div class="home-grid"><section class="hcol"><h3 class="hh">This week</h3>
       ${acts.length?acts.slice(0,6).map(i=>homeAction(i,items.indexOf(i))).join(''):'<div class="ha-empty">Nothing needs you this week.</div>'}
       <h3 class="hh" style="margin-top:16px">Champions</h3>
       ${prDivs().map(d=>{const b=prBelt(d);return `<div class="kv"><span>${DIVS[d].name}</span><b>${b?`🏆 ${b.hName} <span style="color:var(--dim)">(${b.def})</span>`:'<span style="color:var(--dim)">vacant</span>'}</b></div>`;}).join('')||'<div class="ha-empty">No roster yet.</div>'}
@@ -10173,7 +10195,7 @@ function renderPrHome(el){
       <div class="kv"><span>Roster</span><b>${S.myF.length}/${PR_CAP} fighters</b></div>
       <h3 class="hh" style="margin-top:16px">Latest</h3>${S.news.slice(0,4).map(n=>`<div class="hn ${n.type}">${n.msg}</div>`).join('')}
     </section></div>`;
-  wirePrEvent(el,()=>renderPrHome(el));
+  wirePrEvent(el,()=>renderPrHome(el));obWire(el);
   el.querySelectorAll('[data-hb]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.hb.split(':').map(Number);items[i].btns[j].fn();renderAll();});
   el.querySelectorAll('[data-hgo]').forEach(b=>b.onclick=()=>setTab(b.dataset.hgo));
 }
@@ -11145,6 +11167,102 @@ GOALS.push(
 );
 GUIDE.splice(3,0,['🏗 Building the gym (Stable)',`On the <b>Gym</b> page you can build four <b>facilities</b>, three levels each: strength & conditioning (faster training), a medical room (shorter injuries, less wear), a film room (sharper on fight night) and a media suite (star power grows faster). They cost money up front, take weeks to build, add upkeep, and the bigger levels need reputation. Each fresh <b>offer</b> now comes with an alternative — a step-up, a tune-up or another level fight — so you choose the opponent. And your fighters can <b>call people out</b> (from either fighter's profile), while rivals will call out yours: answer, or the fans notice.`]);
 // ═══════════════════════════════════════════════
+// ONBOARDING — a short welcome for each mode, a "Getting started" checklist on
+// the Home page that ticks itself off from real game state, "Show me" buttons
+// that jump to the right screen and highlight what to press, and a mode-aware guide.
+// State: S.ob {hidden, finished, flags, seen}
+// ═══════════════════════════════════════════════
+function obState(){if(!S.ob)S.ob={hidden:S.week>12,finished:false,flags:{},seen:{}};return S.ob;}   // careers already under way don't get the checklist
+const obMark=k=>{if(S)obState().flags[k]=1;};
+const obSeen=t=>{if(S&&gameReady)obState().seen[t]=1;};
+const obModeKey=()=>isPromo()?'promo':inAmateurs()?'am':isBoxer()?'boxer':'stable';
+// highlight something on screen (after the screen has rendered)
+let obLastFlash=null;   // the element most recently highlighted (the tests check it)
+function obFlash(sel,miss){
+  setTimeout(()=>{
+    const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null||e.getClientRects().length)||document.querySelector(sel);
+    if(!el){if(miss)toast(miss,'b',4500);return;}
+    obLastFlash=el;el.classList.add('ob-flash');try{el.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}
+    setTimeout(()=>el.classList.remove('ob-flash'),4200);
+  },80);
+}
+const obGo=(tab,sel,miss)=>()=>{setTab(tab);if(sel)obFlash(sel,miss);};
+const OB_STEPS={
+  stable:[
+    {id:'sign', t:'Sign a fighter',               d:'No fighters, no fights. Free agents want a signing bonus, a cut of their purses and a weekly wage — cheap ones are fine to start.',done:()=>S.myF.length>0,go:()=>{mktInit();mktF.sort='cheap';mktF.n=40;obGo('market','[data-mk]')();}},
+    {id:'offer',t:'Accept a fight offer',         d:'Every fighter gets offers — usually a choice of two. Pick an opponent he can beat; the fight date and camp length are on the offer.',done:()=>S.card.some(c=>c.isMine)||S.totalFights>0,go:obGo('offers','[data-acc]','No offers yet — advance a week (Space) and they\'ll come in.')},
+    {id:'staff',t:'Hire your first staff member', d:'A coach, a cutman or a sparring coach makes training, camps and corners better.',done:()=>!!(S.staff&&S.staff.size),go:obGo('staff','[data-sthire]')},
+    {id:'win',  t:'Win a fight',                  d:'Press Advance week (or Space) until fight night. Watch live and make the corner calls between rounds — or simulate it.',done:()=>S.totalWins>0,go:obGo('card',null)},
+    {id:'fac',  t:'Start building a gym facility',d:'Facilities make every fighter better. Strength & conditioning is the cheapest place to start.',done:()=>!!S.fac&&(!!S.fac.build||Object.keys(FAC).some(k=>S.fac[k])),go:obGo('gym','[data-fac]')},
+  ],
+  am:[
+    {id:'enter',t:'Enter a tournament',           d:'Amateurs fight in tournaments, not single fights. Start with a Regional Championships.',done:()=>!!S.boxerAm&&(S.boxerAm.entered.length>0||S.boxerAm.results.length>0),go:obGo('home','[data-ame]')},
+    {id:'train',t:'Spend your training points',   d:'Points come in every week. Put them into power, speed or chin.',done:()=>!!obState().flags.amtrain,go:obGo('home','[data-amt]','No points yet — they build up week by week.')},
+    {id:'bout', t:'Fight your first bout',        d:'Advance the weeks (Space) until the tournament comes round.',done:()=>!!S.boxerAm&&S.boxerAm.amW+S.boxerAm.amL>0,go:obGo('home',null)},
+    {id:'medal',t:'Win a medal',                  d:'Medals bring a bigger stipend, star power and a fast track in the pros.',done:()=>!!S.boxerAm&&S.boxerAm.medals.length>0,go:obGo('home','[data-ame]')},
+  ],
+  boxer:[
+    {id:'offer',t:'Pick your first fight',        d:'You get several offers: a level fight, a step-up, a tune-up. Start with one you can win.',done:()=>S.card.some(c=>c.isMine)||S.totalFights>0,go:obGo('offers','[data-acc]','No offers yet — advance a week (Space).')},
+    {id:'train',t:'Spend your training points',   d:'Open your profile (your card on the left) and put points into power, speed or chin.',done:()=>!!obState().flags.train,go:()=>{const f=meF();if(f){showProfile(f);obFlash('[data-attr]','No points yet — they build up week by week.');}}},
+    {id:'team', t:'Meet your team',               d:'Your manager, promoter pitches and call-outs live on Fights → Team.',done:()=>!!obState().seen.team,go:obGo('team',null)},
+    {id:'win',  t:'Win a fight',                  d:'Advance to fight night, then fight it round by round: tactics, pace and the clinch are your calls.',done:()=>S.totalWins>0,go:obGo('card',null)},
+    {id:'call', t:'Call someone out',             d:'Pick a fight in public — it builds your name even when they say no.',done:()=>!!S.bx&&(S.bx.callCd>0||S.bx.callWins>0),go:obGo('team','[data-bxc]')},
+  ],
+  promo:[
+    {id:'sign', t:'Sign four fighters',           d:'Two in the same division make a fight. Anyone outside the world top 20 will sign with a new promotion.',done:()=>S.myF.length>=4||(S.pr&&S.pr.stats.events>0),go:()=>{mktInit();mktF.sort='cheap';mktF.n=40;obGo('market','[data-prs]')();}},
+    {id:'card', t:'Book your first card',         d:'Put two or more bouts on the Event page — or let the matchmaker fill it.',done:()=>!!S.pr&&((S.pr.next&&S.pr.next.bouts.length>=2)||S.pr.stats.events>0),go:obGo('event','#pr-auto')},
+    {id:'tv',   t:'Look at your TV deal',         d:'Business → Company: your TV partner, the calendar, investments and the rival promotions.',done:()=>!!obState().seen.company,go:obGo('company','[data-prtv]')},
+    {id:'event',t:'Run your first event',         d:'Advance the weeks (Space) to fight night, then watch the main event or simulate the card.',done:()=>!!S.pr&&S.pr.stats.events>0,go:obGo('event',null)},
+    {id:'champ',t:'Crown a champion',             d:'Two of a division\'s top three can fight for your vacant title — tick "title" when you add the bout.',done:()=>!!S.pr&&S.pr.stats.champs>0,go:obGo('event','#pr-t')},
+  ],
+};
+const obSteps=()=>OB_STEPS[obModeKey()]||[];
+// the next thing to do: the next checklist step, then a sensible default
+function obHint(){
+  const n=obSteps().find(s=>!s.done());if(n&&!obState().hidden)return n.t;
+  const it=buildInbox().find(i=>i.type==='urg');if(it)return `Deal with: ${gtx(it.title).toLowerCase()}`;
+  return 'Advance the week when you\'re ready (Space)';
+}
+function obCardHTML(){
+  const O=obState();if(O.hidden)return '';
+  const st=obSteps();if(!st.length)return '';
+  const done=st.filter(s=>s.done()).length,next=st.find(s=>!s.done());
+  if(!next&&!O.finished){O.finished=true;log('🎓 Getting started: all done. You know your way around — the rest is up to you.','green');toast('🎓 Getting started: complete!','g',4000);}
+  return `<section class="ob-card"><div class="ob-top"><b>🎓 Getting started</b><span>${done}/${st.length}</span><button class="linkbtn" id="ob-hide">${next?'hide':'done — hide'}</button></div>
+    <div class="ob-bar"><i style="width:${Math.round(done/st.length*100)}%"></i></div>
+    <ol class="ob-list">${st.map(s=>{const ok=s.done(),cur=s===next;
+      return `<li class="${ok?'ok':cur?'cur':''}"><span class="ob-tick">${ok?'✓':cur?'➜':'○'}</span><div><div class="ob-t">${s.t}</div>${cur?`<div class="ob-d">${s.d}</div>`:''}</div>${cur?`<button class="btn g" data-obgo="${s.id}">Show me</button>`:''}</li>`;}).join('')}</ol></section>`;
+}
+function obWire(el){
+  const h=el.querySelector('#ob-hide');if(h)h.onclick=()=>{obState().hidden=true;renderAll();};
+  el.querySelectorAll('[data-obgo]').forEach(b=>b.onclick=()=>{const s=obSteps().find(x=>x.id===b.dataset.obgo);if(s)s.go();});
+}
+// "Next:" strip for the top of the Home page
+function obNextHTML(){return `<div class="ob-next"><span>Next:</span> ${obHint()}</div>`;}
+
+// ── First launch: a short welcome for the mode you picked (the full guide is one click away)
+const OB_WELCOME={
+  stable:['Your gym','You run a boxing stable: sign fighters, take their fights, and climb the rankings to world titles.',['Sign fighters in <b>Business → Contracts &amp; free agents</b> .','Each week, accept <b>offers</b> for your fighters — you choose the opponent.','<b>Advance the week</b> with the button or Space. Fight night pauses the game.','Money runs everything: purses and sponsors in, wages and upkeep out.']],
+  boxer:['Your career','You are the fighter. Every decision — and every round — is yours.',['Pick fights from your <b>offers</b>; turn them down to wait for better.','Spend <b>training points</b> from your profile (your card on the left).','In the ring you choose tactics, pace and when to clinch, round by round.','Your <b>team</b> (manager, promoter, call-outs) is on Fights → Team.']],
+  am:['The amateurs','Every pro starts here: tournaments, medals, and a decision about when to turn pro.',['<b>Enter tournaments</b> from the Overview page — regional first, then bigger.','<b>Spend training points</b> as they come in.','Medals mean a bigger stipend and a fast track once you turn pro.','You can turn pro from 18 — and you must by 25.']],
+  promo:['Your promotion','You run a closed league: your fighters only fight each other, on your shows.',['<b>Sign fighters</b> in Business → Contracts &amp; free agents — two per division make a fight.','<b>Build each card</b> on Fights → Next event, or let the matchmaker do it.','Legitimacy grows with good cards and lets you sign better fighters.','Your TV deal, calendar and investments are on <b>Business → Company</b>.']],
+};
+function openWelcome(){
+  const k=obModeKey(),W=OB_WELCOME[k]||OB_WELCOME.stable;
+  const bg=document.getElementById('set-bg'),body=document.getElementById('set-body');
+  document.getElementById('set-title').textContent=`WELCOME — ${W[0].toUpperCase()}`;
+  body.innerHTML=`<div class="ob-w"><p>${W[1]}</p><ul>${W[2].map(x=>`<li>${x}</li>`).join('')}</ul>
+    <p class="ob-wn">A <b>Getting started</b> checklist on the Home page walks you through your first weeks — press <b>Show me</b> on any step.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" id="ob-go" style="flex:1;padding:9px">LET'S GO</button><button class="btn" id="ob-guide" style="flex:1;padding:9px">READ THE FULL GUIDE</button></div>`;
+  const close=()=>{lsSet('shq_guide','1');bg.classList.remove('on');};
+  document.getElementById('ob-go').onclick=()=>{close();obState().hidden=false;setTab('home');};
+  document.getElementById('ob-guide').onclick=()=>{lsSet('shq_guide','1');openGuide(true);};
+  bg.classList.add('on');
+}
+// guide sections that only make sense in one mode (the rest show everywhere)
+const GUIDE_MODES={'🥊 Build a stable':'stable','🏗 Building the gym (Stable)':'stable','🏟 Promotion mode':'promo','🏢 Running the promotion':'promo','🥊 Your team (Boxer mode)':'boxer'};
+GUIDE.unshift(['🎓 Getting started',`The <b>Getting started</b> checklist on the Home page walks you through your first weeks in whichever mode you're playing — each step has a <b>Show me</b> button. Hid it by mistake? <button class="linkbtn" id="ob-again">Bring the checklist back</button>.`]);
+// ═══════════════════════════════════════════════
 // PROCESS FIGHT RESULT
 // ═══════════════════════════════════════════════
 function processFight(fight,result){
@@ -11516,7 +11634,7 @@ function renderStable(){
 let activeTab='home';
 function renderStage(){
   const el=document.getElementById('stage');
-  syncNav();
+  syncNav();obSeen(activeTab);
   if(activeTab==='home')renderHome(el);
   else if(activeTab==='inbox')renderInbox(el);
   else if(activeTab==='card')renderCard(el);
@@ -12137,7 +12255,7 @@ function init(){
   S.cashHistory=[S.cash];
   updateSeasonBar();
   if(!isBoxer()&&!isPromo())log('Welcome to Syndicate HQ. Build your stable. Win titles. Dominate boxing.','hot');
-  if(lsGet('shq_guide','0')!=='1')setTimeout(()=>{try{openGuide(true);}catch(e){}},900);
+  if(lsGet('shq_guide','0')!=='1')setTimeout(()=>{try{openWelcome();}catch(e){}},900);
   if(inAmateurs()){const a=S.boxerAm;log(`${a.name}, ${a.age}, laces up as an amateur ${DIVS[a.dIdx].name.toLowerCase()}. Enter tournaments, win medals — and turn pro when you're ready (18 or older).`,'hot');log('Your first step: enter a Regional Championships from the Overview page. Press SPACE to advance.','blue');}
   else if(isPromo()){const P=prState();log(S.myF.length?`🏟 ${P.name} is open for business: ${S.myF.length} fighters signed, ${P.abbr} ${P.next.num} in Week ${P.next.wk}. Build the card on the Event page.`:`🏟 ${P.name} is open for business — with an empty roster. ${P.abbr} ${P.next.num} is in Week ${P.next.wk}: sign fighters in Business → Contracts & free agents, then build the card on the Event page.`,'hot');log('Sign better fighters as your legitimacy grows. Press SPACE to advance.','blue');}
   else if(isBoxer()){const f=meF(),t=seasonT()[0];log(`${f.name} turns pro: a 20-year-old ${DIVS[f.dIdx].name.toLowerCase()} with everything to prove. Take an offer, set your camp, and fight every round yourself.`,'hot');

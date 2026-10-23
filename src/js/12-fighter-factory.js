@@ -122,7 +122,7 @@ function spendTP(f,attr){
   if(f.boxer&&isBoxer()&&f.rating>=potOf(f))return; // you can't train past your ceiling
   const cost=f[attr]>=85?3:f[attr]>=70?2:1;
   if((f.trainPts||0)<cost)return;
-  f.trainPts-=cost;f[attr]=Math.min(99,f[attr]+1);
+  f.trainPts-=cost;f[attr]=Math.min(99,f[attr]+1);obMark('train');
   f.rating=Math.round((f.power+f.speed+f.chin)/3);
   if(f.rating>f.peakRating)f.peakRating=f.rating;
 }
