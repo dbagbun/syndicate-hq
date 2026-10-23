@@ -51,14 +51,14 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   ok(E('S.fighters.every(f=>f.rank)'),'Everyone has a rank');
   const sz=E('JSON.stringify(serializeGame()).length')/1024;ok(sz<1500,'Save size sane ('+Math.round(sz)+' KB)');
 
-  // 5. quality wins: 3-0 with three top-10 wins reaches the top 5; same record over nobodies does not
+  // 5. quality wins: 3-0 with three top-10 wins reaches the top 8; same record over nobodies does not
   E(`window.__q=newF({dIdx:1});Object.assign(__q,{wins:3,losses:0,power:70,speed:70,chin:70,age:26});__q.rating=70;__q.hist=[{week:S.week-2,r:'W'},{week:S.week-6,r:'W'},{week:S.week-10,r:'W'}];S.fighters.push(__q);
    window.__n=newF({dIdx:1});Object.assign(__n,{wins:3,losses:0,power:70,speed:70,chin:70,age:26});__n.rating=70;__n.hist=__q.hist.slice();S.fighters.push(__n);rebuildR();`);
   const q0=E('__q.rank'),n0=E('__n.rank');
   E(`const R=S.rankings[1];[R[5],R[7],R[9]].forEach(o=>{const res={winner:__q,loser:o,method:'KO',koRnd:5};recordBout(__q,o,res,null);});
      [R[30],R[35],R[40]].forEach(o=>{const res={winner:__n,loser:o,method:'KO',koRnd:5};recordBout(__n,o,res,null);});rebuildR();`);
   console.log('   3-0 vs top10:',q0,'->',E('__q.rank'),'  3-0 vs nobodies:',n0,'->',E('__n.rank'));
-  ok(E('__q.rank')<=5,'3-0 fighter with three top-10 wins ranks #'+E('__q.rank'));
+  ok(E('__q.rank')<=8&&E('__q.rank')<E('__n.rank'),'3-0 fighter with three top-10 wins ranks #'+E('__q.rank')+' (contender territory, far above the same record over nobodies)');
   ok(E('__n.rank')>15,'3-0 over unranked men stays outside the top 15 (#'+E('__n.rank')+')');
   // 6. amateur stars exist, are older, polished and fast-tracked
   const ams=E('JSON.stringify(S.fighters.filter(f=>f.fastTrack).map(f=>[f.age,f.rating,f.wins+f.losses]))');

@@ -3,9 +3,9 @@
 // ═══════════════════════════════════════════════
 const NAV=[
   {id:'home',   label:'Home',     tabs:['home','inbox']},
-  {id:'fights', label:'Fights',   tabs:['event','roster','card','offers','media']},
+  {id:'fights', label:'Fights',   tabs:['event','roster','card','offers','team','media']},
   {id:'world',  label:'World',    tabs:['rankings','belts','gp','history','rivalry','officials']},
-  {id:'biz',    label:'Business', tabs:['market','tv','sponsors','staff','trainers']},
+  {id:'biz',    label:'Business', tabs:['market','company','tv','sponsors','staff','trainers']},
   {id:'academy',label:'Academy',  tabs:['academy']},
   {id:'gym',    label:'Gym',      tabs:['gym','goals','legacy']},
 ];
@@ -26,6 +26,12 @@ function syncNav(){
   const sub=document.getElementById('subtabs');
   if(sub)sub.style.display=navTabs(g).length>1?'':'none';
   document.querySelectorAll('.tab').forEach(t=>{t.style.display=navTabs(g).includes(t.dataset.tab)?'':'none';t.classList.toggle('on',t.dataset.tab===activeTab);});
+  // on narrow screens the rows scroll sideways: fade the edge while there's more to see, keep the current tab in view
+  const atEnd=x=>x.scrollLeft+x.clientWidth>=x.scrollWidth-2;
+  [bar,sub].forEach(x=>{if(!x)return;x.classList.toggle('ovf',x.scrollWidth>x.clientWidth+2);x.classList.toggle('ovf-end',atEnd(x));
+    if(!x._ovf){x._ovf=1;x.addEventListener('scroll',()=>x.classList.toggle('ovf-end',atEnd(x)),{passive:true});}});
+  const cur=[bar&&bar.querySelector('.ng.on'),sub&&sub.querySelector('.tab.on')];
+  cur.forEach(e=>{const p=e&&e.parentElement;if(p&&p.scrollWidth>p.clientWidth&&e.scrollIntoView)e.scrollIntoView({inline:'nearest',block:'nearest'});});
 }
 
 function homeAction(i,idx){
@@ -40,7 +46,7 @@ function renderHome(el){
   const items=buildInbox();
   const mine=S.card.filter(c=>c.isMine).sort((a,b)=>(a.fightWeek||0)-(b.fightWeek||0));
   const next=mine[0];
-  let h='';
+  let h=obCardHTML()||obNextHTML();
   if(next){
     const{me,opp}=fwSides(next),bill=fightBill(next),wo=(next.fightWeek||S.week)-S.week;
     const blueIsMe=next.fa===me;
@@ -89,7 +95,7 @@ function renderHome(el){
       <h3 class="hh" style="margin-top:16px">Latest</h3>
       ${S.news.slice(0,4).map(n=>`<div class="hn ${n.type}">${n.msg}</div>`).join('')}
     </section></div>`;
-  el.innerHTML=h;
+  el.innerHTML=h;obWire(el);
   const on=(id,fn)=>{const b=document.getElementById(id);if(b)b.onclick=fn;};
   on('hp-card',()=>setTab('card'));on('hp-market',()=>setTab('market'));on('hp-scout',()=>document.getElementById('scout-btn').click());on('hp-me',()=>{const f=meF();if(f)showProfile(f);});on('hp-offers',()=>setTab('offers'));on('hp-promote',openPromote);
   on('hs-scout',()=>document.getElementById('scout-btn').click());on('hs-promo',openPromote);

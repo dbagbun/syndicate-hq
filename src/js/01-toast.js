@@ -39,12 +39,48 @@ let SAVE_SLOT=0;
 try{const _s=+localStorage.getItem('shq_slot');if(_s>=0&&_s<3)SAVE_SLOT=_s;}catch(e){}
 let SAVE_KEY=SLOT_KEYS[SAVE_SLOT];
 function setSlot(i){SAVE_SLOT=i;SAVE_KEY=SLOT_KEYS[i];try{localStorage.setItem('shq_slot',String(i));}catch(e){}}
-function readSlot(i){try{const d=JSON.parse(localStorage.getItem(SLOT_KEYS[i]));return d&&d.v===3&&Array.isArray(d.fighters)?d:null;}catch(e){return null;}}
+// Saves are compressed: LZW over the UTF-8 bytes, codes packed 15 bits to a character
+// (always below the surrogate range), so a long career fits in localStorage.
+// "LZ1:<codes>:<data>"; anything else is an old plain-JSON save.
+const LZ_TAG='LZ1:',LZ_MAX=1<<22;
+const lzW=k=>32-Math.clz32(Math.min(LZ_MAX,256+k));
+function lzPack(str){
+  const s=unescape(encodeURIComponent(str)),dict=new Map(),out=[];
+  let next=256,w=-1,k=0,acc=0,nb=0;   // w: code of the current phrase; dictionary keyed by phrase code×256 + next byte
+  const emit=code=>{const W=lzW(k++);acc=acc*2**W+code;nb+=W;
+    while(nb>=15){const sh=2**(nb-15),hi=Math.floor(acc/sh);out.push(String.fromCharCode(hi+32));acc-=hi*sh;nb-=15;}};
+  for(let i=0;i<s.length;i++){
+    const c=s.charCodeAt(i);if(w<0){w=c;continue;}
+    const key=w*256+c,nx=dict.get(key);
+    if(nx!==undefined){w=nx;continue;}
+    emit(w);if(next<LZ_MAX)dict.set(key,next++);w=c;
+  }
+  if(w>=0)emit(w);
+  if(nb)out.push(String.fromCharCode(acc*2**(15-nb)+32));
+  return LZ_TAG+k+':'+out.join('');
+}
+function lzUnpack(z){
+  const i=z.indexOf(':',LZ_TAG.length),n=+z.slice(LZ_TAG.length,i),dict=[],out=[];
+  for(let c=0;c<256;c++)dict.push(String.fromCharCode(c));
+  let p=i+1,acc=0,nb=0,prev=null;
+  for(let k=0;k<n;k++){
+    const W=lzW(k);
+    while(nb<W){acc=acc*32768+(z.charCodeAt(p++)-32);nb+=15;}
+    const sh=2**(nb-W),code=Math.floor(acc/sh);acc-=code*sh;nb-=W;
+    const e=code<dict.length?dict[code]:code===dict.length&&prev!=null?prev+prev[0]:null;
+    if(e==null)throw new Error('bad save data');
+    out.push(e);if(prev!=null&&dict.length<LZ_MAX)dict.push(prev+e[0]);prev=e;
+  }
+  return decodeURIComponent(escape(out.join('')));
+}
+const saveText=raw=>raw&&raw.startsWith(LZ_TAG)?lzUnpack(raw):raw;
+function parseSave(raw){try{const d=JSON.parse(saveText(raw));return d&&d.v===3&&Array.isArray(d.fighters)?d:null;}catch(e){return null;}}
+function readSlot(i){try{return parseSave(localStorage.getItem(SLOT_KEYS[i]));}catch(e){return null;}}
 function serializeGame(){
   const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
   return{
     v:3,savedAt:Date.now(),uid:UID,
-    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls']),
+    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob','bxs']),
     fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
@@ -55,7 +91,7 @@ function serializeGame(){
 let saveTimer=null;
 function saveGame(){
   try{
-    localStorage.setItem(SAVE_KEY,JSON.stringify(serializeGame()));
+    localStorage.setItem(SAVE_KEY,lzPack(JSON.stringify(serializeGame())));
     const ind=document.getElementById('save-ind');
     if(ind){ind.style.color='';ind.textContent=`✓ Saved · ${SAVE_SLOT?'Slot '+(SAVE_SLOT+1)+' · ':''}Wk ${S.week}`;}
     return true;
@@ -65,7 +101,7 @@ function saveGame(){
       if(S.news&&S.news.length>60)S.news=S.news.slice(0,60);
       if(S.tHist&&S.tHist.length>200)S.tHist=S.tHist.slice(0,200);
       if(S.h2h){const ks=Object.keys(S.h2h);if(ks.length>700)ks.slice(0,ks.length-700).forEach(k=>delete S.h2h[k]);}
-      localStorage.setItem(SAVE_KEY,JSON.stringify(serializeGame()));
+      localStorage.setItem(SAVE_KEY,lzPack(JSON.stringify(serializeGame())));
       const ind=document.getElementById('save-ind');if(ind){ind.style.color='';ind.textContent=`✓ Saved (trimmed) · Wk ${S.week}`;}
       return true;
     }catch(e2){}
@@ -76,7 +112,7 @@ function saveGame(){
 }
 function queueSave(){if(!gameReady)return;clearTimeout(saveTimer);saveTimer=setTimeout(saveGame,400);}
 function readSave(){
-  try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));return d&&d.v===3&&Array.isArray(d.fighters)?d:null;}catch(e){return null;}
+  try{return parseSave(localStorage.getItem(SAVE_KEY));}catch(e){return null;}
 }
 function loadGame(d){
   const natBy=Object.fromEntries(NATIONS.map(n=>[n.code,n]));

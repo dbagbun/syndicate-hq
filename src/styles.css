@@ -1121,3 +1121,60 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .st-p .btn{align-self:flex-start;margin-top:3px;}
 .st-m{font-size:calc(12px * var(--fs,1));color:var(--dim);}
 .st-cands{margin-top:4px;}
+.mkt-sep{display:inline-block;width:10px;}
+/* Promotion business */
+.pr-warn{margin:4px 0 8px;padding:6px 10px;border-left:3px solid var(--red);background:rgba(220,60,60,.08);font-size:calc(13px * var(--fs,1));}
+.pr-inv{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:6px 0 10px;}
+.pr-ic{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--border);border-radius:4px;background:var(--panel2);}
+.pr-ic>span{font-size:calc(13px * var(--fs,1));color:var(--dim);line-height:1.4;}
+.pr-ic .btn{align-self:flex-start;}
+.pr-finds{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:calc(12px * var(--fs,1));}
+.kv-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 16px;margin-bottom:10px;}
+#pr-gap{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:3px;padding:2px 4px;}
+@media (max-width:1360px) and (min-width:901px){.topbar .season-bar{width:110px}.sg{padding:0 8px}.topbar{gap:10px}}
+/* Boxer career */
+.bx-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:8px 10px;border:1px solid var(--border);border-radius:4px;background:var(--panel2);}
+.bx-head>span{flex:1;min-width:180px;font-size:calc(14px * var(--fs,1));}
+.pr-ic.on{border-color:var(--gold);}
+.fac-lv{color:var(--gold);letter-spacing:2px;font-size:calc(12px * var(--fs,1));margin-left:4px;}
+/* Onboarding */
+.ob-card{border:1px solid var(--gold-dim);border-radius:4px;background:var(--panel2);padding:10px 12px;margin-bottom:12px;}
+.ob-top{display:flex;align-items:center;gap:10px;}
+.ob-top b{flex:1;color:var(--gold);font-size:calc(15px * var(--fs,1));letter-spacing:.3px;}
+.ob-top span{font-family:'Share Tech Mono',monospace;color:var(--dim);}
+.ob-bar{height:4px;background:var(--panel3);border-radius:2px;overflow:hidden;margin:6px 0 8px;}.ob-bar i{display:block;height:100%;background:var(--gold);transition:width .4s;}
+.ob-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;}
+.ob-list li{display:flex;align-items:flex-start;gap:8px;padding:3px 0;font-size:calc(14px * var(--fs,1));}
+.ob-list li>div{flex:1;min-width:0;}
+.ob-list li.ok{color:var(--dim);}.ob-list li.ok .ob-t{text-decoration:line-through;}
+.ob-list li.cur .ob-t{font-weight:700;color:var(--text);}
+.ob-tick{width:16px;text-align:center;color:var(--gold);flex-shrink:0;}
+.ob-list li.ok .ob-tick{color:var(--green);}
+.ob-d{font-size:calc(13px * var(--fs,1));color:var(--dim);line-height:1.45;margin-top:1px;}
+.ob-list .btn{flex-shrink:0;padding:3px 12px;}
+.ob-next{margin-bottom:10px;padding:6px 10px;border-left:3px solid var(--gold);background:var(--panel2);font-size:calc(14px * var(--fs,1));}
+.ob-next span{color:var(--gold);font-weight:700;margin-right:4px;}
+.ob-flash{outline:3px solid var(--gold)!important;outline-offset:2px;animation:obPulse 1s ease-in-out 4;position:relative;z-index:5;}
+@keyframes obPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,184,48,.0)}50%{box-shadow:0 0 0 8px rgba(232,184,48,.35)}}
+.ob-w p{margin:0 0 8px;line-height:1.5;}.ob-w ul{margin:0 0 10px;padding-left:18px;line-height:1.55;}.ob-w li{margin-bottom:4px;}
+.ob-wn{color:var(--dim);font-size:calc(13px * var(--fs,1));}
+/* Phones: scrolling menu rows fade at the edge while there's more to see */
+.nav-groups.ovf:not(.ovf-end),.tabs.ovf:not(.ovf-end){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);}
+@media (max-width:600px){
+  .ng{font-size:calc(16px * var(--fs,1));padding:4px 7px 6px;letter-spacing:.5px;}
+  .stage button:not(.linkbtn),.mbg .modal button:not(.linkbtn){min-height:34px;}
+  .dft-btn{padding:6px 9px;}
+  .linkbtn{padding:6px 2px;}
+  .rk-table th:nth-child(3),.rk-table td:nth-child(3),.rk-table th:nth-child(6),.rk-table td:nth-child(6){display:none;}
+  .rk-table td:nth-child(4){white-space:nowrap;}
+  .ai-fight-row{flex-wrap:wrap;row-gap:2px;}
+  #set-body .btn,#set-body button,[data-bx]{min-height:34px;}
+  [data-bx]{min-width:36px;}
+}
+/* Boxer story */
+.bxs-nem{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--red);border-radius:4px;background:rgba(200,50,50,.07);margin-bottom:8px;}
+.bxs-rec{font-family:'Share Tech Mono',monospace;color:var(--dim);font-size:calc(13px * var(--fs,1));margin-top:2px;}
+.bxs-heat{display:flex;align-items:center;gap:8px;font-size:calc(13px * var(--fs,1));}
+.bxs-heat>div{width:110px;height:6px;background:var(--panel3);border-radius:3px;overflow:hidden;}.bxs-heat i{display:block;height:100%;background:var(--red);}
+.bxs-log{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:calc(13.5px * var(--fs,1));}
+.bxs-log span{color:var(--dim);font-family:'Share Tech Mono',monospace;margin-right:6px;}

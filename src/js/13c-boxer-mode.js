@@ -30,8 +30,8 @@ const BOXER_TIERS=[[0,'Club Fighter'],[200,'Prospect'],[500,'Contender'],[1000,'
 function seasonT(){return isPromo()?PR_TARGETS:isBoxer()?BOXER_TARGETS:SEASON_TARGETS;}
 // for a boxer, season 1 is the year he turned pro
 function seasonIdx(year){return isBoxer()&&S.proWeek?year-Math.ceil(S.proWeek/52)+1:year;}
-function goalList(){return isPromo()?GOALS.filter(g=>g.mode==='promo'||PR_GOALS.has(g.id)):isBoxer()?GOALS.filter(g=>!BOXER_SKIP_GOALS.has(g.id)&&g.mode!=='promo'):GOALS.filter(g=>g.mode!=='promo');}
-const navTabs=n=>n.tabs.filter(t=>isPromo()?!PR_HIDE_TABS.has(t):!PR_ONLY_TABS.has(t)&&!(isBoxer()&&(BOXER_HIDE_TABS.has(t)||S.boxerAm&&AM_HIDE_TABS.has(t))));
+function goalList(){return isPromo()?GOALS.filter(g=>g.mode==='promo'||PR_GOALS.has(g.id)):isBoxer()?GOALS.filter(g=>!BOXER_SKIP_GOALS.has(g.id)&&(!g.mode||g.mode==='boxer')):GOALS.filter(g=>!g.mode||g.mode==='stable');}
+const navTabs=n=>n.tabs.filter(t=>isPromo()?!PR_HIDE_TABS.has(t):!PR_ONLY_TABS.has(t)&&!(t==='team'&&!isBoxer())&&!(isBoxer()&&(BOXER_HIDE_TABS.has(t)||S.boxerAm&&AM_HIDE_TABS.has(t))));
 // what the fighter himself keeps of money paid to him: in Boxer mode that's you
 const fighterTake=f=>f&&f.boxer&&isBoxer()?cutOf(f):1-cutOf(f);
 
@@ -138,7 +138,7 @@ GUIDE.splice(1,0,['🥊 Game modes',`<b>Stable</b>: you run a gym — sign fight
 // Olympics, and the day you decide to turn professional
 // ═══════════════════════════════════════════════
 const inAmateurs=()=>isBoxer()&&!!S.boxerAm;
-const AM_HIDE_TABS=new Set(['card','offers','media','sponsors','staff','trainers']);
+const AM_HIDE_TABS=new Set(['card','offers','media','sponsors','staff','trainers','team']);
 const AM_FEE={regional:150,national:300}; // the national team pays for everything above that
 function startAmateur(spec){
   const a={id:-1,name:spec.name,nick:spec.nick||'',nat:NATIONS.find(n=>n.code===spec.nat)||NATIONS[0],dIdx:spec.d,styleKey:spec.style,stance:spec.stance,
@@ -157,7 +157,7 @@ function amSpend(attr){
   const a=S.boxerAm;if(!a)return;
   const v=a[attr],cost=v>=85?3:v>=70?2:1;
   if(a.trainPts<cost||v>=99||a.rating>=a.pot)return;
-  a.trainPts-=cost;a[attr]++;a.rating=amR(a);
+  a.trainPts-=cost;a[attr]++;a.rating=amR(a);obMark('amtrain');
 }
 function amEnter(key){
   const a=S.boxerAm,ev=amEventsBetween(S.week,S.week+60).find(e=>e.key===key);if(!a||!ev)return;
@@ -238,7 +238,7 @@ function renderAmHome(el){
   document.getElementById('bcast-txt').textContent=`Year ${getYear()}, week ${getYearWeek()} — amateur`;
   const evs=amEventsBetween(S.week+1,S.week+40);
   const all=buildInbox(),items=all.filter(i=>i.btns);
-  el.innerHTML=`<section class="hero-poster empty"><div class="hp-top"><span class="hp-bill">🥇 Amateur career</span><span class="hp-when">Age ${a.age} · ${DIVS[a.dIdx].name}</span></div>
+  el.innerHTML=(obCardHTML()||obNextHTML())+`<section class="hero-poster empty"><div class="hp-top"><span class="hp-bill">🥇 Amateur career</span><span class="hp-when">Age ${a.age} · ${DIVS[a.dIdx].name}</span></div>
       <div class="am-me">
         <div><div class="hp-name">${posterName(a)}</div><div class="hp-nat">${flag(a.nat.code,'lg')} ${a.nat.name} · ${STYLES[a.styleKey].name} · ${STANCES[a.stance||'O'].name}</div>
           <div class="hp-rec">Amateur record ${a.amW}-${a.amL} ${a.medals.map(m=>MEDAL_ICON[m.medal]).join('')}${a.olyQ&&a.olyQ>=getYear()?' · ✈ Olympic qualified':''}${a.injUntil>S.week?` · 🏥 injured to Wk ${a.injUntil}`:''}</div></div>
@@ -257,7 +257,7 @@ function renderAmHome(el){
       <h3 class="hh" style="margin-top:16px">Latest</h3>${S.news.slice(0,4).map(n=>`<div class="hn ${n.type}">${n.msg}</div>`).join('')}
     </section></div>`;
   el.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>{amSpend(b.dataset.amt);renderAll();});
-  el.querySelectorAll('[data-ame]').forEach(b=>b.onclick=()=>{amEnter(b.dataset.ame);renderAll();});
+  obWire(el);el.querySelectorAll('[data-ame]').forEach(b=>b.onclick=()=>{amEnter(b.dataset.ame);renderAll();});
   const p=document.getElementById('am-pro');if(p)p.onclick=()=>{if(confirm('Turn professional now? There\'s no going back to the amateurs.'))turnBoxerPro();};
   el.querySelectorAll('[data-hb]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.hb.split(':').map(Number);all[i].btns[j].fn();renderAll();});
 }

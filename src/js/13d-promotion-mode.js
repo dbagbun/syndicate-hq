@@ -6,8 +6,8 @@
 // ═══════════════════════════════════════════════
 const isPromo=()=>S.mode==='promo';
 const PR_CAP=40,PR_MAX_BOUTS=7,PR_OH=2000,PR_PPV=.08; // promotion's net share of PPV gross, after the platform and the headliners' cut
-const PR_HIDE_TABS=new Set(['card','offers','media','tv','staff','trainers','academy']);
-const PR_ONLY_TABS=new Set(['event','roster']);
+const PR_HIDE_TABS=new Set(['card','offers','media','tv','staff','trainers','academy','rivalry','team']);
+const PR_ONLY_TABS=new Set(['event','roster','company']);
 const PR_GOALS=new Set(['r50','wm','lin','wch']);
 const PR_TARGETS=[
   {year:1,label:'Get the promotion off the ground'},
@@ -46,6 +46,7 @@ function prAsk(f){
 function prLegitReq(f){
   const rk=f.rank||80;let r=rk<=3?55:rk<=10?35:rk<=20?18:0;
   if(getBelts(f.id).length)r+=15;if((f.starPower||0)>=60)r+=10;
+  if(getBelts(f.id).some(b=>prBodyCold(b.org)))r+=10; // the body tells its champion not to sign
   return Math.min(90,r);
 }
 function prCanSign(f){
@@ -56,17 +57,18 @@ function prCanSign(f){
 }
 function prSign(f,over,silent){
   const why=prCanSign(f);if(why){if(!silent)toast(`Can't sign ${f.name}: ${why}.`,'r');return false;}
-  const a=prAsk(f),P=prState(),fee=releaseFee(f),mult=over?1.5:1;
+  const a=prAsk(f),P=prState(),fee=releaseFee(f),mult=over?1.5:1,from=f.stable;
   if(P.legit+(over?20:0)<a.legit){if(!silent)toast(`${f.name} wants a bigger stage — needs legitimacy ${a.legit}${over?'':` (or overpay: ${a.legit-20})`}.`,'r',4500);return false;}
-  const cost=Math.round(a.bonus*mult)+fee;
+  const cost=prSignCost(f,over);
   if(!silent&&S.cash<cost){toast(`Signing ${f.name} costs ${money(cost)}.`,'r');return false;}
   if(cost)ledger(`Signed ${f.name}${fee?` (release fee ${money(fee)})`:''}`,-cost);
-  getBelts(f.id).forEach(b=>stripBelt(b.dIdx,ORGS.indexOf(b.org),`vacated — ${f.name} signs exclusively with ${P.name}`));
+  getBelts(f.id).forEach(b=>{stripBelt(b.dIdx,ORGS.indexOf(b.org),`vacated — ${f.name} signs exclusively with ${P.name}`);prBodyStrip(b.org);});
+  const rv=fee&&prRivals().find(r=>r.n===from);if(rv){rv.grudge++;if(!silent)log(`⚔ ${rv.n} won't forget you bought ${f.name} out of his contract.`,'red');}
   S.orders.filter(o=>o.aId===f.id||o.bId===f.id).forEach(o=>cancelOrder(o));
   S.offers=S.offers.filter(o=>o.opp!==f);
   if(S.rival&&S.rival.fighters)S.rival.fighters=S.rival.fighters.filter(id=>id!==f.id);
   (S.auctions||[]).forEach(x=>{if(x.fid===f.id)x.done=true;});
-  f.myFighter=true;f.stable=P.name;f.wage=0;f.leavingTo=null;f.prSigned=S.week;
+  f.myFighter=true;f.stable=P.name;f.wage=0;f.leavingTo=null;f.prSigned=S.week;f.prRaid=f.prDem=f.prHold=null;f.prLow=0;
   f.contract={fightsTotal:a.fights,fightsRemaining:a.fights,signedWeek:S.week,purse:Math.round(a.purse*mult/100)*100,promo:true,expiredWeek:null};
   if(!S.myF.includes(f))S.myF.push(f);
   adjM(f,over?10:5);
@@ -74,11 +76,12 @@ function prSign(f,over,silent){
   return true;
 }
 function prResign(f){
-  const a=prAsk(f);
-  if(S.cash<a.bonus){toast(`Re-signing ${f.name} costs ${money(a.bonus)}.`,'r');return;}
-  ledger(`Re-signed ${f.name}`,-a.bonus);
-  f.contract={fightsTotal:a.fights,fightsRemaining:a.fights,signedWeek:S.week,purse:a.purse,promo:true,expiredWeek:null};
-  adjM(f,6);log(`✍️ ${f.name} re-signs: ${money(a.purse)} a fight, ${a.fights} more fights.`,'green');
+  const a=prAsk(f),cost=prResignCost(f),purse=Math.round(a.purse*(f.prRaid?f.prRaid.mult:1)/100)*100,raid=f.prRaid;
+  if(S.cash<cost){toast(`Re-signing ${f.name} costs ${money(cost)}.`,'r');return;}
+  ledger(`Re-signed ${f.name}`,-cost);
+  f.contract={fightsTotal:a.fights,fightsRemaining:a.fights,signedWeek:S.week,purse,promo:true,expiredWeek:null};
+  f.leavingTo=null;f.prRaid=null;
+  adjM(f,6);log(`✍️ ${f.name} re-signs${raid?`, turning down ${raid.by}`:''}: ${money(purse)} a fight, ${a.fights} more fights.`,'green');
 }
 function prRelease(f){
   const c=f.contract&&f.contract.purse||0;
@@ -104,29 +107,30 @@ function prShare(){
 function prNewEvent(wk){
   const P=prState();P.seq++;
   const vi=Math.max(0,VENUES.filter(v=>S.rep>=v.minRep).length-1);
-  P.next={num:P.seq,wk,venue:Math.min(vi,Math.max(0,VENUES.findIndex(v=>v.cap>=Math.max(300,S.myF.length*60))) ),bouts:[],ppv:false};
+  P.next={num:P.seq,wk,venue:prArena()?'own':Math.min(vi,Math.max(0,VENUES.findIndex(v=>v.cap>=Math.max(300,S.myF.length*60))) ),bouts:[],ppv:false};
 }
 const prEv=()=>prState().next;
 function prBookedIds(){const e=prEv();return new Set(e?e.bouts.flatMap(b=>[b.a,b.b]):[]);}
 function prUnbook(f){const e=prEv();if(e)e.bouts=e.bouts.filter(b=>b.a!==f.id&&b.b!==f.id);}
-function prFree(f,ev){
-  ev=ev||prEv();
-  return f&&f.myFighter&&!(f.injury&&f.injury.until>=ev.wk)&&(f.coolUntil||0)<=ev.wk&&(f.drugBan||0)<=ev.wk&&(f.weightCamp||0)<=ev.wk
-    &&!(f.contract&&f.contract.fightsRemaining===0)&&!prBookedIds().has(f.id);
+function prOkFor(f,wk){
+  return f&&f.myFighter&&!(f.injury&&f.injury.until>=wk)&&(f.coolUntil||0)<=wk&&(f.drugBan||0)<=wk&&(f.weightCamp||0)<=wk
+    &&!(f.contract&&f.contract.fightsRemaining===0)&&!prHolding(f)&&!(f.prDem&&f.prDem.t==='release');
 }
+function prFree(f,ev){ev=ev||prEv();return prOkFor(f,ev.wk)&&!prBookedIds().has(f.id);}
 function prTitleOk(a,b){
   if(a.dIdx!==b.dIdx)return false;
   const ch=prChamp(a.dIdx);
   if(ch)return ch===a||ch===b;
   const top=prRanks(a.dIdx).slice(0,3);return top.includes(a)&&top.includes(b); // vacant: two of the top three
 }
-function prAddBout(aId,bId,title){
+function prAddBout(aId,bId,title,silent){
   const e=prEv(),A=fById(aId),B=fById(bId);
   if(!e||!A||!B||A===B)return false;
   if(e.bouts.length>=PR_MAX_BOUTS){toast(`${PR_MAX_BOUTS} bouts is a full card.`,'r');return false;}
   if(A.dIdx!==B.dIdx){toast('Same division only.','r');return false;}
   if(!prFree(A,e)||!prFree(B,e)){toast('One of them isn\'t available for that date.','r');return false;}
   const ch=prChamp(A.dIdx),t=(ch===A||ch===B)?true:!!title&&prTitleOk(A,B);
+  const why=prRefuses(A,B,t)||prRefuses(B,A,t);if(why){if(!silent)toast(why,'r',4500);return false;}
   e.bouts.push({a:A.id,b:B.id,title:t});
   if(t&&e.bouts.length>1){const b=e.bouts.pop();e.bouts.unshift(b);} // title fights headline
   return true;
@@ -140,46 +144,47 @@ function prAutoFill(){
     if(e.bouts.length>=PR_MAX_BOUTS)return;
     const R=prRanks(d).filter(f=>prFree(f,e));
     const ch=prChamp(d);
-    if(ch&&R[0]===ch&&R[1])prAddBout(ch.id,R[1].id,true);
-    else if(!ch&&R.length>=2&&prTitleOk(R[0],R[1]))prAddBout(R[0].id,R[1].id,true);
+    if(ch&&R[0]===ch&&R[1])prAddBout(ch.id,R[1].id,true,true);
+    else if(!ch&&R.length>=2&&prTitleOk(R[0],R[1]))prAddBout(R[0].id,R[1].id,true,true);
   });
   for(let pass=0;pass<3&&e.bouts.length<PR_MAX_BOUTS;pass++)prDivs().forEach(d=>{
     if(e.bouts.length>=PR_MAX_BOUTS)return;
     const R=prRanks(d).filter(f=>prFree(f,e));
-    if(R.length>=2)prAddBout(R[0].id,R[1].id,false);
+    // the best available pairing nobody refuses
+    for(let i=0;i<R.length-1;i++){const j=R.findIndex((x,k)=>k>i&&!prRefuses(R[i],x,false)&&!prRefuses(x,R[i],false));if(j>0&&prAddBout(R[i].id,R[j].id,false,true))return;}
   });
   e.bouts.sort((x,y)=>(y.title-x.title)||(prDraw(y)-prDraw(x)));
 }
 // how much a fighter is worth to a card: world standing plus fame
 const prRq=f=>Math.max(0,100-((f.rank||80)-1)*1.6);
 const prDraw=b=>{const A=fById(b.a),B=fById(b.b);if(!A||!B)return 0;
-  return ((A.starPower||0)+(B.starPower||0))*.6+(prRq(A)+prRq(B))*.25+(b.title?15:0)+([A,B].filter(f=>p4pPos(f)).length*8);};
+  return ((A.starPower||0)+(B.starPower||0))*.6+(prRq(A)+prRq(B))*.25+(b.title?(prRecog()?27:15):0)+([A,B].filter(f=>p4pPos(f)).length*8);};
 const prW=i=>i===0?1:i===1?.6:.25;
 function prRounds(b){const A=fById(b.a);return b.title?(isW(A.dIdx)?10:12):schedRounds(A,fById(b.b),null);}
 // the quality of a card, 0-100: the level legitimacy drifts towards
 function prQuality(e){
   const bs=e.bouts.filter(b=>fById(b.a)&&fById(b.b));if(!bs.length)return 0;
   let t=0,w=0;bs.forEach((b,i)=>{const A=fById(b.a),B=fById(b.b),ww=i===0?3:i===1?2:1;
-    t+=((prRq(A)+prRq(B))/2*.75+((A.starPower||0)+(B.starPower||0))/2*.35+(b.title&&(prRq(A)+prRq(B))/2>40?6:0))*ww;w+=ww;});
+    t+=((prRq(A)+prRq(B))/2*.75+((A.starPower||0)+(B.starPower||0))/2*.35+(b.title&&(prRq(A)+prRq(B))/2>40?6:0)+(b.title&&prRecog()?4:0))*ww;w+=ww;});
   return Math.min(100,t/w+Math.min(8,bs.length));
 }
 // what the night should bring in
 function prProject(e){
-  const P=prState(),v=VENUES[e.venue],bs=e.bouts.filter(b=>fById(b.a)&&fById(b.b));
+  const P=prState(),v=prVenue(e),bs=e.bouts.filter(b=>fById(b.a)&&fById(b.b)),T=prTvT(),cl=prClash(e.wk),cut=prClashCut(cl);
   const draw=bs.reduce((t,b,i)=>t+prDraw(b)*prW(i),0);
   const demand=(400+Math.pow(draw,1.7)*3)*(.5+P.legit/100);
   const att=Math.round(Math.min(v.cap*.97,demand)),fill=att/v.cap;
-  const gate=Math.round(att*(15+draw*.35));
-  const tv=Math.round((10000+P.legit*P.legit*18+draw*120)/500)*500;
+  const gate=Math.round(att*(15+draw*.35)*(v.own?PR_OWN_GATE:1)*(1-cut));
+  const tv=Math.round((10000+P.legit*P.legit*18+draw*120)*T.m*(1-cut)/500)*500;
   const main=bs[0],A=main&&fById(main.a),B=main&&fById(main.b);
   const ppvScore_=main?ppvScore(A,B,{title:main.title,unif:false,undisputed:false,rematch:false})+Math.round(P.legit/3):0;
-  const ppvOk=!!main&&ppvScore_>=PPV_MIN&&A.rank<=15&&B.rank<=15;
+  const ppvOk=!!main&&T.ppv&&ppvScore_>=PPV_MIN&&A.rank<=15&&B.rank<=15;
   const buys=e.ppv&&ppvOk?Math.round(ppvBuys(ppvScore_)*(.15+P.legit/200)/1000)*1000:0;
   const ppv=Math.round(buys*PPV_PRICE*PR_PPV);
   const purses=bs.reduce((t,b)=>t+[b.a,b.b].reduce((s,id)=>s+((fById(id).contract||{}).purse||0),0),0);
   const bonus=Math.round(purses/2*.5);
   const prod=1000+800*bs.length+Math.round(v.cap*10)+(e.ppv&&ppvOk?60000:0); // crew, lighting, officials, commission, travel
-  return{v,att,fill,gate,tv,buys,ppv,ppvOk,ppvScore:ppvScore_,purses,bonus,prod,rent:v.rent,draw,q:prQuality(e),
+  return{v,att,fill,gate,tv,buys,clash:cl,cut,ppv,ppvOk,ppvScore:ppvScore_,purses,bonus,prod,rent:v.rent,draw,q:prQuality(e),
     net:gate+(e.ppv&&ppvOk?Math.round(tv*.5):tv)+ppv-purses-bonus-prod-v.rent};
 }
 function prEventDue(){const e=isPromo()&&prEv();return !!e&&e.wk<=S.week;}
@@ -270,6 +275,7 @@ function prFinish(){
   const sum={num:e.num,wk:S.week,venue:pj.v.name,att:pj.att,net,buys,legit:Math.round(P.legit),main:res[0]?`${res[0].r.fa.name} v ${res[0].r.fb.name}`:'',bouts:res.map(x=>({t:x.b.title,a:x.r.fa.name,b:x.r.fb.name,w:x.r.draw?null:x.r.winner.name,m:x.r.method,r:x.r.koRnd||null}))};
   P.events.unshift(sum);if(P.events.length>30)P.events.pop();
   log(`🎪 ${P.abbr} ${e.num} at ${pj.v.name}: ${pj.att.toLocaleString()} fans${buys?`, ${buys.toLocaleString()} PPV buys`:''} — ${net>=0?'profit':'loss'} ${money(Math.abs(net))}. Legitimacy ${Math.round(before)} → ${Math.round(P.legit)}.`,net>=0?'green':'red');
+  prBizAfter(e,pj,res,Math.min(100,score));
   prNewEvent(S.week+(P.interval||4));prNight=null;
   rebuildR();chkGoals();saveGame();
   const body=document.getElementById('fn-body');
@@ -289,6 +295,7 @@ function prTick(evts){
   if(!P.next)prNewEvent(S.week+(P.interval||4));
   Object.keys(P.belts).forEach(d=>{const b=P.belts[d];if(b&&!S.myF.some(f=>f.id===b.hId)){log(`The ${P.abbr} ${DIVS[d].name} title is vacant — ${b.hName} has left the promotion.`,'red');delete P.belts[d];}});
   S.myF.forEach(f=>{if(S.week-(f.lastFightWk||f.prSigned||0)>20)adjM(f,-.8);});
+  prBizTick(evts);
   const sh=prShare();P.stats.peakShare=Math.max(P.stats.peakShare,sh);
   PR_MILESTONES.forEach(m=>{if(P.legit>=m.legit&&!P.ms.includes(m.legit)){P.ms.push(m.legit);milestone(m.icon,m.text);log(`${m.icon} ${m.text}`,'hot');if(evts)evts.push(`${m.icon} Legitimacy ${m.legit}`);}});
 }
@@ -298,7 +305,8 @@ function prInbox(items){
   if(S.myF.length<4)items.push({type:'urg',icon:'✍️',title:S.myF.length?`ONLY ${S.myF.length} FIGHTER${S.myF.length>1?'S':''} ON YOUR ROSTER`:'YOUR ROSTER IS EMPTY',desc:`${P.abbr} ${e.num} is in Week ${e.wk}. Sign at least two fighters in the same division to make a fight — free agents and journeymen come cheap.`,btns:[{l:'SIGN FIGHTERS',c:'g',fn:()=>setTab('market')}]});
   if(!e.bouts.length&&wo<=2)items.push({type:'urg',icon:'🎪',title:`${P.abbr} ${e.num} HAS NO FIGHTS — WEEK ${e.wk}`,desc:'Book a card or the event is cancelled and your legitimacy takes a hit.',btns:[{l:'🤖 LET THE MATCHMAKER FILL IT',c:'g',fn:()=>prAutoFill()},{l:'OPEN THE EVENT',c:'b',fn:()=>setTab('event')}]});
   else if(wo<=0)items.push({type:'urg',icon:'🎪',title:`FIGHT NIGHT — ${P.abbr} ${e.num}`,desc:'Advance the week to put the show on.',act:'event'});
-  else if(e.bouts.length<3&&wo<=3)items.push({type:'wrn',icon:'🎪',title:`${P.abbr} ${e.num} — ONLY ${e.bouts.length} BOUT${e.bouts.length>1?'S':''}`,desc:'A thin card draws a thin crowd.',act:'event'});
+  prBizInbox(items);
+  if(e.bouts.length&&wo>0&&e.bouts.length<3&&wo<=3)items.push({type:'wrn',icon:'🎪',title:`${P.abbr} ${e.num} — ONLY ${e.bouts.length} BOUT${e.bouts.length>1?'S':''}`,desc:'A thin card draws a thin crowd.',act:'event'});
 }
 function prStart(spec){
   S.mode='promo';const P=prState();
@@ -316,15 +324,18 @@ function prStart(spec){
 // ── Screens
 function prEventHTML(){
   const P=prState(),e=prEv();if(!e)return '';
-  const pj=prProject(e),avail=VENUES.map((v,i)=>({v,i})).filter(x=>S.rep>=x.v.minRep);
+  const pj=prProject(e),avail=VENUES.map((v,i)=>({v,i})).filter(x=>S.rep>=x.v.minRep),own=prArena(),T=prTvT();
   const rows=e.bouts.map((b,i)=>{const A=fById(b.a),B=fById(b.b);if(!A||!B)return '';return `<div class="pr-bout">
       <div class="pr-bill">${i===0?'MAIN EVENT':i===1?'CO-MAIN':'UNDERCARD'} · ${DIVS[A.dIdx].abbr} · ${prRounds(b)} RDS${b.title?` · 🏆 ${prChamp(A.dIdx)?'TITLE':'VACANT TITLE'}`:''}</div>
       <div class="pr-vs"><span>${nb(A.nat)} ${A.name} <span class="hs-rec">${recTxt(A)}</span> ${stanceTag(A)}</span><em>vs</em><span>${nb(B.nat)} ${B.name} <span class="hs-rec">${recTxt(B)}</span> ${stanceTag(B)}</span></div>
       <div class="pr-bacts">${i?`<button class="linkbtn" data-prmain="${i}">make main event</button>`:''}<button class="linkbtn" data-prdel="${i}">remove</button></div></div>`;}).join('');
   const divOpts=prDivs().map(d=>`<option value="${d}">${DIVS[d].name}</option>`).join('');
   return `<section class="hero-poster${e.bouts.some(b=>b.title)?' title':''}"><div class="hp-top"><span class="hp-bill">${P.abbr} ${e.num}</span><span class="hp-when">${e.wk-S.week<=0?'Fight night is this week':`Week ${e.wk} · in ${e.wk-S.week} week${e.wk-S.week>1?'s':''}`}</span></div>
-    <div class="pr-venue">Venue <select id="pr-venue">${avail.map(x=>`<option value="${x.i}"${x.i===e.venue?' selected':''}>${x.v.name} — ${x.v.cap.toLocaleString()} seats, rent ${money(x.v.rent)}</option>`).join('')}</select>
-      ${pj.ppvOk?`<label class="pr-ppv"><input type="checkbox" id="pr-ppv"${e.ppv?' checked':''}> 📺 Pay-per-view</label>`:`<span class="pr-hint">PPV needs two world top-15 fighters and a big draw in the main event</span>`}</div>
+    <div class="pr-venue">Date <select id="pr-date">${prDateOpts().map(w=>{const c=prClash(w);return `<option value="${w}"${w===e.wk?' selected':''}>Week ${w}${c?` — ⚔ ${c.abbr} show`:''}</option>`;}).join('')}</select>
+      Venue <select id="pr-venue">${own?`<option value="own"${e.venue==='own'?' selected':''}>🏟 ${own.name} — ${own.cap.toLocaleString()} seats, yours</option>`:''}${avail.map(x=>`<option value="${x.i}"${x.i===e.venue?' selected':''}>${x.v.name} — ${x.v.cap.toLocaleString()} seats, rent ${money(x.v.rent)}</option>`).join('')}</select>
+      ${pj.ppvOk?`<label class="pr-ppv"><input type="checkbox" id="pr-ppv"${e.ppv?' checked':''}> 📺 Pay-per-view</label>`:`<span class="pr-hint">${T.ppv?'PPV needs two world top-15 fighters and a big draw in the main event':`No pay-per-view on ${T.n}`}</span>`}</div>
+    ${pj.clash?`<div class="pr-warn">⚔ ${pj.clash.n} run ${pj.clash.abbr} on the same night — about ${Math.round(pj.cut*100)}% off your gate and TV. Move the date to avoid it.</div>`:''}
+    ${T.gap<99?`<div class="pr-hint" style="margin:2px 0 6px">📺 ${T.n}: ${T.bouts}+ bouts${prState().lastEv!=null?`, no later than Week ${prState().lastEv+T.gap}`:''}${(e.bouts.length<T.bouts&&(e.bouts.length||e.wk-S.week<=2))||prState().lastEv!=null&&e.wk>prState().lastEv+T.gap?' — <b style="color:var(--red)">you\'ll be fined</b>':''}.</div>`:''}
     ${rows||'<div class="hp-empty">No fights booked yet.</div>'}
     <div class="pr-add">${e.bouts.length<PR_MAX_BOUTS?`<select id="pr-d">${divOpts}</select><select id="pr-a"></select><span>vs</span><select id="pr-b"></select><label class="pr-tt"><input type="checkbox" id="pr-t"> title</label><button class="btn g" id="pr-addb">ADD BOUT</button>`:''}<button class="btn" id="pr-auto">🤖 MATCHMAKER: FILL THE CARD</button></div>
     <div class="pr-proj"><div class="kv"><span>Card quality</span><b>${Math.round(pj.q)} <span style="color:var(--dim)">(legitimacy drifts towards it)</span></b></div><div class="kv"><span>Crowd</span><b>~${pj.att.toLocaleString()} (${Math.round(pj.fill*100)}%)</b></div><div class="kv"><span>Gate</span><b class="pos">+${money(pj.gate)}</b></div>
@@ -334,7 +345,8 @@ function prEventHTML(){
 }
 function wirePrEvent(el,re){
   const e=prEv();if(!e)return;
-  const v=el.querySelector('#pr-venue');if(v)v.onchange=()=>{e.venue=+v.value;re();};
+  const v=el.querySelector('#pr-venue');if(v)v.onchange=()=>{e.venue=v.value==='own'?'own':+v.value;re();};
+  const dt=el.querySelector('#pr-date');if(dt)dt.onchange=()=>{prSetDate(+dt.value);re();};
   const pp=el.querySelector('#pr-ppv');if(pp)pp.onchange=()=>{e.ppv=pp.checked;re();};
   el.querySelectorAll('[data-prdel]').forEach(b=>b.onclick=()=>{prRemoveBout(+b.dataset.prdel);re();});
   el.querySelectorAll('[data-prmain]').forEach(b=>b.onclick=()=>{prMain(+b.dataset.prmain);re();});
@@ -363,26 +375,29 @@ function renderPrRoster(el){
         return `<tr class="${f===ch?'rch':''}" data-fid="${f.id}"><td class="rnum">${f===ch?'♛':ch?i:i+1}</td><td>${nb(f.nat)} ${f.name} ${stanceTag(f)}${(f.p4pBest||99)<=10&&p4pPos(f)?` <span class="tag tag-ch">P4P ${p4pPos(f)}</span>`:''}</td>
         <td style="font-family:'Share Tech Mono',monospace">${f.prW||0}-${f.prL||0}${f.prD?'-'+f.prD:''}</td><td style="font-family:'Share Tech Mono',monospace">${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</td><td>#${f.rank}</td><td style="color:var(--gold)">${f.rating}</td><td>${Math.round(f.starPower||0)}</td>
         <td>${money(c.purse||0)}</td><td style="color:${c.fightsRemaining===0?'var(--red)':c.fightsRemaining===1?'var(--gold)':'inherit'}">${c.fightsRemaining===0?'EXPIRED':`${c.fightsRemaining} left`}</td>
-        <td style="font-size:calc(12px * var(--fs,1));color:${f.injury?'var(--red)':prBookedIds().has(f.id)?'var(--blue)':wl?'var(--dim)':'var(--green)'}">${f.injury?'🏥 '+f.injury.name:prBookedIds().has(f.id)?'BOOKED':wl?wl+'wk rest':'Ready'}</td>
-        <td><button class="linkbtn" data-prrel="${f.id}">release</button></td></tr>`;}).join('')}</tbody></table>`;}).join('')+
+        <td style="font-size:calc(12px * var(--fs,1));color:${f.injury||prHolding(f)||f.prDem?'var(--red)':prBookedIds().has(f.id)?'var(--blue)':wl?'var(--dim)':'var(--green)'}">${f.injury?'🏥 '+f.injury.name:prHolding(f)?'💼 holding out':f.prDem?.t==='release'?'😠 wants out':f.prDem?.t==='title'?'📢 wants title':prBookedIds().has(f.id)?'BOOKED':wl?wl+'wk rest':'Ready'}${f.prRaid?` <span title="${f.prRaid.by}">🦈</span>`:''}</td>
+        <td style="white-space:nowrap"><button class="linkbtn" data-prpush="${f.id}" title="Media push: ${money(prPushCost(f))}"${S.week<(f.prPush||-99)+8?' disabled':''}>promote</button> <button class="linkbtn" data-prrel="${f.id}">release</button></td></tr>`;}).join('')}</tbody></table>`;}).join('')+
     (P.titleHist.length?`<div class="div-hdr">Title history</div>${P.titleHist.slice(0,10).map(t=>`<div class="kv"><span>Wk ${t.wk} · ${DIVS[t.d].name}</span><b>${t.w} def. ${t.l} (${t.m})</b></div>`).join('')}`:'');
+  el.querySelectorAll('[data-prpush]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(prPush(fById(+b.dataset.prpush)))renderAll();});
   el.querySelectorAll('[data-prrel]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const f=fById(+b.dataset.prrel);if(f&&confirm(`Release ${f.name}? You pay one purse (${money((f.contract||{}).purse||0)}).`)){prRelease(f);renderAll();}});
   el.querySelectorAll('tr[data-fid]').forEach(r=>{const f=fById(+r.dataset.fid);if(f)r.onclick=()=>showProfile(f);});
 }
-let prMktDiv='home';
 function renderPrMarket(el){
   const P=prState();
   document.getElementById('bcast-txt').textContent=`SIGN FIGHTERS — ${P.abbr}`;
-  const divs=prMktDiv==='home'?(prDivs().length?prDivs():(P.home||[6,8,4])):prMktDiv==='all'?DIVS.map((_,i)=>i):[+prMktDiv];
-  const pool=S.fighters.filter(f=>!f.myFighter&&divs.includes(f.dIdx)&&f.rank<=(divs.length>3?25:40)&&f.age<37).sort((a,b)=>a.dIdx-b.dIdx||a.rank-b.rank);
-  el.innerHTML=`<div class="snote">Your legitimacy is <b>${Math.round(P.legit)}</b>. Contenders want a big stage: if your legitimacy is too low they'll only sign if you overpay (50% more, and it counts for 20 legitimacy). Signing a sanctioning-body champion costs him his belt. Roster ${S.myF.length}/${PR_CAP}.</div>
-    <div class="div-filter"><button class="dft-btn ${prMktDiv==='home'?'on':''}" data-pmd="home">YOUR DIVISIONS</button><button class="dft-btn ${prMktDiv==='all'?'on':''}" data-pmd="all">ALL</button>${DIVS.map((d,i)=>`<button class="dft-btn ${prMktDiv===String(i)?'on':''}" data-pmd="${i}">${d.abbr}</button>`).join('')}</div>
-    <table class="rtable"><thead><tr><th>DIV</th><th>#</th><th>FIGHTER</th><th>REC</th><th>RTG</th><th>⭐</th><th>CONTRACT</th><th>ASKS</th><th>NEEDS</th><th></th></tr></thead><tbody>${pool.slice(0,200).map(f=>{const a=prAsk(f),fee=releaseFee(f),why=prCanSign(f),ok=P.legit>=a.legit,okO=P.legit+20>=a.legit;
-      return `<tr data-fid="${f.id}"><td>${DIVS[f.dIdx].abbr}</td><td>${f.rank}</td><td>${nb(f.nat)} ${f.name}${getBelts(f.id).map(b=>` <span class="tag tag-ch">${b.org}</span>`).join('')}</td><td>${recTxt(f)}</td><td style="color:var(--gold)">${f.rating}</td><td>${Math.round(f.starPower||0)}</td>
-      <td style="font-size:calc(12px * var(--fs,1))">${f.stable?`${f.stable}${fee?` · buy-out ${money(fee)}`:' · deal ending'}`:'<span class="pos">free agent</span>'}</td><td>${money(a.purse)}/fight · ${money(a.bonus+fee)} now</td>
-      <td style="color:${ok?'var(--green)':okO?'var(--gold)':'var(--red)'}">legit ${a.legit}</td>
-      <td>${why?`<span style="color:var(--dim);font-size:calc(12px * var(--fs,1))">${why}</span>`:ok?`<button class="btn g" data-prs="${f.id}" style="padding:1px 8px">SIGN</button>`:okO?`<button class="btn o" data-pro="${f.id}" style="padding:1px 8px">OVERPAY</button>`:''}</td></tr>`;}).join('')}</tbody></table>`;
-  el.querySelectorAll('[data-pmd]').forEach(b=>b.onclick=()=>{prMktDiv=b.dataset.pmd;renderPrMarket(el);});
+  mktInit();
+  const home=prDivs().length?prDivs():(P.home||[6,8,4]);
+  const divs=mktF.div==='home'?home:mktF.div==='all'?DIVS.map((_,i)=>i):[+mktF.div];
+  const all=mktList(divs,f=>prSignCost(f)),pool=all.slice(0,mktF.n);
+  el.innerHTML=`<div class="snote">Your legitimacy is <b>${Math.round(P.legit)}</b>. Anyone outside the world top 20 will sign with you; contenders want a bigger stage — if your legitimacy is too low they'll only sign if you overpay (50% more, and it counts for 20 legitimacy). Signing a sanctioning-body champion costs him his belt. Roster ${S.myF.length}/${PR_CAP}.</div>
+    ${mktBarHTML([['home','YOUR DIVISIONS'],['all','ALL'],...DIVS.map((d,i)=>[String(i),d.abbr])])}
+    <div class="snote" style="margin:4px 0">${all.length} fighter${all.length===1?'':'s'} match.</div>
+    <table class="rtable"><thead><tr><th>DIV</th><th>#</th><th>FIGHTER</th><th>AGE</th><th>REC</th><th>RTG</th><th>⭐</th><th>CONTRACT</th><th>ASKS</th><th>NEEDS</th><th></th></tr></thead><tbody>${pool.map(f=>{const a=prAsk(f),fee=releaseFee(f),why=prCanSign(f),ok=P.legit>=a.legit,okO=P.legit+20>=a.legit;
+      return `<tr data-fid="${f.id}"><td>${DIVS[f.dIdx].abbr}</td><td>${f.rank}</td><td>${nb(f.nat)} ${f.name}${getBelts(f.id).map(b=>` <span class="tag tag-ch">${b.org}</span>`).join('')}</td><td>${f.age}</td><td>${recTxt(f)}</td><td style="color:var(--gold)">${f.rating}</td><td>${Math.round(f.starPower||0)}</td>
+      <td style="font-size:calc(12px * var(--fs,1))">${f.stable?`${f.stable}${fee?` · buy-out ${money(fee)}`:' · deal ending'}`:'<span class="pos">free agent</span>'}</td><td>${money(a.purse)}/fight · ${money(prSignCost(f,!ok))} now${prBidNote(f)?`<div style="color:var(--orange);font-size:calc(11px * var(--fs,1))">${prBidNote(f)}</div>`:''}</td>
+      <td style="color:${ok?'var(--green)':okO?'var(--gold)':'var(--red)'}">${a.legit?'legit '+a.legit:'—'}</td>
+      <td>${why?`<span style="color:var(--dim);font-size:calc(12px * var(--fs,1))">${why}</span>`:ok?`<button class="btn g" data-prs="${f.id}" style="padding:1px 8px">SIGN</button>`:okO?`<button class="btn o" data-pro="${f.id}" style="padding:1px 8px">OVERPAY</button>`:''}</td></tr>`;}).join('')||'<tr><td colspan="11" style="color:var(--dim)">Nobody matches — widen the filters.</td></tr>'}</tbody></table>${mktMoreHTML(all.length)}`;
+  mktWire(el,()=>renderPrMarket(el));
   el.querySelectorAll('[data-prs],[data-pro]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const f=fById(+(b.dataset.prs||b.dataset.pro));if(f&&prSign(f,!!b.dataset.pro))renderAll();});
   el.querySelectorAll('tr[data-fid]').forEach(r=>{const f=fById(+r.dataset.fid);if(f)r.onclick=()=>showProfile(f);});
 }
@@ -390,7 +405,7 @@ function renderPrHome(el){
   const P=prState(),e=prEv(),items=buildInbox(),acts=items.filter(i=>i.type==='urg'||i.type==='wrn'||i.btns),sh=prShare();
   document.getElementById('bcast-txt').textContent=`Year ${getYear()}, week ${getYearWeek()} — ${P.name}`;
   const net=S.sponsorInc-OH();
-  el.innerHTML=prEventHTML()+`<div class="home-grid"><section class="hcol"><h3 class="hh">This week</h3>
+  el.innerHTML=(obCardHTML()||obNextHTML())+prEventHTML()+`<div class="home-grid"><section class="hcol"><h3 class="hh">This week</h3>
       ${acts.length?acts.slice(0,6).map(i=>homeAction(i,items.indexOf(i))).join(''):'<div class="ha-empty">Nothing needs you this week.</div>'}
       <h3 class="hh" style="margin-top:16px">Champions</h3>
       ${prDivs().map(d=>{const b=prBelt(d);return `<div class="kv"><span>${DIVS[d].name}</span><b>${b?`🏆 ${b.hName} <span style="color:var(--dim)">(${b.def})</span>`:'<span style="color:var(--dim)">vacant</span>'}</b></div>`;}).join('')||'<div class="ha-empty">No roster yet.</div>'}
@@ -404,7 +419,7 @@ function renderPrHome(el){
       <div class="kv"><span>Roster</span><b>${S.myF.length}/${PR_CAP} fighters</b></div>
       <h3 class="hh" style="margin-top:16px">Latest</h3>${S.news.slice(0,4).map(n=>`<div class="hn ${n.type}">${n.msg}</div>`).join('')}
     </section></div>`;
-  wirePrEvent(el,()=>renderPrHome(el));
+  wirePrEvent(el,()=>renderPrHome(el));obWire(el);
   el.querySelectorAll('[data-hb]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.hb.split(':').map(Number);items[i].btns[j].fn();renderAll();});
   el.querySelectorAll('[data-hgo]').forEach(b=>b.onclick=()=>setTab(b.dataset.hgo));
 }

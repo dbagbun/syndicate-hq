@@ -30,7 +30,7 @@ function traitBadge(f){
 function getStarLabel(s){return s>=80?'★★★ SUPERSTAR':s>=60?'★★ CONTENDER':s>=40?'★ RISING':s>=20?'KNOWN':'UNKNOWN';}
 // Fame comes slower the more famous you are: a debut win is news, a 30th is expected
 const STAR_RATE=.6;
-function boostStar(f,amt){if(amt>0)amt*=STAR_RATE*(1-Math.min(100,f.starPower||0)/125);f.starPower=Math.min(100,Math.max(0,(f.starPower||0)+amt));}
+function boostStar(f,amt){if(amt>0)amt*=STAR_RATE*(1-Math.min(100,f.starPower||0)/125)*(f.myFighter?1+.12*facLv('media'):1);f.starPower=Math.min(100,Math.max(0,(f.starPower||0)+amt));}
 function starGateMulti(f){return 1+(((f.starPower||0)/100)*0.6);} // up to 60% gate bonus for superstars
 
 // ═══════════════════════════════════════════════
@@ -263,7 +263,9 @@ function genAvatar(f,size=48){
 // ═══════════════════════════════════════════════
 const tooltip=document.getElementById('ftooltip');
 let tooltipTimeout=null;
+const noHover=()=>{try{return matchMedia('(hover: none)').matches;}catch(e){return false;}};
 function showTooltip(f,e){
+  if(noHover())return;   // on a touch screen a tap would leave the card stuck over everything
   clearTimeout(tooltipTimeout);
   const wl=Math.max(0,f.coolUntil-S.week);
   const m=f.morale||60;
@@ -460,7 +462,7 @@ const S={
   orders:[],orderSeq:0,undisputed:{},tv:null,academy:null,story:null,career:null,feuds:[],maxHype:0,shortWins:0,legends:[],poach:[],decisions:[],decSeq:0,coups:0,careersV:0,ppvHeadlined:0,bidsWon:0,unificationsWon:0,undisputedWon:0,
 };
 const wages=()=>S.myF.reduce((s,f)=>s+payOf(f),0);
-const OH=()=>Math.round((S.baseOH+(Math.max(0,S.myF.length-1))*250+wages()+staffCost()+academyUpkeep()+(meF()?lifeSpend(lifeOf(meF())):0))*DIFF().oh);
+const OH=()=>Math.round((S.baseOH+(Math.max(0,S.myF.length-1))*250+wages()+staffCost()+academyUpkeep()+prUpkeep()+facUpkeep()+(meF()?lifeSpend(lifeOf(meF())):0))*DIFF().oh);
 function log(msg,type=''){msg=gtx(msg);S.news.unshift({msg,type,week:S.week});if(S.news.length>120)S.news.pop();}
 function ledger(msg,amt){S.finLog.unshift({msg,amt,week:S.week});S.cash+=amt;if(S.finLog.length>60)S.finLog.pop();}
 

@@ -137,7 +137,7 @@ function pullFromFights(f,why){
 }
 function injure(f,key,where){
   const I=INJURIES[key],sb=getStaffBonus();
-  const wk=Math.max(2,Math.round((I.wk[0]+rnd(I.wk[1]-I.wk[0]+1))*(sb.injMult||1)*(f.trait?.recovBonus||1)));
+  const wk=Math.max(2,Math.round((I.wk[0]+rnd(I.wk[1]-I.wk[0]+1))*(sb.injMult||1)*(f.trait?.recovBonus||1)*(f.myFighter?1-.12*facLv('med'):1)));
   f.injury={key,name:I.name,until:S.week+wk,since:S.week};if(key==='retina')f.eyeHist=true;
   scarNote(f,key);
   f.coolUntil=Math.max(f.coolUntil||0,f.injury.until);
@@ -443,15 +443,18 @@ function renderMarket(el){
       const status=f.leavingTo?`<span style="color:var(--red)">➜ ${f.leavingTo}</span>`:exp?`<span style="color:var(--red)">EXPIRED · leaves Wk ${(c.expiredWeek||S.week)+6}</span>`:S.poach.some(p=>p.fid===f.id)?'<span style="color:var(--red)">Rival offer</span>':c.fairCut!=null&&c.cut>c.fairCut+.04?'<span style="color:var(--orange)">Feels underpaid</span>':c.fightsRemaining===1?'<span style="color:var(--gold)">Last fight</span>':'<span style="color:var(--green)">Settled</span>';
       return `<tr><td><a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}</td><td>${pct(cutOf(f))}</td><td>${c.fightsRemaining??'—'}/${c.fightsTotal??'—'}</td><td>$${f.wage||0}</td><td>${money(fighterValue(f))}</td><td>${status}</td><td><button class="btn ${exp||f.leavingTo?'r':'b'}" data-mk="deal:${f.id}">${exp?'RE-SIGN':'NEW DEAL'}</button></td></tr>`;}).join('')||'<tr><td colspan="7" style="color:var(--dim)">No fighters signed.</td></tr>')+`</tbody></table></div>`;
   h+=auctionHTML();
-  const fas=S.fighters.filter(f=>!f.myFighter&&!f.stable&&!auctionOf(f)).sort((a,b)=>fighterValue(b)-fighterValue(a)).slice(0,12);
-  h+=`<div class="ptitle" style="margin:12px 0 6px">FREE AGENTS (${S.fighters.filter(f=>!f.myFighter&&!f.stable).length} unsigned)</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>DIV</th><th>AGE</th><th>RTG</th><th>POT</th><th>ASKING</th><th></th></tr></thead><tbody>`+
-    fas.map(f=>{const a=fighterAsk(f,'sign'),st=Math.max(1,Math.min(5,Math.round((potOf(f)-50)/9)));
-      return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}${f.rivalInterest?' 🔥':''}${f.injury?' 🏥':''}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${f.age}</td><td>${f.rating}</td><td style="color:var(--gold)">${'★'.repeat(st)}</td><td>${money(a.bonus)} · ≤${pct(a.maxCut)}</td><td><button class="btn g" data-mk="deal:${f.id}" ${(f.noTalksUntil||0)>S.week?'disabled':''}>NEGOTIATE</button></td></tr>`;}).join('')+`</tbody></table></div>`;
-  const rd=S.fighters.filter(f=>!f.myFighter&&f.stable&&f.contract?.until!=null&&f.contract.until-S.week<=10&&f.rank<=15).sort((a,b)=>fighterValue(b)-fighterValue(a)).slice(0,8);
-  if(rd.length)h+=`<div class="ptitle" style="margin:12px 0 6px">CONTRACTS RUNNING DOWN — OPEN TO APPROACHES</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>DIV</th><th>PROMOTER</th><th>DEAL ENDS</th><th>RELEASE</th><th></th></tr></thead><tbody>`+
-    rd.map(f=>{const fee=releaseFee(f);return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${f.stable}</td><td>Wk ${f.contract.until}</td><td>${fee?money(fee):'<span style="color:var(--green)">none</span>'}</td><td><button class="btn o" data-mk="deal:${f.id}" ${dealMode(f)==='blocked'?'disabled':''}>APPROACH</button></td></tr>`;}).join('')+`</tbody></table></div>`;
+  mktInit();
+  const mdivs=mktF.div==='all'?DIVS.map((_,i)=>i):[+mktF.div];
+  const allF=mktList(mdivs,f=>fighterAsk(f,'sign').bonus+releaseFee(f)).filter(f=>!auctionOf(f)),fas=allF.slice(0,mktF.n);
+  h+=`<div class="ptitle" style="margin:12px 0 6px">THE MARKET — ${S.fighters.filter(f=>!f.myFighter&&!f.stable).length} FREE AGENTS IN THE WORLD</div>${mktBarHTML([['all','ALL'],...DIVS.map((d,i)=>[String(i),d.abbr])])}
+    <div class="snote" style="margin:4px 0">${allF.length} fighter${allF.length===1?'':'s'} match. Fighters still under contract can be approached — you pay their promoter a release fee unless the deal is nearly up.</div>
+    <div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>DIV</th><th>AGE</th><th>RTG</th><th>POT</th><th>CONTRACT</th><th>ASKING</th><th></th></tr></thead><tbody>`+
+    (fas.map(f=>{const a=fighterAsk(f,'sign'),st=Math.max(1,Math.min(5,Math.round((potOf(f)-50)/9))),fee=releaseFee(f),m=dealMode(f);
+      return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}${f.rivalInterest?' 🔥':''}${f.injury?' 🏥':''}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${f.age}</td><td>${f.rating}</td><td style="color:var(--gold)">${'★'.repeat(st)}</td>
+        <td style="font-size:calc(12px * var(--fs,1))">${f.stable?`${f.stable}${fee?` · release ${money(fee)}`:' · deal ending'}`:'<span style="color:var(--green)">free agent</span>'}</td><td>${money(a.bonus)} · ≤${pct(a.maxCut)}</td>
+        <td><button class="btn ${f.stable?'o':'g'}" data-mk="deal:${f.id}" ${(f.noTalksUntil||0)>S.week||m==='blocked'?'disabled':''}>${f.stable?'APPROACH':'NEGOTIATE'}</button></td></tr>`;}).join('')||'<tr><td colspan="8" style="color:var(--dim)">Nobody matches — widen the filters.</td></tr>')+`</tbody></table></div>${mktMoreHTML(allF.length)}`;
   h+=promoterHTML();
-  el.innerHTML=h;
+  el.innerHTML=h;mktWire(el,()=>renderMarket(el));
   el.querySelectorAll('[data-pf]').forEach(a=>{a.onclick=()=>{const f=fById(+a.dataset.pf);if(f)showProfile(f);};});
   el.querySelectorAll('[data-mk]').forEach(b=>{b.onclick=()=>{
     const[act,id]=b.dataset.mk.split(':'),f=fById(+id);if(!f)return;

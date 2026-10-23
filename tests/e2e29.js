@@ -48,7 +48,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   d.getElementById('hud').classList.remove('on');closeAll();
   // old save conversion
   E(`S.cutman=null;S.staff.add('cutman');`);ok(E('myCutman().id')==='cm3'&&!E('S.staff.has("cutman")'),'Old "Elite Cut Man" becomes Mick Dunleavy (3★)');
-  E(`saveGame()`);ok(/"cutman":"cm3"/.test(E('localStorage.getItem("shq_save_v3")')),'Cutman saved');
+  E(`saveGame()`);ok(/"cutman":"cm3"/.test(E('saveText(localStorage.getItem("shq_save_v3"))')),'Cutman saved');
   for(let i=0;i<3;i++)await adv();
   console.log('ERRORS: '+(errors.length?errors.join('\n'):'none'));process.exit(0);
 })().catch(e=>{console.log('TEST FAILED: '+e.message);process.exit(1);});

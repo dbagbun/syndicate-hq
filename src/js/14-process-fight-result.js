@@ -101,7 +101,7 @@ function processFight(fight,result){
       }
     }
   }
-  gpAfter(fight,result);
+  gpAfter(fight,result);bxAfter(fight,result);
   recalcSp();rebuildR();chkGoals();saveGame();
 }
 
@@ -196,16 +196,20 @@ function showProfile(f){
   const closeP=()=>document.getElementById('prof-bg').classList.remove('on');
   if(isPromo()){
     if(!f.myFighter){const a=prAsk(f),fee=releaseFee(f),P=prState(),ok=P.legit>=a.legit;
-      addBtn(ok?'g':'o',`✍️ ${ok?'SIGN':'OVERPAY'} TO ${P.abbr} — ${money(Math.round(a.bonus*(ok?1:1.5))+fee)}`,()=>{if(prSign(f,!ok)){closeP();renderAll();}},!!prCanSign(f)||P.legit+20<a.legit);}
+      addBtn(ok?'g':'o',`✍️ ${ok?'SIGN':'OVERPAY'} TO ${P.abbr} — ${money(prSignCost(f,!ok))}`,()=>{if(prSign(f,!ok)){closeP();renderAll();}},!!prCanSign(f)||P.legit+20<a.legit);}
     else{addBtn('r','RELEASE (one purse)',()=>{if(!confirm(`Release ${f.name}?`))return;prRelease(f);closeP();renderAll();});
       if(f.age>=30)addBtn('','🏛️ RETIRE',()=>{if(!confirm(`Retire ${f.name}?`))return;retireMine(f);closeP();chkGoals();renderAll();});}
+  } else if(isBoxer()&&!f.myFighter){
+    if(meF()&&!S.boxerAm&&f.dIdx===meF().dIdx){const why=bxCanCall(f);addBtn(why?'':'o',why?`📣 CALL OUT — ${why}`:`📣 CALL HIM OUT (${Math.round(bxCallChance(meF(),f)*100)}% he says yes)`,()=>{bxCallOut(f);closeP();renderAll();},!!why);}
   } else if(!f.myFighter){
     const m=dealMode(f),fee=releaseFee(f);
+    stCallButtons(f,addBtn,()=>{closeP();renderAll();});
     addBtn(m==='blocked'?'r':'g',m==='sign'?'✍️ NEGOTIATE — FREE AGENT':m==='poach'?(fee?`✍️ APPROACH (release fee ${money(fee)})`:'✍️ APPROACH — DEAL ENDING'):`UNDER CONTRACT TO IRON SYNDICATE`,()=>{closeP();openDeal(f);},m==='blocked'||S.myF.length>=8);
   } else if(f.boxer&&isBoxer()){
     addBtn('r','🏛️ RETIRE — END MY CAREER',()=>{if(!confirm(`Retire ${f.name} at ${f.age}? Your career ends and your legacy score is locked.`))return;retireMine(f);closeP();renderAll();});
   } else {
     addBtn('b','✍️ NEGOTIATE NEW DEAL',()=>{closeP();openDeal(f,'resign');});
+    stCallButtons(f,addBtn,()=>{closeP();renderAll();});
     addBtn('r','RELEASE (buyout)',()=>{const bo=Math.max(0,(f.wage||0)*4);if(bo>S.cash){toast(`Buyout costs $${bo.toLocaleString()}!`,'r');return;}if(!confirm(`Release ${f.name}? Buyout $${bo.toLocaleString()}.`))return;if(bo>0)ledger(`Buyout: ${f.name}`,-bo);departFighter(f,null);closeP();renderAll();});
     if(f.age>=30)addBtn('','🏛️ RETIRE',()=>{if(!confirm(`Retire ${f.name} and induct him into the Hall of Legends?`))return;retireMine(f);closeP();chkGoals();renderAll();});
   }
@@ -234,8 +238,8 @@ function buildInbox(){
     items.push({type:'urg',icon:'🦈',title:`${p.by.toUpperCase()} WANT ${f.name.toUpperCase()}`,desc:`${money(p.bonus)} up front · ${pct(p.cut)} cut · $${p.wage}/wk. Answer by Week ${p.exp}.`,
       btns:[{l:'BEAT THE OFFER',c:'g',fn:()=>openDeal(f,'resign')},{l:'LET HIM GO',c:'r',fn:()=>resolvePoach(p)}]});});
   S.myF.filter(f=>f.contract&&f.contract.fightsRemaining===0).forEach(f=>{
-    items.push({type:'urg',icon:'📋',title:`CONTRACT EXPIRED — ${f.name}`,desc:f.leavingTo?`He's agreed to join ${f.leavingTo}. Beat their offer or he's gone.`:`He walks as a free agent in Week ${(f.contract.expiredWeek||S.week)+6} unless you agree a new deal.`,btns:isPromo()?[{l:`✍️ RE-SIGN ${money(prAsk(f).purse)}/FIGHT (${money(prAsk(f).bonus)} NOW)`,c:'g',fn:()=>prResign(f)},{l:'LET HIM GO',c:'r',fn:()=>prRelease(f)}]:[{l:'✍️ NEGOTIATE',c:'g',fn:()=>openDeal(f,'resign')}]});});
-  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);amInbox(items);prInbox(items);staffInbox(items);
+    items.push({type:'urg',icon:'📋',title:`CONTRACT EXPIRED — ${f.name}`,desc:f.leavingTo?`He's agreed to join ${f.leavingTo}. Beat their offer or he's gone.`:`He walks as a free agent in Week ${(f.contract.expiredWeek||S.week)+6} unless you agree a new deal.`,btns:isPromo()?[{l:`✍️ RE-SIGN ${money(Math.round(prAsk(f).purse*(f.prRaid?f.prRaid.mult:1)/100)*100)}/FIGHT (${money(prResignCost(f))} NOW)`,c:'g',fn:()=>prResign(f)},{l:'LET HIM GO',c:'r',fn:()=>prRelease(f)}]:[{l:'✍️ NEGOTIATE',c:'g',fn:()=>openDeal(f,'resign')}]});});
+  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);amInbox(items);prInbox(items);staffInbox(items);bxInbox(items);bxStoryInbox(items);coInbox(items);
   if(S.story)S.story.calls.forEach(c=>items.push({type:'urg',icon:'📞',title:`${callerName(c)} is on the line`,desc:c.text,btns:c.choices.map(x=>({l:x.l,c:'b',fn:()=>storyChoice(c.id,x.k)}))}));
   S.card.filter(c=>c.isMine&&c.fw&&!c.fw.done&&c.fightWeek>S.week).forEach(c=>{const{me,opp}=fwSides(c);
     items.push(c.fw.pullout?{type:'urg',icon:'🚨',title:`OPPONENT PULLED OUT — ${me.name}`,desc:`${opp.name} ${c.fw.pullout.reason}. Pick a replacement, postpone or cancel — or your matchmaker takes the safe option.`,btns:[{l:'🚨 DECIDE',c:'r',fn:()=>openFightWeek(c)}]}
@@ -334,7 +338,7 @@ function showWSum(){
 function renderStable(){
   const el=document.getElementById('stable-list');
   if(inAmateurs()){el.innerHTML=amPanelHTML();return;}
-  if(!S.myF.length){el.innerHTML='<div class="stable-empty" style="padding:20px;text-align:center;color:var(--dim);font-size:calc(13px * var(--fs,1));line-height:1.8">No fighters yet.<br>Sign free agents (Business → Contracts)<br>or scout a prospect.</div>';return;}
+  if(!S.myF.length){el.innerHTML='<div class="stable-empty" style="padding:20px;text-align:center;color:var(--dim);font-size:calc(13px * var(--fs,1));line-height:1.8">No fighters yet.<br>Sign free agents (Business → Contracts)'+(isPromo()?'':'<br>or scout a prospect')+'.</div>';return;}
   el.innerHTML=S.myF.map(f=>{
     const wl=Math.max(0,f.coolUntil-S.week),wc=Math.max(0,f.weightCamp-S.week);
     const belts=getBelts(f.id),bltBadge=belts.map(b=>`<span class="fc-belt">${b.org}</span>`).join('');
@@ -366,7 +370,7 @@ function renderStable(){
 let activeTab='home';
 function renderStage(){
   const el=document.getElementById('stage');
-  syncNav();
+  syncNav();obSeen(activeTab);if(typeof tooltip!=='undefined')tooltip.style.display='none';
   if(activeTab==='home')renderHome(el);
   else if(activeTab==='inbox')renderInbox(el);
   else if(activeTab==='card')renderCard(el);
@@ -376,6 +380,8 @@ function renderStage(){
   else if(activeTab==='market'){if(isPromo())renderPrMarket(el);else renderMarket(el);}
   else if(activeTab==='event')renderPrEvent(el);
   else if(activeTab==='roster')renderPrRoster(el);
+  else if(activeTab==='company')renderPrCompany(el);
+  else if(activeTab==='team')renderBxTeam(el);
   else if(activeTab==='tv')renderTV(el);
   else if(activeTab==='rivalry')renderRivalry(el);
   else if(activeTab==='officials')renderOfficials(el);
@@ -548,7 +554,7 @@ function renderRankings(el){
       </tr>`;
     }).join('');
     return `<div class="div-hdr">${div.name} <span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${div.prestige}× prestige · ${S.rankings[d].length} fighters</span> ${bB} <button class="btn" data-rall="1" style="float:right;padding:1px 8px;font-size:calc(11.5px * var(--fs,1))">${rankAll?'TOP 16':'SHOW ALL'}</button></div>
-      <table class="rtable"><thead><tr><th>#</th><th>FIGHTER</th><th>STYLE</th><th>REC</th><th>RTG</th><th>MOR</th><th>FORM</th><th>STATUS</th></tr></thead><tbody>${rows}</tbody></table>`;
+      <table class="rtable rk-table"><thead><tr><th>#</th><th>FIGHTER</th><th>STYLE</th><th>REC</th><th>RTG</th><th>MOR</th><th>FORM</th><th>STATUS</th></tr></thead><tbody>${rows}</tbody></table>`;
   }).join('');
 
   if(rankOrgFilter==='all')tableHtml=`<div class="snote">Rankings are built on résumés — record, quality wins, recent form and activity — not just rating. Who you beat counts most: a young fighter with a couple of wins over top-10 men can climb fast, and decorated amateurs who turn pro at 23+ get fast-tracked into ranked company. Otherwise a fighter with few bouts is discounted until he has a body of work.</div>`+tableHtml;
@@ -583,9 +589,9 @@ function renderOffers(el){
   document.getElementById('bcast-txt').textContent=`PROMOTER OFFERS — WEEK ${S.week}`;
   const oh=orderCardsHTML();
   const bindOrders=()=>el.querySelectorAll('[data-oact]').forEach(b=>{b.onclick=()=>{const o=S.orders.find(x=>x.id===+b.dataset.oid);if(o)orderAction(o,b.dataset.oact);};});
-  if(!S.offers.length){el.innerHTML=oh||'<div class="empty">No offers available.<br>Fighters resting, in weight camp, or already booked.<br>Advance week for new offers, or Promote your own Event.</div>';bindOrders();return;}
+  if(!S.offers.length){el.innerHTML=bxOffersHead()+(oh||'<div class="empty">No offers available.<br>Fighters resting, in weight camp, or already booked.<br>Advance week for new offers, or Promote your own Event.</div>');bindOrders();bxOffersWire(el);return;}
   S.offers.forEach((o,i)=>{o._i=i;if(o.fighter.myFighter)attachOpt(o);});
-  el.innerHTML=oh+`<div class="snote">Offers expire in 2 weeks. Accept to lock in fight date. Counter for +22%. Decline to pass.</div>`
+  el.innerHTML=bxOffersHead()+oh+`<div class="snote">Offers expire in 2 weeks. Accept to lock in fight date. Counter for +22%. Decline to pass.</div>`
     +S.offers.map((o,i)=>{
     offerRefresh(o);const wo=o.fw-S.week;
     const ctx=titleContext(o.fighter,o.opp,{isRematch:o.isRematch}),sc=ppvScore(o.fighter,o.opp,ctx);
@@ -623,7 +629,7 @@ function renderOffers(el){
       </div>
     </div>`;
   }).join('');
-  bindOrders();
+  bindOrders();bxOffersWire(el);
   S.offers.forEach((o,i)=>{if(isFem(o.fighter)){const n=document.getElementById('ofr-'+i);if(n)n.innerHTML=sheify(n.innerHTML);}});
   el.querySelectorAll('[data-optref]').forEach(b=>b.onchange=()=>{const o=S.offers[+b.dataset.optref];if(o&&o.opt){o.opt.refused=b.checked;renderAll();}});
   el.querySelectorAll('[data-optdem]').forEach(b=>b.onchange=()=>{const o=S.offers[+b.dataset.optdem];if(o&&o.opt){o.opt.demand=b.checked;renderAll();}});
@@ -825,7 +831,8 @@ function renderGym(el){
     </span>
   </div>`;
   html+=`<div class="ptitle" style="margin-top:12px;margin-bottom:7px">🏛️ SYNDICATE HALL OF LEGENDS</div>`+((S.legends||[]).length?S.legends.map(l=>`<div class="legend"><div style="font-size:22px">🏛️</div><div style="flex:1"><b>${flag(l.nat)} ${l.name}</b> <span style="color:var(--dim)">"${l.nick}"</span><br><span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">${l.div} · retired Wk ${l.wk} at ${l.age||'?'} · peak rating ${l.peak} · earned ${money(l.earn)}</span></div><div style="text-align:right;font-family:'Share Tech Mono',monospace">${l.w}-${l.l}${l.titles?`<br><span style="color:var(--gold)">${l.titles}× champ</span>`:''}</div></div>`).join(''):'<div style="font-size:calc(13px * var(--fs,1));color:var(--dim)">No legends yet. Fighters you retire with honours are remembered here.</div>');
-  el.innerHTML=html;
+  if(isStable())html=facHTML()+html;
+  el.innerHTML=html;facWire(el);
 
   // Draw sparkline after DOM update
   requestAnimationFrame(()=>{
@@ -947,7 +954,7 @@ function slotRow(){
     `<div class="slot-tools"><a id="slot-exp">⬇ export this slot</a><a id="slot-imp">⬆ import into this slot</a><a id="slot-del">🗑 clear this slot</a></div>`;
   el.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{setSlot(+b.dataset.slot);showStartMenu();});
   const ex=el.querySelector('#slot-exp');ex.onclick=()=>{const raw=localStorage.getItem(SAVE_KEY);if(!raw){toast('Nothing in this slot to export.','r');return;}
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download=`syndicate-hq-slot${SAVE_SLOT+1}.json`;a.click();};
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([saveText(raw)],{type:'application/json'}));a.download=`syndicate-hq-slot${SAVE_SLOT+1}.json`;a.click();};
   el.querySelector('#slot-imp').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
     inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!(d&&d.v===3&&Array.isArray(d.fighters)))throw 0;
       if(readSlot(SAVE_SLOT)&&!confirm(`Overwrite the career in slot ${SAVE_SLOT+1}?`))return;localStorage.setItem(SAVE_KEY,r.result);showStartMenu();}catch(e){alert('That file is not a Syndicate HQ save.');}};r.readAsText(f);};inp.click();};
@@ -984,9 +991,9 @@ function init(){
   S.cashHistory=[S.cash];
   updateSeasonBar();
   if(!isBoxer()&&!isPromo())log('Welcome to Syndicate HQ. Build your stable. Win titles. Dominate boxing.','hot');
-  if(lsGet('shq_guide','0')!=='1')setTimeout(()=>{try{openGuide(true);}catch(e){}},900);
+  if(lsGet('shq_guide','0')!=='1')setTimeout(()=>{try{openWelcome();}catch(e){}},900);
   if(inAmateurs()){const a=S.boxerAm;log(`${a.name}, ${a.age}, laces up as an amateur ${DIVS[a.dIdx].name.toLowerCase()}. Enter tournaments, win medals — and turn pro when you're ready (18 or older).`,'hot');log('Your first step: enter a Regional Championships from the Overview page. Press SPACE to advance.','blue');}
-  else if(isPromo()){const P=prState();log(`🏟 ${P.name} is open for business: ${S.myF.length} fighters signed, ${P.abbr} ${P.next.num} in Week ${P.next.wk}. Build the card on the Event page.`,'hot');log('Sign better fighters as your legitimacy grows. Press SPACE to advance.','blue');}
+  else if(isPromo()){const P=prState();log(S.myF.length?`🏟 ${P.name} is open for business: ${S.myF.length} fighters signed, ${P.abbr} ${P.next.num} in Week ${P.next.wk}. Build the card on the Event page.`:`🏟 ${P.name} is open for business — with an empty roster. ${P.abbr} ${P.next.num} is in Week ${P.next.wk}: sign fighters in Business → Contracts & free agents, then build the card on the Event page.`,'hot');log('Sign better fighters as your legitimacy grows. Press SPACE to advance.','blue');}
   else if(isBoxer()){const f=meF(),t=seasonT()[0];log(`${f.name} turns pro: a 20-year-old ${DIVS[f.dIdx].name.toLowerCase()} with everything to prove. Take an offer, set your camp, and fight every round yourself.`,'hot');
     log(`Year 1 target: ${t.wins} wins · ${money(t.cash)} in the bank · Rep ${t.rep}. Press SPACE to begin.`,'blue');}
   else{log('⚔ IRON SYNDICATE has entered the sport — your rival grows stronger each year.','red');

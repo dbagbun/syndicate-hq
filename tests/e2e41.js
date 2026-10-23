@@ -34,6 +34,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   ok(v<7000?true:!!A,'Valuable free agent goes to auction (value '+v+')');
   if(!A){console.log('  (value too low; forcing)');E('__f.rank=1;__f.starPower=60;__f.rating=80;auctionOpen(__f)');}
   ok(!!E('auctionOf(__f)'),'Auction open');
+  E('for(let i=0;i<6&&!auctionOf(__f).top;i++)auctionRound(auctionOf(__f))'); // every promoter can sit out a round
   ok(E('auctionOf(__f).bidders.length')>=1&&!!E('auctionOf(__f).top'),'Opening bid from '+E('auctionOf(__f).top&&auctionOf(__f).top.by'));
   // AI bids escalate
   const b0=E('auctionOf(__f).top.bonus');

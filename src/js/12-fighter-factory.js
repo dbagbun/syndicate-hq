@@ -80,7 +80,7 @@ function shouldRetire(f){
 }
 function processRetirements(){
   const locked=lockedIds();S.offers.forEach(o=>locked.add(o.opp.id));
-  const ret=S.fighters.filter(f=>!f.myFighter&&!locked.has(f.id)&&shouldRetire(f));
+  const ret=S.fighters.filter(f=>!f.myFighter&&!locked.has(f.id)&&!(f.nemesisOf!=null&&f.age<36)&&shouldRetire(f));  // a boxer's nemesis sticks around
   ret.forEach(f=>{
     try{trFromRetired(f);}catch(e){}
     S.belts.forEach((div,d)=>div.forEach((b,i)=>{
@@ -108,7 +108,7 @@ function weeklyTrain(){
     const upF=S.card.find(fight=>fight.isMine&&(fight.fa===f||fight.fb===f)&&fight.fightWeek>S.week);
     const inCamp=upF&&(upF.fightWeek-S.week)<=8;
     const campMult=(inCamp?(hasStaff('sparring_coach')&&f.rank<=10?sb.campMult:1.5):1)*(inCamp?campTrainMult(upF):1)*gymTrainMult();
-    f.trainPts=(f.trainPts||0)+Math.round(ageFactor*traitMult*prospectBoost*(1.5+Math.random()*1.5)*campMult*sb.trainMult*trainerDevMult(f)*(f.boxer?.35:1)); // one man's career should be a climb, not a sprint
+    f.trainPts=(f.trainPts||0)+Math.round(ageFactor*traitMult*prospectBoost*(1.5+Math.random()*1.5)*campMult*sb.trainMult*trainerDevMult(f)*(1+.1*facLv('sc'))*(f.boxer?.35:1)); // one man's career should be a climb, not a sprint
     if(inCamp&&f.campFocus)adjM(f,2);else if(inCamp)adjM(f,-1);
     if(f.trait?.id==='hothead')adjM(f,(Math.random()<.3?3:-4)*sb.moraleDecayMult);
     if(f.trait?.id==='journeyman'){f.power=Math.min(80,f.power);f.speed=Math.min(80,f.speed);f.chin=Math.min(80,f.chin);}
@@ -122,7 +122,7 @@ function spendTP(f,attr){
   if(f.boxer&&isBoxer()&&f.rating>=potOf(f))return; // you can't train past your ceiling
   const cost=f[attr]>=85?3:f[attr]>=70?2:1;
   if((f.trainPts||0)<cost)return;
-  f.trainPts-=cost;f[attr]=Math.min(99,f[attr]+1);
+  f.trainPts-=cost;f[attr]=Math.min(99,f[attr]+1);obMark('train');
   f.rating=Math.round((f.power+f.speed+f.chin)/3);
   if(f.rating>f.peakRating)f.peakRating=f.rating;
 }
@@ -186,7 +186,7 @@ function createFight(fa,fb,fight){
       punches:{thrown:0,landed:0},tactics:[],stBon:se.bon,stPen:se.pen,
     };
   };
-  const _r=foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight));
+  const _r=facInit(foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight)));
   _r.maxR=schedRounds(fa,fb,fight);return _r;
 }
 

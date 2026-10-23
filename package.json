@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node tools/build.js",
     "test": "bash tests/runall.sh",
-    "test:one": "node tests/$npm_config_t dist/syndicate-hq.html tests/fixtures/backup-post-fixes1.html"
+    "test:one": "node -r ./tests/seed.js tests/$npm_config_t dist/syndicate-hq.html tests/fixtures/backup-post-fixes1.html",
+    "check": "node tools/check.js --root"
   },
   "devDependencies": { "jsdom": "^26.0.0" }
 }

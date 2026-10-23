@@ -27,7 +27,7 @@ function genOffers(){
   const ex=new Set(S.offers.map(o=>o.fighter.id));
   const locked=lockedIds();
   S.myF.forEach(mf=>{
-    if(ex.has(mf.id))return;
+    if(ex.has(mf.id)||mf.boxer&&isBoxer()&&bx().waitWk===S.week)return;
     if(mf.bookedOnCard||gpLocked(mf.id)||mf.weightCamp>S.week||activeOrderFor(mf.id)||mf.injury||(mf.contract&&mf.contract.fightsRemaining===0)||mf.leavingTo&&mf.contract?.fightsRemaining===0)return;
     const wl=Math.max(0,mf.coolUntil-S.week),d=mf.dIdx,myB=beltsIn(mf,d);
     const okOpp=f=>f&&!f.myFighter&&!f.bookedOnCard&&!locked.has(f.id)&&f.id!==mf.id&&f.coolUntil<=S.week+6;
@@ -64,6 +64,7 @@ function genOffers(){
     S.offers.push(o);
   });
   S.offers=S.offers.filter(o=>(o.exp>=S.week||o.counter||o.forced)&&(o.forced||!(o.fighter.contract&&o.fighter.contract.fightsRemaining===0)));
+  if(isBoxer())bxOffers();else if(!isPromo())stOffers();
 }
 
 // ── DRAWS ──
@@ -120,7 +121,7 @@ function processDraw(fight,result){
       else if(myF.contract.fightsRemaining===1)log(`📋 ${myF.name} has 1 fight left on their contract.`,'blue');
     }
   }
-  gpAfter(fight,result);
+  gpAfter(fight,result);bxAfter(fight,result);
   recalcSp();rebuildR();chkGoals();saveGame();
 }
 // A fighter (or his opponent) already on a card can't be booked again.
@@ -326,7 +327,7 @@ function advWeek(){
       }
     });
     S.card=S.card.filter(f=>f.isMine);
-    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);genCard();genOffers();
+    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);bxTick(weekEvents);bxStoryTick(weekEvents);facTick(weekEvents);coTick(weekEvents);genCard();genOffers();
     // Rematch clauses that weren't answered are enforced
     S.offers.filter(o=>o.forced&&o.exp<=S.week).forEach(o=>{acceptOffer(o,true);weekEvents.push(`🔁 Rematch enforced: ${o.fighter.name} vs ${o.opp.name}`);});
 

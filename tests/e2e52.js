@@ -77,7 +77,7 @@ async function advP(d,E,watch){
   ok(E('prEv().wk')===E('S.week')+6,'Six weeks to the first event');
   ok(E('buildInbox().some(i=>/ROSTER IS EMPTY/.test(i.title))'),'Inbox: your roster is empty');
   E('setTab("market")');
-  ok(E('JSON.stringify([...new Set([...document.querySelectorAll("#stage tr[data-fid]")].map(r=>fById(+r.dataset.fid).dIdx))].sort((a,b)=>a-b))')==='[4,6,8]','The market opens on your chosen home divisions');
+  ok(E('mktF.div')==='home'&&new RegExp(E('S.fighters.filter(f=>!f.myFighter&&[4,6,8].includes(f.dIdx)).length')+' fighters match').test(d.getElementById('stage').textContent),'The market opens on your chosen home divisions');
   const cheap=JSON.parse(E(`JSON.stringify(S.rankings[6].filter(f=>!prCanSign(f)&&prAsk(f).legit<=S.pr.legit&&!getBelts(f.id).length).sort((a,b)=>(prAsk(a).bonus+releaseFee(a))-(prAsk(b).bonus+releaseFee(b))).slice(0,4).map(f=>f.id))`));
   cheap.forEach(id=>E(`prSign(fById(${id}))`));
   ok(E('S.myF.length')===4&&E('S.cash')<200000,'Signed four welterweights for '+E('money(200000-S.cash)'));
