@@ -1136,3 +1136,4 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .bx-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;padding:8px 10px;border:1px solid var(--border);border-radius:4px;background:var(--panel2);}
 .bx-head>span{flex:1;min-width:180px;font-size:calc(14px * var(--fs,1));}
 .pr-ic.on{border-color:var(--gold);}
+.fac-lv{color:var(--gold);letter-spacing:2px;font-size:calc(12px * var(--fs,1));margin-left:4px;}

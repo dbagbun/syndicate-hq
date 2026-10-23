@@ -150,6 +150,6 @@ async function adv(d,E){
   dom.window.close();dom=makeDom(html,{shq_guide:'1'});w=dom.window;d=w.document;E=x=>w.eval(x);
   await waitFor(()=>{const g=d.getElementById('su-go');if(g){d.querySelector('[data-roster="classic"]')?.click();g.click();}return E('gameReady');},8000,'stable');
   ok(!E('isBoxer()')&&E('S.myF.length')===3&&E('S.baseOH')===1000&&d.getElementById('scout-btn').style.display!=='none','Default new game is Stable mode, as before');
-  ok(E('goalList().length')===E('GOALS.filter(g=>!g.mode).length')&&E('legacyTier(0).name')==='Journeyman Promoter','Stable goals and tiers unchanged');
+  ok(E('goalList().length')===E('GOALS.filter(g=>!g.mode||g.mode==="stable").length')&&E('legacyTier(0).name')==='Journeyman Promoter','Stable goals and tiers unchanged');
   console.log(errors.length?'ERRORS:\n'+errors.join('\n'):'ERRORS: none');
 })().catch(e=>{console.log('CRASH',e.message);process.exit(1)});

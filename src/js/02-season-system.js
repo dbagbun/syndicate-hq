@@ -137,7 +137,7 @@ function pullFromFights(f,why){
 }
 function injure(f,key,where){
   const I=INJURIES[key],sb=getStaffBonus();
-  const wk=Math.max(2,Math.round((I.wk[0]+rnd(I.wk[1]-I.wk[0]+1))*(sb.injMult||1)*(f.trait?.recovBonus||1)));
+  const wk=Math.max(2,Math.round((I.wk[0]+rnd(I.wk[1]-I.wk[0]+1))*(sb.injMult||1)*(f.trait?.recovBonus||1)*(f.myFighter?1-.12*facLv('med'):1)));
   f.injury={key,name:I.name,until:S.week+wk,since:S.week};if(key==='retina')f.eyeHist=true;
   scarNote(f,key);
   f.coolUntil=Math.max(f.coolUntil||0,f.injury.until);

@@ -34,9 +34,9 @@ function bxPickOpp(me,kind){
     :R.filter(f=>Math.abs(f.rank-me.rank)<=7);
   return pool.length?pool[rnd(Math.min(pool.length,kind==='step'?6:pool.length))]:null;
 }
-function bxMakeOffer(me,opp,kind){
+function bxMakeOffer(me,opp,kind,mult){ // also used for Stable fighters' second offers and call-outs (mult 1)
   const d=me.dIdx,tf=isTF(me,opp,d),ctx=titleContext(me,opp,null),wl=Math.max(0,me.coolUntil-S.week),K=BX_KINDS[kind]||BX_KINDS.level;
-  const purse=calcPurse(Math.min(me.rank,opp.rank),d,tf)*(tf?1:K.mult)*bxPurseMult();
+  const purse=calcPurse(Math.min(me.rank,opp.rank),d,tf)*(tf?1:K.mult)*(mult??bxPurseMult());
   const fw=S.week+Math.max(wl,tf?5:3)+rnd(6),oppB=beltsIn(opp,d);
   const desc=tf?`WORLD TITLE SHOT — ${oppB.map(b=>b.org).join(' · ')} ${DIVS[d].name}`:`${K.l?K.l+' — ':''}${DIVS[d].name} #${me.rank} vs #${opp.rank}`;
   const o={fighter:me,opp,purse:Math.round(purse/100)*100,desc,wl,eligible:wl===0&&me.weightCamp<=S.week,isTitle:tf,fw,cw:fw-S.week,exp:S.week+2,counter:false,unif:ctx.unif,elim:null,bx:kind,bxP:true};
@@ -71,31 +71,34 @@ function bxWait(){
 
 // ── Call-outs
 function bxCallChance(me,opp){
-  const B=bx();let p=.3+((me.starPower||0)-(opp.starPower||0))*.012+BX_MGR[B.mgr].call;
+  const B=isBoxer()?bx():null;   // in Stable mode your gym's reputation opens the doors instead of a manager
+  let p=.3+((me.starPower||0)-(opp.starPower||0))*.012+(B?BX_MGR[B.mgr].call:(S.rep-40)/400);
   if(opp.rank>me.rank)p+=.3;else p-=Math.max(0,me.rank-opp.rank)*.012;
   if(holdsBeltIn(opp,opp.dIdx))p-=.15;
-  if(B.prom&&opp.stable&&opp.stable!==B.prom.n&&RIVALS.includes(opp.stable))p-=.15; // the promoters don't do business
+  if(B&&B.prom&&opp.stable&&opp.stable!==B.prom.n&&RIVALS.includes(opp.stable))p-=.15; // the promoters don't do business
   if(['hothead','showman'].includes(opp.trait?.id))p+=.15;
   return Math.max(.05,Math.min(.9,p));
 }
-function bxCanCall(opp){
-  const me=meF(),B=bx();if(!me||!opp)return 'no';
+function bxCanCall(opp,me=meF()){
+  if(!me||!opp)return 'no';
+  const you=isBoxer(),cd=you?bx().callCd:(me.callCd||0);
   if(opp.dIdx!==me.dIdx)return 'Call-outs are for your own division.';
-  if(B.callCd>S.week)return `You called someone out recently — try again in Week ${B.callCd}.`;
-  if(me.bookedOnCard||S.card.some(c=>c.fa===me||c.fb===me))return 'You already have a fight booked.';
-  if(me.injury)return 'You\'re injured.';
+  if(cd>S.week)return `${you?'You':me.name} called someone out recently — try again in Week ${cd}.`;
+  if(me.bookedOnCard||S.card.some(c=>c.fa===me||c.fb===me))return `${you?'You already have':me.name+' already has'} a fight booked.`;
+  if(me.injury)return `${you?'You\'re':me.name+' is'} injured.`;
+  if(!you&&(me.contract&&me.contract.fightsRemaining===0||me.weightCamp>S.week||gpLocked(me.id)))return `${me.name} can't take a new fight right now.`;
   if(!bxOkOpp(me,opp))return `${opp.name} isn't available.`;
   if(opp.rank>me.rank+40)return `Calling out the world #${opp.rank} does nothing for you.`;
   if(holdsBeltIn(opp,opp.dIdx)&&me.rank>15)return 'Champions only answer contenders — get into the top 15.';
   return null;
 }
-function bxCallOut(opp){
-  const me=meF(),B=bx(),why=bxCanCall(opp);if(why){toast(why,'r',4000);return false;}
-  B.callCd=S.week+6;
+function bxCallOut(opp,me=meF()){
+  const you=isBoxer(),why=bxCanCall(opp,me);if(why){toast(why,'r',4000);return false;}
+  if(you)bx().callCd=S.week+6;else me.callCd=S.week+6;
   if(Math.random()<bxCallChance(me,opp)){
     S.offers=S.offers.filter(o=>!(o.fighter===me&&o.opp===opp));
-    const o=bxMakeOffer(me,opp,opp.rank<me.rank?'step':'level');o.purse=Math.round(o.purse*1.2/100)*100;o.desc='📣 CALL-OUT ACCEPTED — '+o.desc;o.callout=true;
-    S.offers.unshift(o);B.callOpp=opp.id;boostStar(me,3);
+    const o=bxMakeOffer(me,opp,opp.rank<me.rank?'step':'level',you?undefined:1);o.purse=Math.round(o.purse*1.2/100)*100;o.desc='📣 CALL-OUT ACCEPTED — '+o.desc;o.callout=true;
+    S.offers.unshift(o);if(you)bx().callOpp=opp.id;else me.callOpp=opp.id;boostStar(me,3);
     log(`📣 ${me.name} calls out ${opp.name} — and he says yes. Week ${o.fw}, ${money(o.purse)}.`,'hot');toast(`📣 ${opp.name} accepts! The fight is on the Offers page.`,'g',4500);
     return true;
   }
@@ -167,7 +170,9 @@ function bxTick(evts){
   }
 }
 function bxAfter(fight,result){
-  if(!isBoxer()||!fight.isMine)return;const me=meF(),B=bx();if(!me)return;
+  if(!fight.isMine)return;
+  if(!isBoxer()&&!isPromo()){stCallAfter(fight,result);return;}
+  if(!isBoxer())return;const me=meF(),B=bx();if(!me)return;
   const opp=fight.fa===me?fight.fb:fight.fa,win=!result.draw&&result.winner===me;
   B.wait=0;
   if(B.callOpp===opp.id){if(win)B.callWins++;B.callOpp=null;}

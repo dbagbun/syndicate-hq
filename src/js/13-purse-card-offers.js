@@ -64,7 +64,7 @@ function genOffers(){
     S.offers.push(o);
   });
   S.offers=S.offers.filter(o=>(o.exp>=S.week||o.counter||o.forced)&&(o.forced||!(o.fighter.contract&&o.fighter.contract.fightsRemaining===0)));
-  if(isBoxer())bxOffers();
+  if(isBoxer())bxOffers();else if(!isPromo())stOffers();
 }
 
 // ── DRAWS ──
@@ -327,7 +327,7 @@ function advWeek(){
       }
     });
     S.card=S.card.filter(f=>f.isMine);
-    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);bxTick(weekEvents);genCard();genOffers();
+    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);bxTick(weekEvents);facTick(weekEvents);coTick(weekEvents);genCard();genOffers();
     // Rematch clauses that weren't answered are enforced
     S.offers.filter(o=>o.forced&&o.exp<=S.week).forEach(o=>{acceptOffer(o,true);weekEvents.push(`🔁 Rematch enforced: ${o.fighter.name} vs ${o.opp.name}`);});
 
