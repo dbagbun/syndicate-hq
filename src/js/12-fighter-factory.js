@@ -80,7 +80,7 @@ function shouldRetire(f){
 }
 function processRetirements(){
   const locked=lockedIds();S.offers.forEach(o=>locked.add(o.opp.id));
-  const ret=S.fighters.filter(f=>!f.myFighter&&!locked.has(f.id)&&shouldRetire(f));
+  const ret=S.fighters.filter(f=>!f.myFighter&&!locked.has(f.id)&&!(f.nemesisOf!=null&&f.age<36)&&shouldRetire(f));  // a boxer's nemesis sticks around
   ret.forEach(f=>{
     try{trFromRetired(f);}catch(e){}
     S.belts.forEach((div,d)=>div.forEach((b,i)=>{
