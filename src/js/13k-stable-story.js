@@ -30,7 +30,7 @@ const SST_F={
     text:f=>`${f.age}, still ${getBelts(f.id).length?'a world champion':'a top-10 fighter'} — but he's slower than he was, and you both know it. ${sTr(f)} asks you the question he won't ask himself.`,
     opts:[{l:'One more run',fx:f=>{adjM(f,8);f.retireTalk=S.week+30;},r:'"One more." Everyone in the gym has heard that before.'},
           {l:'Retire on top',fx:f=>{retireMine(f);},r:'He goes out a winner. Not many do.'}]},
-  slump:{when:f=>myBouts(f)>=3&&lossesIn(f,4)>=3&&S.week-(f.sty.slumpWk||-99)>=26,
+  slump:{when:f=>myBouts(f)>=4&&lossesIn(f,4)>=3&&S.week-(f.sty.slumpWk||-99)>=52,   // once a year at most, and only once he's fought a few times for you
     title:f=>`${f.name.toUpperCase()} IS IN A SLUMP`,
     text:f=>`Three losses in four. He's quiet in the gym, and the word going round is "finished". He's waiting to hear what you think.`,
     opts:[{l:'Stand by him',fx:f=>{adjM(f,14);f.sty.stood=true;},r:'"You\'re not finished. Not in my gym." He believes you.'},

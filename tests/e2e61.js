@@ -50,7 +50,7 @@ async function adv(d,E){
   E('sstTick([])');ok(!E('S.sst.pend'),'Three weeks between moments');
 
   console.log('The slump');
-  E(`(()=>{const f=fById(${F});f.losses+=3;f.hist=[{r:'L'},{r:'L'},{r:'L'},...f.hist];f.morale=40;})()`);
+  E(`(()=>{const f=fById(${F});f.losses+=3;f.hist=[{r:'L'},{r:'L'},{r:'L'},...f.hist];f.morale=40;f.sty.base-=3;})()`);
   tick();ok(pend()==='slump'&&E('S.sst.pend.fid')===F,'Three losses in four: the slump');
   E('sstChoose(0)');ok(E(`fById(${F}).sty.stood`)&&E(`fById(${F}).morale`)>=54,'"Stand by him": his morale comes back, and you stood by him');
   tick();ok(pend()!=='slump','Not again straight away');E('S.sst.pend=null');
