@@ -17,7 +17,9 @@ async function boot(store){
   console.log('Settings and guide');
   let {dom,w,d,E}=await boot();
   await sleep(200);
-  ok(d.getElementById('set-bg').classList.contains('on')&&/HOW TO PLAY/.test(d.getElementById('set-title').textContent),'First career opens the how-to-play guide');
+  ok(d.getElementById('set-bg').classList.contains('on')&&/WELCOME/.test(d.getElementById('set-title').textContent),'First career opens a welcome for the mode');
+  d.getElementById('ob-guide').click();
+  ok(/HOW TO PLAY/.test(d.getElementById('set-title').textContent),'…which leads to the full how-to-play guide');
   d.getElementById('gd-ok').click();
   ok(!d.getElementById('set-bg').classList.contains('on')&&w.localStorage.getItem('shq_guide')==='1','Guide dismissed and remembered');
   d.getElementById('set-btn').click();
