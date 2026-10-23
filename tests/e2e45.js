@@ -45,7 +45,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   ok(before,'Goals unlock: Shaking Off the Rust and Late Show');
   E('S.warsWon=3;S.trilogyWins=1;chkGoals()');
   ok(E('S.goals.has("war")&&S.goals.has("war3")&&S.goals.has("tril")'),'Bidding-war and trilogy goals unlock');
-  ok(E('goalList().length')===45,'45 goals in total ('+E('goalList().length')+')');
+  ok(E('goalList().length')===48,'48 goals in total ('+E('goalList().length')+')');
   // camp
   E(`window.__f={fa:__a,fb:__b,isMine:true,fightWeek:S.week+1,camp:null};const c=campOf(__f);c.wks=6;c.site='fighttown';c.spar=['elite','mimic'];c.int='std';window.__c=c;`);
   E('(()=>{const o=Math.random;let i=0;Math.random=()=>0.07;try{campEvent(__f,__c,__a,__b)}finally{Math.random=o}})()');
