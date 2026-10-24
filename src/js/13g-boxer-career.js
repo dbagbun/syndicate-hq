@@ -7,12 +7,12 @@ const BX_TRAINER=.10;
 const BX_MGR={
   uncle: {n:'Family manager',cut:.05,offers:2,purse:.92,call:-.1,fee:0,    d:'Your uncle looks after things. Cheap and loyal — but he doesn\'t know anybody, so fewer and smaller offers.'},
   pro:   {n:'Pro manager',   cut:.15,offers:3,purse:1,  call:0,  fee:3000, d:'A proper manager with a contacts book.'},
-  broker:{n:'Power broker',  cut:.20,offers:4,purse:1.15,call:.15,fee:15000,sp:25,rank:30,d:'The man every promoter calls first: bigger purses, more offers, and fighters take his calls — for the biggest cut.'},
+  broker:{n:'Power broker',  cut:.20,offers:4,purse:1.1,call:.15,fee:15000,sp:25,rank:30,d:'The man every promoter calls first: bigger purses, more offers, and fighters take his calls — for the biggest cut.'},
 };
 const BX_PROM={
-  stars:    {purse:1.25,extra:'step',d:'They want you in with the best — big fights, big purses.'},
-  prospects:{purse:1.1, extra:'safe',star:1,d:'They build you slowly: winnable fights and plenty of TV.'},
-  balanced: {purse:1.15,extra:null,  d:'A bit of both.'},
+  stars:    {purse:1.15,extra:'step',d:'They want you in with the best — big fights, big purses.'},
+  prospects:{purse:1.05,extra:'safe',star:1,d:'They build you slowly: winnable fights and plenty of TV.'},
+  balanced: {purse:1.1, extra:null,  d:'A bit of both.'},
 };
 const BX_KINDS={
   level:{l:'',        mult:1},

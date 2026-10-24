@@ -84,7 +84,7 @@ async function adv(d,E){
   const pn=E('bx().pitches[0].n'),bonus=E('bx().pitches[0].bonus'),c1=E('S.cash');
   E(`buildInbox()[${pi}].btns[0].fn()`);
   ok(E('bx().prom&&bx().prom.n')===pn&&E('S.cash')===c1+bonus&&E('meF().stable')===pn,'Signed with '+pn+': bonus paid');
-  ok(E('bxPurseMult()')>1.15,'Promoter adds to every purse');
+  ok(E('bxPurseMult()>BX_MGR[bx().mgr].purse'),'Promoter adds to every purse');
   E('S.offers=[];bx().genWk=-1;genOffers()');ok(E('S.offers.filter(o=>o.fighter===meF()).length')===5,'An extra offer every week');
   E('bxPromAfter(false,false)');ok(E('bx().prom.losses')===1,'A loss counts');
   E('bxPromAfter(false,false)');ok(!E('bx().prom')&&!E('meF().stable'),'Two straight losses: dropped');
