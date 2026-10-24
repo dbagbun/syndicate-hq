@@ -115,11 +115,11 @@ async function advP(d,E,watch){
   E(`buildInbox()[${hi}].btns[0].fn()`);ok(!E(`fById(${H[0]}).prHold`)&&E(`fById(${H[0]}).contract.purse`)>100,'Paid him: back in camp on a new purse');
   // a miserable fighter asks to leave
   E(`fById(${H[1]}).morale=5;fById(${H[1]}).prDem=null;fById(${H[1]}).prHold=null;`);
-  for(let i=0;i<8;i++){E(`fById(${H[1]}).morale=5`);E('prDemandTick([])');}
-  ok(E(`fById(${H[1]}).prDem&&fById(${H[1]}).prDem.t`)==='release','Unhappy for eight weeks: asks for his release');
+  for(let i=0;i<10;i++){E(`fById(${H[1]}).morale=5`);E('prDemandTick([])');}
+  ok(E(`fById(${H[1]}).prDem&&fById(${H[1]}).prDem.t`)==='release','Miserable for ten weeks: asks for his release');
   const ri=E(`buildInbox().findIndex(i=>/WANTS HIS RELEASE/.test(i.title))`);
   E(`buildInbox()[${ri}].btns[1].fn()`);ok(E(`prHolding(fById(${H[1]}))`)&&E(`fById(${H[1]}).myFighter`),'Refused: he stays but sits out');
-  E(`fById(${H[1]}).prHold=null;fById(${H[1]}).morale=5;fById(${H[1]}).prLow=9`);E('prDemandTick([])');
+  E(`fById(${H[1]}).prHold=null;fById(${H[1]}).morale=5;fById(${H[1]}).prLow=11`);E('prDemandTick([])');
   ok(!E(`fById(${H[1]}).prDem`),'Having been told no, he won\'t ask again for half a year');
   E("S.pr.tvd={id:'regional',until:S.week+20,strikes:1};S.pr.lastEv=S.week-2");E('prTvCheck({bouts:[1,2,3]},{tv:10000})');
   ok(E('S.pr.tvd.strikes')===0,'A clean show wipes a TV breach');

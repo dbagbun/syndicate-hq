@@ -205,9 +205,9 @@ function prDemandTick(evts){
     const c=f.contract;
     if(f.prHold&&f.prHold.until!=null&&f.prHold.until<=S.week){f.prHold=null;adjM(f,-5);log(`${f.name} ends his holdout and reports back — not happily.`,'blue');}
     if(f.prDem&&f.prDem.t==='title'&&prChamp(f.dIdx)&&prRanks(f.dIdx)[1]!==f)f.prDem=null;   // lost his place
-    f.prLow=(f.morale||60)<25?(f.prLow||0)+1:0;
+    f.prLow=(f.morale||60)<20?(f.prLow||0)+1:0;
     // (he won't ask again for half a year after you've said no)
-    if(f.prLow>=8&&!f.prDem&&!prHolding(f)&&S.week-(f.prRelWk??-99)>=26){f.prDem={t:'release',wk:S.week};prUnbook(f);
+    if(f.prLow>=10&&!f.prDem&&!prHolding(f)&&S.week-(f.prRelWk??-99)>=26){f.prDem={t:'release',wk:S.week};prUnbook(f);
       log(`😠 ${f.name} has had enough and asks to be released.`,'red');if(evts)evts.push(`😠 ${f.name} wants out`);return;}
     if(c&&c.promo&&c.purse&&c.fightsRemaining>0&&!f.prHold&&!f.prDem){
       const ask=prAsk(f).purse;

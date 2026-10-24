@@ -122,7 +122,7 @@ function bxCallIgnore(){
 // ── Promoters
 function bxPitch(){
   const me=meF(),B=bx();promoInit();
-  const val=Math.round((1000+Math.max(0,100-me.rank)*90+(me.starPower||0)*220+(me.fastTrack?4000:0))*(B.droppedWk!=null&&S.week-B.droppedWk<52?.5:1)/500)*500;   // dropped recently: they know it
+  const val=Math.round((500+Math.max(0,100-me.rank)*50+(me.starPower||0)*120+(me.fastTrack?2500:0))*(B.droppedWk!=null&&S.week-B.droppedWk<52?.5:1)/500)*500;   // dropped recently: they know it
   const names=Object.keys(S.promo).filter(n=>S.promo[n].cash>val&&!B.pitches.some(p=>p.n===n)).sort(()=>Math.random()-.5).slice(0,1+rnd(2));
   names.forEach(n=>{const P=S.promo[n];B.pitches.push({n,focus:P.focus,bonus:Math.round(val*(.8+Math.random()*.5)/500)*500,fights:3+rnd(3),exp:S.week+3});});
   if(names.length)log(`✉️ ${names.join(' and ')} ${names.length>1?'want':'wants'} to promote ${me.name}.`,'hot');
