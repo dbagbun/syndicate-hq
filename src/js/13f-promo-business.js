@@ -129,7 +129,7 @@ function prTvTick(){
 function prTvCheck(e,pj){
   const P=prState(),t=prTv(),T=prTvT();if(t.id==='spot')return;
   const gap=P.lastEv!=null?S.week-P.lastEv:0,short=e.bouts.length<T.bouts,late=gap>T.gap;
-  if(!short&&!late)return;
+  if(!short&&!late){if(t.strikes>0)t.strikes--;return;}   // a clean show wipes a breach
   t.strikes++;const why=late?`${gap} weeks since your last show (deal says ${T.gap})`:`only ${e.bouts.length} bouts (deal says ${T.bouts})`;
   if(t.strikes===1){log(`📺 A warning from ${T.n}: ${why}. Next time it costs you.`,'red');return;}
   const fine=Math.round(pj.tv*.25/500)*500;if(fine)ledger(`${T.n} — penalty`,-fine);
@@ -206,7 +206,8 @@ function prDemandTick(evts){
     if(f.prHold&&f.prHold.until!=null&&f.prHold.until<=S.week){f.prHold=null;adjM(f,-5);log(`${f.name} ends his holdout and reports back — not happily.`,'blue');}
     if(f.prDem&&f.prDem.t==='title'&&prChamp(f.dIdx)&&prRanks(f.dIdx)[1]!==f)f.prDem=null;   // lost his place
     f.prLow=(f.morale||60)<25?(f.prLow||0)+1:0;
-    if(f.prLow>=8&&!f.prDem&&!prHolding(f)){f.prDem={t:'release',wk:S.week};prUnbook(f);
+    // (he won't ask again for half a year after you've said no)
+    if(f.prLow>=8&&!f.prDem&&!prHolding(f)&&S.week-(f.prRelWk??-99)>=26){f.prDem={t:'release',wk:S.week};prUnbook(f);
       log(`😠 ${f.name} has had enough and asks to be released.`,'red');if(evts)evts.push(`😠 ${f.name} wants out`);return;}
     if(c&&c.promo&&c.purse&&c.fightsRemaining>0&&!f.prHold&&!f.prDem){
       const ask=prAsk(f).purse;
@@ -221,7 +222,7 @@ function prHoldPay(f){
 }
 function prHoldFirm(f){f.prHold.until=S.week+8;adjM(f,-15);log(`💼 You won't budge. ${f.name} sits out until Week ${f.prHold.until}.`,'red');}
 function prDemRelease(f){f.prDem=null;log(`${f.name} is released at his request.`,'blue');prUnbook(f);departFighter(f,null);}
-function prDemRefuse(f){f.prDem=null;f.prLow=0;f.prHold={wk:S.week,until:S.week+6,ask:prAsk(f).purse};adjM(f,-5);log(`You refuse to release ${f.name}. He sulks — out until Week ${S.week+6}.`,'red');}
+function prDemRefuse(f){f.prDem=null;f.prLow=0;f.prRelWk=S.week;f.prHold={wk:S.week,until:S.week+3,ask:prAsk(f).purse};adjM(f,8);log(`You refuse to release ${f.name}. He stays — grudgingly — and sits out until Week ${S.week+3}.`,'red');}
 // after a show: owed title shots that didn't happen
 function prDemandAfter(res){
   const titled=new Set(res.filter(x=>x.b.title).flatMap(x=>[x.b.a,x.b.b]));

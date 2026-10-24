@@ -119,6 +119,10 @@ async function advP(d,E,watch){
   ok(E(`fById(${H[1]}).prDem&&fById(${H[1]}).prDem.t`)==='release','Unhappy for eight weeks: asks for his release');
   const ri=E(`buildInbox().findIndex(i=>/WANTS HIS RELEASE/.test(i.title))`);
   E(`buildInbox()[${ri}].btns[1].fn()`);ok(E(`prHolding(fById(${H[1]}))`)&&E(`fById(${H[1]}).myFighter`),'Refused: he stays but sits out');
+  E(`fById(${H[1]}).prHold=null;fById(${H[1]}).morale=5;fById(${H[1]}).prLow=9`);E('prDemandTick([])');
+  ok(!E(`fById(${H[1]}).prDem`),'Having been told no, he won\'t ask again for half a year');
+  E("S.pr.tvd={id:'regional',until:S.week+20,strikes:1};S.pr.lastEv=S.week-2");E('prTvCheck({bouts:[1,2,3]},{tv:10000})');
+  ok(E('S.pr.tvd.strikes')===0,'A clean show wipes a TV breach');
   // ranked men won't fight nobodies
   E('S.pr.legit=99;S.cash=5e6');
   const A=E(`(()=>{const f=S.fighters.find(f=>f.rank<=10&&!f.myFighter&&!getBelts(f.id).length);prSign(f,true,true);return f.id;})()`);

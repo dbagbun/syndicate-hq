@@ -16,9 +16,9 @@ const BX_PROM={
 };
 const BX_KINDS={
   level:{l:'',        mult:1},
-  step: {l:'STEP-UP', mult:1.4},
-  safe: {l:'TUNE-UP', mult:.75},
-  away: {l:'AWAY DAY',mult:1.5},
+  step: {l:'STEP-UP', mult:1.15},   // the purse is already priced on his (better) ranking
+  safe: {l:'TUNE-UP', mult:.8},
+  away: {l:'AWAY DAY',mult:1.3},
 };
 function bx(){if(!S.bx)S.bx={mgr:'pro',prom:null,wait:0,callCd:0,callOpp:null,callWins:0,inCall:null,pitches:[],lastPitch:S.week,mgrWk:-99,genWk:-1,promos:0};return S.bx;}
 const bxKeep=()=>Math.round((1-BX_TRAINER-BX_MGR[bx().mgr].cut)*100)/100;
@@ -122,7 +122,7 @@ function bxCallIgnore(){
 // ── Promoters
 function bxPitch(){
   const me=meF(),B=bx();promoInit();
-  const val=Math.round((1000+Math.max(0,100-me.rank)*90+(me.starPower||0)*220+(me.fastTrack?4000:0))/500)*500;
+  const val=Math.round((1000+Math.max(0,100-me.rank)*90+(me.starPower||0)*220+(me.fastTrack?4000:0))*(B.droppedWk!=null&&S.week-B.droppedWk<52?.5:1)/500)*500;   // dropped recently: they know it
   const names=Object.keys(S.promo).filter(n=>S.promo[n].cash>val&&!B.pitches.some(p=>p.n===n)).sort(()=>Math.random()-.5).slice(0,1+rnd(2));
   names.forEach(n=>{const P=S.promo[n];B.pitches.push({n,focus:P.focus,bonus:Math.round(val*(.8+Math.random()*.5)/500)*500,fights:3+rnd(3),exp:S.week+3});});
   if(names.length)log(`✉️ ${names.join(' and ')} ${names.length>1?'want':'wants'} to promote ${me.name}.`,'hot');
@@ -139,7 +139,7 @@ function bxPromAfter(win,draw){
   const B=bx(),P=B.prom,me=meF();if(!P||!me)return;
   P.left--;P.losses=win||draw?0:P.losses+1;
   if(win&&P.focus==='prospects')boostStar(me,BX_PROM.prospects.star);
-  if(P.losses>=2&&P.left>0){log(`✂️ ${P.n} drop ${me.name} after two straight losses.`,'red');B.prom=null;me.stable=null;B.lastPitch=S.week+8;return;}  // word gets round: a while before anyone else calls
+  if(P.losses>=2&&P.left>0){B.droppedWk=S.week;log(`✂️ ${P.n} drop ${me.name} after two straight losses.`,'red');B.prom=null;me.stable=null;B.lastPitch=S.week+8;return;}  // word gets round: a while before anyone else calls
   if(P.left<=0){log(`📋 ${me.name}'s deal with ${P.n} is done. Free agent — promoters will call.`,'blue');B.prom=null;me.stable=null;B.lastPitch=S.week-6;}
 }
 // ── Manager

@@ -10656,7 +10656,7 @@ function prTvTick(){
 function prTvCheck(e,pj){
   const P=prState(),t=prTv(),T=prTvT();if(t.id==='spot')return;
   const gap=P.lastEv!=null?S.week-P.lastEv:0,short=e.bouts.length<T.bouts,late=gap>T.gap;
-  if(!short&&!late)return;
+  if(!short&&!late){if(t.strikes>0)t.strikes--;return;}   // a clean show wipes a breach
   t.strikes++;const why=late?`${gap} weeks since your last show (deal says ${T.gap})`:`only ${e.bouts.length} bouts (deal says ${T.bouts})`;
   if(t.strikes===1){log(`📺 A warning from ${T.n}: ${why}. Next time it costs you.`,'red');return;}
   const fine=Math.round(pj.tv*.25/500)*500;if(fine)ledger(`${T.n} — penalty`,-fine);
@@ -10733,7 +10733,8 @@ function prDemandTick(evts){
     if(f.prHold&&f.prHold.until!=null&&f.prHold.until<=S.week){f.prHold=null;adjM(f,-5);log(`${f.name} ends his holdout and reports back — not happily.`,'blue');}
     if(f.prDem&&f.prDem.t==='title'&&prChamp(f.dIdx)&&prRanks(f.dIdx)[1]!==f)f.prDem=null;   // lost his place
     f.prLow=(f.morale||60)<25?(f.prLow||0)+1:0;
-    if(f.prLow>=8&&!f.prDem&&!prHolding(f)){f.prDem={t:'release',wk:S.week};prUnbook(f);
+    // (he won't ask again for half a year after you've said no)
+    if(f.prLow>=8&&!f.prDem&&!prHolding(f)&&S.week-(f.prRelWk??-99)>=26){f.prDem={t:'release',wk:S.week};prUnbook(f);
       log(`😠 ${f.name} has had enough and asks to be released.`,'red');if(evts)evts.push(`😠 ${f.name} wants out`);return;}
     if(c&&c.promo&&c.purse&&c.fightsRemaining>0&&!f.prHold&&!f.prDem){
       const ask=prAsk(f).purse;
@@ -10748,7 +10749,7 @@ function prHoldPay(f){
 }
 function prHoldFirm(f){f.prHold.until=S.week+8;adjM(f,-15);log(`💼 You won't budge. ${f.name} sits out until Week ${f.prHold.until}.`,'red');}
 function prDemRelease(f){f.prDem=null;log(`${f.name} is released at his request.`,'blue');prUnbook(f);departFighter(f,null);}
-function prDemRefuse(f){f.prDem=null;f.prLow=0;f.prHold={wk:S.week,until:S.week+6,ask:prAsk(f).purse};adjM(f,-5);log(`You refuse to release ${f.name}. He sulks — out until Week ${S.week+6}.`,'red');}
+function prDemRefuse(f){f.prDem=null;f.prLow=0;f.prRelWk=S.week;f.prHold={wk:S.week,until:S.week+3,ask:prAsk(f).purse};adjM(f,8);log(`You refuse to release ${f.name}. He stays — grudgingly — and sits out until Week ${S.week+3}.`,'red');}
 // after a show: owed title shots that didn't happen
 function prDemandAfter(res){
   const titled=new Set(res.filter(x=>x.b.title).flatMap(x=>[x.b.a,x.b.b]));
@@ -10864,9 +10865,9 @@ const BX_PROM={
 };
 const BX_KINDS={
   level:{l:'',        mult:1},
-  step: {l:'STEP-UP', mult:1.4},
-  safe: {l:'TUNE-UP', mult:.75},
-  away: {l:'AWAY DAY',mult:1.5},
+  step: {l:'STEP-UP', mult:1.15},   // the purse is already priced on his (better) ranking
+  safe: {l:'TUNE-UP', mult:.8},
+  away: {l:'AWAY DAY',mult:1.3},
 };
 function bx(){if(!S.bx)S.bx={mgr:'pro',prom:null,wait:0,callCd:0,callOpp:null,callWins:0,inCall:null,pitches:[],lastPitch:S.week,mgrWk:-99,genWk:-1,promos:0};return S.bx;}
 const bxKeep=()=>Math.round((1-BX_TRAINER-BX_MGR[bx().mgr].cut)*100)/100;
@@ -10970,7 +10971,7 @@ function bxCallIgnore(){
 // ── Promoters
 function bxPitch(){
   const me=meF(),B=bx();promoInit();
-  const val=Math.round((1000+Math.max(0,100-me.rank)*90+(me.starPower||0)*220+(me.fastTrack?4000:0))/500)*500;
+  const val=Math.round((1000+Math.max(0,100-me.rank)*90+(me.starPower||0)*220+(me.fastTrack?4000:0))*(B.droppedWk!=null&&S.week-B.droppedWk<52?.5:1)/500)*500;   // dropped recently: they know it
   const names=Object.keys(S.promo).filter(n=>S.promo[n].cash>val&&!B.pitches.some(p=>p.n===n)).sort(()=>Math.random()-.5).slice(0,1+rnd(2));
   names.forEach(n=>{const P=S.promo[n];B.pitches.push({n,focus:P.focus,bonus:Math.round(val*(.8+Math.random()*.5)/500)*500,fights:3+rnd(3),exp:S.week+3});});
   if(names.length)log(`✉️ ${names.join(' and ')} ${names.length>1?'want':'wants'} to promote ${me.name}.`,'hot');
@@ -10987,7 +10988,7 @@ function bxPromAfter(win,draw){
   const B=bx(),P=B.prom,me=meF();if(!P||!me)return;
   P.left--;P.losses=win||draw?0:P.losses+1;
   if(win&&P.focus==='prospects')boostStar(me,BX_PROM.prospects.star);
-  if(P.losses>=2&&P.left>0){log(`✂️ ${P.n} drop ${me.name} after two straight losses.`,'red');B.prom=null;me.stable=null;B.lastPitch=S.week+8;return;}  // word gets round: a while before anyone else calls
+  if(P.losses>=2&&P.left>0){B.droppedWk=S.week;log(`✂️ ${P.n} drop ${me.name} after two straight losses.`,'red');B.prom=null;me.stable=null;B.lastPitch=S.week+8;return;}  // word gets round: a while before anyone else calls
   if(P.left<=0){log(`📋 ${me.name}'s deal with ${P.n} is done. Free agent — promoters will call.`,'blue');B.prom=null;me.stable=null;B.lastPitch=S.week-6;}
 }
 // ── Manager
