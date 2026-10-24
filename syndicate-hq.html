@@ -11089,7 +11089,8 @@ const FAC={
   media:{n:'Media suite',           icon:'🎙',d:'A studio, a social team and a podcast.',eff:l=>`star power grows ${l*12}% faster`},
 };
 // three levels each: price, weekly upkeep, reputation needed, weeks to build
-const FAC_LV=[null,{cost:30000,up:300,rep:0,wk:3},{cost:90000,up:700,rep:25,wk:5},{cost:220000,up:1500,rep:45,wk:8}];
+// priced against the staff who do similar jobs (a head trainer is +25% training for $800/wk): a long-term investment, not a trap
+const FAC_LV=[null,{cost:20000,up:150,rep:0,wk:3},{cost:60000,up:350,rep:25,wk:5},{cost:150000,up:700,rep:45,wk:8}];
 function facS(){if(!S.fac)S.fac={sc:0,med:0,film:0,media:0,build:null};return S.fac;}
 const facLv=k=>isStable()&&S.fac?S.fac[k]||0:0;
 function facUpkeep(){if(!isStable()||!S.fac)return 0;return Object.keys(FAC).reduce((t,k)=>t+(S.fac[k]?FAC_LV[S.fac[k]].up:0),0);}

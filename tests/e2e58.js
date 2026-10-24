@@ -40,7 +40,7 @@ async function adv(d,E){
   E("setTab('gym')");ok(/FACILITIES/.test(d.getElementById('stage').textContent)&&d.querySelectorAll('[data-fac]').length===4,'Gym page: four facilities to build');
   E("S.cash=1e6;S.rep=10;setTab('gym')");const oh0=E('OH()'),c0=E('S.cash');
   d.querySelector('[data-fac="sc"]').click();
-  ok(E('S.fac.build&&S.fac.build.k')==='sc'&&E('S.cash')===c0-30000&&E('facLv("sc")')===0,'Strength & conditioning under construction ($30,000)');
+  ok(E('S.fac.build&&S.fac.build.k')==='sc'&&E('S.cash')===c0-E('FAC_LV[1].cost')&&E('facLv("sc")')===0,'Strength & conditioning under construction (level 1 price)');
   ok(!E("facBuild('med')"),'One project at a time');
   E('S.fac.build.done=S.week;facTick([])');
   ok(E('facLv("sc")')===1&&!E('S.fac.build')&&E('OH()')>oh0,'Opened: level 1, upkeep added to overheads');
