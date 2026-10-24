@@ -186,7 +186,7 @@ function createFight(fa,fb,fight){
       punches:{thrown:0,landed:0},tactics:[],stBon:se.bon,stPen:se.pen,
     };
   };
-  const _r=facInit(foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight)));
+  const _r=sfInit(facInit(foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight))));
   _r.maxR=schedRounds(fa,fb,fight);return _r;
 }
 

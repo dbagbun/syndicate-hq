@@ -327,7 +327,7 @@ function advWeek(){
       }
     });
     S.card=S.card.filter(f=>f.isMine);
-    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);bxTick(weekEvents);bxStoryTick(weekEvents);facTick(weekEvents);sstTick(weekEvents);coTick(weekEvents);genCard();genOffers();
+    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);bxTick(weekEvents);bxStoryTick(weekEvents);facTick(weekEvents);sstTick(weekEvents);sfTick(weekEvents);coTick(weekEvents);genCard();genOffers();
     // Rematch clauses that weren't answered are enforced
     S.offers.filter(o=>o.forced&&o.exp<=S.week).forEach(o=>{acceptOffer(o,true);weekEvents.push(`🔁 Rematch enforced: ${o.fighter.name} vs ${o.opp.name}`);});
 

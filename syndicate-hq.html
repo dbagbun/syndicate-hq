@@ -1631,7 +1631,7 @@ function serializeGame(){
   const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
   return{
     v:3,savedAt:Date.now(),uid:UID,
-    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob','bxs','sst']),
+    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob','bxs','sst','sf']),
     fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
@@ -1896,7 +1896,7 @@ function holdsBeltIn(f,d){return beltsIn(f,d).length>0;}
 function activeOrderFor(id){return S.orders.find(o=>o.aId===id||o.bId===id);}
 function orderOf(d,oi){return S.orders.find(o=>o.d===d&&o.oi===oi);}
 function myCardIds(){const s=new Set();S.card.forEach(c=>{if(c.isMine){s.add(c.fa.id);s.add(c.fb.id);}});return s;}
-function lockedIds(){const s=myCardIds();houseLocked().forEach(x=>s.add(x));S.orders.forEach(o=>{s.add(o.aId);s.add(o.bId);});S.offers.forEach(o=>{if(o.isRematch)s.add(o.opp.id);});gpAlive(gpCur()).forEach(x=>s.add(x));return s;}
+function lockedIds(){const s=myCardIds();houseLocked().forEach(x=>s.add(x));S.orders.forEach(o=>{s.add(o.aId);s.add(o.bId);});S.offers.forEach(o=>{if(o.isRematch)s.add(o.opp.id);});(S.sf&&S.sf.ann?[S.sf.ann.a,S.sf.ann.b]:[]).forEach(x=>s.add(x));gpAlive(gpCur()).forEach(x=>s.add(x));return s;}
 function orderPlayerSide(o){const A=fById(o.aId),B=fById(o.bId);return A&&A.myFighter?'a':B&&B.myFighter?'b':null;}
 function bestVenue(){return VENUES.filter(v=>S.rep>=v.minRep).slice(-1)[0];}
 function venueGate(v){const fill=Math.min(.95,.3+(S.rep/100)*.6);const att=Math.round(v.cap*fill);return{att,rev:att*v.tick};}
@@ -8077,7 +8077,7 @@ function createFight(fa,fb,fight){
       punches:{thrown:0,landed:0},tactics:[],stBon:se.bon,stPen:se.pen,
     };
   };
-  const _r=facInit(foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight)));
+  const _r=sfInit(facInit(foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight))));
   _r.maxR=schedRounds(fa,fb,fight);return _r;
 }
 
@@ -8692,7 +8692,7 @@ function advWeek(){
       }
     });
     S.card=S.card.filter(f=>f.isMine);
-    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);bxTick(weekEvents);bxStoryTick(weekEvents);facTick(weekEvents);sstTick(weekEvents);coTick(weekEvents);genCard();genOffers();
+    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);bxTick(weekEvents);bxStoryTick(weekEvents);facTick(weekEvents);sstTick(weekEvents);sfTick(weekEvents);coTick(weekEvents);genCard();genOffers();
     // Rematch clauses that weren't answered are enforced
     S.offers.filter(o=>o.forced&&o.exp<=S.week).forEach(o=>{acceptOffer(o,true);weekEvents.push(`🔁 Rematch enforced: ${o.fighter.name} vs ${o.opp.name}`);});
 
@@ -9254,6 +9254,7 @@ function p4pScore(f){
   s+=(16-f.rank)*.6;
   if(!f.losses&&n>=12)s+=4;
   s+=Math.min(6,(f.streak||0)*.75);
+  s+=Math.min(10,(f.sfWins||0)*5);                                   // beat a P4P star from another division
   (f.hist||[]).slice(0,3).forEach(h=>{if(h.r==='L')s-=4;});
   const last=f.hist&&f.hist[0]?f.hist[0].week:null;
   if(last!=null&&S.week-last>40)s-=Math.min(10,(S.week-last-40)/4); // out of sight, out of the list
@@ -9306,7 +9307,7 @@ function p4pHTML(){
   if(!P.m.length&&!P.w.length){P.m=p4pList(false).map(x=>x.f.id);P.w=p4pList(true).map(x=>x.f.id);}
   return `<div class="snote">Pound for pound: who would win if everyone were the same size? Built from ability, who they've beaten, titles held, form and activity — the division doesn't matter. Updated weekly. Your fighters have spent <b>${P.topWks||0}</b> week${P.topWks===1?'':'s'} at No.1.</div>
     <div class="div-hdr">Pound for pound — men</div>${p4pTableHTML('m')}
-    <div class="div-hdr">Pound for pound — women</div>${p4pTableHTML('w')}`;
+    <div class="div-hdr">Pound for pound — women</div>${p4pTableHTML('w')}${sfHTML()}`;
 }
 
 // ═══════════════════════════════════════════════
@@ -9314,7 +9315,8 @@ function p4pHTML(){
 // the trophy, prize money and a mandatory title shot for the winner
 // ═══════════════════════════════════════════════
 const GP_RND=['Quarter-final','Semi-final','Final'];
-const GP_PURSE=[.5,.65,.9];          // share of a vacant-title purse for each round
+const GP_PURSE=[.5,.65,.9];
+const GP_SHARE=[.05,.15,.35];       // of the prize pot, for going out in each round          // share of a vacant-title purse for each round
 const GP_PAIRS=[[0,7],[3,4],[1,6],[2,5]]; // seeds 1 and 2 can only meet in the final
 function gpState(){if(!S.gp)S.gp={seq:0,next:Math.max(S.week+6,20)+rnd(10),cur:null,done:[]};return S.gp;}
 const gpCur=()=>gpState().cur;
@@ -9483,7 +9485,10 @@ function gpAfter(fight,result){
   m.w=w.id;m.meth=result.method;
   m.txt=result.draw?`${fight.fa.name} and ${fight.fb.name} draw — ${w.name} goes through on the cards`:`${w.name} def. ${l.name} by ${result.method}${result.koRnd?' (Rd '+result.koRnd+')':''}`;
   if(w.myFighter){if(fight.gpR<2)log(`🏆 ${w.name} is through to the ${t.name} ${GP_RND[fight.gpR+1].toLowerCase()}${fight.gpR===0?'s':''}!`,'green');}
-  else log(`🏆 ${l.name} is out of the ${t.name} — ${GP_RND[fight.gpR].toLowerCase()} exit.`,'red');
+  else{log(`🏆 ${l.name} is out of the ${t.name} — ${GP_RND[fight.gpR].toLowerCase()} exit.`,'red');
+    // the beaten finalist and semi-finalists take a share of the prize pot too
+    const sh=GP_SHARE[fight.gpR]||0,v=Math.round(t.pot*sh*cutOf(l));
+    if(v>0){ledger(`${t.name} — ${GP_RND[fight.gpR].toLowerCase()} prize share (your ${pct(cutOf(l))} of ${money(Math.round(t.pot*sh))})`,v);l.earnings=(l.earnings||0)+Math.round(t.pot*sh*fighterTake(l));}}
   if(t.r===fight.gpR)gpAdvance(t,null);
 }
 function gpInbox(items){
@@ -11014,6 +11019,7 @@ function bxTick(evts){
 }
 function bxAfter(fight,result){
   if(!fight.isMine)return;
+  sfAfter(fight,result);
   if(!isBoxer()&&!isPromo()){stCallAfter(fight,result);return;}
   if(!isBoxer())return;const me=meF(),B=bx();if(!me)return;
   const opp=fight.fa===me?fight.fb:fight.fa,win=!result.draw&&result.winner===me;
@@ -11588,6 +11594,123 @@ GOALS.push({id:'stloyal',icon:'🤝',name:'Loyalty Pays',desc:'Win a world title
 GUIDE_MODES['📖 Stories from the gym (Stable)']='stable';
 GUIDE.splice(4,0,['📖 Stories from the gym (Stable)',`Your fighters' careers come with <b>story moments</b> in the inbox: the first win for your gym, a slump where you decide whether to stand by him, rival gyms tapping up your hot prospect, the title shot, the belt, a veteran who wants to take a kid under his wing, and an ageing champion's last dance. When money runs short an <b>investor</b> may offer cash now for 15% of your fight-night income for a year. Every choice has consequences — and the stories are kept on the Gym page.`]);
 // ═══════════════════════════════════════════════
+// SUPERFIGHTS & THE POUND-FOR-POUND DEBATE — P4P stars from neighbouring
+// divisions meet at a catchweight (the man moving up gives away a little size),
+// the winner gets real P4P credit; the press argue about who's No.1, and the
+// longest reigns at the top go in the record book. Also: Grand Prix prize
+// shares for the beaten finalist and semi-finalists (see gpAfter).
+// State: S.sf {next, ann, done[], offerWk, debateWk, reigns[], top}; f.sfWins
+// ═══════════════════════════════════════════════
+function sfState(){if(!S.sf)S.sf={next:S.week+16+rnd(12),ann:null,done:[],offerWk:-99,debateWk:-99,reigns:[],top:null,mineWon:0};return S.sf;}
+const sfAdj=(a,b)=>a.dIdx!==b.dIdx&&isW(a.dIdx)===isW(b.dIdx)&&Math.abs(a.dIdx-b.dIdx)===1;
+const sfFree=(f,wk)=>f&&!f.retired&&!f.injury&&!f.bookedOnCard&&!S.card.some(c=>c.fa===f||c.fb===f)&&f.coolUntil<=wk&&!gpLocked(f.id)&&!activeOrderFor(f.id)&&(f.drugBan||0)<=wk&&(f.weightCamp||0)<=wk;
+// the world's best pairs across a weight line, best first
+function sfPairs(women,mine){
+  const P=p4pState(),L=(P[women?'w':'m']||[]).slice(0,8).map(fById).filter(Boolean),out=[];
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];
+    if(!sfAdj(a,b))continue;if(mine==null?(a.myFighter||b.myFighter):!(a.myFighter^b.myFighter))continue;
+    out.push([a,b,i+j]);}
+  return out.sort((x,y)=>x[2]-y[2]);
+}
+// in the ring: the man moving up gives away a little size
+function sfInit(fs){
+  const A=fs.sides.a.f,B=fs.sides.b.f;
+  if(A.dIdx!==B.dIdx&&isW(A.dIdx)===isW(B.dIdx)){const s=A.dIdx>B.dIdx?fs.sides.a:fs.sides.b;s.camp*=.96;s.chinBonus-=1.5;fs.catchweight=true;}
+  return fs;
+}
+const sfRounds=f=>isW(f.dIdx)?10:12;
+function sfAIBout(A,B){
+  const fs=createFight(A,B,null);fs.maxR=sfRounds(A);
+  while(!fs.winner&&fs.round<fs.maxR)fightRound(fs,aiTactic(fs,'a'),aiTactic(fs,'b'));
+  const res=finalizeFight(fs);awardCand(res,{isTitle:false});
+  recordBout(A,B,res,titleContext(A,B,{beltStake:[]}));
+  if(res.draw)drawRecord(A,B,res);
+  else{const w=res.winner,l=res.loser;
+    w.wins++;tallyKO(w,res.method);l.losses++;w.streak=(w.streak||0)+1;l.streak=0;
+    [w,l].forEach((x,i)=>{x.hist=x.hist||[];x.hist.unshift({week:S.week,opp:(i?w:l).name,r:i?'L':'W',method:res.method});if(x.hist.length>10)x.hist.pop();});
+    w.coolUntil=S.week+calcCD(true,false,w.rank);l.coolUntil=S.week+calcCD(false,res.method==='KO',l.rank);}
+  return res;
+}
+// after any superfight: the record book, the winner's P4P credit
+function sfSettle(A,B,res,mine){
+  const G=sfState(),w=res.draw?null:res.winner,l=w?(w===A?B:A):null;
+  if(w){w.sfWins=(w.sfWins||0)+1;boostStar(w,8);boostStar(l,2);}
+  else [A,B].forEach(f=>boostStar(f,3));
+  G.done.unshift({wk:S.week,a:A.name,b:B.name,da:DIVS[A.dIdx].abbr,db:DIVS[B.dIdx].abbr,w:w?w.name:null,m:res.method,r:res.koRnd||null,mine:!!mine});if(G.done.length>12)G.done.pop();
+  const txt=w?`${w.name} beats ${l.name} by ${res.method}${res.koRnd?' in round '+res.koRnd:''}`:`${A.name} and ${B.name} fight to a draw`;
+  log(`💥 SUPERFIGHT: ${txt} at a catchweight between ${DIVS[A.dIdx].name} and ${DIVS[B.dIdx].name}.`,mine?(w&&w.myFighter?'hot':'red'):'world');
+  if(w&&w.myFighter){G.mineWon=(G.mineWon||0)+1;if(!isBoxer())gainRep(4);}
+}
+// your superfights go through the normal fight pipeline; this is called from bxAfter
+function sfAfter(fight,result){
+  const A=fight.fa,B=fight.fb;if(!fight.isMine||!sfAdj(A,B))return;
+  sfSettle(A,B,result,true);
+}
+// an offer for your P4P-rated fighter against a P4P star a division away
+function sfOffer(f,o){
+  const tf=false,d=Math.min(f.dIdx,o.dIdx);
+  const base=calcPurse(1,d,true)*1.4*(isBoxer()?bxPurseMult():1)*(1+((f.starPower||0)+(o.starPower||0))/200);
+  const wl=Math.max(0,f.coolUntil-S.week),fw=S.week+Math.max(wl,6)+rnd(4);
+  const of={fighter:f,opp:o,purse:Math.round(base/500)*500,desc:`💥 SUPERFIGHT — P4P #${p4pPos(f)} vs P4P #${p4pPos(o)} at a catchweight (${DIVS[o.dIdx].name})`,wl,eligible:wl===0&&f.weightCamp<=S.week,isTitle:tf,fw,cw:fw-S.week,exp:S.week+3,counter:false,unif:false,elim:null,sf:true,bxP:true};
+  of.loc=pickLoc(f,o,true);
+  S.offers=S.offers.filter(x=>!(x.fighter===f&&x.opp===o));S.offers.unshift(of);
+  return of;
+}
+
+// ── Weekly
+function sfTick(evts){
+  if(isPromo())return;const G=sfState(),P=p4pState();
+  // the record book: reigns at No.1
+  ['m','w'].forEach(k=>{const id=(P[k]||[])[0];if(id==null)return;const cur=G.top&&G.top[k];
+    if(!cur||cur.id!==id){
+      if(cur){const wks=S.week-cur.from;if(wks>0){G.reigns.push({k,id:cur.id,name:cur.name,from:cur.from,wks});G.reigns.sort((a,b)=>b.wks-a.wks);G.reigns.length=Math.min(G.reigns.length,8);}}
+      const f=fById(id);G.top=G.top||{};G.top[k]={id,name:f?f.name:'?',from:S.week};
+    }});
+  // the debate: when No.1 and No.2 are neck and neck
+  if(S.week-G.debateWk>=12){const L=p4pList(false);
+    if(L.length>=2&&L[0].sc-L[1].sc<1.5){G.debateWk=S.week;const a=L[0].f,b=L[1].f;
+      log(`📰 THE P4P DEBATE: ${a.name} or ${b.name}? ${sfAdj(a,b)?`A division apart — there's only one way to settle it.`:a.dIdx===b.dIdx?`Same division — make the fight.`:`Too far apart to fight, so the argument goes on.`}`,'world');}}
+  // an AI superfight, announced a month out
+  if(G.ann){
+    const A=fById(G.ann.a),B=fById(G.ann.b);
+    if(S.week>=G.ann.wk){G.ann=null;
+      if(A&&B&&!A.myFighter&&!B.myFighter&&!A.injury&&!B.injury&&!A.retired&&!B.retired){const res=sfAIBout(A,B);sfSettle(A,B,res,false);if(evts)evts.push(`💥 Superfight: ${res.draw?'a draw':res.winner.name+' wins'}`);}
+      else log(`💥 The superfight is off — one of them can't make it.`,'world');}
+  } else if(S.week>=G.next){
+    const pr=[...sfPairs(false,null),...sfPairs(true,null)].filter(([a,b])=>sfFree(a,S.week+4)&&sfFree(b,S.week+4))[0];
+    G.next=S.week+20+rnd(14);
+    if(pr){const[a,b]=pr;G.ann={a:a.id,b:b.id,wk:S.week+4};a.bookedOnCard=b.bookedOnCard=false;a.coolUntil=Math.max(a.coolUntil,S.week+4);b.coolUntil=Math.max(b.coolUntil,S.week+4);
+      log(`💥 SUPERFIGHT SIGNED: ${a.name} (P4P #${p4pPos(a)}, ${DIVS[a.dIdx].name}) vs ${b.name} (P4P #${p4pPos(b)}, ${DIVS[b.dIdx].name}) at a catchweight — Week ${S.week+4}.`,'hot');
+      if(evts)evts.push(`💥 Superfight: ${a.name} v ${b.name}`);}
+  }
+  // your fighter gets the call
+  if(S.week-G.offerWk>=10){
+    for(const [a,b] of [...sfPairs(false,true),...sfPairs(true,true)]){const me=a.myFighter?a:b,o=me===a?b:a;
+      if(!sfFree(me,S.week+2)||!sfFree(o,S.week+6)||me.contract&&me.contract.fightsRemaining===0||S.offers.some(x=>x.fighter===me&&x.sf))continue;
+      G.offerWk=S.week;const of=sfOffer(me,o);
+      log(`💥 SUPERFIGHT OFFER: ${me.name} vs ${o.name}, P4P #${p4pPos(o)} from ${DIVS[o.dIdx].name} — ${money(of.purse)}.`,'hot');
+      if(evts)evts.push(`💥 Superfight offer for ${me.name}`);break;}
+  }
+}
+function sfInbox(items){
+  if(isPromo())return;
+  S.offers.filter(o=>o.sf&&o.fighter.myFighter).forEach(o=>items.push({type:'urg',icon:'💥',title:`SUPERFIGHT OFFER — ${o.fighter.name.toUpperCase()} vs ${o.opp.name.toUpperCase()}`,desc:`P4P #${p4pPos(o.opp)||'—'} from ${DIVS[o.opp.dIdx].name}, at a catchweight. ${money(o.purse)} purse. No belts on the line — just the argument about who's the best in the world. ${o.fighter.dIdx>o.opp.dIdx?`${o.fighter.name.split(' ').pop()} is moving up and gives away a little size.`:`${o.opp.name.split(' ').pop()} is moving up to meet him.`} Expires Week ${o.exp}.`,act:'offers'}));
+}
+// the P4P page: superfights and the record book
+function sfHTML(){
+  const G=sfState(),A=G.ann&&fById(G.ann.a),B=G.ann&&fById(G.ann.b);
+  const cur=G.top||{},liveRows=['m','w'].map(k=>cur[k]?{k,name:cur[k].name,wks:S.week-cur[k].from,live:true}:null).filter(Boolean);
+  const reigns=[...G.reigns,...liveRows].sort((a,b)=>b.wks-a.wks).slice(0,6);
+  return `<div class="div-hdr">💥 Superfights</div>
+    <div class="snote" style="margin:2px 0">When P4P stars from neighbouring divisions meet, the lighter man moves up and gives away a little size. Win one and the P4P list takes notice.</div>
+    ${A&&B?`<div class="kv"><span>Signed for Week ${G.ann.wk}</span><b>${A.name} (${DIVS[A.dIdx].abbr}) vs ${B.name} (${DIVS[B.dIdx].abbr})</b></div>`:''}
+    ${G.done.length?G.done.slice(0,6).map(x=>`<div class="kv"><span>Wk ${x.wk} · ${x.da}/${x.db}${x.mine?' · yours':''}</span><b>${x.w?`${x.w} def. ${x.w===x.a?x.b:x.a}`:`${x.a} drew with ${x.b}`} — ${x.m}${x.r?' Rd '+x.r:''}</b></div>`).join(''):'<div class="ha-empty">No superfights yet.</div>'}
+    <div class="div-hdr">👑 Longest reigns at P4P No.1</div>
+    ${reigns.length?reigns.map(r=>`<div class="kv"><span>${r.k==='w'?"Women's":"Men's"}${r.live?' · current':''}</span><b>${r.name} — ${r.wks} week${r.wks===1?'':'s'}</b></div>`).join(''):'<div class="ha-empty">The record book is empty.</div>'}`;
+}
+GOALS.push({id:'sfwin',icon:'💥',name:'Superfight',desc:'Win a superfight against a P4P star from another division',rw:{$:40000,r:4},chk:s=>(s.sf?.mineWon||0)>=1,pg:s=>({c:Math.min(1,s.sf?.mineWon||0),m:1})});
+GUIDE.splice(6,0,['💥 Superfights',`When pound-for-pound stars from neighbouring divisions are both near the top of the list, the fight the world wants is a <b>superfight</b> at a catchweight: no belts, a huge purse, and the lighter man moves up and gives away a little size. Win one and the P4P list takes notice. Your top fighters get the offers; the rest of the world makes them too. The <b>P4P page</b> keeps the superfights and the longest reigns at No.1. In a <b>Grand Prix</b>, beaten semi-finalists and the runner-up now take a share of the prize pot.`]);
+// ═══════════════════════════════════════════════
 // PROCESS FIGHT RESULT
 // ═══════════════════════════════════════════════
 function processFight(fight,result){
@@ -11828,7 +11951,7 @@ function buildInbox(){
       btns:[{l:'BEAT THE OFFER',c:'g',fn:()=>openDeal(f,'resign')},{l:'LET HIM GO',c:'r',fn:()=>resolvePoach(p)}]});});
   S.myF.filter(f=>f.contract&&f.contract.fightsRemaining===0).forEach(f=>{
     items.push({type:'urg',icon:'📋',title:`CONTRACT EXPIRED — ${f.name}`,desc:f.leavingTo?`He's agreed to join ${f.leavingTo}. Beat their offer or he's gone.`:`He walks as a free agent in Week ${(f.contract.expiredWeek||S.week)+6} unless you agree a new deal.`,btns:isPromo()?[{l:`✍️ RE-SIGN ${money(Math.round(prAsk(f).purse*(f.prRaid?f.prRaid.mult:1)/100)*100)}/FIGHT (${money(prResignCost(f))} NOW)`,c:'g',fn:()=>prResign(f)},{l:'LET HIM GO',c:'r',fn:()=>prRelease(f)}]:[{l:'✍️ NEGOTIATE',c:'g',fn:()=>openDeal(f,'resign')}]});});
-  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);amInbox(items);prInbox(items);staffInbox(items);bxInbox(items);bxStoryInbox(items);sstInbox(items);coInbox(items);
+  disputeInbox(items);commInbox(items);campInbox(items);trInbox(items);mediaInbox(items);lifeInbox(items);safetyInbox(items);mgrInbox(items);chemInbox(items);auctionInbox(items);gpInbox(items);amInbox(items);prInbox(items);staffInbox(items);bxInbox(items);bxStoryInbox(items);sstInbox(items);sfInbox(items);coInbox(items);
   if(S.story)S.story.calls.forEach(c=>items.push({type:'urg',icon:'📞',title:`${callerName(c)} is on the line`,desc:c.text,btns:c.choices.map(x=>({l:x.l,c:'b',fn:()=>storyChoice(c.id,x.k)}))}));
   S.card.filter(c=>c.isMine&&c.fw&&!c.fw.done&&c.fightWeek>S.week).forEach(c=>{const{me,opp}=fwSides(c);
     items.push(c.fw.pullout?{type:'urg',icon:'🚨',title:`OPPONENT PULLED OUT — ${me.name}`,desc:`${opp.name} ${c.fw.pullout.reason}. Pick a replacement, postpone or cancel — or your matchmaker takes the safe option.`,btns:[{l:'🚨 DECIDE',c:'r',fn:()=>openFightWeek(c)}]}

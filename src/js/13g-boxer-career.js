@@ -171,6 +171,7 @@ function bxTick(evts){
 }
 function bxAfter(fight,result){
   if(!fight.isMine)return;
+  sfAfter(fight,result);
   if(!isBoxer()&&!isPromo()){stCallAfter(fight,result);return;}
   if(!isBoxer())return;const me=meF(),B=bx();if(!me)return;
   const opp=fight.fa===me?fight.fb:fight.fa,win=!result.draw&&result.winner===me;
