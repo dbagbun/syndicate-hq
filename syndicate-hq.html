@@ -1196,6 +1196,14 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .aw-win.mine,.aw-mine{color:var(--green);}
 .aw-yours{margin-top:8px;color:var(--green);font-weight:700;}
 .aw-scroll{overflow-x:auto;}.aw-scroll table{min-width:760px;font-size:calc(12.5px * var(--fs,1));}
+/* fight night: round report & tips */
+.rr{font-size:calc(13px * var(--fs,1));line-height:1.55;margin-bottom:8px;background:#15130f;border:1px solid var(--border);border-radius:3px;padding:6px 9px;}
+.rr-t{font-size:calc(11.5px * var(--fs,1));letter-spacing:1px;color:var(--gold);margin-bottom:2px;}
+.ft-tip{font-size:calc(13.5px * var(--fs,1));line-height:1.5;margin-bottom:8px;padding:7px 10px;border:1px dashed var(--green);background:#0f1a10;border-radius:3px;}
+.ft-tip .linkbtn{margin-left:6px;font-size:calc(12px * var(--fs,1));}
+/* accessibility */
+[role="button"]:focus-visible,[role="tab"]:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}}
 </style>
 </head>
 <body>
@@ -7064,6 +7072,11 @@ const SFX=(()=>{
       crowd.g.gain.cancelScheduledValues(t);crowd.g.gain.setValueAtTime(crowd.g.gain.value,t);crowd.g.gain.linearRampToValueAtTime(base+.22*amt,t+.15);crowd.g.gain.linearRampToValueAtTime(base,t+1.8);},
     stopCrowd(){try{if(crowd){crowd.s.stop();crowd=null;}}catch(e){crowd=null;}},
     roundStart(){this.bell(1);this.startCrowd();},
+    // walk-out music: a kick drum, a bass riff and — for the big nights — a horn stab over the crowd
+    walkout(big){const c=ac();if(!c)return;const t=c.currentTime+.05,b=.3,riff=[55,55,65.4,73.4,55,82.4,73.4,65.4];
+      riff.forEach((f,i)=>{tone(c,f*2,t+i*b,.28,.16,'sawtooth');tone(c,52,t+i*b,.22,.55,'sine',34);if(i%2)burst(c,t+i*b,.06,.18,4200);});
+      if(big)[220,277.2,329.6,440].forEach((f,i)=>tone(c,f,t+8*b+i*.02,1.3,.09,'triangle'));
+      this.startCrowd();this.roar(big?.85:.5);},
     finish(fs,mine){const c=ac();if(!c)return;this.bell(fs&&fs.winner?3:2);this.roar(.9);
       const t=c.currentTime+1.2;if(mine){[261.6,329.6,392,523.3].forEach((f,i)=>{tone(c,f,t+i*.14,.9,.25,'triangle');tone(c,f*2,t+i*.14,.7,.08,'sine');});}
       setTimeout(()=>this.stopCrowd(),4500);}
@@ -7105,10 +7118,12 @@ function openSettings(){
   body.innerHTML=row('SOUND',`<div style="display:flex;gap:10px;align-items:center"><button class="btn ${SFX.on?'g':''}" id="st-snd" style="min-width:90px">${SFX.on?'🔊 ON':'🔇 OFF'}</button><input type="range" id="st-vol" min="0" max="100" value="${vol}" class="wage-sl" style="flex:1"/><b id="st-volv" style="min-width:36px;text-align:right">${vol}%</b></div>`)+
     row('RING ANIMATION',`<button class="btn ${lsGet('shq_ring','1')!=='0'?'g':''}" id="st-ring" style="min-width:120px">${lsGet('shq_ring','1')!=='0'?'🥊 ON':'OFF'}</button> <span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim)">Takes effect from the next fight.</span>`)+
     row('LIVE FIGHT SPEED',seg(SPEEDS,spd,'data-sspd'))+
+    row('FIGHT-NIGHT TIPS',`<button class="btn ${ftOn()?'g':''}" id="st-ftips" style="min-width:120px">${ftOn()?'💡 ON':'OFF'}</button> <span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim)">Tips in the corner during your next live fight.</span>`)+
     row('TEXT SIZE',seg(FS_STEPS.map((x,i)=>[i,x[1]]),fsI,'data-sfs'))+
     row('SAVE',`<div style="font-size:calc(13.5px * var(--fs,1));color:var(--dim2)">Saves automatically. Playing in <b>slot ${SAVE_SLOT+1}</b> — switch slots from the start screen (reload the page).</div>`)+
     `<div style="display:flex;gap:8px"><button class="btn" id="st-guide" style="flex:1;padding:9px">📖 HOW TO PLAY</button><button class="btn g" id="st-close" style="flex:1;padding:9px">DONE</button></div>`;
   body.querySelector('#st-snd').onclick=()=>{SFX.toggle();const b2=document.getElementById('snd-btn');if(b2)b2.textContent=SFX.on?'🔊':'🔇';openSettings();};
+  body.querySelector('#st-ftips').onclick=()=>{if(ftOn())ftDone();else ftReset();openSettings();};
   body.querySelector('#st-ring').onclick=()=>{lsSet('shq_ring',lsGet('shq_ring','1')!=='0'?'0':'1');openSettings();};
   body.querySelector('#st-vol').oninput=e=>{SFX.setVol(+e.target.value/100);document.getElementById('st-volv').textContent=e.target.value+'%';};
   body.querySelector('#st-vol').onchange=()=>SFX.bell(1);
@@ -8660,7 +8675,7 @@ function advWeek(){
         let near=pool.filter(x=>Math.abs((x.rank||0)-(f.rank||0))<=8);
         if(fastTrackOn(f)){const ft=pool.filter(x=>x.rank>=6&&x.rank<=((f.wins||0)<3?30:18));if(ft.length)near=ft;}
         const pk=near.length?near:pool;
-        const opp=pk[Math.floor(Math.random()*pk.length)];
+        const opp=aiPickOpp(f,pk,champ);
         const res=simulate(f,opp);recordBout(f,opp,res,titleContext(f,opp,null));awardCand(res,null);
         if(res.draw){drawRecord(f,opp,res);used.add(f.id);used.add(opp.id);return;}
         res.winner.wins++;tallyKO(res.winner,res.method);res.loser.losses++;
@@ -8892,7 +8907,9 @@ function startHUD(fa,fb,fight,onDone){
 
   ['corner-panel-wrap','momentum-display','punch-counter','analytics-wrap','ring-wrap'].forEach(id=>document.getElementById(id)?.remove());
   if(window.__ring){try{window.__ring.stop();}catch(e){}window.__ring=null;}
+  try{bigFightLines(fa,fb,fight).forEach(l=>logLine('intro',l));}catch(e){}
   try{broadcastIntro(fsx,fight,bill).forEach(l=>logLine('intro',l));}catch(e){console.error(e);}
+  try{SFX.walkout(!!tf||fnBig(fa,fb,fight));}catch(e){}
 
   const last=f=>f.name.split(' ').pop();
   const momWrap=document.createElement('div');
@@ -8967,7 +8984,7 @@ function startHUD(fa,fb,fight,onDone){
   }
 
   function endFight(){
-    hud.dataset.live='';
+    hud.dataset.live='';if(mySide)ftAfter();
     try{SFX.finish(fsx,!!(myF&&fsx.winner===myF));}catch(e){}
     try{ring&&ring.finish(fsx.winner?(fsx.winner===fa?'a':'b'):null,/KO/.test(fsx.method||''));}catch(e){}
     finishHUD(finalizeFight(fsx),fight,onDone);
@@ -8999,6 +9016,7 @@ function startHUD(fa,fb,fight,onDone){
     if(!mySide){
       wrap.innerHTML=`<div class="corner-panel"><div class="corner-title">END OF ROUND ${ev.round}</div>
         <div class="corner-round-score">${cardStatus}</div>
+        ${roundReport(fsx,ev,null)}
         <button class="corner-next" id="corner-next-btn">NEXT ROUND →</button></div>`;
     } else {
       const oppK=mySide==='a'?'b':'a';
@@ -9012,6 +9030,7 @@ function startHUD(fa,fb,fight,onDone){
           <div><span style="color:var(--blue)">YOU</span> — ${statusLine(mySide)}</div>
           <div><span style="color:var(--red)">${last(fsx.sides[oppK].f).toUpperCase()}</span> — ${statusLine(oppK)}${oppLast?` · <span style="color:var(--dim)">his corner: ${oppLast.name}</span>`:''}</div>
         </div>
+        ${ev?roundReport(fsx,ev,mySide):''}${ftTip(fsx,ev,mySide)}
         ${cutmanReport(fsx,mySide)}
         <div style="font-size:calc(13.5px * var(--fs,1));margin-bottom:9px;padding:6px 9px;border-left:3px solid var(--gold);background:#1a1400">🗣 <b style="color:var(--gold)">${trainerTitle(myF)}:</b> "${adv.why}" <span style="color:var(--dim)">— suggests ${TACTICS[adv.t].name}</span></div>
         <div class="corner-choices cc${tKeys.length}">
@@ -9027,7 +9046,7 @@ function startHUD(fa,fb,fight,onDone){
         <button class="corner-next" id="corner-next-btn">${pre?'🔔 RING THE BELL':'NEXT ROUND'} → <span style="font-size:calc(13px * var(--fs,1));opacity:.7">(${cornerCall()})</span></button>
       </div>`;
     }
-    hud.appendChild(wrap);
+    hud.appendChild(wrap);ftWire(wrap);
     hud.scrollTop=hud.scrollHeight;
     wrap.querySelectorAll('.corner-btn').forEach(btn=>{
       btn.onclick=()=>{
@@ -11378,7 +11397,7 @@ const BXS_BEATS={
       {l:'Fire back on social media',fx:(me,B)=>{boostStar(me,3);B.heat+=15;},r:'The clips go round. Everyone wants the fight now.'},
       {l:'Say nothing. Train.',fx:me=>{me.trainPts=(me.trainPts||0)+3;adjM(me,-2);},r:'It eats at you. Three extra training points.'},
     ]},
-  nemfight:{when:(me,B)=>{const n=bxNem();return !!n&&me.rank<=40&&n.rank<=40&&Math.abs(me.rank-n.rank)<=15&&B.nemFights<3&&B.nemWins<2&&B.nemFights-B.nemWins<2&&!me.bookedOnCard&&!S.card.some(c=>c.fa===me||c.fb===me)&&bxOkOpp(me,n)&&!me.injury;},
+  nemfight:{when:(me,B)=>{const n=bxNem();return !!n&&me.rank<=50&&n.rank<=50&&Math.abs(me.rank-n.rank)<=20&&B.nemFights<3&&B.nemWins<2&&B.nemFights-B.nemWins<2&&!me.bookedOnCard&&!S.card.some(c=>c.fa===me||c.fb===me)&&bxOkOpp(me,n)&&!me.injury;},
     title:()=>'THE FIGHT EVERYONE WANTS',
     text:me=>{const n=bxNem();return `Both promoters have the same idea: you against ${n.name} (${bxNemRec(n)}). The money is the biggest of your career. So is the risk.`;},
     opts:[
@@ -12139,6 +12158,131 @@ function wmTeamHTML(me){
   return `<div class="div-hdr">⚖️ Your weight</div><div class="snote" style="margin:2px 0">${DIVS[me.dIdx].name}: you ${wmCutTxt(me)}.${u!=null&&divLimit(me.dIdx)?` Up at ${DIVS[u].name} (${divLimit(u)||'no limit'}) you'd ${cutPct(me,u)<0?'be giving away size':`cut ${cutPct(me,u)}%`}.`:''}${p>=11?' <b>The cut is getting dangerous.</b>':''}${(me.tDivs||[]).length?` World titles won at ${me.tDivs.map(d=>DIVS[d].abbr).join(', ')}.`:''}
     <button class="btn b" id="bx-wm" style="margin-left:6px;padding:1px 10px">CHANGE DIVISION</button></div>`;
 }
+
+// ═══════════════════════════════════════════════
+// WORLD MATCHMAKING — the AI's weekly fights: close in rank and rating, no
+// re-runs of last year's fight, and champions who go looking for the best.
+// ═══════════════════════════════════════════════
+function aiPickOpp(f,pk,champ){
+  const recent=x=>{const L=(S.h2h||{})[pairKey(f,x)];return !!(L&&L.length&&S.week-L[L.length-1].wk<52);};
+  let c=pk.filter(x=>!recent(x));if(!c.length)c=pk;
+  const wt=c.map(x=>{const dr=Math.abs((x.rank||99)-(f.rank||99)),dq=Math.abs((x.rating||60)-(f.rating||60));
+    return 1/(1+dr/3)*(dq>12?.3:1)*(champ&&x.rank<=5?2.5:1);});
+  let r=Math.random()*wt.reduce((t,v)=>t+v,0);
+  for(let i=0;i<c.length;i++){r-=wt[i];if(r<=0)return c[i];}
+  return c[c.length-1];
+}
+// ═══════════════════════════════════════════════
+// FIGHT NIGHT FEEL — a report after every round that says what worked and why,
+// walk-out music and crowd, a special intro for the fights that matter, and
+// tips that walk you through your first live fight.
+// Device setting: localStorage shq_ftips ('done' once the tips have run)
+// ═══════════════════════════════════════════════
+function rrStats(ev,k){let t=0,l=0,kd=0;ev.exchanges.forEach(x=>{if(x.by!==k)return;t+=x.thrown||0;l+=x.landed||0;if(x.type==='kd')kd++;});return{t,l,kd,acc:t?Math.round(l/t*100):0};}
+// what happened in the round, and — from your corner — why
+function roundReport(fs,ev,side){
+  const i=fs.evts.indexOf(ev),prev=i>0?fs.evts[i-1]:null,ln=f=>f.name.split(' ').pop();
+  const S0={a:prev?prev.stA:fs.sides.a.maxSta,b:prev?prev.stB:fs.sides.b.maxSta},St={a:ev.stA,b:ev.stB},D={a:ev.dA||0,b:ev.dB||0},T={a:ev.tacticA,b:ev.tacticB};
+  const R={a:rrStats(ev,'a'),b:rrStats(ev,'b')},N={a:ln(fs.fa),b:ln(fs.fb)};
+  const L=[`👊 ${N.a} landed ${R.a.l} of ${R.a.t} (${R.a.acc}%) · ${N.b} ${R.b.l} of ${R.b.t} (${R.b.acc}%)`];
+  const dmgLead=D.b>D.a*1.3+2?'a':D.a>D.b*1.3+2?'b':null;
+  if(!side){
+    L.push(dmgLead?`💢 ${N[dmgLead]} did the damage${R[dmgLead].kd?' — and scored a knockdown':''}.`:'💢 Nothing in it — they shared the damage.');
+    L.push(`📋 ${N.a}: ${TACTICS[T.a]?.name||'—'} · ${N.b}: ${TACTICS[T.b]?.name||'—'}`);
+  } else {
+    const o=side==='a'?'b':'a',me=R[side],op=R[o],drop=Math.round(S0[side]-St[side]),opDrop=Math.round(S0[o]-St[o]);
+    const t=T[side],won=ev.judgeA!=null&&(side==='a'?ev.judgeA>ev.judgeB:ev.judgeB>ev.judgeA),lost=ev.judgeA!=null&&(side==='a'?ev.judgeA<ev.judgeB:ev.judgeB<ev.judgeA);
+    if(t==='box')L.push(me.acc>=op.acc+5||D[side]<D[o]?`✅ Boxing smart is working: he's missing more than you are.`:`⚠️ You're boxing smart, but he's still getting through.`);
+    else if(t==='ko')L.push(D[o]>=D[side]*1.4&&D[o]>4?`✅ The big shots are landing — he's taken real damage.${drop>=8?` It cost you ${drop} stamina.`:''}`:drop>=8?`⚠️ Going for the KO cost you ${drop} stamina and didn't hurt him enough.`:`⚠️ Loading up, but the big shot hasn't landed yet.`);
+    else if(t==='body')L.push(opDrop>=4?`✅ The body work is adding up: his stamina is down to ${Math.round(St[o])}.`:`⏳ The body shots haven't slowed him yet — it pays off late.`);
+    else if(t==='clinch')L.push(`🤝 Holding slowed the round down and got your breath back.`);
+    else L.push(won?`✅ The plan is working.`:lost?`⚠️ He won that round — think about changing something.`:`➖ Even. The plan alone isn't winning rounds.`);
+    const ot=T[o];
+    if(ot==='ko')L.push(`👀 He's loading up on big shots — dangerous, but it's draining him (stamina ${Math.round(St[o])}).`);
+    else if(ot==='body')L.push(`👀 He's digging to your body — your stamina is ${Math.round(St[side])}.`);
+    else if(ot==='box')L.push(`👀 He's on the back foot, picking his shots.`);
+    else if(dmgLead===o)L.push(`👀 He did the damage in that round.`);
+  }
+  if(ev.judgeA!=null)L.push(`📝 Judge A: ${ev.judgeA}-${ev.judgeB}${ev.judgeA===ev.judgeB?' (even)':` to ${ev.judgeA>ev.judgeB?N.a:N.b}`}`);
+  return `<div class="rr"><div class="rr-t">ROUND ${ev.round} REPORT</div>${L.map(x=>`<div>${isW(fs.fa.dIdx)?sheify(x):x}</div>`).join('')}</div>`;
+}
+// the fights that mean more get a line of their own before the walk-outs
+function bigFightLines(fa,fb,fight){
+  const out=[];
+  try{
+    if(isBoxer()&&typeof bxNem==='function'){const n=bxNem(),me=meF();if(n&&me&&[fa,fb].includes(n)&&[fa,fb].includes(me))out.push(`🔥 The one everybody wanted. ${me.name} and ${n.name} have been circling each other since the day they turned pro.`);}
+    if(sfAdj(fa,fb)&&p4pPos(fa)&&p4pPos(fb))out.push(`⭐ A superfight: two pound-for-pound stars from different divisions, one catchweight, no belts — just bragging rights.`);
+    [fa,fb].forEach(f=>{if(f.prsFarewell==='yes')out.push(`🎤 One last time. This is ${f.name}'s farewell night, and the building knows it.`);});
+    const h=h2hOf(fa,fb);if(h.n>=1)out.push(`🔁 They've met ${h.n===1?'once':h.n+' times'} before — ${h.wa}-${h.wb}${h.dr?'-'+h.dr:''}. ${h.wa===h.wb?'All square.':'Unfinished business.'}`);
+    if(fight&&fight.gpId)out.push(`🏆 Grand Prix ${['quarter-final','semi-final','final'][Math.max(0,(fight.gpR||1)-1)]||'bout'}: lose and you're out.`);
+  }catch(e){}
+  return out.map(l=>isW(fa.dIdx)?sheify(l):l);
+}
+const fnBig=(fa,fb,fight)=>bigFightLines(fa,fb,fight).length>0;
+
+// ── Fight-night tips: the first live fight on this device
+const FT_KEY='shq_ftips';
+let ftUsed=false,ftSeen=new Set();
+const ftOn=()=>{try{return localStorage.getItem(FT_KEY)!=='done';}catch(e){return false;}};
+function ftDone(){try{localStorage.setItem(FT_KEY,'done');}catch(e){}ftUsed=false;}
+function ftReset(){try{localStorage.removeItem(FT_KEY);}catch(e){}ftSeen=new Set();}
+function ftTip(fs,ev,side){
+  if(!side||!ftOn())return '';
+  const s=fs.sides[side],box=isBoxer();
+  const T=[
+    ['pre',!ev,`This is your corner. Before every round you pick a <b>tactic</b> — click one or press keys 1–${box?5:4}. Your trainer suggests one; he's usually right early on.${box?' In Boxer mode you also set your <b>pace</b>: a fast pace throws more but tires you.':''}`],
+    ['r1',ev&&ev.round===1,`The <b>round report</b> says what worked. The bars at the top are health (how hurt) and stamina (how tired). A tired fighter lands less and gets hit more.`],
+    ['cut',ev&&s.cut,`🩸 You're cut. Cuts get worse every round; your cutman works on it between rounds, and a bad one can get the fight stopped. Boxing smart protects it.`],
+    ['r2',ev&&ev.round>=2,`Change tactics when the fight changes: <b>hurt</b> → Box Smart; <b>he's hurt</b> → Go for KO; <b>he's tiring</b> → Work Body; <b>behind late</b> → you need the knockout.`],
+    ['late',ev&&ev.round>=Math.max(4,(fs.maxR||12)-3),`Late rounds: the score so far is under the round number. Ahead? Don't get careless. Behind? Take risks — a decision won't save you.`],
+  ];
+  const t=T.find(([k,c])=>c&&!ftSeen.has(k));if(!t)return '';
+  ftSeen.add(t[0]);ftUsed=true;
+  return `<div class="ft-tip">💡 <b>Fight-night tip</b> — ${t[2]} <button class="linkbtn" data-ftoff="1">Hide tips</button></div>`;
+}
+function ftWire(el){el.querySelectorAll('[data-ftoff]').forEach(b=>b.onclick=()=>{ftDone();b.parentElement.remove();toast('Fight-night tips off — turn them back on in Settings.','',2500);});}
+// after a live fight: the tips have done their job
+function ftAfter(){if(ftUsed)ftDone();ftSeen=new Set();}
+GUIDE.splice(7,0,['💡 Fight night',`Watching a fight live, you're in the corner: pick a tactic before each round (keys 1–4), read the <b>round report</b> to see what's working, and change plan when the fight changes. Big nights — a nemesis, a superfight, a rematch, a farewell — get their own introduction. The first live fight comes with tips; turn them back on in Settings.`]);
+
+// ═══════════════════════════════════════════════
+// ACCESSIBILITY — every clickable thing can be reached with Tab and pressed
+// with Enter or Space; close buttons and icons have names; dialogs say they're
+// dialogs; toasts are announced; animations calm down for reduced motion.
+// ═══════════════════════════════════════════════
+const A11Y_NATIVE=new Set(['BUTTON','A','INPUT','SELECT','TEXTAREA','LABEL','OPTION']);
+function a11yMark(el){
+  if(!el||el.nodeType!==1||A11Y_NATIVE.has(el.tagName)||el.hasAttribute('tabindex')||el.hasAttribute('role'))return;
+  if(typeof el.onclick!=='function')return;
+  el.setAttribute('tabindex','0');el.setAttribute('role',el.classList.contains('tab')?'tab':'button');
+  if(!el.getAttribute('aria-label')){const t=(el.textContent||'').trim();
+    if(t==='✕'||t==='×')el.setAttribute('aria-label','Close');else if(!t||t.length<=2)el.setAttribute('aria-label',el.title||t||'Button');}
+}
+function a11yScan(root){
+  if(!root||root.nodeType!==1)return;a11yMark(root);
+  const all=root.getElementsByTagName('*');for(let i=0;i<all.length;i++)a11yMark(all[i]);
+}
+let a11yQ=[],a11yT=null;
+function a11yFlush(){a11yT=null;const q=a11yQ;a11yQ=[];q.forEach(a11yScan);}
+(function(){
+  try{
+    ['pf-bg','press-bg','wsum-bg','bid-bg','fn-bg','set-bg','deal-bg','am-bg','fw-bg','doc-bg','cs-bg','ev-bg','promo-bg','camp-bg','wm-bg','prof-bg','review-bg'].forEach(id=>{
+      const m=document.getElementById(id);if(m){m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');}});
+    document.querySelectorAll('.mclose,[id$="-close"],#set-x').forEach(el=>{if(A11Y_NATIVE.has(el.tagName))return;el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label','Close');});
+    const t=document.getElementById('toasts');if(t){t.setAttribute('aria-live','polite');t.setAttribute('role','status');}
+    const hl=document.getElementById('hlog');if(hl)hl.setAttribute('aria-live','off');
+    // handlers are attached right after each render: scan the new nodes once the render is done
+    new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.id!=='hlog'&&!(n.parentElement&&n.parentElement.id==='hlog'))a11yQ.push(n);}));
+      if(a11yQ.length&&!a11yT)a11yT=setTimeout(a11yFlush,30);}).observe(document.body,{childList:true,subtree:true});
+    setTimeout(()=>a11yScan(document.body),50);
+    // Enter or Space presses a focused pretend-button (before the game's own shortcuts see the key)
+    window.addEventListener('keydown',e=>{
+      const el=document.activeElement;if(!el||A11Y_NATIVE.has(el.tagName))return;
+      const r=el.getAttribute&&el.getAttribute('role');if(r!=='button'&&r!=='tab')return;
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();el.click();}
+    },true);
+  }catch(e){}
+})();
 // ═══════════════════════════════════════════════
 // PROCESS FIGHT RESULT
 // ═══════════════════════════════════════════════

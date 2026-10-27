@@ -85,3 +85,17 @@ function wmTeamHTML(me){
   return `<div class="div-hdr">⚖️ Your weight</div><div class="snote" style="margin:2px 0">${DIVS[me.dIdx].name}: you ${wmCutTxt(me)}.${u!=null&&divLimit(me.dIdx)?` Up at ${DIVS[u].name} (${divLimit(u)||'no limit'}) you'd ${cutPct(me,u)<0?'be giving away size':`cut ${cutPct(me,u)}%`}.`:''}${p>=11?' <b>The cut is getting dangerous.</b>':''}${(me.tDivs||[]).length?` World titles won at ${me.tDivs.map(d=>DIVS[d].abbr).join(', ')}.`:''}
     <button class="btn b" id="bx-wm" style="margin-left:6px;padding:1px 10px">CHANGE DIVISION</button></div>`;
 }
+
+// ═══════════════════════════════════════════════
+// WORLD MATCHMAKING — the AI's weekly fights: close in rank and rating, no
+// re-runs of last year's fight, and champions who go looking for the best.
+// ═══════════════════════════════════════════════
+function aiPickOpp(f,pk,champ){
+  const recent=x=>{const L=(S.h2h||{})[pairKey(f,x)];return !!(L&&L.length&&S.week-L[L.length-1].wk<52);};
+  let c=pk.filter(x=>!recent(x));if(!c.length)c=pk;
+  const wt=c.map(x=>{const dr=Math.abs((x.rank||99)-(f.rank||99)),dq=Math.abs((x.rating||60)-(f.rating||60));
+    return 1/(1+dr/3)*(dq>12?.3:1)*(champ&&x.rank<=5?2.5:1);});
+  let r=Math.random()*wt.reduce((t,v)=>t+v,0);
+  for(let i=0;i<c.length;i++){r-=wt[i];if(r<=0)return c[i];}
+  return c[c.length-1];
+}

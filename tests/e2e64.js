@@ -87,7 +87,7 @@ async function adv(d,E){
   E('S.hof.pool.forEach(c=>c.ret-=110);hofVoteYear()');
   ok(E('S.hof.ind.length')===1&&E('S.hof.ind[0].id')===great&&E('S.hof.ind[0].pct')>=75,`A three-time champion goes in (${E('S.hof.ind[0]&&S.hof.ind[0].pct')}%)`);
   ok(E(`S.hof.pool.some(c=>c.id===${good}&&c.yrs===1)`),'A 40-win contender stays on the ballot for another year');
-  const ag=E(`(()=>{const f=S.fighters.find(x=>!x.myFighter&&!lockedIds().has(x.id)&&x.rank>30);f.age=41;f.titlesWon=2;f.nemesisOf=null;processRetirements();return f.id;})()`);
+  const ag=E(`(()=>{const f=S.fighters.find(x=>!x.myFighter&&!lockedIds().has(x.id)&&x.rank>30&&x.id!==${great}&&x.id!==${good});f.age=41;f.titlesWon=2;f.wins=30;f.losses=5;f.nemesisOf=null;processRetirements();return f.id;})()`);
   ok(E(`S.hof.pool.some(c=>c.id===${ag}&&!c.mine)`),'A world champion who retires joins the pool');
   const G=E('S.myF[2].id');E(`(()=>{const f=fById(${G});f.titlesWon=4;f.wins=45;f.losses=1;retireMine(f);})()`);
   ok(E(`S.hof.pool.some(c=>c.id===${G}&&c.mine)`),'So does one of yours');

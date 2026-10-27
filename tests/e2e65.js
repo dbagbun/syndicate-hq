@@ -54,7 +54,8 @@ async function adv(d,E){
   ok(E(`fById(${ch}).dIdx`)===6,'Champions don\'t walk away from their belts');
 
   console.log('Stable: struggling to make weight');
-  const F=E(`(()=>{const f=S.myF.find(x=>wmUp(x.dIdx)!=null&&divLimit(x.dIdx));f.walkLb=Math.round(divLimit(f.dIdx)*1.13);S.myF.forEach(x=>{fsty(x);if(x!==f)x.walkLb=divLimit(x.dIdx)?divLimit(x.dIdx)*1.05:x.walkLb;});return f.id;})()`);
+  const F=E(`(()=>{const f=S.myF.find(x=>!isW(x.dIdx));if(getBelts(f.id).length)getBelts(f.id).forEach(b=>stripBelt(b.dIdx,ORGS.indexOf(b.org),'test'));f.dIdx=6;rebuildR();f.walkLb=Math.round(divLimit(f.dIdx)*1.13);S.myF.forEach(x=>{fsty(x);if(x!==f)x.walkLb=divLimit(x.dIdx)?divLimit(x.dIdx)*1.05:x.walkLb;});return f.id;})()`);
+  E(`S.myF.forEach(x=>Object.assign(fsty(x).done,{champ:1,titleshot:1,lastdance:1,slump:1,tempted:1,firstwin:1,mentor:1,mentee:1}))`);
   E('sst();S.sst.pend=null;S.week+=3;sstTick([])');
   ok(E('S.sst.pend&&S.sst.pend.id')==='weight'&&E('S.sst.pend.fid')===F,'A 13% cut: a story moment — '+E('sstCard().title'));
   const d0=E(`fById(${F}).dIdx`);E('sstChoose(0)');

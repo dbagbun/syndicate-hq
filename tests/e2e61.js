@@ -39,7 +39,7 @@ async function adv(d,E){
   const pend=()=>E('S.sst.pend&&S.sst.pend.id');
   E('sst();S.myF.forEach(f=>fsty(f));S.cash=200000');
   const F=E('S.myF[0].id'),G=E('S.myF[1].id');
-  E(`S.myF.forEach(f=>{f.age=Math.min(f.age,29);});`); // no veteran/kid pairing yet
+  E(`S.myF.forEach(f=>{f.age=Math.min(f.age,29);if(divLimit(f.dIdx))f.walkLb=divLimit(f.dIdx)*1.05;});`); // no veteran/kid pairing yet
 
   console.log('First win for the gym');
   E(`(()=>{const f=fById(${F});f.wins++;f.hist=[{week:S.week,opp:'X',r:'W',method:'UD'},...(f.hist||[])];})()`);
@@ -68,7 +68,7 @@ async function adv(d,E){
   E('sstChoose(0)');ok(E(`fById(${F}).myFighter&&fById(${F}).retireTalk>S.week`),'"One more run"');
 
   console.log('The veteran and the kid');
-  E(`(()=>{const v=fById(${F}),k=fById(${G});k.age=21;k.dIdx=v.dIdx;v.rank=30;})()`);
+  E(`(()=>{const v=fById(${F}),k=fById(${G});k.age=21;k.dIdx=v.dIdx;v.rank=30;if(divLimit(k.dIdx))k.walkLb=divLimit(k.dIdx)*1.05;})()`);
   tick();ok(pend()==='mentor','A veteran and a kid in the same weight: the mentor moment');
   const kt=E(`fById(${G}).trainPts||0`);E('sstChoose(0)');ok(E(`fById(${G}).trainPts`)===kt+6,'Paired up: the kid gets six training points');
 
