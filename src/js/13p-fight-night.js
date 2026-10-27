@@ -20,7 +20,7 @@ function roundReport(fs,ev,side){
     const t=T[side],won=ev.judgeA!=null&&(side==='a'?ev.judgeA>ev.judgeB:ev.judgeB>ev.judgeA),lost=ev.judgeA!=null&&(side==='a'?ev.judgeA<ev.judgeB:ev.judgeB<ev.judgeA);
     if(t==='box')L.push(me.acc>=op.acc+5||D[side]<D[o]?`✅ Boxing smart is working: he's missing more than you are.`:`⚠️ You're boxing smart, but he's still getting through.`);
     else if(t==='ko')L.push(D[o]>=D[side]*1.4&&D[o]>4?`✅ The big shots are landing — he's taken real damage.${drop>=8?` It cost you ${drop} stamina.`:''}`:drop>=8?`⚠️ Going for the KO cost you ${drop} stamina and didn't hurt him enough.`:`⚠️ Loading up, but the big shot hasn't landed yet.`);
-    else if(t==='body')L.push(opDrop>=4?`✅ The body work is adding up: his stamina is down to ${Math.round(St[o])}.`:`⏳ The body shots haven't slowed him yet — it pays off late.`);
+    else if(t==='body')L.push(opDrop>=6?`✅ The body work is adding up: his stamina is down to ${Math.round(St[o])}.`:`⏳ The body shots haven't slowed him yet — it pays off late.`);
     else if(t==='clinch')L.push(`🤝 Holding slowed the round down and got your breath back.`);
     else L.push(won?`✅ The plan is working.`:lost?`⚠️ He won that round — think about changing something.`:`➖ Even. The plan alone isn't winning rounds.`);
     const ot=T[o];

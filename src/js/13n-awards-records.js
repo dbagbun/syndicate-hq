@@ -19,7 +19,7 @@ function awardCandExtra(res,fight){
   if(k0!=null&&k0<S.week&&S.week-k0<=78&&((l.rank||99)<=15||title)){
     A.cb.push({wk:S.week,w:w.id,l:l.id,wn:w.name,ln:l.name,method:res.method,rnd:res.koRnd||12,mine:!!(w.myFighter||l.myFighter),score:Math.round((100-Math.min(99,l.rank||99))/4+(title?15:0)+(isKO(res.method)?5:0))});
     A.cb.sort((a,b)=>b.score-a.score);A.cb.length=Math.min(A.cb.length,5);delete A.ko[w.id];}
-  if(/KO/.test(res.method||''))A.ko[l.id]=S.week;
+  if(/KO/.test(res.method||'')&&((l.rank||99)<=40||l.myFighter))A.ko[l.id]=S.week;   // only men who could plausibly come back to beat a top-15 fighter
   if(!isBoxer()){const key=w.myFighter?'__me':w.stable;if(key)A.gym[key]=(A.gym[key]||0)+((l.rank||99)<=10?2:1)+(title?2:0);}
 }
 // the extra categories, decided just before the year's race is reset
@@ -138,7 +138,7 @@ function hofVoteYear(){
 // ── History page sections
 function histExtraHTML(){
   const R=S.recs||{},A=awardsState(),H=hofState();
-  const recRows=REC_DEFS.filter(([k])=>R[k]).map(([k,label,unit])=>{const r=R[k],f=fById(r.id);
+  const recRows=REC_DEFS.filter(([k])=>R[k]&&R[k].v>0).map(([k,label,unit])=>{const r=R[k],f=fById(r.id);
     return `<tr class="${r.mine||(f&&f.myFighter)?'mr':''}"><td>${label}</td><td><b>${r.v}${unit?' '+unit:''}</b></td><td>${flag(r.nat)} ${f?`<a data-pf="${f.id}">${r.name}</a>`:r.name} <span style="color:var(--dim)">${r.div}${f?'':' · retired'}</span></td><td style="white-space:nowrap">Wk ${r.wk}</td></tr>`;}).join('');
   const mine=[...S.myF.map(f=>({n:f.name,w:f.wins,t:f.titlesWon||0,e:f.earnings||0,p:f.peakRating||f.rating})),...(S.legends||[]).map(l=>({n:l.name,w:l.w,t:l.titles||0,e:l.earn||0,p:l.peak||0}))];
   const best=(k,lab,fmt)=>{const x=mine.slice().sort((a,b)=>b[k]-a[k])[0];return x&&x[k]?`<div class="kv"><span>${lab}</span><b>${x.n} · ${fmt?fmt(x[k]):x[k]}</b></div>`:'';};
@@ -146,11 +146,11 @@ function histExtraHTML(){
   const awRows=(A.hist||[]).map(h=>`<tr><td><b>Year ${h.yr}</b></td>${AW_CATS.map(([k])=>{const c=h[k];return `<td class="${c&&c.mine?'aw-mine':''}">${c?(c.wn||c.name):'—'}</td>`;}).join('')}</tr>`).join('');
   const hof=H.ind.slice(0,30).map(c=>`<tr class="${c.mine?'mr':''}"><td style="white-space:nowrap">Class of Yr ${c.yr}</td><td>${flag(c.nat)} <b>${c.name}</b> <span style="color:var(--dim)">${c.div}</span></td><td>${c.w}-${c.l}${c.d?'-'+c.d:''} (${c.ko} KO)</td><td>${c.t?`${c.t}× champ`:'—'}${c.def?` · ${c.def} def`:''}</td><td>${c.pct}%</td></tr>`).join('');
   const ballot=H.pool.filter(c=>S.week-c.ret>=104).map(c=>({c,p:hofPct(c)})).sort((a,b)=>b.p-a.p).slice(0,5);
-  return `<div class="ptitle" style="margin-top:14px">📕 THE RECORD BOOK</div>${recRows?`<table class="rtable rk-table"><thead><tr><th>RECORD</th><th></th><th>HELD BY</th><th>SET</th></tr></thead><tbody>${recRows}</tbody></table>`:'<div class="snote">The record book opens next week.</div>'}
+  return `<div class="ptitle" style="margin-top:14px">📕 THE RECORD BOOK</div>${recRows?`<table class="rtable rec-table"><thead><tr><th>RECORD</th><th></th><th>HELD BY</th><th>SET</th></tr></thead><tbody>${recRows}</tbody></table>`:'<div class="snote">The record book opens next week.</div>'}
     ${yours}
     <div class="ptitle" style="margin-top:14px">🏆 YEAR-END AWARDS</div>${awRows?`<div class="aw-scroll"><table class="rtable"><thead><tr><th></th>${AW_CATS.map(([k,l])=>`<th>${k==='gym'?awGymLabel():l}</th>`).join('')}</tr></thead><tbody>${awRows}</tbody></table></div>`:'<div class="snote">The first awards are handed out at the end of Year 1.</div>'}
     ${(A.hist||[]).length?`<button class="btn" data-awreplay="${A.hist[0].yr}" style="margin-top:6px">🏆 Watch the Year ${A.hist[0].yr} awards again</button>`:''}
-    <div class="ptitle" style="margin-top:14px">🏛 HALL OF FAME</div>${hof?`<table class="rtable rk-table"><thead><tr><th>CLASS</th><th>FIGHTER</th><th>RECORD</th><th>TITLES</th><th>VOTE</th></tr></thead><tbody>${hof}</tbody></table>`:'<div class="snote">Retired greats become eligible two years after their last fight. The voters meet at the end of every year and need 75%.</div>'}
+    <div class="ptitle" style="margin-top:14px">🏛 HALL OF FAME</div>${hof?`<table class="rtable rec-table hof-table"><thead><tr><th>CLASS</th><th>FIGHTER</th><th>RECORD</th><th>TITLES</th><th>VOTE</th></tr></thead><tbody>${hof}</tbody></table>`:'<div class="snote">Retired greats become eligible two years after their last fight. The voters meet at the end of every year and need 75%.</div>'}
     ${ballot.length?`<div class="snote" style="margin-top:6px">On the next ballot: ${ballot.map(x=>`${x.c.name} (${x.p}%)`).join(' · ')}</div>`:''}`;
 }
 function histExtraWire(el){

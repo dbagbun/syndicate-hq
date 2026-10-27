@@ -1161,6 +1161,7 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 /* Phones: scrolling menu rows fade at the edge while there's more to see */
 .nav-groups.ovf:not(.ovf-end),.tabs.ovf:not(.ovf-end){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);}
 @media (max-width:600px){
+  .rec-table th:nth-child(4),.rec-table td:nth-child(4){display:none;}.hof-table th:nth-child(1),.hof-table td:nth-child(1){display:none;}.hof-table th:nth-child(4),.hof-table td:nth-child(4){display:table-cell;}
   .ng{font-size:calc(16px * var(--fs,1));padding:4px 7px 6px;letter-spacing:.5px;}
   .stage button:not(.linkbtn),.mbg .modal button:not(.linkbtn){min-height:34px;}
   .dft-btn{padding:6px 9px;}
