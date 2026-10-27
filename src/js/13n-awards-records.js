@@ -88,6 +88,7 @@ function recTick(evts){
   const R=S.recs=S.recs||{},ready=!!R._ready;
   const hold=new Map();
   S.belts.forEach((div,d)=>(div||[]).forEach(b=>{if(!b||!b.hId)return;const f=fById(b.hId);if(!f)return;
+    if(!f.titlesWon)f.titlesWon=1;   // champions of the world as it was when the game began
     f.champWks=(f.champWks||0)+(hold.has(f.id)?0:1);hold.set(f.id,1);f.maxDef=Math.max(f.maxDef||0,b.def||0);
     try2('reign',f,S.week-(b.wonWeek||S.week),d);try2('defs',f,b.def||0,d);try2('old',f,f.age,d);
     if(S.week-(b.wonWeek||-99)<=1)try2('young',f,f.age,d);}));
@@ -110,7 +111,14 @@ function recTick(evts){
 }
 
 // ── The Hall of Fame: retired greats of the whole sport, voted on every year
-function hofState(){if(!S.hof)S.hof={pool:[],ind:[]};return S.hof;}
+function hofState(){if(!S.hof){S.hof={pool:[],ind:[]};hofSeed();}return S.hof;}
+// the greats from before your time, so the Hall is never empty
+function hofSeed(){
+  const H=S.hof,men=DIVS.map((x,i)=>i).filter(d=>!isW(d)),wom=DIVS.map((x,i)=>i).filter(d=>isW(d));
+  for(let i=0;i<6;i++){const fem=i===5,d=pick(fem?wom:men),n=pick(NAT_POOL),w=34+rnd(18),l=rnd(5),t=2+rnd(3);
+    H.ind.push({id:-1-i,name:fighterName(n.code,fem),nat:n.code,w,l,d:rnd(3),ko:Math.round(w*(.45+Math.random()*.35)),t,def:4+rnd(10),cw:150+rnd(250),br:1,div:DIVS[d].abbr,fem,ret:-999,mine:false,yrs:0,yr:0,pct:80+rnd(20),past:true});}
+  H.ind.sort((a,b)=>b.pct-a.pct);
+}
 function hofPoolAdd(f,mine){
   const t=f.titlesWon||0;if(!(t>0||f.wins>=30||(f.bestRank||99)<=3))return;
   const H=hofState();if(H.pool.some(c=>c.id===f.id)||H.ind.some(c=>c.id===f.id))return;
@@ -120,7 +128,7 @@ function hofPoolAdd(f,mine){
   H.pool.push(c);
 }
 function hofScore(c){return c.t*14+c.w*.8-c.l*.6+c.def*3+c.cw/10+(c.br&&c.br<=3?8:c.br&&c.br<=10?3:0)+(c.p4p?10:0)+(c.w&&c.ko/c.w>=.7?4:0);}
-function hofPct(c){return Math.round(Math.max(2,Math.min(99,hofScore(c)*1.25-10+c.yrs*2)));}
+function hofPct(c){return Math.round(Math.max(2,Math.min(99,hofScore(c)*1.35-8+c.yrs*2)));}
 function hofVoteYear(){
   const H=hofState(),yr=Math.floor(S.week/52);
   const bal=H.pool.filter(c=>S.week-c.ret>=104).map(c=>({c,p:hofPct(c)})).sort((a,b)=>b.p-a.p);
@@ -144,7 +152,7 @@ function histExtraHTML(){
   const best=(k,lab,fmt)=>{const x=mine.slice().sort((a,b)=>b[k]-a[k])[0];return x&&x[k]?`<div class="kv"><span>${lab}</span><b>${x.n} · ${fmt?fmt(x[k]):x[k]}</b></div>`:'';};
   const yours=isBoxer()?'':`<div class="ptitle" style="margin-top:14px">🏠 ${isPromo()?'YOUR PROMOTION\'S':'YOUR GYM\'S'} BEST</div><div class="kv-row">${best('w','Most wins')}${best('t','Most world titles')}${isPromo()?'':best('e','Highest earnings',money)}${best('p','Highest peak rating')}</div>`;
   const awRows=(A.hist||[]).map(h=>`<tr><td><b>Year ${h.yr}</b></td>${AW_CATS.map(([k])=>{const c=h[k];return `<td class="${c&&c.mine?'aw-mine':''}">${c?(c.wn||c.name):'—'}</td>`;}).join('')}</tr>`).join('');
-  const hof=H.ind.slice(0,30).map(c=>`<tr class="${c.mine?'mr':''}"><td style="white-space:nowrap">Class of Yr ${c.yr}</td><td>${flag(c.nat)} <b>${c.name}</b> <span style="color:var(--dim)">${c.div}</span></td><td>${c.w}-${c.l}${c.d?'-'+c.d:''} (${c.ko} KO)</td><td>${c.t?`${c.t}× champ`:'—'}${c.def?` · ${c.def} def`:''}</td><td>${c.pct}%</td></tr>`).join('');
+  const hof=H.ind.slice(0,30).map(c=>`<tr class="${c.mine?'mr':''}"><td style="white-space:nowrap">${c.past?'Before your time':`Class of Yr ${c.yr}`}</td><td>${flag(c.nat)} <b>${c.name}</b> <span style="color:var(--dim)">${c.div}</span></td><td>${c.w}-${c.l}${c.d?'-'+c.d:''} (${c.ko} KO)</td><td>${c.t?`${c.t}× champ`:'—'}${c.def?` · ${c.def} def`:''}</td><td>${c.pct}%</td></tr>`).join('');
   const ballot=H.pool.filter(c=>S.week-c.ret>=104).map(c=>({c,p:hofPct(c)})).sort((a,b)=>b.p-a.p).slice(0,5);
   return `<div class="ptitle" style="margin-top:14px">📕 THE RECORD BOOK</div>${recRows?`<table class="rtable rec-table"><thead><tr><th>RECORD</th><th></th><th>HELD BY</th><th>SET</th></tr></thead><tbody>${recRows}</tbody></table>`:'<div class="snote">The record book opens next week.</div>'}
     ${yours}

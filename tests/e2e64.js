@@ -78,7 +78,9 @@ async function adv(d,E){
   d.getElementById('aw-close').click();ok(!d.getElementById('set-bg').classList.contains('on')&&!E("buildInbox().some(i=>/AWARDS NIGHT/.test(i.title))"),'Seen: it leaves the inbox');
 
   console.log('Hall of Fame');
-  E('S.hof=null');
+  E('S.hof=null;hofState()');
+  ok(E('S.hof.ind.length')===6&&E('S.hof.ind.every(c=>c.past&&c.t>=2&&/ /.test(c.name))'),'The Hall opens with six greats from before your time: '+E('S.hof.ind[0].name'));
+  E('S.hof.ind=[]');
   const great=E(`(()=>{const f=S.fighters.find(x=>!x.myFighter&&x.rank>20);f.titlesWon=3;f.wins=38;f.losses=2;f.maxDef=6;f.champWks=220;f.bestRank=1;hofPoolAdd(f,false);return f.id;})()`);
   const good=E(`(()=>{const f=S.fighters.find(x=>!x.myFighter&&x.rank>20&&x.id!==${great});f.titlesWon=0;f.wins=40;f.losses=4;f.maxDef=0;f.champWks=0;f.bestRank=3;hofPoolAdd(f,false);return f.id;})()`);
   E(`(()=>{const f=S.fighters.find(x=>!x.myFighter&&x.rank>20&&x.titlesWon==null&&x.wins<20);hofPoolAdd(f,false);})()`);
