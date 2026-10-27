@@ -144,11 +144,7 @@ function openWM(f){
     if(cutPct(f,parseInt(c.dataset.dm))>=20){toast(`${f.name} can't get down to ${divLimit(parseInt(c.dataset.dm))} lbs.`,'r');return;}
     const myB=getBelts(f.id);
     if(myB.length&&!confirm(`Moving division vacates ${f.name}'s ${myB.map(b=>b.org).join(', ')} ${DIVS[f.dIdx].name} title${myB.length>1?'s':''}. Continue?`))return;
-    myB.forEach(b=>stripBelt(b.dIdx,ORGS.indexOf(b.org),'vacated — champion moving divisions'));
-    f.elimFor=null;S.offers=S.offers.filter(o=>o.fighter!==f);
-    const nd=parseInt(c.dataset.dm);f.dIdx=nd;f.weightCamp=S.week+2;f.coolUntil=Math.max(f.coolUntil,S.week+2);
-    S.divisionMoves=(S.divisionMoves||0)+1;rebuildR();
-    log(`${f.name} moving to ${DIVS[nd].name} — 2-week weight camp.`,'blue');
+    const nd=parseInt(c.dataset.dm);wmMove(f,nd);
     document.getElementById('wm-bg').classList.remove('on');
     toast(`⚖️ ${f.name} in weight camp for ${DIVS[nd].name}`,'',3000);
     chkGoals();renderAll();

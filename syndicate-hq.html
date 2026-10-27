@@ -1641,7 +1641,7 @@ function serializeGame(){
   const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
   return{
     v:3,savedAt:Date.now(),uid:UID,
-    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob','bxs','sst','sf','prs','awNight','recs','hof','recMine','hofMine']),
+    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob','bxs','sst','sf','prs','awNight','recs','hof','recMine','hofMine','multiWeight']),
     fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
@@ -1884,7 +1884,7 @@ function processBelts(win,los,d,stake){
   S.belts[d].forEach((b,oi)=>{
     if(!b||!stake.includes(oi))return;
     if(b.hId===los.id){
-      b.hId=win.id;b.hName=win.name;b.def=0;b.wonWeek=S.week;if(!changed){win.titlesWon=(win.titlesWon||0)+1;if(win.myFighter&&S.career)S.career.titles++;}b.nextMand=S.week+30+rnd(12);b.stepAsides=0;changed=true;
+      b.hId=win.id;b.hName=win.name;b.def=0;b.wonWeek=S.week;if(!changed){win.titlesWon=(win.titlesWon||0)+1;wmTitleDiv(win,d);if(win.myFighter&&S.career)S.career.titles++;}b.nextMand=S.week+30+rnd(12);b.stepAsides=0;changed=true;
       if(b.interim&&b.interim.hId===win.id)b.interim=null;
       if(win.myFighter){gainRep(15);log(`CHAMPION! ${win.nat.code} ${win.name} wins the ${b.org} ${DIVS[d].name} title!`,'hot');showCelebration(win.name,b.org,DIVS[d].name);}
       else log(`NEW CHAMP: ${win.nat.code} ${win.name} takes the ${b.org} ${DIVS[d].name} belt!`,'world');
@@ -2094,7 +2094,7 @@ function applyBidResult(o,res){
 
 // ── Title changes
 function grantBelt(d,oi,f){
-  f.titlesWon=(f.titlesWon||0)+1;if(f.myFighter&&S.career)S.career.titles++;
+  f.titlesWon=(f.titlesWon||0)+1;wmTitleDiv(f,d);if(f.myFighter&&S.career)S.career.titles++;
   S.belts[d][oi]={hId:f.id,hName:f.name,def:0,dIdx:d,org:ORGS[oi],wonWeek:S.week,nextMand:S.week+32+rnd(12),interim:null};
   if(f.myFighter){gainRep(15);log(`CHAMPION! ${f.nat.code} ${f.name} wins the vacant ${ORGS[oi]} ${DIVS[d].name} title!`,'hot');showCelebration(f.name,ORGS[oi],DIVS[d].name);}
   else log(`NEW CHAMP: ${f.name} claims the vacant ${ORGS[oi]} ${DIVS[d].name} title.`,'world');
@@ -8050,11 +8050,7 @@ function openWM(f){
     if(cutPct(f,parseInt(c.dataset.dm))>=20){toast(`${f.name} can't get down to ${divLimit(parseInt(c.dataset.dm))} lbs.`,'r');return;}
     const myB=getBelts(f.id);
     if(myB.length&&!confirm(`Moving division vacates ${f.name}'s ${myB.map(b=>b.org).join(', ')} ${DIVS[f.dIdx].name} title${myB.length>1?'s':''}. Continue?`))return;
-    myB.forEach(b=>stripBelt(b.dIdx,ORGS.indexOf(b.org),'vacated — champion moving divisions'));
-    f.elimFor=null;S.offers=S.offers.filter(o=>o.fighter!==f);
-    const nd=parseInt(c.dataset.dm);f.dIdx=nd;f.weightCamp=S.week+2;f.coolUntil=Math.max(f.coolUntil,S.week+2);
-    S.divisionMoves=(S.divisionMoves||0)+1;rebuildR();
-    log(`${f.name} moving to ${DIVS[nd].name} — 2-week weight camp.`,'blue');
+    const nd=parseInt(c.dataset.dm);wmMove(f,nd);
     document.getElementById('wm-bg').classList.remove('on');
     toast(`⚖️ ${f.name} in weight camp for ${DIVS[nd].name}`,'',3000);
     chkGoals();renderAll();
@@ -8708,7 +8704,7 @@ function advWeek(){
       }
     });
     S.card=S.card.filter(f=>f.isMine);
-    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);bxTick(weekEvents);bxStoryTick(weekEvents);facTick(weekEvents);sstTick(weekEvents);prsTick(weekEvents);sfTick(weekEvents);recTick(weekEvents);coTick(weekEvents);genCard();genOffers();
+    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);bxTick(weekEvents);bxStoryTick(weekEvents);facTick(weekEvents);sstTick(weekEvents);prsTick(weekEvents);sfTick(weekEvents);recTick(weekEvents);wmTick(weekEvents);coTick(weekEvents);genCard();genOffers();
     // Rematch clauses that weren't answered are enforced
     S.offers.filter(o=>o.forced&&o.exp<=S.week).forEach(o=>{acceptOffer(o,true);weekEvents.push(`🔁 Rematch enforced: ${o.fighter.name} vs ${o.opp.name}`);});
 
@@ -11067,7 +11063,7 @@ function renderBxTeam(el){
   const prom=P?`<div class="snote">Signed with <b>${P.n}</b> — ${P.left} of ${P.total} fights left. ${BX_PROM[P.focus].d} Purses +${Math.round((BX_PROM[P.focus].purse-1)*100)}% and an extra offer every week. Two losses in a row and they'll drop you.</div>`
     :`<div class="snote">No promoter: you take whatever offers your manager finds. ${B.pitches.length?'<b>Promoters are calling — see your inbox.</b>':me.rank<=70||(me.starPower||0)>=12?`Promoters look at free agents every couple of months.`:'Get into the world top 70 (or make a name) and promoters will call.'}</div>`;
   const R=(S.rankings[me.dIdx]||[]).filter(f=>f!==me&&f.rank>=Math.max(1,me.rank-20)&&f.rank<=me.rank+12).slice(0,20);
-  el.innerHTML=bxStoryHTML()+`<div class="snote">Your trainer takes ${pct(BX_TRAINER)} of every purse and your manager takes his cut — you keep <b>${pct(bxKeep())}</b>. Better teams bring more and bigger offers.</div>
+  el.innerHTML=bxStoryHTML()+wmTeamHTML(me)+`<div class="snote">Your trainer takes ${pct(BX_TRAINER)} of every purse and your manager takes his cut — you keep <b>${pct(bxKeep())}</b>. Better teams bring more and bigger offers.</div>
     <div class="div-hdr">🤝 Manager</div><div class="pr-inv">${mgrs}</div>
     <div class="div-hdr">✍️ Promoter</div>${prom}
     <div class="div-hdr">📣 Call someone out</div>
@@ -11078,6 +11074,7 @@ function renderBxTeam(el){
     <div class="div-hdr">🕰 Waiting for better</div>
     <div class="snote" style="margin:2px 0">On the Offers page you can turn everything down: each week you wait adds 10% to the next offers (up to 30%) and makes a step-up more likely — but you lose a little momentum with the fans. ${B.wait?`<b>You've waited ${B.wait} week${B.wait>1?'s':''}: offers +${B.wait*10}%.</b>`:''}</div>`;
   el.querySelectorAll('[data-bxm]').forEach(b=>b.onclick=()=>{if(bxSetMgr(b.dataset.bxm))renderAll();});
+  const wmb=el.querySelector('#bx-wm');if(wmb)wmb.onclick=()=>openWM(me);
   el.querySelectorAll('[data-bxc]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();bxCallOut(fById(+b.dataset.bxc));renderAll();});
   el.querySelectorAll('tr[data-fid]').forEach(r=>{const f=fById(+r.dataset.fid);if(f)r.onclick=()=>showProfile(f);});
 }
@@ -11993,6 +11990,7 @@ function recTick(evts){
     if((f.streak||0)>=10)try2('streak',f,f.streak);
     if(f.wins>=25){try2('wins',f,f.wins);try2('kos',f,koOf(f));}
     if(!f.losses&&f.wins>=12)try2('unbeaten',f,f.wins);
+    if((f.tDivs||[]).length>=2)try2('divs',f,f.tDivs.length);
   });
   R._ready=true;
   function try2(k,f,v,d){
@@ -12009,8 +12007,10 @@ function hofState(){if(!S.hof)S.hof={pool:[],ind:[]};return S.hof;}
 function hofPoolAdd(f,mine){
   const t=f.titlesWon||0;if(!(t>0||f.wins>=30||(f.bestRank||99)<=3))return;
   const H=hofState();if(H.pool.some(c=>c.id===f.id)||H.ind.some(c=>c.id===f.id))return;
-  H.pool.push({id:f.id,name:f.name,nat:f.nat.code,w:f.wins,l:f.losses,d:f.draws||0,ko:koOf(f),t,def:f.maxDef||0,cw:f.champWks||0,br:f.bestRank||null,
-    div:DIVS[f.dIdx].abbr,fem:isW(f.dIdx),ret:S.week,mine:!!mine,yrs:0,p4p:!!(f.p4pBest&&f.p4pBest<=3)});
+  const c={id:f.id,name:f.name,nat:f.nat.code,w:f.wins,l:f.losses,d:f.draws||0,ko:koOf(f),t,def:f.maxDef||0,cw:f.champWks||0,br:f.bestRank||null,
+    div:DIVS[f.dIdx].abbr,fem:isW(f.dIdx),ret:S.week,mine:!!mine,yrs:0,p4p:!!(f.p4pBest&&f.p4pBest<=3)};
+  if(hofScore(c)<32&&!mine)return;   // no hope of 75%: not worth a place on the ballot
+  H.pool.push(c);
 }
 function hofScore(c){return c.t*14+c.w*.8-c.l*.6+c.def*3+c.cw/10+(c.br&&c.br<=3?8:c.br&&c.br<=10?3:0)+(c.p4p?10:0)+(c.w&&c.ko/c.w>=.7?4:0);}
 function hofPct(c){return Math.round(Math.max(2,Math.min(99,hofScore(c)*1.25-10+c.yrs*2)));}
@@ -12052,6 +12052,93 @@ function histExtraWire(el){
 GOALS.push({id:'recbook',icon:'📕',name:'For the Record Books',desc:'One of your fighters sets a world record',rw:{$:20000,r:2},chk:s=>(s.recMine||0)>=1,pg:s=>({c:Math.min(1,s.recMine||0),m:1})});
 PR_GOALS.add('recbook');
 GUIDE.splice(5,0,['🏛 Awards, records and the Hall of Fame',`At the end of every year the sport hands out its <b>awards</b> — Fight, Knockout, Upset and Comeback of the Year, Prospect, Women's Fighter, ${'Gym/Promotion'} and Fighter of the Year — and you can watch the awards night from your inbox. The <b>record book</b> (History page) tracks the longest reigns, most defences, youngest and oldest champions, streaks and more. Retired greats go to the <b>Hall of Fame</b> ballot two years after their last fight; the voters meet every year and need 75%.`]);
+// ═══════════════════════════════════════════════
+// MOVING WEIGHT — young fighters fill out, cuts get harder, and sooner or later
+// the question comes: move up? The world's fighters move too. Titles won in more
+// than one division make a multi-weight champion.
+// fighters: f.walkLb grows on birthdays, f.tDivs (divisions he's won a world title in), f.wtAsk
+// ═══════════════════════════════════════════════
+// the next division up the scale (same code), if it isn't a giant leap
+function wmUp(d){
+  const u=d-1;if(u<0||!sameCode(u,d))return null;
+  const a=divLimit(d),b=divLimit(u);if(b&&a&&b/a>1.12)return null;
+  return u;
+}
+// change a fighter's division (the weight-move modal, story moments and the AI all come here)
+function wmMove(f,nd,silent){
+  const myB=getBelts(f.id);
+  myB.forEach(b=>stripBelt(b.dIdx,ORGS.indexOf(b.org),'vacated — champion moving divisions'));
+  f.elimFor=null;S.offers=S.offers.filter(o=>o.fighter!==f&&o.opp!==f);
+  const from=f.dIdx;f.dIdx=nd;f.weightCamp=S.week+2;f.coolUntil=Math.max(f.coolUntil||0,S.week+2);
+  if(f.myFighter)S.divisionMoves=(S.divisionMoves||0)+1;
+  f.wtMoves=(f.wtMoves||0)+1;
+  if(!silent){log(`${f.name} moving ${nd<from?'up':'down'} to ${DIVS[nd].name} — 2-week weight camp.`,'blue');rebuildR();}
+  return true;
+}
+// birthdays: the body keeps growing into the mid-twenties
+const wmGrow=age=>age<=20?.012:age<=23?.008:age<=26?.004:0;
+function wmTick(evts){
+  const locked=lockedIds();let moved=0;
+  S.fighters.forEach(f=>{
+    if(S.week%52!==f.bday)return;
+    const g=wmGrow(f.age);if(!g)return;
+    const lim=divLimit(f.dIdx),up=wmUp(f.dIdx);
+    if(lim&&up==null&&cutPct(f)>=13)return;   // nowhere to go: he stays as he is
+    f.walkLb=Math.round(walkLb(f)*(1+g)*2)/2;
+    if(f.myFighter||!lim||up==null||locked.has(f.id)||getBelts(f.id).length||f.bookedOnCard)return;
+    if(cutPct(f)>=15&&cutPct(f,up)>=-4&&Math.random()<.6){wmMove(f,up,true);moved++;
+      if(f.rank<=15)log(`⚖ ${f.name} (#${f.rank} ${DIVS[up+1].name}) can't make the weight any more and moves up to ${DIVS[up].name}.`,'world');}
+  });
+  if(moved)rebuildR();
+}
+// a world title in a division he hadn't won one in before
+function wmTitleDiv(f,d){
+  f.tDivs=f.tDivs||[];if(f.tDivs.includes(d))return;f.tDivs.push(d);
+  if(f.tDivs.length>=2){
+    log(`🏆 ${f.name} is now a ${f.tDivs.length}-weight world champion.`,f.myFighter?'hot':'world');
+    if(f.myFighter){S.multiWeight=Math.max(S.multiWeight||0,f.tDivs.length);milestone('⚖️',`${f.name}: ${f.tDivs.length}-weight world champion`);boostStar(f,5);}
+  }
+}
+const wmCutTxt=f=>{const p=cutPct(f);return divLimit(f.dIdx)?`walks ${walkLb(f)} lbs · ${p<0?'under the limit':`${p}% cut (${cutLbl(p)[0].toLowerCase()})`}`:`walks ${walkLb(f)} lbs — no limit at heavyweight`;};
+const wmNutri=f=>Math.round((3000+(f.starPower||0)*80)/500)*500;
+function wmNutriFx(f){const c=wmNutri(f);if(S.cash<c)return false;ledger(`Nutritionist — ${f.name}`,-c);f.walkLb=Math.round(walkLb(f)*.975*2)/2;return true;}
+
+// ── the moment it can't go on: Boxer story
+BXS_BEATS.weight={when:(me,B)=>!!divLimit(me.dIdx)&&cutPct(me)>=11&&wmUp(me.dIdx)!=null&&(B.wtAsk||0)<=S.week&&!me.bookedOnCard&&!S.card.some(c=>c.fa===me||c.fb===me),
+  title:()=>'THE SCALES DON\'T LIE',
+  text:me=>`Fight week used to be hard. Now it's frightening: you're ${wmCutTxt(me)}. ${bxTrName()} wants a decision — move up to ${DIVS[wmUp(me.dIdx)].name}, or keep killing yourself to make ${divLimit(me.dIdx)}.`,
+  opts:[
+    {l:'Move up a division',fx:(me,B)=>{const u=wmUp(me.dIdx);if(u!=null)wmMove(me,u);B.wtAsk=S.week+52;B.done.weight=false;adjM(me,6);},r:'Two weeks to settle at the new weight. You feel stronger already.'},
+    {l:'Hire a nutritionist',fx:(me,B)=>{wmNutriFx(me);B.wtAsk=S.week+26;B.done.weight=false;},r:'Meal plans, sauna sessions, early nights. It buys you a little time.'},
+    {l:'Stay and make the weight',fx:(me,B)=>{adjM(me,-4);B.wtAsk=S.week+26;B.done.weight=false;},r:'You\'ll make it. You always do. Somehow.'},
+  ]};
+BXS_BEATS.conquer={when:me=>{const b=getBelts(me.id);return b.length&&b.some(x=>(x.def||0)>=3)&&me.age>=25&&wmUp(me.dIdx)!=null&&!me.bookedOnCard&&!(me.tDivs||[]).includes(wmUp(me.dIdx));},
+  title:()=>'ANOTHER DIVISION?',
+  text:me=>`Three defences and nobody left who wants it. The talk is of ${DIVS[wmUp(me.dIdx)].name} — new belts, new money, and a place in history as a two-weight champion. Moving up means giving up your titles.`,
+  opts:[
+    {l:'Give up the belts and move up',fx:me=>{const u=wmUp(me.dIdx);if(u!=null)wmMove(me,u);boostStar(me,4);},r:'You vacate the titles and go looking for more.'},
+    {l:'Stay and keep defending',fx:me=>{adjM(me,3);},r:'Unfinished business here first.'},
+  ]};
+BXS_ORDER.splice(BXS_ORDER.indexOf('family'),0,'weight','conquer');
+
+// ── Stable: one of your fighters can't make the weight
+SST_F.weight={when:f=>!!divLimit(f.dIdx)&&cutPct(f)>=11&&wmUp(f.dIdx)!=null&&(f.sty.wtAsk||0)<=S.week&&!f.bookedOnCard&&!S.card.some(c=>c.isMine&&(c.fa===f||c.fb===f)),
+  title:f=>`${f.name.toUpperCase()} IS STRUGGLING TO MAKE WEIGHT`,
+  text:f=>`He ${wmCutTxt(f)}, and ${sTr(f)} says the last cut nearly put him in hospital. Time to move him up to ${DIVS[wmUp(f.dIdx)].name}?`,
+  opts:[{l:'Move him up',fx:f=>{const u=wmUp(f.dIdx);if(u!=null)wmMove(f,u);adjM(f,6);},r:'Two weeks to settle at the new weight.'},
+        {l:`Hire a nutritionist`,fx:f=>{wmNutriFx(f);},r:'Meal plans and a sauna. It buys a little time.'},
+        {l:'He makes the weight',fx:f=>{adjM(f,-5);},r:'He goes quiet. Fight weeks are going to be grim.'}],
+  after:f=>{f.sty.wtAsk=S.week+26;f.sty.done.weight=false;}};
+SST_ORDER.splice(SST_ORDER.indexOf('slump'),0,'weight');
+
+REC_DEFS.push(['divs','World titles in most divisions','',1]);
+GOALS.push({id:'twoweight',icon:'⚖️',name:'Two-Weight World Champion',desc:'Win world titles in two divisions with the same fighter',rw:{$:30000,r:5},chk:s=>(s.multiWeight||0)>=2,pg:s=>({c:Math.min(2,s.multiWeight||0),m:2})});
+GUIDE.splice(6,0,['⚖️ Moving weight',`Fighters keep filling out until their mid-twenties, so a cut that was easy at 20 can be brutal at 25. Check the cut on a fighter's profile — a <b>big or brutal cut</b> drains stamina and chin on fight night. Move up a division (profile → Change division; it takes a two-week weight camp and vacates any belts), hire a nutritionist to buy time, or keep suffering. Win world titles in two divisions with the same fighter and he's a <b>multi-weight champion</b>. The rest of the world moves up too.`]);
+function wmTeamHTML(me){
+  const u=wmUp(me.dIdx),p=cutPct(me);
+  return `<div class="div-hdr">⚖️ Your weight</div><div class="snote" style="margin:2px 0">${DIVS[me.dIdx].name}: you ${wmCutTxt(me)}.${u!=null&&divLimit(me.dIdx)?` Up at ${DIVS[u].name} (${divLimit(u)||'no limit'}) you'd ${cutPct(me,u)<0?'be giving away size':`cut ${cutPct(me,u)}%`}.`:''}${p>=11?' <b>The cut is getting dangerous.</b>':''}${(me.tDivs||[]).length?` World titles won at ${me.tDivs.map(d=>DIVS[d].abbr).join(', ')}.`:''}
+    <button class="btn b" id="bx-wm" style="margin-left:6px;padding:1px 10px">CHANGE DIVISION</button></div>`;
+}
 // ═══════════════════════════════════════════════
 // PROCESS FIGHT RESULT
 // ═══════════════════════════════════════════════

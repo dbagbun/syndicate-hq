@@ -199,7 +199,7 @@ function renderBxTeam(el){
   const prom=P?`<div class="snote">Signed with <b>${P.n}</b> — ${P.left} of ${P.total} fights left. ${BX_PROM[P.focus].d} Purses +${Math.round((BX_PROM[P.focus].purse-1)*100)}% and an extra offer every week. Two losses in a row and they'll drop you.</div>`
     :`<div class="snote">No promoter: you take whatever offers your manager finds. ${B.pitches.length?'<b>Promoters are calling — see your inbox.</b>':me.rank<=70||(me.starPower||0)>=12?`Promoters look at free agents every couple of months.`:'Get into the world top 70 (or make a name) and promoters will call.'}</div>`;
   const R=(S.rankings[me.dIdx]||[]).filter(f=>f!==me&&f.rank>=Math.max(1,me.rank-20)&&f.rank<=me.rank+12).slice(0,20);
-  el.innerHTML=bxStoryHTML()+`<div class="snote">Your trainer takes ${pct(BX_TRAINER)} of every purse and your manager takes his cut — you keep <b>${pct(bxKeep())}</b>. Better teams bring more and bigger offers.</div>
+  el.innerHTML=bxStoryHTML()+wmTeamHTML(me)+`<div class="snote">Your trainer takes ${pct(BX_TRAINER)} of every purse and your manager takes his cut — you keep <b>${pct(bxKeep())}</b>. Better teams bring more and bigger offers.</div>
     <div class="div-hdr">🤝 Manager</div><div class="pr-inv">${mgrs}</div>
     <div class="div-hdr">✍️ Promoter</div>${prom}
     <div class="div-hdr">📣 Call someone out</div>
@@ -210,6 +210,7 @@ function renderBxTeam(el){
     <div class="div-hdr">🕰 Waiting for better</div>
     <div class="snote" style="margin:2px 0">On the Offers page you can turn everything down: each week you wait adds 10% to the next offers (up to 30%) and makes a step-up more likely — but you lose a little momentum with the fans. ${B.wait?`<b>You've waited ${B.wait} week${B.wait>1?'s':''}: offers +${B.wait*10}%.</b>`:''}</div>`;
   el.querySelectorAll('[data-bxm]').forEach(b=>b.onclick=()=>{if(bxSetMgr(b.dataset.bxm))renderAll();});
+  const wmb=el.querySelector('#bx-wm');if(wmb)wmb.onclick=()=>openWM(me);
   el.querySelectorAll('[data-bxc]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();bxCallOut(fById(+b.dataset.bxc));renderAll();});
   el.querySelectorAll('tr[data-fid]').forEach(r=>{const f=fById(+r.dataset.fid);if(f)r.onclick=()=>showProfile(f);});
 }

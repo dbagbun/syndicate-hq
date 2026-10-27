@@ -80,13 +80,13 @@ async function adv(d,E){
   console.log('Hall of Fame');
   E('S.hof=null');
   const great=E(`(()=>{const f=S.fighters.find(x=>!x.myFighter&&x.rank>20);f.titlesWon=3;f.wins=38;f.losses=2;f.maxDef=6;f.champWks=220;f.bestRank=1;hofPoolAdd(f,false);return f.id;})()`);
-  const good=E(`(()=>{const f=S.fighters.find(x=>!x.myFighter&&x.rank>20&&x.id!==${great});f.titlesWon=0;f.wins=31;f.losses=9;f.maxDef=0;f.champWks=0;f.bestRank=8;hofPoolAdd(f,false);return f.id;})()`);
+  const good=E(`(()=>{const f=S.fighters.find(x=>!x.myFighter&&x.rank>20&&x.id!==${great});f.titlesWon=0;f.wins=40;f.losses=4;f.maxDef=0;f.champWks=0;f.bestRank=3;hofPoolAdd(f,false);return f.id;})()`);
   E(`(()=>{const f=S.fighters.find(x=>!x.myFighter&&x.rank>20&&x.titlesWon==null&&x.wins<20);hofPoolAdd(f,false);})()`);
   ok(E('S.hof.pool.length')===2,'Only notable careers go on the ballot');
   E('hofVoteYear()');ok(E('S.hof.ind.length')===0,'Not eligible until two years after retiring');
   E('S.hof.pool.forEach(c=>c.ret-=110);hofVoteYear()');
   ok(E('S.hof.ind.length')===1&&E('S.hof.ind[0].id')===great&&E('S.hof.ind[0].pct')>=75,`A three-time champion goes in (${E('S.hof.ind[0]&&S.hof.ind[0].pct')}%)`);
-  ok(E(`S.hof.pool.some(c=>c.id===${good}&&c.yrs===1)`),'A 31-win contender stays on the ballot for another year');
+  ok(E(`S.hof.pool.some(c=>c.id===${good}&&c.yrs===1)`),'A 40-win contender stays on the ballot for another year');
   const ag=E(`(()=>{const f=S.fighters.find(x=>!x.myFighter&&!lockedIds().has(x.id)&&x.rank>30);f.age=41;f.titlesWon=2;f.nemesisOf=null;processRetirements();return f.id;})()`);
   ok(E(`S.hof.pool.some(c=>c.id===${ag}&&!c.mine)`),'A world champion who retires joins the pool');
   const G=E('S.myF[2].id');E(`(()=>{const f=fById(${G});f.titlesWon=4;f.wins=45;f.losses=1;retireMine(f);})()`);

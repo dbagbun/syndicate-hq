@@ -97,6 +97,7 @@ function recTick(evts){
     if((f.streak||0)>=10)try2('streak',f,f.streak);
     if(f.wins>=25){try2('wins',f,f.wins);try2('kos',f,koOf(f));}
     if(!f.losses&&f.wins>=12)try2('unbeaten',f,f.wins);
+    if((f.tDivs||[]).length>=2)try2('divs',f,f.tDivs.length);
   });
   R._ready=true;
   function try2(k,f,v,d){
@@ -113,8 +114,10 @@ function hofState(){if(!S.hof)S.hof={pool:[],ind:[]};return S.hof;}
 function hofPoolAdd(f,mine){
   const t=f.titlesWon||0;if(!(t>0||f.wins>=30||(f.bestRank||99)<=3))return;
   const H=hofState();if(H.pool.some(c=>c.id===f.id)||H.ind.some(c=>c.id===f.id))return;
-  H.pool.push({id:f.id,name:f.name,nat:f.nat.code,w:f.wins,l:f.losses,d:f.draws||0,ko:koOf(f),t,def:f.maxDef||0,cw:f.champWks||0,br:f.bestRank||null,
-    div:DIVS[f.dIdx].abbr,fem:isW(f.dIdx),ret:S.week,mine:!!mine,yrs:0,p4p:!!(f.p4pBest&&f.p4pBest<=3)});
+  const c={id:f.id,name:f.name,nat:f.nat.code,w:f.wins,l:f.losses,d:f.draws||0,ko:koOf(f),t,def:f.maxDef||0,cw:f.champWks||0,br:f.bestRank||null,
+    div:DIVS[f.dIdx].abbr,fem:isW(f.dIdx),ret:S.week,mine:!!mine,yrs:0,p4p:!!(f.p4pBest&&f.p4pBest<=3)};
+  if(hofScore(c)<32&&!mine)return;   // no hope of 75%: not worth a place on the ballot
+  H.pool.push(c);
 }
 function hofScore(c){return c.t*14+c.w*.8-c.l*.6+c.def*3+c.cw/10+(c.br&&c.br<=3?8:c.br&&c.br<=10?3:0)+(c.p4p?10:0)+(c.w&&c.ko/c.w>=.7?4:0);}
 function hofPct(c){return Math.round(Math.max(2,Math.min(99,hofScore(c)*1.25-10+c.yrs*2)));}

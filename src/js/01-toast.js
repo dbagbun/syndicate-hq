@@ -80,7 +80,7 @@ function serializeGame(){
   const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
   return{
     v:3,savedAt:Date.now(),uid:UID,
-    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob','bxs','sst','sf','prs','awNight','recs','hof','recMine','hofMine']),
+    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob','bxs','sst','sf','prs','awNight','recs','hof','recMine','hofMine','multiWeight']),
     fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
@@ -323,7 +323,7 @@ function processBelts(win,los,d,stake){
   S.belts[d].forEach((b,oi)=>{
     if(!b||!stake.includes(oi))return;
     if(b.hId===los.id){
-      b.hId=win.id;b.hName=win.name;b.def=0;b.wonWeek=S.week;if(!changed){win.titlesWon=(win.titlesWon||0)+1;if(win.myFighter&&S.career)S.career.titles++;}b.nextMand=S.week+30+rnd(12);b.stepAsides=0;changed=true;
+      b.hId=win.id;b.hName=win.name;b.def=0;b.wonWeek=S.week;if(!changed){win.titlesWon=(win.titlesWon||0)+1;wmTitleDiv(win,d);if(win.myFighter&&S.career)S.career.titles++;}b.nextMand=S.week+30+rnd(12);b.stepAsides=0;changed=true;
       if(b.interim&&b.interim.hId===win.id)b.interim=null;
       if(win.myFighter){gainRep(15);log(`CHAMPION! ${win.nat.code} ${win.name} wins the ${b.org} ${DIVS[d].name} title!`,'hot');showCelebration(win.name,b.org,DIVS[d].name);}
       else log(`NEW CHAMP: ${win.nat.code} ${win.name} takes the ${b.org} ${DIVS[d].name} belt!`,'world');
@@ -533,7 +533,7 @@ function applyBidResult(o,res){
 
 // ── Title changes
 function grantBelt(d,oi,f){
-  f.titlesWon=(f.titlesWon||0)+1;if(f.myFighter&&S.career)S.career.titles++;
+  f.titlesWon=(f.titlesWon||0)+1;wmTitleDiv(f,d);if(f.myFighter&&S.career)S.career.titles++;
   S.belts[d][oi]={hId:f.id,hName:f.name,def:0,dIdx:d,org:ORGS[oi],wonWeek:S.week,nextMand:S.week+32+rnd(12),interim:null};
   if(f.myFighter){gainRep(15);log(`CHAMPION! ${f.nat.code} ${f.name} wins the vacant ${ORGS[oi]} ${DIVS[d].name} title!`,'hot');showCelebration(f.name,ORGS[oi],DIVS[d].name);}
   else log(`NEW CHAMP: ${f.name} claims the vacant ${ORGS[oi]} ${DIVS[d].name} title.`,'world');
