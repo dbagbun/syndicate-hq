@@ -83,6 +83,7 @@ function processRetirements(){
   const ret=S.fighters.filter(f=>!f.myFighter&&!locked.has(f.id)&&!(f.nemesisOf!=null&&f.age<36)&&shouldRetire(f));  // a boxer's nemesis sticks around
   ret.forEach(f=>{
     try{trFromRetired(f);}catch(e){}
+    hofPoolAdd(f,false);
     S.belts.forEach((div,d)=>div.forEach((b,i)=>{
       if(!b)return;
       if(b.hId===f.id){S.belts[d][i]=null;log(`👋 ${b.org} ${DIVS[d].name} champion ${f.name} retires — the title is vacant.`,'world');}

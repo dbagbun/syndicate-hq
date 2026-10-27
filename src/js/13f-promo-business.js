@@ -36,8 +36,8 @@ function prRivalTick(evts){
     if(A&&B&&(r.legit>=P.legit-10||A.rank<=10))log(`📺 ${r.abbr} ${r.seq} (${r.n}): ${A.name} vs ${B.name} tops the bill.`,'world');
     // the next show — and when you're the bigger draw, they go head to head with you
     let nx=S.week+4+rnd(3);
-    if(ev&&ev.wk>S.week&&Math.abs(ev.wk-nx)<=2&&P.legit>=r.legit-5&&Math.random()<.3+r.grudge*.1){
-      nx=ev.wk;log(`⚔ ${r.n} schedule ${r.abbr} ${r.seq+1} on the same night as ${P.abbr} ${ev.num} (Week ${ev.wk}).`,'red');
+    if(ev&&ev.wk>S.week&&Math.abs(ev.wk-nx)<=2&&P.legit>=r.legit-5&&!prsTruce(r)&&Math.random()<.3+r.grudge*.1){
+      nx=ev.wk;r.clashWk=S.week;log(`⚔ ${r.n} schedule ${r.abbr} ${r.seq+1} on the same night as ${P.abbr} ${ev.num} (Week ${ev.wk}).`,'red');
       if(evts)evts.push(`⚔ ${r.abbr} counter-programme ${P.abbr} ${ev.num}`);
     } else if(ev&&nx===ev.wk)nx++;   // otherwise they keep out of your way
     r.wk=nx;
@@ -61,11 +61,12 @@ function prRaidTick(evts){
     const c=f.contract;if(!c||!c.promo)return;
     if(f.prRaid&&c.fightsRemaining===0&&!f.leavingTo&&S.week>=(c.expiredWeek||S.week)+2){
       f.leavingTo=f.prRaid.by;log(`🦈 ${f.name} agrees terms with ${f.prRaid.by}. Match their offer this week or he's gone.`,'red');return;}
-    if(f.prRaid||c.fightsRemaining>1)return;
+    if(f.prRaid||c.fightsRemaining>1||(f.prsLoyal||0)>S.week)return;
     const ch=Object.values(P.belts).some(b=>b&&b.hId===f.id);
     if(!(f.rank<=40||(f.starPower||0)>=30))return;   // they only want fighters the world rates
     if(Math.random()>(ch?.2:.1))return;
-    const pool=rv.slice().sort((a,b)=>(b.legit+b.grudge*8)-(a.legit+a.grudge*8));
+    const pool=rv.filter(r=>!prsTruce(r)).sort((a,b)=>(b.legit+b.grudge*8)-(a.legit+a.grudge*8));
+    if(!pool.length)return;
     const r=pool[Math.random()<.7?0:rnd(pool.length)];
     f.prRaid={by:r.n,wk:S.week,mult:Math.round((1.15+Math.random()*.25+(ch?.1:0))*100)/100};
     adjM(f,-3);
@@ -276,6 +277,7 @@ function renderPrCompany(el){
   const rel=o=>{const v=Math.round(B.rel[o]||0);return `<span style="color:${v<=-25?'var(--red)':v<0?'var(--gold)':'var(--green)'}">${v<=-25?'hostile':v<0?'cool':'neutral'}${v?` (${v})`:''}</span>`;};
   const finds=(I.finds||[]).map(fById).filter(f=>f&&!f.myFighter&&!f.stable);
   el.innerHTML=`<div class="snote">Run the business: who shows your events, when you run them, and what you build. Rival promotions are watching — they'll run shows against yours and chase your fighters when their deals run down.</div>
+    ${prsHTML()}
     <div class="div-hdr">📺 TV partner</div>
     <div class="snote" style="margin:2px 0">Current: <b>${T.n}</b>${t.id!=='spot'?` until Week ${t.until} · ${t.strikes} breach${t.strikes===1?'':'es'} (1st is a warning, 2nd a fine, 3rd they walk)`:''}. You can change partner when you have no deal or in the last six weeks of one.</div>
     <table class="rtable"><thead><tr><th>PARTNER</th><th>RIGHTS</th><th>PPV</th><th>LEGIT</th><th>SIGNING</th><th></th></tr></thead><tbody>${tvRows}</tbody></table>

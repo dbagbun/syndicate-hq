@@ -382,7 +382,7 @@ function mediaTick(){
       S.mediaQ.push({id:++S.decSeq,type:'req',fid:f.id,show:pick(MEDIA_SHOWS),exp:S.week+2});
     f.socialBoost=Math.max(0,Math.round((f.socialBoost||0)*.985));
   });
-  if(S.week%52===0)awardsYear();
+  if(S.week%52===0){awardsYear();hofVoteYear();}
 }
 function mediaInbox(items){
   (S.mediaQ||[]).filter(q=>q.type==='req').forEach(q=>{const f=fById(q.fid);if(!f)return;
@@ -407,6 +407,7 @@ function awardCand(res,fight){
   if(ko)push(A.koty,(res.koRnd>=10?15:res.koRnd)+(wKd?20:0)+(res.method==='KO'?10:0)+(l.rating||0)/10+(title?5:0));
   if((l.rating||0)-(w.rating||0)>=6)push(A.upset,(l.rating-w.rating)*2+(title?8:0)+(l.rank&&l.rank<=5?6:0));
   A.wins[w.id]=(A.wins[w.id]||0)+((l.rank&&l.rank<=10)?2:1)+(title?2:0);
+  awardCandExtra(res,fight);
 }
 function awardsYear(){
   const A=awardsState(),yr=A.yr,out={yr};
@@ -417,6 +418,7 @@ function awardsYear(){
   give('foty','Fight of the Year',A.foty[0]);give('koty','Knockout of the Year',A.koty[0]);give('upset','Upset of the Year',A.upset[0]);
   const top=Object.entries(A.wins).sort((a,b)=>b[1]-a[1])[0];
   if(top){const f=fById(+top[0]);if(f){out.foy={id:f.id,name:f.name,mine:!!f.myFighter};log(`🏆 Fighter of the Year, Year ${yr}: ${f.name}.`,f.myFighter?'blue':'world');if(f.myFighter){boostStar(f,8);personaShift(f,5);gainRep(3);}}}
+  awardsExtra(A,out);
   A.hist.unshift(out);A.hist.length=Math.min(A.hist.length,10);
   A.yr=yr+1;A.foty=[];A.koty=[];A.upset=[];A.wins={};
 }

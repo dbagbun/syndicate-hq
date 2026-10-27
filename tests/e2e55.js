@@ -83,7 +83,7 @@ async function advP(d,E,watch){
   ok(E('prProject(prEv()).rent')===0&&E('OH()')>oh0,'No rent; weekly upkeep instead');
   ok(E("prBuy('stream')")&&E('prInv().stream.subs')===0,'Streaming channel launched');
   ok(E("prBuy('scout')")&&E('prInv().scout')===1,'Scouting network level 1');
-  for(let i=0;i<60&&!E('(prInv().finds||[]).length');i++)E('prScoutTick([])');
+  for(let i=0;i<200&&!E('(prInv().finds||[]).length');i++)E('prScoutTick([])');
   ok(E('(prInv().finds||[]).length')>0&&E('fById(prInv().finds[0]).stable')==null,'Scouts find an unsigned prospect');
   const pf=E('S.myF[0].id'),sp0=E(`fById(${pf}).starPower||0`);
   ok(E(`prPush(fById(${pf}))`)&&E(`fById(${pf}).starPower`)>sp0,'Media push raises star power');

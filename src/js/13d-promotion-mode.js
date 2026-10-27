@@ -68,7 +68,7 @@ function prSign(f,over,silent){
   S.offers=S.offers.filter(o=>o.opp!==f);
   if(S.rival&&S.rival.fighters)S.rival.fighters=S.rival.fighters.filter(id=>id!==f.id);
   (S.auctions||[]).forEach(x=>{if(x.fid===f.id)x.done=true;});
-  f.myFighter=true;f.stable=P.name;f.wage=0;f.leavingTo=null;f.prSigned=S.week;f.prRaid=f.prDem=f.prHold=null;f.prLow=0;
+  if(f.prSignRank==null)f.prSignRank=f.rank;f.myFighter=true;f.stable=P.name;f.wage=0;f.leavingTo=null;f.prSigned=S.week;f.prRaid=f.prDem=f.prHold=null;f.prLow=0;
   f.contract={fightsTotal:a.fights,fightsRemaining:a.fights,signedWeek:S.week,purse:Math.round(a.purse*mult/100)*100,promo:true,expiredWeek:null};
   if(!S.myF.includes(f))S.myF.push(f);
   adjM(f,over?10:5);
@@ -158,7 +158,7 @@ function prAutoFill(){
 // how much a fighter is worth to a card: world standing plus fame
 const prRq=f=>Math.max(0,100-((f.rank||80)-1)*1.6);
 const prDraw=b=>{const A=fById(b.a),B=fById(b.b);if(!A||!B)return 0;
-  return ((A.starPower||0)+(B.starPower||0))*.6+(prRq(A)+prRq(B))*.25+(b.title?(prRecog()?27:15):0)+([A,B].filter(f=>p4pPos(f)).length*8);};
+  return ((A.starPower||0)+(B.starPower||0))*.6+(prRq(A)+prRq(B))*.25+(b.title?(prRecog()?27:15):0)+([A,B].filter(f=>p4pPos(f)).length*8)+(A.prsFarewell==='yes'||B.prsFarewell==='yes'?10:0);};
 const prW=i=>i===0?1:i===1?.6:.25;
 function prRounds(b){const A=fById(b.a);return b.title?(isW(A.dIdx)?10:12):schedRounds(A,fById(b.b),null);}
 // the quality of a card, 0-100: the level legitimacy drifts towards
@@ -171,11 +171,11 @@ function prQuality(e){
 // what the night should bring in
 function prProject(e){
   const P=prState(),v=prVenue(e),bs=e.bouts.filter(b=>fById(b.a)&&fById(b.b)),T=prTvT(),cl=prClash(e.wk),cut=prClashCut(cl);
-  const draw=bs.reduce((t,b,i)=>t+prDraw(b)*prW(i),0);
+  const draw=bs.reduce((t,b,i)=>t+prDraw(b)*prW(i),0)+(e.hype||0);
   const demand=(400+Math.pow(draw,1.7)*3)*(.5+P.legit/100);
   const att=Math.round(Math.min(v.cap*.97,demand)),fill=att/v.cap;
   const gate=Math.round(att*(15+draw*.35)*(v.own?PR_OWN_GATE:1)*(1-cut));
-  const tv=Math.round((10000+P.legit*P.legit*18+draw*120)*T.m*(1-cut)/500)*500;
+  const tv=Math.round((10000+P.legit*P.legit*18+draw*120)*T.m*prsTvMult()*(1-cut)/500)*500;
   const main=bs[0],A=main&&fById(main.a),B=main&&fById(main.b);
   const ppvScore_=main?ppvScore(A,B,{title:main.title,unif:false,undisputed:false,rematch:false})+Math.round(P.legit/3):0;
   const ppvOk=!!main&&T.ppv&&ppvScore_>=PPV_MIN&&A.rank<=15&&B.rank<=15;
@@ -264,6 +264,7 @@ function prFinish(){
   const ppvOn=e.ppv&&pj.ppvOk,buys=ppvOn?Math.max(20000,Math.round(pj.buys*(.8+Math.random()*.4)/1000)*1000):0,ppvRev=Math.round(buys*PPV_PRICE*PR_PPV);
   let bonus=0;res.forEach(x=>{if(!x.r.draw){const w=x.r.winner;bonus+=Math.round(((w.contract||{}).purse||0)*.5);}});
   const lines=[['Gate',pj.gate],['TV rights',ppvOn?Math.round(pj.tv*.5):pj.tv],['Pay-per-view',ppvRev],['Fighter purses',-pj.purses],['Win bonuses',-bonus],['Production',-pj.prod],['Venue rent',-pj.rent]];
+  const stk=prsStakeLine(lines);if(stk)lines.push(stk);
   lines.forEach(([k,v])=>{if(v)ledger(`${P.abbr} ${e.num} — ${k}`,v);});
   const net=lines.reduce((t,x)=>t+x[1],0);
   // how good was the night?
@@ -275,7 +276,7 @@ function prFinish(){
   const sum={num:e.num,wk:S.week,venue:pj.v.name,att:pj.att,net,buys,legit:Math.round(P.legit),main:res[0]?`${res[0].r.fa.name} v ${res[0].r.fb.name}`:'',bouts:res.map(x=>({t:x.b.title,a:x.r.fa.name,b:x.r.fb.name,w:x.r.draw?null:x.r.winner.name,m:x.r.method,r:x.r.koRnd||null}))};
   P.events.unshift(sum);if(P.events.length>30)P.events.pop();
   log(`🎪 ${P.abbr} ${e.num} at ${pj.v.name}: ${pj.att.toLocaleString()} fans${buys?`, ${buys.toLocaleString()} PPV buys`:''} — ${net>=0?'profit':'loss'} ${money(Math.abs(net))}. Legitimacy ${Math.round(before)} → ${Math.round(P.legit)}.`,net>=0?'green':'red');
-  prBizAfter(e,pj,res,Math.min(100,score));
+  prBizAfter(e,pj,res,Math.min(100,score));prsAfter(e,pj,res);
   prNewEvent(S.week+(P.interval||4));prNight=null;
   rebuildR();chkGoals();saveGame();
   const body=document.getElementById('fn-body');
