@@ -78,6 +78,7 @@ async function adv(d,E){
   ok(E('inAmateurs()')&&E('S.boxerAm.name')==='Kid Galahad'&&/Amateur career/.test(d.getElementById('stage').textContent),'Reload: still an amateur');
 
   console.log('Medals and turning pro');
+  E('S.boxerAm.age=17;renderAll()');   // a birthday may have fallen during the test
   ok(!d.getElementById('am-pro'),'Can\'t turn pro at 17');
   E(`(()=>{const a=S.boxerAm;a.age=19;a.medals.push({tier:'national',medal:'gold',yr:1,wk:10},{tier:'world',medal:'silver',yr:1,wk:40});a.star=35;a.amW=31;a.amL=6;a.power=58;a.speed=60;a.chin=55;a.rating=amR(a);a.pot=Math.max(a.pot,80);})()`);
   ok(E('amStipend(S.boxerAm)')===350&&E('amPedigree(S.boxerAm)'),'Medals raise the stipend and make you a decorated amateur');

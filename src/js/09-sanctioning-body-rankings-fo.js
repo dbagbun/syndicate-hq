@@ -436,7 +436,9 @@ function renderHistory(el){
   {const RT=rivalTable();h+=`<div class="ptitle" style="margin-top:14px">🔥 RIVALRIES</div>${RT.length?`<table class="rtable"><thead><tr><th>FEUD</th><th>H2H</th><th>STATUS</th></tr></thead><tbody>${RT.map(x=>`<tr class="${x.mine?'mr':''}"><td>${x.A.name} vs ${x.B.name}</td><td><b>${x.rv.wa}–${x.rv.wb}${x.rv.dr?'–'+x.rv.dr:''}</b></td><td style="color:var(--gold)">${x.rv.lbl}</td></tr>`).join('')}</tbody></table>`:'<div class="snote">No real rivalries yet. Wars, split decisions and late knockouts build them; a 1–1 record demands a decider.</div>'}`;}
   // head to head
   h+=`<div class="ptitle" style="margin-top:14px">🔎 HEAD TO HEAD</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><input id="h2h-q" placeholder="Type a fighter's name…" value="${histQ.replace(/"/g,'')}" style="flex:1;min-width:180px;padding:6px;background:#191613;border:1px solid var(--border);color:var(--text);font-size:calc(14px * var(--fs,1))"/></div><div id="h2h-out"></div>`;
+  h+=histExtraHTML();
   el.innerHTML=h;
+  histExtraWire(el);
   el.querySelectorAll('[data-hd]').forEach(b=>b.onclick=()=>{histDiv=b.dataset.hd;renderHistory(el);});
   el.querySelectorAll('[data-pf]').forEach(a=>a.onclick=()=>{const f=fById(+a.dataset.pf);if(f)showProfile(f);});
   const q=document.getElementById('h2h-q'),out=document.getElementById('h2h-out');

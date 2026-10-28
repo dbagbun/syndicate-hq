@@ -47,6 +47,7 @@ function p4pScore(f){
   s+=(16-f.rank)*.6;
   if(!f.losses&&n>=12)s+=4;
   s+=Math.min(6,(f.streak||0)*.75);
+  s+=Math.min(10,(f.sfWins||0)*5);                                   // beat a P4P star from another division
   (f.hist||[]).slice(0,3).forEach(h=>{if(h.r==='L')s-=4;});
   const last=f.hist&&f.hist[0]?f.hist[0].week:null;
   if(last!=null&&S.week-last>40)s-=Math.min(10,(S.week-last-40)/4); // out of sight, out of the list
@@ -99,7 +100,7 @@ function p4pHTML(){
   if(!P.m.length&&!P.w.length){P.m=p4pList(false).map(x=>x.f.id);P.w=p4pList(true).map(x=>x.f.id);}
   return `<div class="snote">Pound for pound: who would win if everyone were the same size? Built from ability, who they've beaten, titles held, form and activity — the division doesn't matter. Updated weekly. Your fighters have spent <b>${P.topWks||0}</b> week${P.topWks===1?'':'s'} at No.1.</div>
     <div class="div-hdr">Pound for pound — men</div>${p4pTableHTML('m')}
-    <div class="div-hdr">Pound for pound — women</div>${p4pTableHTML('w')}`;
+    <div class="div-hdr">Pound for pound — women</div>${p4pTableHTML('w')}${sfHTML()}`;
 }
 
 // ═══════════════════════════════════════════════
@@ -107,7 +108,8 @@ function p4pHTML(){
 // the trophy, prize money and a mandatory title shot for the winner
 // ═══════════════════════════════════════════════
 const GP_RND=['Quarter-final','Semi-final','Final'];
-const GP_PURSE=[.5,.65,.9];          // share of a vacant-title purse for each round
+const GP_PURSE=[.5,.65,.9];
+const GP_SHARE=[.05,.15,.35];       // of the prize pot, for going out in each round          // share of a vacant-title purse for each round
 const GP_PAIRS=[[0,7],[3,4],[1,6],[2,5]]; // seeds 1 and 2 can only meet in the final
 function gpState(){if(!S.gp)S.gp={seq:0,next:Math.max(S.week+6,20)+rnd(10),cur:null,done:[]};return S.gp;}
 const gpCur=()=>gpState().cur;
@@ -276,7 +278,10 @@ function gpAfter(fight,result){
   m.w=w.id;m.meth=result.method;
   m.txt=result.draw?`${fight.fa.name} and ${fight.fb.name} draw — ${w.name} goes through on the cards`:`${w.name} def. ${l.name} by ${result.method}${result.koRnd?' (Rd '+result.koRnd+')':''}`;
   if(w.myFighter){if(fight.gpR<2)log(`🏆 ${w.name} is through to the ${t.name} ${GP_RND[fight.gpR+1].toLowerCase()}${fight.gpR===0?'s':''}!`,'green');}
-  else log(`🏆 ${l.name} is out of the ${t.name} — ${GP_RND[fight.gpR].toLowerCase()} exit.`,'red');
+  else{log(`🏆 ${l.name} is out of the ${t.name} — ${GP_RND[fight.gpR].toLowerCase()} exit.`,'red');
+    // the beaten finalist and semi-finalists take a share of the prize pot too
+    const sh=GP_SHARE[fight.gpR]||0,v=Math.round(t.pot*sh*cutOf(l));
+    if(v>0){ledger(`${t.name} — ${GP_RND[fight.gpR].toLowerCase()} prize share (your ${pct(cutOf(l))} of ${money(Math.round(t.pot*sh))})`,v);l.earnings=(l.earnings||0)+Math.round(t.pot*sh*fighterTake(l));}}
   if(t.r===fight.gpR)gpAdvance(t,null);
 }
 function gpInbox(items){

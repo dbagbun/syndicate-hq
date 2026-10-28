@@ -188,6 +188,11 @@ const SFX=(()=>{
       crowd.g.gain.cancelScheduledValues(t);crowd.g.gain.setValueAtTime(crowd.g.gain.value,t);crowd.g.gain.linearRampToValueAtTime(base+.22*amt,t+.15);crowd.g.gain.linearRampToValueAtTime(base,t+1.8);},
     stopCrowd(){try{if(crowd){crowd.s.stop();crowd=null;}}catch(e){crowd=null;}},
     roundStart(){this.bell(1);this.startCrowd();},
+    // walk-out music: a kick drum, a bass riff and — for the big nights — a horn stab over the crowd
+    walkout(big){const c=ac();if(!c)return;const t=c.currentTime+.05,b=.3,riff=[55,55,65.4,73.4,55,82.4,73.4,65.4];
+      riff.forEach((f,i)=>{tone(c,f*2,t+i*b,.28,.16,'sawtooth');tone(c,52,t+i*b,.22,.55,'sine',34);if(i%2)burst(c,t+i*b,.06,.18,4200);});
+      if(big)[220,277.2,329.6,440].forEach((f,i)=>tone(c,f,t+8*b+i*.02,1.3,.09,'triangle'));
+      this.startCrowd();this.roar(big?.85:.5);},
     finish(fs,mine){const c=ac();if(!c)return;this.bell(fs&&fs.winner?3:2);this.roar(.9);
       const t=c.currentTime+1.2;if(mine){[261.6,329.6,392,523.3].forEach((f,i)=>{tone(c,f,t+i*.14,.9,.25,'triangle');tone(c,f*2,t+i*.14,.7,.08,'sine');});}
       setTimeout(()=>this.stopCrowd(),4500);}
@@ -229,10 +234,12 @@ function openSettings(){
   body.innerHTML=row('SOUND',`<div style="display:flex;gap:10px;align-items:center"><button class="btn ${SFX.on?'g':''}" id="st-snd" style="min-width:90px">${SFX.on?'🔊 ON':'🔇 OFF'}</button><input type="range" id="st-vol" min="0" max="100" value="${vol}" class="wage-sl" style="flex:1"/><b id="st-volv" style="min-width:36px;text-align:right">${vol}%</b></div>`)+
     row('RING ANIMATION',`<button class="btn ${lsGet('shq_ring','1')!=='0'?'g':''}" id="st-ring" style="min-width:120px">${lsGet('shq_ring','1')!=='0'?'🥊 ON':'OFF'}</button> <span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim)">Takes effect from the next fight.</span>`)+
     row('LIVE FIGHT SPEED',seg(SPEEDS,spd,'data-sspd'))+
+    row('FIGHT-NIGHT TIPS',`<button class="btn ${ftOn()?'g':''}" id="st-ftips" style="min-width:120px">${ftOn()?'💡 ON':'OFF'}</button> <span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim)">Tips in the corner during your next live fight.</span>`)+
     row('TEXT SIZE',seg(FS_STEPS.map((x,i)=>[i,x[1]]),fsI,'data-sfs'))+
     row('SAVE',`<div style="font-size:calc(13.5px * var(--fs,1));color:var(--dim2)">Saves automatically. Playing in <b>slot ${SAVE_SLOT+1}</b> — switch slots from the start screen (reload the page).</div>`)+
     `<div style="display:flex;gap:8px"><button class="btn" id="st-guide" style="flex:1;padding:9px">📖 HOW TO PLAY</button><button class="btn g" id="st-close" style="flex:1;padding:9px">DONE</button></div>`;
   body.querySelector('#st-snd').onclick=()=>{SFX.toggle();const b2=document.getElementById('snd-btn');if(b2)b2.textContent=SFX.on?'🔊':'🔇';openSettings();};
+  body.querySelector('#st-ftips').onclick=()=>{if(ftOn())ftDone();else ftReset();openSettings();};
   body.querySelector('#st-ring').onclick=()=>{lsSet('shq_ring',lsGet('shq_ring','1')!=='0'?'0':'1');openSettings();};
   body.querySelector('#st-vol').oninput=e=>{SFX.setVol(+e.target.value/100);document.getElementById('st-volv').textContent=e.target.value+'%';};
   body.querySelector('#st-vol').onchange=()=>SFX.bell(1);

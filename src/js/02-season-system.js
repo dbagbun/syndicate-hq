@@ -95,6 +95,7 @@ function resolvePoach(p){
 // ── Retirement
 function retireMine(f){
   if(f.boxer)boxerSnap(f);
+  hofPoolAdd(f,true);
   const titles=f.titlesWon||0;
   getBelts(f.id).forEach(b=>stripBelt(b.dIdx,ORGS.indexOf(b.org),`vacated — ${f.name} retires`));
   S.orders.filter(o=>o.aId===f.id||o.bId===f.id).forEach(o=>cancelOrder(o,`${f.name} has retired`));

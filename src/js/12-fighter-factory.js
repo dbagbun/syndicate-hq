@@ -83,6 +83,7 @@ function processRetirements(){
   const ret=S.fighters.filter(f=>!f.myFighter&&!locked.has(f.id)&&!(f.nemesisOf!=null&&f.age<36)&&shouldRetire(f));  // a boxer's nemesis sticks around
   ret.forEach(f=>{
     try{trFromRetired(f);}catch(e){}
+    hofPoolAdd(f,false);
     S.belts.forEach((div,d)=>div.forEach((b,i)=>{
       if(!b)return;
       if(b.hId===f.id){S.belts[d][i]=null;log(`👋 ${b.org} ${DIVS[d].name} champion ${f.name} retires — the title is vacant.`,'world');}
@@ -143,11 +144,7 @@ function openWM(f){
     if(cutPct(f,parseInt(c.dataset.dm))>=20){toast(`${f.name} can't get down to ${divLimit(parseInt(c.dataset.dm))} lbs.`,'r');return;}
     const myB=getBelts(f.id);
     if(myB.length&&!confirm(`Moving division vacates ${f.name}'s ${myB.map(b=>b.org).join(', ')} ${DIVS[f.dIdx].name} title${myB.length>1?'s':''}. Continue?`))return;
-    myB.forEach(b=>stripBelt(b.dIdx,ORGS.indexOf(b.org),'vacated — champion moving divisions'));
-    f.elimFor=null;S.offers=S.offers.filter(o=>o.fighter!==f);
-    const nd=parseInt(c.dataset.dm);f.dIdx=nd;f.weightCamp=S.week+2;f.coolUntil=Math.max(f.coolUntil,S.week+2);
-    S.divisionMoves=(S.divisionMoves||0)+1;rebuildR();
-    log(`${f.name} moving to ${DIVS[nd].name} — 2-week weight camp.`,'blue');
+    const nd=parseInt(c.dataset.dm);wmMove(f,nd);
     document.getElementById('wm-bg').classList.remove('on');
     toast(`⚖️ ${f.name} in weight camp for ${DIVS[nd].name}`,'',3000);
     chkGoals();renderAll();
@@ -186,7 +183,7 @@ function createFight(fa,fb,fight){
       punches:{thrown:0,landed:0},tactics:[],stBon:se.bon,stPen:se.pen,
     };
   };
-  const _r=facInit(foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight)));
+  const _r=sfInit(facInit(foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight))));
   _r.maxR=schedRounds(fa,fb,fight);return _r;
 }
 

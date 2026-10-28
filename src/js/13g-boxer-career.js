@@ -7,18 +7,18 @@ const BX_TRAINER=.10;
 const BX_MGR={
   uncle: {n:'Family manager',cut:.05,offers:2,purse:.92,call:-.1,fee:0,    d:'Your uncle looks after things. Cheap and loyal — but he doesn\'t know anybody, so fewer and smaller offers.'},
   pro:   {n:'Pro manager',   cut:.15,offers:3,purse:1,  call:0,  fee:3000, d:'A proper manager with a contacts book.'},
-  broker:{n:'Power broker',  cut:.20,offers:4,purse:1.15,call:.15,fee:15000,sp:25,rank:30,d:'The man every promoter calls first: bigger purses, more offers, and fighters take his calls — for the biggest cut.'},
+  broker:{n:'Power broker',  cut:.20,offers:4,purse:1.1,call:.15,fee:15000,sp:25,rank:30,d:'The man every promoter calls first: bigger purses, more offers, and fighters take his calls — for the biggest cut.'},
 };
 const BX_PROM={
-  stars:    {purse:1.25,extra:'step',d:'They want you in with the best — big fights, big purses.'},
-  prospects:{purse:1.1, extra:'safe',star:1,d:'They build you slowly: winnable fights and plenty of TV.'},
-  balanced: {purse:1.15,extra:null,  d:'A bit of both.'},
+  stars:    {purse:1.15,extra:'step',d:'They want you in with the best — big fights, big purses.'},
+  prospects:{purse:1.05,extra:'safe',star:1,d:'They build you slowly: winnable fights and plenty of TV.'},
+  balanced: {purse:1.1, extra:null,  d:'A bit of both.'},
 };
 const BX_KINDS={
   level:{l:'',        mult:1},
-  step: {l:'STEP-UP', mult:1.4},
-  safe: {l:'TUNE-UP', mult:.75},
-  away: {l:'AWAY DAY',mult:1.5},
+  step: {l:'STEP-UP', mult:1.15},   // the purse is already priced on his (better) ranking
+  safe: {l:'TUNE-UP', mult:.8},
+  away: {l:'AWAY DAY',mult:1.3},
 };
 function bx(){if(!S.bx)S.bx={mgr:'pro',prom:null,wait:0,callCd:0,callOpp:null,callWins:0,inCall:null,pitches:[],lastPitch:S.week,mgrWk:-99,genWk:-1,promos:0};return S.bx;}
 const bxKeep=()=>Math.round((1-BX_TRAINER-BX_MGR[bx().mgr].cut)*100)/100;
@@ -122,7 +122,7 @@ function bxCallIgnore(){
 // ── Promoters
 function bxPitch(){
   const me=meF(),B=bx();promoInit();
-  const val=Math.round((1000+Math.max(0,100-me.rank)*90+(me.starPower||0)*220+(me.fastTrack?4000:0))/500)*500;
+  const val=Math.round((500+Math.max(0,100-me.rank)*50+(me.starPower||0)*120+(me.fastTrack?2500:0))*(B.droppedWk!=null&&S.week-B.droppedWk<52?.5:1)/500)*500;   // dropped recently: they know it
   const names=Object.keys(S.promo).filter(n=>S.promo[n].cash>val&&!B.pitches.some(p=>p.n===n)).sort(()=>Math.random()-.5).slice(0,1+rnd(2));
   names.forEach(n=>{const P=S.promo[n];B.pitches.push({n,focus:P.focus,bonus:Math.round(val*(.8+Math.random()*.5)/500)*500,fights:3+rnd(3),exp:S.week+3});});
   if(names.length)log(`✉️ ${names.join(' and ')} ${names.length>1?'want':'wants'} to promote ${me.name}.`,'hot');
@@ -139,7 +139,7 @@ function bxPromAfter(win,draw){
   const B=bx(),P=B.prom,me=meF();if(!P||!me)return;
   P.left--;P.losses=win||draw?0:P.losses+1;
   if(win&&P.focus==='prospects')boostStar(me,BX_PROM.prospects.star);
-  if(P.losses>=2&&P.left>0){log(`✂️ ${P.n} drop ${me.name} after two straight losses.`,'red');B.prom=null;me.stable=null;B.lastPitch=S.week+8;return;}  // word gets round: a while before anyone else calls
+  if(P.losses>=2&&P.left>0){B.droppedWk=S.week;log(`✂️ ${P.n} drop ${me.name} after two straight losses.`,'red');B.prom=null;me.stable=null;B.lastPitch=S.week+8;return;}  // word gets round: a while before anyone else calls
   if(P.left<=0){log(`📋 ${me.name}'s deal with ${P.n} is done. Free agent — promoters will call.`,'blue');B.prom=null;me.stable=null;B.lastPitch=S.week-6;}
 }
 // ── Manager
@@ -171,6 +171,7 @@ function bxTick(evts){
 }
 function bxAfter(fight,result){
   if(!fight.isMine)return;
+  sfAfter(fight,result);
   if(!isBoxer()&&!isPromo()){stCallAfter(fight,result);return;}
   if(!isBoxer())return;const me=meF(),B=bx();if(!me)return;
   const opp=fight.fa===me?fight.fb:fight.fa,win=!result.draw&&result.winner===me;
@@ -198,7 +199,7 @@ function renderBxTeam(el){
   const prom=P?`<div class="snote">Signed with <b>${P.n}</b> — ${P.left} of ${P.total} fights left. ${BX_PROM[P.focus].d} Purses +${Math.round((BX_PROM[P.focus].purse-1)*100)}% and an extra offer every week. Two losses in a row and they'll drop you.</div>`
     :`<div class="snote">No promoter: you take whatever offers your manager finds. ${B.pitches.length?'<b>Promoters are calling — see your inbox.</b>':me.rank<=70||(me.starPower||0)>=12?`Promoters look at free agents every couple of months.`:'Get into the world top 70 (or make a name) and promoters will call.'}</div>`;
   const R=(S.rankings[me.dIdx]||[]).filter(f=>f!==me&&f.rank>=Math.max(1,me.rank-20)&&f.rank<=me.rank+12).slice(0,20);
-  el.innerHTML=bxStoryHTML()+`<div class="snote">Your trainer takes ${pct(BX_TRAINER)} of every purse and your manager takes his cut — you keep <b>${pct(bxKeep())}</b>. Better teams bring more and bigger offers.</div>
+  el.innerHTML=bxStoryHTML()+wmTeamHTML(me)+`<div class="snote">Your trainer takes ${pct(BX_TRAINER)} of every purse and your manager takes his cut — you keep <b>${pct(bxKeep())}</b>. Better teams bring more and bigger offers.</div>
     <div class="div-hdr">🤝 Manager</div><div class="pr-inv">${mgrs}</div>
     <div class="div-hdr">✍️ Promoter</div>${prom}
     <div class="div-hdr">📣 Call someone out</div>
@@ -209,6 +210,7 @@ function renderBxTeam(el){
     <div class="div-hdr">🕰 Waiting for better</div>
     <div class="snote" style="margin:2px 0">On the Offers page you can turn everything down: each week you wait adds 10% to the next offers (up to 30%) and makes a step-up more likely — but you lose a little momentum with the fans. ${B.wait?`<b>You've waited ${B.wait} week${B.wait>1?'s':''}: offers +${B.wait*10}%.</b>`:''}</div>`;
   el.querySelectorAll('[data-bxm]').forEach(b=>b.onclick=()=>{if(bxSetMgr(b.dataset.bxm))renderAll();});
+  const wmb=el.querySelector('#bx-wm');if(wmb)wmb.onclick=()=>openWM(me);
   el.querySelectorAll('[data-bxc]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();bxCallOut(fById(+b.dataset.bxc));renderAll();});
   el.querySelectorAll('tr[data-fid]').forEach(r=>{const f=fById(+r.dataset.fid);if(f)r.onclick=()=>showProfile(f);});
 }

@@ -60,7 +60,7 @@ const BXS_BEATS={
       {l:'Fire back on social media',fx:(me,B)=>{boostStar(me,3);B.heat+=15;},r:'The clips go round. Everyone wants the fight now.'},
       {l:'Say nothing. Train.',fx:me=>{me.trainPts=(me.trainPts||0)+3;adjM(me,-2);},r:'It eats at you. Three extra training points.'},
     ]},
-  nemfight:{when:(me,B)=>{const n=bxNem();return !!n&&me.rank<=40&&n.rank<=40&&Math.abs(me.rank-n.rank)<=15&&B.nemFights<3&&B.nemWins<2&&B.nemFights-B.nemWins<2&&!me.bookedOnCard&&!S.card.some(c=>c.fa===me||c.fb===me)&&bxOkOpp(me,n)&&!me.injury;},
+  nemfight:{when:(me,B)=>{const n=bxNem();return !!n&&me.rank<=50&&n.rank<=50&&Math.abs(me.rank-n.rank)<=20&&B.nemFights<3&&B.nemWins<2&&B.nemFights-B.nemWins<2&&!me.bookedOnCard&&!S.card.some(c=>c.fa===me||c.fb===me)&&bxOkOpp(me,n)&&!me.injury;},
     title:()=>'THE FIGHT EVERYONE WANTS',
     text:me=>{const n=bxNem();return `Both promoters have the same idea: you against ${n.name} (${bxNemRec(n)}). The money is the biggest of your career. So is the risk.`;},
     opts:[
@@ -166,4 +166,5 @@ function bxStoryHTML(){
     ${B.log.length?`<div class="bxs-log">${B.log.slice(0,8).map(x=>`<div><span>Wk ${x.wk}</span><b>${x.t}</b> — ${x.c}</div>`).join('')}</div>`:'<div class="snote">Your story is just starting.</div>'}`;
 }
 GOALS.push({id:'bxnem',icon:'🔥',name:'Settled It',desc:'Beat your nemesis',mode:'boxer',rw:{$:15000,r:0},chk:s=>(s.bxs?.nemWins||0)>=1,pg:s=>({c:Math.min(1,s.bxs?.nemWins||0),m:1})});
+GUIDE_MODES['📖 Your story (Boxer mode)']='boxer';
 GUIDE.splice(4,0,['📖 Your story (Boxer mode)',`A <b>nemesis</b> turns pro the same year as you — same age, same division, and the press can't stop comparing you. He rises alongside you, and one day the fight everyone wants gets made. Along the way, <b>story moments</b> land in your inbox at the turning points — your first win, your first loss, becoming a contender, the title, family, the crossroads in your thirties — each a choice with consequences. Your story so far is on <b>Fights → Team</b>.`]);

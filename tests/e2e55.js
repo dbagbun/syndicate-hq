@@ -83,7 +83,7 @@ async function advP(d,E,watch){
   ok(E('prProject(prEv()).rent')===0&&E('OH()')>oh0,'No rent; weekly upkeep instead');
   ok(E("prBuy('stream')")&&E('prInv().stream.subs')===0,'Streaming channel launched');
   ok(E("prBuy('scout')")&&E('prInv().scout')===1,'Scouting network level 1');
-  for(let i=0;i<60&&!E('(prInv().finds||[]).length');i++)E('prScoutTick([])');
+  for(let i=0;i<200&&!E('(prInv().finds||[]).length');i++)E('prScoutTick([])');
   ok(E('(prInv().finds||[]).length')>0&&E('fById(prInv().finds[0]).stable')==null,'Scouts find an unsigned prospect');
   const pf=E('S.myF[0].id'),sp0=E(`fById(${pf}).starPower||0`);
   ok(E(`prPush(fById(${pf}))`)&&E(`fById(${pf}).starPower`)>sp0,'Media push raises star power');
@@ -115,10 +115,14 @@ async function advP(d,E,watch){
   E(`buildInbox()[${hi}].btns[0].fn()`);ok(!E(`fById(${H[0]}).prHold`)&&E(`fById(${H[0]}).contract.purse`)>100,'Paid him: back in camp on a new purse');
   // a miserable fighter asks to leave
   E(`fById(${H[1]}).morale=5;fById(${H[1]}).prDem=null;fById(${H[1]}).prHold=null;`);
-  for(let i=0;i<8;i++){E(`fById(${H[1]}).morale=5`);E('prDemandTick([])');}
-  ok(E(`fById(${H[1]}).prDem&&fById(${H[1]}).prDem.t`)==='release','Unhappy for eight weeks: asks for his release');
+  for(let i=0;i<10;i++){E(`fById(${H[1]}).morale=5`);E('prDemandTick([])');}
+  ok(E(`fById(${H[1]}).prDem&&fById(${H[1]}).prDem.t`)==='release','Miserable for ten weeks: asks for his release');
   const ri=E(`buildInbox().findIndex(i=>/WANTS HIS RELEASE/.test(i.title))`);
   E(`buildInbox()[${ri}].btns[1].fn()`);ok(E(`prHolding(fById(${H[1]}))`)&&E(`fById(${H[1]}).myFighter`),'Refused: he stays but sits out');
+  E(`fById(${H[1]}).prHold=null;fById(${H[1]}).morale=5;fById(${H[1]}).prLow=11`);E('prDemandTick([])');
+  ok(!E(`fById(${H[1]}).prDem`),'Having been told no, he won\'t ask again for half a year');
+  E("S.pr.tvd={id:'regional',until:S.week+20,strikes:1};S.pr.lastEv=S.week-2");E('prTvCheck({bouts:[1,2,3]},{tv:10000})');
+  ok(E('S.pr.tvd.strikes')===0,'A clean show wipes a TV breach');
   // ranked men won't fight nobodies
   E('S.pr.legit=99;S.cash=5e6');
   const A=E(`(()=>{const f=S.fighters.find(f=>f.rank<=10&&!f.myFighter&&!getBelts(f.id).length);prSign(f,true,true);return f.id;})()`);

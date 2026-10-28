@@ -37,6 +37,7 @@ async function adv(d,E){
   d.getElementById('bx-name').value='Danny Bevan';d.getElementById('su-go').click();
   await waitFor(()=>E('gameReady'),10000,'start');
   const tick=()=>E('S.week+=2;bxStoryTick([])');
+  E('(()=>{const me=meF();if(divLimit(me.dIdx))me.walkLb=divLimit(me.dIdx)*1.05;})()');   // a comfortable weight: no weight-cut story moments here
 
   console.log('The nemesis');
   tick();
