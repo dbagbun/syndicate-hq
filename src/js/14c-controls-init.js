@@ -109,7 +109,7 @@ document.getElementById('newgame-link').onclick=()=>{
 function init(){
   buildWorld();if(pendingCareer&&pendingCareer.mode==='boxer')startBoxer(pendingCareer.boxer);else if(pendingCareer&&pendingCareer.mode==='promo')S.mode='promo';else if(!pendingCareer||pendingCareer.roster!=='none')buildStable();initBelts();initRival();initCareers();initTV();initAcademy();initStory();
   if(pendingCareer)S.career={...pendingCareer,startWeek:1,titles:0,defences:0,timeline:[],ended:false,bailout:false};
-  initCareerMode();applyDifficultyStart();if(isPromo())prStart(pendingCareer.promo);genCard();genOffers();recalcSp();updGoalBadge();
+  initCareerMode();applyDifficultyStart();if(isPromo())prStart(pendingCareer.promo);scenStart();genCard();genOffers();recalcSp();updGoalBadge();
   S.cashHistory=[S.cash];
   updateSeasonBar();
   if(!isBoxer()&&!isPromo())log('Welcome to Syndicate HQ. Build your stable. Win titles. Dominate boxing.','hot');
