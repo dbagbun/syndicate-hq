@@ -1216,3 +1216,4 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .tb-bar{height:5px;background:var(--panel3);border-radius:3px;overflow:hidden;}.tb-bar i{display:block;height:100%;}
 .tb-r b{text-align:right;font-family:'Share Tech Mono',monospace;}
 @media (max-width:600px){.tb-grid{grid-template-columns:1fr;}}
+.dr-res{margin:6px 0 8px;padding:7px 10px;border-left:3px solid var(--gold);background:#1a1400;font-size:calc(14px * var(--fs,1));}

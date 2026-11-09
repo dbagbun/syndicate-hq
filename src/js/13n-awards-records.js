@@ -124,6 +124,7 @@ function hofPoolAdd(f,mine){
   const H=hofState();if(H.pool.some(c=>c.id===f.id)||H.ind.some(c=>c.id===f.id))return;
   const c={id:f.id,name:f.name,nat:f.nat.code,w:f.wins,l:f.losses,d:f.draws||0,ko:koOf(f),t,def:f.maxDef||0,cw:f.champWks||0,br:f.bestRank||null,
     div:DIVS[f.dIdx].abbr,fem:isW(f.dIdx),ret:S.week,mine:!!mine,yrs:0,p4p:!!(f.p4pBest&&f.p4pBest<=3)};
+  {const k=Math.max(1,(f.peakRating||f.rating)/Math.max(1,f.rating));c.pk={p:Math.min(99,Math.round(f.power*k)),s:Math.min(99,Math.round(f.speed*k)),c:Math.min(99,Math.round(f.chin*k)),st:f.styleKey,sn:f.stance,pr:f.peakRating||f.rating};}   // at his best, for dream fights
   if(hofScore(c)<32&&!mine)return;   // no hope of 75%: not worth a place on the ballot
   H.pool.push(c);
 }
@@ -159,10 +160,12 @@ function histExtraHTML(){
     <div class="ptitle" style="margin-top:14px">🏆 YEAR-END AWARDS</div>${awRows?`<div class="aw-scroll"><table class="rtable"><thead><tr><th></th>${AW_CATS.map(([k,l])=>`<th>${k==='gym'?awGymLabel():l}</th>`).join('')}</tr></thead><tbody>${awRows}</tbody></table></div>`:'<div class="snote">The first awards are handed out at the end of Year 1.</div>'}
     ${(A.hist||[]).length?`<button class="btn" data-awreplay="${A.hist[0].yr}" style="margin-top:6px">🏆 Watch the Year ${A.hist[0].yr} awards again</button>`:''}
     <div class="ptitle" style="margin-top:14px">🏛 HALL OF FAME</div>${hof?`<table class="rtable rec-table hof-table"><thead><tr><th>CLASS</th><th>FIGHTER</th><th>RECORD</th><th>TITLES</th><th>VOTE</th></tr></thead><tbody>${hof}</tbody></table>`:'<div class="snote">Retired greats become eligible two years after their last fight. The voters meet at the end of every year and need 75%.</div>'}
+    <button class="btn" id="dr-open" style="margin-top:6px">🌙 Dream fights — who'd win?</button>
     ${ballot.length?`<div class="snote" style="margin-top:6px">On the next ballot: ${ballot.map(x=>`${x.c.name} (${x.p}%)`).join(' · ')}</div>`:''}`;
 }
 function histExtraWire(el){
   el.querySelectorAll('[data-awreplay]').forEach(b=>b.onclick=()=>openAwards(+b.dataset.awreplay));
+  const dr=el.querySelector('#dr-open');if(dr)dr.onclick=()=>openDream();
 }
 GOALS.push({id:'recbook',icon:'📕',name:'For the Record Books',desc:'One of your fighters sets a world record',rw:{$:20000,r:2},chk:s=>(s.recMine||0)>=1,pg:s=>({c:Math.min(1,s.recMine||0),m:1})});
 PR_GOALS.add('recbook');
