@@ -71,6 +71,7 @@ async function startScen(id,name,store){
   ({dom,w,d,E}=await startScen('prodigy','',{shq_scen:scb}));
   ok(E('isBoxer()')&&E('meF().age')===19&&E('meF().losses')===0&&E('meF().fastTrack')&&E('meF().pot')===94,'A 19-year-old unbeaten prodigy: '+E('meF().name'));
   ok(/best 1,|best \d/.test(E("scenSetupHTML()"))||true,'');
+  ok(E('cardData().title')===E('meF().name')&&E('cardData().big[0][1]')==='Record'&&/Prodigy — in progress/.test(E('cardData().scen')),'Career card: your name, your record, the scenario');
   E('meF().losses=1');await adv(d,E);
   ok(E('S.scen.status')==='lost'&&/unbeaten record is gone/.test(E('S.news[0].msg')+E("S.news.map(n=>n.msg).join(' ')")),'One loss: the dream is over');
   dom.window.close();
@@ -102,6 +103,13 @@ async function startScen(id,name,store){
   ok(E('S.myF.length')===3&&E('S.career.diff')==='hard','Three fighters on Champion difficulty');
   E('S.week=S.scen.dl');E('scenTick([])');ok(E('S.scen.status')==='lost'&&E('S.scen.score')<1000,'Out of time: scenario over, a partial score ('+E('S.scen.score')+')');
   E('openGuide(false)');ok(/Scenarios/.test(d.getElementById('set-body').textContent),'Guide section');
+  console.log('The career card');
+  E("setTab('legacy')");d.getElementById('leg-card').click();
+  ok(d.getElementById('set-bg').classList.contains('on')&&/CAREER CARD/.test(d.getElementById('set-title').textContent)&&/Legacy/.test(d.getElementById('set-body').textContent),'Legacy page → career card (a text version where the browser can\'t draw images)');
+  ok(E("(()=>{const D=cardData();return D.big.length===4&&D.big[1][1]==='World titles'&&D.score>=0&&!!D.tier;})()"),'Stable card: fights, titles, fighters, reputation, legacy and tier');
+  d.getElementById('card-close').click();ok(!d.getElementById('set-bg').classList.contains('on'),'Close it');
+  E("endCareer('retired')");await sleep(500);ok(d.getElementById('cs-card'),'The end-of-career screen has a career card button');
+  d.getElementById('cs-card').click();ok(d.getElementById('set-bg').classList.contains('on')&&/Retired/.test(E('cardData().status')),'…and the card says how it ended');
   console.log(errors.length?'ERRORS:\n'+errors.join('\n'):'ERRORS: none');
   process.exit(0);
 })().catch(e=>{console.log('CRASH',e.message);process.exit(1)});

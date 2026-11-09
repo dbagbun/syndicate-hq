@@ -443,10 +443,12 @@ function showCareerSummary(){
     <div class="cs-tl">${C.timeline.slice(0,10).map(t=>`<div><span>Wk ${t.wk}</span>${t.icon} ${t.text}</div>`).join('')}</div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
       ${broke||(isBoxer()&&!meF())?'':'<button class="btn g" id="cs-cont" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">Keep playing (score is locked)</button>'}
+ <button class="btn" id="cs-card" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">🖼 Career card</button>
       <button class="btn ${broke?'g':''}" id="cs-new" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">Start a new career</button>
     </div>`;
   document.getElementById('cs-bg').classList.add('on');
   {const dz=document.getElementById('cs-doc');if(dz)dz.onclick=openDoc;}
+  {const cc=document.getElementById('cs-card');if(cc)cc.onclick=()=>{document.getElementById('cs-bg').classList.remove('on');cardOpen();};}
   const c=document.getElementById('cs-cont');if(c)c.onclick=()=>{document.getElementById('cs-bg').classList.remove('on');renderAll();};
   document.getElementById('cs-new').onclick=()=>{gameReady=false;clearTimeout(saveTimer);try{localStorage.removeItem(SAVE_KEY);}catch(e){}location.reload();};
 }
@@ -513,6 +515,7 @@ function renderLegacy(el){
   let h=`<section class="leg-hero"><div><div class="leg-score">${sc.total.toLocaleString()}</div><div class="leg-lbl">Legacy score${DIFF().mult!==1?` (${sc.base.toLocaleString()} × ${DIFF().mult} for ${DIFF().name})`:''}</div></div>
     <div style="flex:1;min-width:220px"><div class="leg-tier">${tier.name}</div>
       ${tier.next?`<div class="leg-next"><div><i style="width:${pctNext}%"></i></div><span>${(tier.next-sc.total).toLocaleString()} to ${tier.nextName}</span></div>`:'<div class="leg-next"><span>The highest tier there is.</span></div>'}
+      <button class="btn" id="leg-card" style="margin-top:8px">🖼 Career card</button>
       <div class="leg-meta">${C.gym}${C.manager?` · ${C.manager}`:''} · ${DIFF().name} · ${C.years?`Season ${Math.min(getYear(),C.years)} of ${C.years}`:'Open-ended career'}${C.ended?' · career finished (score locked)':''}</div></div></section>
   <div class="home-grid"><section class="hcol"><h3 class="hh">Where the points come from</h3>
     ${rows.map(r=>`<div class="kv ${r.n?'':'zero'}"><span>${r.l}${r.n?` — ${r.n}`:''}</span><b>${r.pts?r.pts.toLocaleString():`${r.each} each`}</b></div>`).join('')}
@@ -522,6 +525,7 @@ function renderLegacy(el){
     ${!C.ended?`<button class="btn r" id="leg-retire" style="margin-top:14px">${C.years?'Retire early':'Retire from the sport'} — lock in my score</button>`:''}
   </section></div>`;
   el.innerHTML=h;
+  const lc=document.getElementById('leg-card');if(lc)lc.onclick=()=>cardOpen();
   const r=document.getElementById('leg-retire');
   if(r)r.onclick=()=>{if(confirm(`Retire now with a legacy score of ${sc.total.toLocaleString()}? You can keep playing afterwards, but the score is locked.`))endCareer('retired');};
 }

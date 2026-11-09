@@ -141,3 +141,65 @@ function scenSetupWire(box){
   return ()=>({id,name:(box.querySelector('#scn-name')||{}).value?.trim()||''});
 }
 GUIDE.splice(1,0,['🎯 Scenarios',`Pick <b>Scenarios</b> on the new-career screen for a ready-made start with one goal and a deadline: rescue a bankrupt gym, keep a prodigy unbeaten all the way to a title, win a belt back at 34, take an upstart league past its rivals, build a women's champion stable, or make an undisputed champion. Finish early for a bigger score; your best score for each one is kept on this device.`]);
+
+// ═══════════════════════════════════════════════
+// CAREER CARD — one image of the whole career (record, belts, awards, Hall of
+// Fame, records, the scenario result), drawn on a canvas and saved as a PNG.
+// ═══════════════════════════════════════════════
+function cardData(){
+  const C=S.career||{},sc=legacyScore(),tier=legacyTier(sc.total),yrs=Math.max(1,getYear());
+  const mine=x=>x&&x.mine,aw=((S.awards||{}).hist||[]).reduce((t,h)=>t+AW_CATS.filter(([k])=>mine(h[k])).length,0);
+  const hof=((S.hof||{}).ind||[]).filter(c=>c.mine).map(c=>c.name);
+  const recs=Object.entries(S.recs||{}).filter(([k,r])=>k[0]!=='_'&&r&&r.mine).map(([k])=>(REC_DEFS.find(d=>d[0]===k)||[])[1]).filter(Boolean);
+  let title=C.gym||'Syndicate HQ',sub=`${isPromo()?'Promotion':isBoxer()?'Boxer':'Stable'} · ${DIFF().name} · ${yrs} season${yrs>1?'s':''}`,big=[],lines=[];
+  if(isBoxer()){const f=meF(),sn=S.boxerSnap;const w=f?f.wins:sn?sn.w:0,l=f?f.losses:sn?sn.l:0,d=f?(f.draws||0):sn?sn.d:0;
+    title=(f&&f.name)||(sn&&sn.name)||title;if(f&&f.nick)sub=`"${f.nick}" · ${sub}`;
+    big=[[`${w}-${l}${d?'-'+d:''}`,'Record'],[String(S.totalKOs||0),'Knockouts'],[String(C.titles||0),'World titles'],[f?`#${f.rank}`:'Retired','World ranking']];
+    if(f){const b=getBelts(f.id);if(b.length)lines.push(`👑 ${b.map(x=>x.org).join(' · ')} ${DIVS[f.dIdx].name} champion`);if((f.tDivs||[]).length>=2)lines.push(`⚖️ ${f.tDivs.length}-weight world champion`);if(f.p4pBest)lines.push(`⭐ Pound-for-pound best: No.${f.p4pBest}`);}
+  } else if(isPromo()){const P=prState();title=P.name;
+    big=[[String(P.stats.events),'Events'],[String(P.stats.champs),'Champions crowned'],[String(Math.round(P.peak||P.legit)),'Peak legitimacy'],[String(P.stats.ppv),'Pay-per-views']];
+    const ch=prBeltCount();if(ch)lines.push(`🏆 ${ch} ${P.abbr} belt${ch>1?'s':''} on the roster`);
+  } else {
+    big=[[`${S.totalWins||0}-${Math.max(0,(S.totalFights||0)-(S.totalWins||0))}`,'Fights'],[String(C.titles||0),'World titles'],[String(S.myF.length),'Fighters'],[String(C.peakRep||S.rep),'Peak reputation']];
+    const bf=bestFighter();if(bf)lines.push(`🥊 Best fighter: ${bf.name} (${bf.w}-${bf.l}${bf.t?`, ${bf.t}× champion`:''})`);
+  }
+  if(aw)lines.push(`🏆 ${aw} year-end award${aw>1?'s':''}`);
+  if(hof.length)lines.push(`🏛 Hall of Fame: ${hof.slice(0,3).join(', ')}`);
+  if(recs.length)lines.push(`📕 Records: ${recs.slice(0,2).join(', ').toLowerCase()}`);
+  if(S.undisputedWon)lines.push(`💎 Undisputed champion${S.undisputedWon>1?'s':''} crowned: ${S.undisputedWon}`);
+  const sc2=S.scen&&scenById(S.scen.id);
+  return {title,sub,big,lines:lines.slice(0,5),score:sc.total,tier:tier.name,scen:sc2?`${sc2.icon} ${sc2.name} — ${S.scen.status==='won'?`complete, ${S.scen.score.toLocaleString()} pts`:S.scen.status?`${S.scen.score.toLocaleString()} pts`:'in progress'}`:'',
+    status:C.ended?(C.status==='bankrupt'?'Bankrupt':C.status==='retired'?'Retired':'Career complete'):'Career so far'};
+}
+function cardDraw(cv,D){
+  const W=1080,H=1350;cv.width=W;cv.height=H;const g=cv.getContext('2d');if(!g)return false;
+  const gold='#E9B92F',txt='#E8E1D3',dim='#A39888',head='"Bebas Neue",Impact,"Arial Narrow",sans-serif',body='"Barlow Condensed","Arial Narrow",Arial,sans-serif';
+  g.fillStyle='#0F0D0B';g.fillRect(0,0,W,H);
+  g.strokeStyle=gold;g.lineWidth=6;g.strokeRect(30,30,W-60,H-60);
+  g.fillStyle=gold;g.fillRect(30,30,W-60,12);
+  const t=(s,x,y,font,col,align)=>{g.font=font;g.fillStyle=col;g.textAlign=align||'left';g.fillText(s,x,y);};
+  const fit=(s,max,size,fam)=>{let n=size;g.font=`${n}px ${fam}`;while(n>30&&g.measureText(s).width>max){n-=4;g.font=`${n}px ${fam}`;}return `${n}px ${fam}`;};
+  t('SYNDICATE HQ',W/2,120,`44px ${head}`,dim,'center');
+  t(D.status.toUpperCase(),W/2,175,`34px ${body}`,gold,'center');
+  t(D.title.toUpperCase(),W/2,290,fit(D.title.toUpperCase(),W-140,120,head),txt,'center');
+  t(D.sub,W/2,350,`38px ${body}`,dim,'center');
+  D.big.forEach(([v,l],i)=>{const x=150+(i%2)*450+150,y=470+Math.floor(i/2)*190;
+    g.fillStyle='#1C1815';g.fillRect(x-200,y-95,400,165);t(v,x,y+10,fit(v,370,96,head),gold,'center');t(l.toUpperCase(),x,y+55,`30px ${body}`,dim,'center');});
+  g.fillStyle='#1C1815';g.fillRect(100,850,W-200,150);
+  t(D.score.toLocaleString(),300,945,`92px ${head}`,txt,'center');t('LEGACY SCORE',300,985,`28px ${body}`,dim,'center');
+  t(D.tier.toUpperCase(),700,945,fit(D.tier.toUpperCase(),440,64,head),gold,'center');t('TIER',700,985,`28px ${body}`,dim,'center');
+  D.lines.forEach((l,i)=>t(l,110,1065+i*46,fit(l,W-220,36,body),txt));
+  if(D.scen)t(D.scen,W/2,1290,fit(D.scen,W-140,34,body),gold,'center');
+  return true;
+}
+function cardOpen(){
+  const D=cardData(),cv=document.createElement('canvas');let url='';
+  try{if(cardDraw(cv,D))url=cv.toDataURL('image/png');}catch(e){url='';}
+  const bg=document.getElementById('set-bg'),body=document.getElementById('set-body');
+  document.getElementById('set-title').textContent='CAREER CARD';
+  const name=(D.title||'career').replace(/[^A-Za-z0-9]+/g,'-').toLowerCase();
+  body.innerHTML=`<div class="card-wrap">${url&&url.startsWith('data:image')?`<img class="card-img" src="${url}" alt="Career card: ${D.title}, ${D.big.map(b=>b[1]+' '+b[0]).join(', ')}, legacy ${D.score}">`:`<div class="card-fallback"><b>${D.title}</b><p>${D.sub}</p><p>${D.big.map(b=>`${b[1]}: <b>${b[0]}</b>`).join(' · ')}</p><p>Legacy ${D.score.toLocaleString()} · ${D.tier}</p>${D.lines.map(l=>`<p>${l}</p>`).join('')}${D.scen?`<p>${D.scen}</p>`:''}</div>`}
+    <div style="display:flex;gap:8px;margin-top:10px">${url&&url.startsWith('data:image')?`<a class="btn g" id="card-dl" href="${url}" download="${name}-syndicate-hq.png" style="flex:1;text-align:center;text-decoration:none">⬇ SAVE IMAGE</a>`:''}<button class="btn" id="card-close" style="flex:1">CLOSE</button></div></div>`;
+  bg.classList.add('on');document.getElementById('card-close').onclick=()=>bg.classList.remove('on');
+  return D;
+}
