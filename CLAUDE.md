@@ -14,7 +14,7 @@ The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click 
 
 ## Commands
 - `npm install` then `npm run build`
-- `npm test` - builds and runs the whole regression (~40 min on one core). Prints only failures, then `REGRESSION DONE: N failing`; exits non-zero if anything fails. A failing test is rerun once and only counts if it fails twice. `SHARD=2/4 npm test` runs a quarter of the suite (CI uses 4 shards).
+- `npm test` - builds and runs the whole regression in parallel, one test per CPU core (`JOBS=N` to change; the slowest tests start first): about 4-5 minutes on 4 cores, ~18 minutes on one. Prints only failures, then `REGRESSION DONE: N failing`; exits non-zero if anything fails. A failing test is rerun once and only counts if it fails twice. `SHARD=2/4 npm test` runs a quarter of the suite (CI uses 4 shards). e2e2 (a 150-week world sim) is the slowest at ~1.5-3 min.
 - `npm run check` (`tools/check.js --root`) - fast static checks: duplicate top-level names across `src/js`, the game script compiles, and the root `syndicate-hq.html` matches `dist`. Run it before committing.
 - Reproducible runs: `SHQ_SEED=42` + `node -r ./tests/seed.js` (runall and `npm run test:one` always preload it) seeds `Math.random` in every jsdom window, so a flaky failure repeats exactly.
 - CI: `.github/workflows/tests.yml` runs the checks, then the regression in 4 shards, on pushes to main and on PRs.
