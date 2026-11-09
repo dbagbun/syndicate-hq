@@ -147,7 +147,7 @@ function showProfile(f){
   document.getElementById('prof-attrs').innerHTML=
     [['POWER',f.power,'#dd4400'],['SPEED',f.speed,'#0088bb'],['CHIN',f.chin,'#8844cc']].map(([k,v,c])=>
       `<div class="arow"><div class="aname">${k}</div><div class="abg"><div class="afill" style="width:${v}%;background:${c}"></div></div><div class="aval">${v}</div></div>`
-    ).join('')+careerHTML(f);
+    ).join('')+tbCardHTML(f)+careerHTML(f);
   const morEl=document.getElementById('prof-morale');
   if(f.myFighter){
     const m=f.morale||60;

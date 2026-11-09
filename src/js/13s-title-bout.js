@@ -1,0 +1,60 @@
+// ═══════════════════════════════════════════════
+// RATINGS CARD & CONTROL OF THE ROUND — in the spirit of the classic
+// stats-driven boxing sims: every fighter gets a card of ratings derived from
+// what he already is (Control, Aggressiveness, Accuracy, Power, Defence,
+// Knockdown resistance, Recovery, Cut resistance, Endurance); each round one
+// man controls the action; and a fighter who runs out of gas fights worse.
+// The engine effects are centred on the average fighter, so the world's
+// balance stays where it was.
+// ═══════════════════════════════════════════════
+const TB_STYLE={SWARMER:{cf:-1,ag:9,def:-1},SLUGGER:{cf:-2,ag:8,def:-2},BOXER_P:{cf:1,ag:6,def:0},COUNTER:{cf:1,ag:4,def:2},OUTBOXER:{cf:2,ag:3,def:2}};
+const TB_LABELS=[['CF','Control','Who dictates the pace and the range'],['AG','Aggressiveness','Who gets first chance to take the round'],['PA','Accuracy','Clean punches landed (base %)'],['HP','Power','How much each punch hurts'],
+  ['DF','Defence','Making him miss'],['KD','Chin','Staying up when he gets caught'],['KR','Recovery','After he has already been down'],['CT','Cut resistance','Skin and scar tissue'],['EN','Endurance','How long his gas tank lasts']];
+const tbCl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));
+function tbRatings(f){
+  const st=TB_STYLE[f.styleKey||'BOXER_P']||TB_STYLE.BOXER_P,sty=STYLES[f.styleKey||'BOXER_P']||{},sc=f.scars||{},age=f.age||26,wear=f.wear||0;
+  return {
+    CF:tbCl(((f.speed||60)*.5+(f.rating||60)*.5-35)/4+st.cf+Math.min(2,(f.wins||0)/15),1,15),
+    AG:tbCl(st.ag+(f.trait&&f.trait.id==='hothead'?1:0),1,10),
+    PA:Math.round((.24+(f.speed||60)/420)*(sty.sM||1)*100),
+    HP:tbCl((f.power||60)/10*(sty.pM||1),1,10),
+    DF:tbCl(((f.speed||60)-30)/7+st.def,1,10),
+    KD:tbCl((f.chin||60)/10,1,10),
+    KR:tbCl((f.chin||60)/10-(age>=32?(age-31)*.4:0)-wear/25-(sc.conc||0)*.7,1,10),
+    CT:tbCl(7-(sc.cut||0)*1.5-(age>=33?1:0)+(f.styleKey==='OUTBOXER'||f.styleKey==='COUNTER'?1:-0)-(f.styleKey==='SWARMER'?1:0),1,10),
+    EN:tbCl(6+((sty.stM||1)-1)*20+(age<=24?1:age>=33?-1:0)+(f.campFocus==='conditioning'?1:0)-wear/30,1,10),
+  };
+}
+// fight setup (outermost link of createFight): the card turns into small engine multipliers
+function tbInit(fs){
+  ['a','b'].forEach(k=>{const s=fs.sides[k],R=tbRatings(s.f);s.tb=R;
+    s.endM=1+(5-R.EN)*.02;         // stamina cost per punch (the world's average fighter is about EN 5, KR 5.2, CT 7)
+    s.kd2M=1+(5.2-R.KR)*.06;       // knockdown chance once he has been down
+    s.cutM=1+(7-R.CT)*.08;         // chance of being cut
+  });
+  fs.ctrlR={a:0,b:0};return fs;
+}
+// who controls this round: the more aggressive man gets the first chance, control decides it
+function tbControl(fs,T){
+  const tAdj={box:1.5,ko:-1.5,body:0,balanced:0,clinch:.5};
+  const sc=k=>{const s=fs.sides[k],o=fs.sides[k==='a'?'b':'a'];if(!s.tb)return 0;
+    return s.tb.CF+(tAdj[T[k].id]||0)+(s.sta-60)/20+(s.h-70)/25+(s.tb.AG-(o.tb?o.tb.AG:5))*.15+(s.gassed?-2:0)+tbGauss()*2.5;};
+  const a=sc('a'),b=sc('b'),rc=a>=b?'a':'b';
+  fs.rc=rc;if(fs.ctrlR)fs.ctrlR[rc]++;return rc;
+}
+function tbGauss(){let u=0;for(let i=0;i<4;i++)u+=Math.random();return (u-2)/.577;}
+// the gas tank: under 25 stamina he's running on empty (worse accuracy and defence) until he gets back over 35
+function tbGas(fs,x,push){
+  const s=fs.sides[x];
+  if(!s.gassed&&s.sta<25){s.gassed=true;s.gasN=(s.gasN||0)+1;
+    if(s.gasN===1&&push)push({by:x,type:'normal',thrown:0,landed:0,act:`😮‍💨 ${s.f.name} is running on empty — the punches have lost their snap and his hands are dropping.`});}
+  else if(s.gassed&&s.sta>35)s.gassed=false;
+}
+// the profile's ratings card
+function tbCardHTML(f){
+  const R=tbRatings(f),max={CF:15,PA:60};
+  return `<div class="tb-card"><div class="tb-h">📇 Ratings card</div><div class="tb-grid">${TB_LABELS.map(([k,l,d])=>{const v=R[k],m=max[k]||10,p=k==='PA'?Math.min(1,(v-20)/40):v/m;
+    return `<div class="tb-r" title="${d}"><span class="tb-k">${k}</span><span class="tb-l">${l}</span><div class="tb-bar"><i style="width:${Math.round(Math.max(.05,p)*100)}%;background:${p>=.7?'var(--green)':p>=.45?'var(--gold)':'var(--red)'}"></i></div><b>${k==='PA'?v+'%':v}</b></div>`;}).join('')}</div></div>`;
+}
+const tbCtrlTxt=res=>{const c=res&&res.ctrlR;if(!c||!(c.a+c.b))return '';return `${c.a}-${c.b}`;};
+GUIDE.splice(8,0,['📇 Ratings & control of the round',`Every fighter has a <b>ratings card</b> on his profile, worked out from his power, speed, chin, style, age and history: Control (CF), Aggressiveness, Accuracy, Power, Defence, Chin, <b>Recovery</b> (how well he holds up once he's been down), Cut resistance and Endurance. Each round one fighter <b>controls the action</b> — the more aggressive man gets the first chance, control usually decides it, and boxing smart helps while going for the KO gives it away. The man in control leads more exchanges, lands a little more and catches the judges' eye. Fighters who run their stamina below 25 are <b>running on empty</b>: worse accuracy and defence until they recover.`]);
