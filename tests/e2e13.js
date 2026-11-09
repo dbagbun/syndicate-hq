@@ -78,8 +78,8 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   console.log('6. In the ring and at the gate');
   ok(E(`(()=>{const o=S.fighters.find(x=>!x.myFighter);const fs=createFight(F,o,{fa:F,fb:o,loc:{code:'US',city:'New York'}});return fs.docQ===1.3&&fs.comm==='NY'})()`),'New York fight: cautious doctors (×1.3 cut stoppages)');
   const stops=JSON.parse(E(`(()=>{const mk=(id)=>({id,name:'T'+id,nat:NATIONS.find(n=>n.code==='JP'),power:68,speed:60,chin:60,rating:63,styleKey:'BOXER_P',morale:60,dIdx:0,dirty:false});const a=mk(1),b=mk(2);b.nat=NATIONS.find(n=>n.code==='UK');
-    const run=loc=>{let s=0;for(let i=0;i<1500;i++){const r=simulate(a,b,{fa:a,fb:b,loc});if(/Referee|doctor/.test(r.stopReason))s++;}return Math.round(s/15)};return JSON.stringify({ny:run({code:'US',city:'New York'}),mx:run({code:'MX',city:'Tijuana'})})})()`));
-  ok(stops.ny>stops.mx,`Referee and doctor stoppages: ${stops.ny}% under New York rules vs ${stops.mx}% in Tijuana`);
+    const run=loc=>{let s=0;for(let i=0;i<3000;i++){const r=simulate(a,b,{fa:a,fb:b,loc});if(/Referee|doctor/.test(r.stopReason))s++;}return s};return JSON.stringify({ny:run({code:'US',city:'New York'}),mx:run({code:'MX',city:'Tijuana'})})})()`));
+  ok(stops.ny>stops.mx,`Referee and doctor stoppages: ${(stops.ny/30).toFixed(1)}% under New York rules vs ${(stops.mx/30).toFixed(1)}% in Tijuana`);
   const tax=E(`(()=>{const o=S.fighters.find(x=>!x.myFighter&&x.dIdx===F.dIdx);const v=VENUES[2];const f={fa:F,fb:o,isMine:true,isTitle:false,purse:10000,venue:v,attend:2000,revenue:110000,rentPaid:true,promoter:'player',loc:{...VEG},fightWeek:S.week};const r=simulate(F,o,f);const st=settleFight(f,r);const l=st.lines.find(x=>/gate tax/.test(x.l));return l?l.l+' '+l.v:'none'})()`);
   ok(/Nevada commission — gate tax 6%/.test(tax),'Own promotion pays the gate tax: '+tax);
 

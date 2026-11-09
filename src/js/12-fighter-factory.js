@@ -463,6 +463,7 @@ function getRichCommentary(fa,fb,hA,hB,dA,dB,round,exchange){
   if(dB>dA*2.2)return pick(COMMENTARY.DOMINANT_A)(fa,fb);
   if(dA>dB*2.2)return pick(COMMENTARY.DOMINANT_B)(fa,fb);
   if(exchange===4)return pick(COMMENTARY.LATE_ROUND)(fa,fb);
+  if(COMMENTARY.EARLY&&Math.random()<.12){const P=round<=3?COMMENTARY.EARLY:round>=10?COMMENTARY.CHAMP_ROUNDS:COMMENTARY.MIDDLE;return pick(P)(fa,fb,round);}
   const stylePools={SWARMER:COMMENTARY.SWARMER_ATK,SLUGGER:COMMENTARY.SLUGGER_ATK,OUTBOXER:COMMENTARY.OUTBOXER_ATK,COUNTER:COMMENTARY.COUNTER_ATK,BOXER_P:COMMENTARY.BOXER_P_ATK};
   if(Math.random()<.4&&stylePools[fa.styleKey])return pick(stylePools[fa.styleKey])(fa,fb);
   const pool=[...COMMENTARY.CLEAN,...COMMENTARY.MISS,...COMMENTARY.BODY,...COMMENTARY.CLINCH];
