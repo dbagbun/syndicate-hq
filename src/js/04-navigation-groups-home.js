@@ -46,7 +46,7 @@ function renderHome(el){
   const items=buildInbox();
   const mine=S.card.filter(c=>c.isMine).sort((a,b)=>(a.fightWeek||0)-(b.fightWeek||0));
   const next=mine[0];
-  let h=obCardHTML()||obNextHTML();
+  let h=scenCardHTML()+(obCardHTML()||obNextHTML());
   if(next){
     const{me,opp}=fwSides(next),bill=fightBill(next),wo=(next.fightWeek||S.week)-S.week;
     const blueIsMe=next.fa===me;
@@ -417,6 +417,7 @@ function bestFighter(){
 }
 function endCareer(status){
   const C=S.career;if(!C||C.ended)return;
+  if(S.scen&&!S.scen.status&&status!=='complete')scenFinish('lost');
   const sc=legacyScore();C.final=sc;C.ended=true;C.status=status;
   const sc2=sc,tier=legacyTier(sc.total),bf=bestFighter();
   milestone(status==='bankrupt'?'💸':'🏁',status==='bankrupt'?`${C.gym} goes bankrupt in season ${getYear()}.`:status==='retired'?`You retire from the sport after ${getYear()} seasons.`:`Career complete after ${C.years} seasons.`);
@@ -442,10 +443,12 @@ function showCareerSummary(){
     <div class="cs-tl">${C.timeline.slice(0,10).map(t=>`<div><span>Wk ${t.wk}</span>${t.icon} ${t.text}</div>`).join('')}</div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
       ${broke||(isBoxer()&&!meF())?'':'<button class="btn g" id="cs-cont" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">Keep playing (score is locked)</button>'}
+ <button class="btn" id="cs-card" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">🖼 Career card</button>
       <button class="btn ${broke?'g':''}" id="cs-new" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">Start a new career</button>
     </div>`;
   document.getElementById('cs-bg').classList.add('on');
   {const dz=document.getElementById('cs-doc');if(dz)dz.onclick=openDoc;}
+  {const cc=document.getElementById('cs-card');if(cc)cc.onclick=()=>{document.getElementById('cs-bg').classList.remove('on');cardOpen();};}
   const c=document.getElementById('cs-cont');if(c)c.onclick=()=>{document.getElementById('cs-bg').classList.remove('on');renderAll();};
   document.getElementById('cs-new').onclick=()=>{gameReady=false;clearTimeout(saveTimer);try{localStorage.removeItem(SAVE_KEY);}catch(e){}location.reload();};
 }
@@ -463,30 +466,33 @@ function showSetup(){
   let diff='pro',years=0,mode='stable',roster='none';
   box.innerHTML=`<div class="su-t">New career</div>
     <div class="su-l">Game mode</div>
-    <div class="su-d su-m"><button class="su-o on" data-mode="stable"><b>🏢 Stable</b><span>Run a gym: sign fighters, book their fights, promote shows, build a dynasty.</span></button><button class="su-o" data-mode="boxer"><b>🥊 Boxer</b><span>Be the fighter: one career from your pro debut to retirement. You fight every round.</span></button><button class="su-o" data-mode="promo"><b>🏟 Promotion</b><span>Run your own league: an exclusive roster, your own events and champions — take over the sport.</span></button></div>
+    <div class="su-d su-m"><button class="su-o on" data-mode="stable"><b>🏢 Stable</b><span>Run a gym: sign fighters, book their fights, promote shows, build a dynasty.</span></button><button class="su-o" data-mode="boxer"><b>🥊 Boxer</b><span>Be the fighter: one career from your pro debut to retirement. You fight every round.</span></button><button class="su-o" data-mode="promo"><b>🏟 Promotion</b><span>Run your own league: an exclusive roster, your own events and champions — take over the sport.</span></button><button class="su-o" data-mode="scen"><b>🎯 Scenarios</b><span>A ready-made start with one goal and a deadline. Beat your best score.</span></button></div>
     <div id="su-stable"><div class="su-f"><label>Your name<input id="su-man" maxlength="24" placeholder="e.g. Dbag"></label><label>Gym name<input id="su-gym" maxlength="28" value="Syndicate HQ"></label></div>
       <div class="su-l">Starting fighters</div>
       <div class="su-d su-m"><button class="su-o on" data-roster="none"><b>Nobody — build it yourself</b><span>An empty gym and $${(STABLE_EMPTY_CASH).toLocaleString()} extra. Sign free agents or scout a prospect to get going.</span></button><button class="su-o" data-roster="classic"><b>Three fighters</b><span>Quick start: three fighters already signed to your gym.</span></button></div></div>
     <div id="su-boxer" style="display:none">${boxerSetupHTML()}</div>
     <div id="su-promo" style="display:none">${promoSetupHTML()}</div>
-    <div class="su-l">Difficulty</div>
+    <div id="su-scen" style="display:none">${scenSetupHTML()}</div>
+    <div id="su-dl"><div class="su-l">Difficulty</div>
     <div class="su-d">${Object.entries(DIFFS).map(([k,v])=>`<button class="su-o${k===diff?' on':''}" data-diff="${k}"><b>${v.name}</b><span>${v.desc}</span><em>$${v.cash.toLocaleString()} to start · score ×${v.mult}</em></button>`).join('')}</div>
     <div class="su-l">Career length</div>
-    <div class="su-y">${[[0,'Open-ended','Play as long as you like and retire when you choose.'],[5,'5 seasons','A focused career. Final score after year 5.'],[10,'10 seasons','Build a dynasty. Final score after year 10.']].map(([y,l,dsc])=>`<button class="su-o${y===years?' on':''}" data-yrs="${y}"><b>${l}</b><span>${dsc}</span></button>`).join('')}</div>
+    <div class="su-y">${[[0,'Open-ended','Play as long as you like and retire when you choose.'],[5,'5 seasons','A focused career. Final score after year 5.'],[10,'10 seasons','Build a dynasty. Final score after year 10.']].map(([y,l,dsc])=>`<button class="su-o${y===years?' on':''}" data-yrs="${y}"><b>${l}</b><span>${dsc}</span></button>`).join('')}</div></div>
     <button class="splash-btn main" id="su-go" style="margin-top:14px;width:100%">Start career</button>
     ${[0,1,2].some(i=>readSlot(i))?'<button class="splash-btn alt" id="su-back" style="margin-top:8px;width:100%">‹ BACK TO SAVE SLOTS</button>':''}
     ${hofHTML(5)}`;
   box.classList.add('on');
   {const bk=document.getElementById('su-back');if(bk)bk.onclick=()=>{box.classList.remove('on');showStartMenu();};}
-  const bxSpec=boxerSetupWire(box),prSpec=promoSetupWire(box);
+  const bxSpec=boxerSetupWire(box),prSpec=promoSetupWire(box),scSpec=scenSetupWire(box);
   box.querySelectorAll('[data-roster]').forEach(b=>b.onclick=()=>{roster=b.dataset.roster;box.querySelectorAll('[data-roster]').forEach(x=>x.classList.toggle('on',x===b));});
   box.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;box.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));
-    box.querySelector('#su-stable').style.display=mode==='stable'?'':'none';box.querySelector('#su-boxer').style.display=mode==='boxer'?'':'none';box.querySelector('#su-promo').style.display=mode==='promo'?'':'none';});
+    box.querySelector('#su-stable').style.display=mode==='stable'?'':'none';box.querySelector('#su-boxer').style.display=mode==='boxer'?'':'none';box.querySelector('#su-promo').style.display=mode==='promo'?'':'none';
+    box.querySelector('#su-scen').style.display=mode==='scen'?'':'none';box.querySelector('#su-dl').style.display=mode==='scen'?'none':'';});
   box.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{diff=b.dataset.diff;box.querySelectorAll('[data-diff]').forEach(x=>x.classList.toggle('on',x===b));});
   box.querySelectorAll('[data-yrs]').forEach(b=>b.onclick=()=>{years=+b.dataset.yrs;box.querySelectorAll('[data-yrs]').forEach(x=>x.classList.toggle('on',x===b));});
   document.getElementById('su-go').onclick=()=>{
     if(pendingCareer)return;
-    if(mode==='promo'){const sp=prSpec();if(!sp.name){toast('Name your promotion.','r');return;}
+    if(mode==='scen'){const sp=scSpec();document.getElementById('su-go').disabled=true;pendingCareer=scenCareer(sp.id,sp.name);}
+    else if(mode==='promo'){const sp=prSpec();if(!sp.name){toast('Name your promotion.','r');return;}
       document.getElementById('su-go').disabled=true;
       pendingCareer={diff,years,mode:'promo',promo:sp,manager:'',gym:sp.name};}
     else if(mode==='boxer'){const sp=bxSpec();if(!sp.name){toast('Give your fighter a name.','r');return;}
@@ -509,6 +515,7 @@ function renderLegacy(el){
   let h=`<section class="leg-hero"><div><div class="leg-score">${sc.total.toLocaleString()}</div><div class="leg-lbl">Legacy score${DIFF().mult!==1?` (${sc.base.toLocaleString()} × ${DIFF().mult} for ${DIFF().name})`:''}</div></div>
     <div style="flex:1;min-width:220px"><div class="leg-tier">${tier.name}</div>
       ${tier.next?`<div class="leg-next"><div><i style="width:${pctNext}%"></i></div><span>${(tier.next-sc.total).toLocaleString()} to ${tier.nextName}</span></div>`:'<div class="leg-next"><span>The highest tier there is.</span></div>'}
+      <button class="btn" id="leg-card" style="margin-top:8px">🖼 Career card</button>
       <div class="leg-meta">${C.gym}${C.manager?` · ${C.manager}`:''} · ${DIFF().name} · ${C.years?`Season ${Math.min(getYear(),C.years)} of ${C.years}`:'Open-ended career'}${C.ended?' · career finished (score locked)':''}</div></div></section>
   <div class="home-grid"><section class="hcol"><h3 class="hh">Where the points come from</h3>
     ${rows.map(r=>`<div class="kv ${r.n?'':'zero'}"><span>${r.l}${r.n?` — ${r.n}`:''}</span><b>${r.pts?r.pts.toLocaleString():`${r.each} each`}</b></div>`).join('')}
@@ -518,6 +525,7 @@ function renderLegacy(el){
     ${!C.ended?`<button class="btn r" id="leg-retire" style="margin-top:14px">${C.years?'Retire early':'Retire from the sport'} — lock in my score</button>`:''}
   </section></div>`;
   el.innerHTML=h;
+  const lc=document.getElementById('leg-card');if(lc)lc.onclick=()=>cardOpen();
   const r=document.getElementById('leg-retire');
   if(r)r.onclick=()=>{if(confirm(`Retire now with a legacy score of ${sc.total.toLocaleString()}? You can keep playing afterwards, but the score is locked.`))endCareer('retired');};
 }

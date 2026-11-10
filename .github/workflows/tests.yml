@@ -25,7 +25,7 @@ jobs:
     name: Regression ${{ matrix.shard }}/4
     needs: checks
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -37,7 +37,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # every test gets one retry: the sims are random and a few tests are known to be flaky
+      # every test gets one retry: the sims are random and a few tests are known to be flaky.
+      # Tests in a shard run in parallel, one per CPU core (JOBS).
       - run: bash tests/runall.sh
         env:
           SHARD: ${{ matrix.shard }}/4

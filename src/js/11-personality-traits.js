@@ -76,7 +76,7 @@ const BOXING_NEWS=[
   (f,d)=>`${f.name} misses weight by ${(Math.random()*2+0.2).toFixed(1)}lbs — opponent takes fight at catchweight.`,
   (f,d)=>`Pay-per-view event headlined by ${f.name} sells ${(Math.floor(Math.random()*200)+100)}k buys — record for ${DIVS[d].name}.`,
   (f,d)=>`UPSET SPECIAL: ${f.name} given just +${Math.floor(Math.random()*200)+100} odds — analysts stunned.`,
-  (f,d)=>`${f.name} spotted at ${['Canelo camp','GGG sparring session','Crawford training base'][Math.floor(Math.random()*3)]} — source of rumours.`,
+  (f,d)=>`${f.name} spotted at ${['a rival champion\'s camp','a heavyweight sparring session','a mountain training base'][Math.floor(Math.random()*3)]} — source of rumours.`,
   (f,d)=>`"I don't need the WBA belt," says ${f.name}. "I want the REAL champion."`,
   (f,d)=>`${RIVALS[Math.floor(Math.random()*RIVALS.length)]} offers ${f.name} 5-fight deal — could trigger bidding war.`,
   (f,d)=>`${f.name} KO of the Year candidate after brutal stoppage goes viral.`,
@@ -87,7 +87,8 @@ function fireWorldTicker(){
   if(!pool.length)return;
   const f=pool[Math.floor(Math.random()*pool.length)];
   const d=f.dIdx;
-  log(BOXING_NEWS[Math.floor(Math.random()*BOXING_NEWS.length)](f,d),'world');
+  const m=BOXING_NEWS[Math.floor(Math.random()*BOXING_NEWS.length)](f,d);
+  log(isW(d)?sheify(m):m,'world');
 }
 
 // ═══════════════════════════════════════════════

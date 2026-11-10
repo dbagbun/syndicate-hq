@@ -406,7 +406,7 @@ function renderPrHome(el){
   const P=prState(),e=prEv(),items=buildInbox(),acts=items.filter(i=>i.type==='urg'||i.type==='wrn'||i.btns),sh=prShare();
   document.getElementById('bcast-txt').textContent=`Year ${getYear()}, week ${getYearWeek()} — ${P.name}`;
   const net=S.sponsorInc-OH();
-  el.innerHTML=(obCardHTML()||obNextHTML())+prEventHTML()+`<div class="home-grid"><section class="hcol"><h3 class="hh">This week</h3>
+  el.innerHTML=scenCardHTML()+(obCardHTML()||obNextHTML())+prEventHTML()+`<div class="home-grid"><section class="hcol"><h3 class="hh">This week</h3>
       ${acts.length?acts.slice(0,6).map(i=>homeAction(i,items.indexOf(i))).join(''):'<div class="ha-empty">Nothing needs you this week.</div>'}
       <h3 class="hh" style="margin-top:16px">Champions</h3>
       ${prDivs().map(d=>{const b=prBelt(d);return `<div class="kv"><span>${DIVS[d].name}</span><b>${b?`🏆 ${b.hName} <span style="color:var(--dim)">(${b.def})</span>`:'<span style="color:var(--dim)">vacant</span>'}</b></div>`;}).join('')||'<div class="ha-empty">No roster yet.</div>'}

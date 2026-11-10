@@ -347,7 +347,7 @@ function punchStatsHTML(res){
     ${row('Total punches',`${res.punchesA.landed}/${res.punchesA.thrown} · ${pc(res.punchesA.landed,res.punchesA.thrown)}`,`${res.punchesB.landed}/${res.punchesB.thrown} · ${pc(res.punchesB.landed,res.punchesB.thrown)}`)}
     ${row('Jabs',`${A.jl}/${A.jt} · ${pc(A.jl,A.jt)}`,`${B.jl}/${B.jt} · ${pc(B.jl,B.jt)}`)}
     ${row('Power punches',`${A.pl}/${A.pt} · ${pc(A.pl,A.pt)}`,`${B.pl}/${B.pt} · ${pc(B.pl,B.pt)}`)}
-    ${row('Knockdowns',res.kdB||0,res.kdA||0)}</tbody></table>
+    ${row('Knockdowns',res.kdB||0,res.kdA||0)}${res.ctrlR&&(res.ctrlR.a+res.ctrlR.b)?row('Rounds controlled',res.ctrlR.a,res.ctrlR.b):''}</tbody></table>
     <div class="ps-rounds">${per.a.map((a,i)=>`<div class="ps-r"><div class="ps-bars"><div style="height:${Math.round(a/max*34)}px;background:var(--blue)"></div><div style="height:${Math.round(per.b[i]/max*34)}px;background:var(--red)"></div></div><div class="ps-n">${i+1}</div></div>`).join('')}</div>
     <div style="font-size:calc(12px * var(--fs,1));color:var(--dim);text-align:center">punches landed, round by round</div></div>`;
 }

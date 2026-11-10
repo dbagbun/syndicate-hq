@@ -11,6 +11,7 @@ function roundReport(fs,ev,side){
   const S0={a:prev?prev.stA:fs.sides.a.maxSta,b:prev?prev.stB:fs.sides.b.maxSta},St={a:ev.stA,b:ev.stB},D={a:ev.dA||0,b:ev.dB||0},T={a:ev.tacticA,b:ev.tacticB};
   const R={a:rrStats(ev,'a'),b:rrStats(ev,'b')},N={a:ln(fs.fa),b:ln(fs.fb)};
   const L=[`👊 ${N.a} landed ${R.a.l} of ${R.a.t} (${R.a.acc}%) · ${N.b} ${R.b.l} of ${R.b.t} (${R.b.acc}%)`];
+  if(ev.ctrl)L.push(`🎯 ${N[ev.ctrl]} controlled the round${side?(ev.ctrl===side?' — you dictated the range.':' — he dictated where it was fought.'):'.'}`);
   const dmgLead=D.b>D.a*1.3+2?'a':D.a>D.b*1.3+2?'b':null;
   if(!side){
     L.push(dmgLead?`💢 ${N[dmgLead]} did the damage${R[dmgLead].kd?' — and scored a knockdown':''}.`:'💢 Nothing in it — they shared the damage.');

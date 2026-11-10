@@ -1197,3 +1197,23 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 /* accessibility */
 [role="button"]:focus-visible,[role="tab"]:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}}
+/* scenarios */
+.scn-card{border:1px solid var(--gold);border-radius:4px;padding:9px 12px;margin-bottom:12px;background:#1a1500;}
+.scn-card.done{border-color:var(--border2);background:var(--panel2);}
+.scn-h{display:flex;gap:8px;align-items:baseline;font-size:calc(15px * var(--fs,1));}.scn-h span{margin-left:auto;color:var(--gold);font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1));}
+.scn-g{color:var(--dim2);font-size:calc(13.5px * var(--fs,1));margin:3px 0 6px;}
+.scn-bar{height:6px;background:var(--panel3);border-radius:3px;overflow:hidden;}.scn-bar i{display:block;height:100%;background:var(--gold);}
+.scn-p{font-size:calc(12.5px * var(--fs,1));color:var(--dim);margin-top:3px;}
+.scn-list .su-o em{font-style:normal;}
+.card-wrap{text-align:center;}.card-img{width:100%;max-width:440px;border:1px solid var(--border2);border-radius:4px;}
+.card-fallback{text-align:left;padding:8px;border:1px solid var(--border2);border-radius:4px;}
+/* ratings card */
+.tb-card{margin:8px 0 6px;border:1px solid var(--border2);border-radius:4px;padding:6px 8px;background:var(--panel2);}
+.tb-h{font-size:calc(12px * var(--fs,1));letter-spacing:1px;color:var(--gold);margin-bottom:4px;}
+.tb-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;}
+.tb-r{display:grid;grid-template-columns:26px 1fr 60px 30px;align-items:center;gap:5px;font-size:calc(12.5px * var(--fs,1));}
+.tb-k{font-family:'Share Tech Mono',monospace;color:var(--dim);}.tb-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb-bar{height:5px;background:var(--panel3);border-radius:3px;overflow:hidden;}.tb-bar i{display:block;height:100%;}
+.tb-r b{text-align:right;font-family:'Share Tech Mono',monospace;}
+@media (max-width:600px){.tb-grid{grid-template-columns:1fr;}}
+.dr-res{margin:6px 0 8px;padding:7px 10px;border-left:3px solid var(--gold);background:#1a1400;font-size:calc(14px * var(--fs,1));}

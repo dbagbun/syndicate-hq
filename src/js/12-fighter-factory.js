@@ -183,7 +183,7 @@ function createFight(fa,fb,fight){
       punches:{thrown:0,landed:0},tactics:[],stBon:se.bon,stPen:se.pen,
     };
   };
-  const _r=sfInit(facInit(foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight))));
+  const _r=tbInit(sfInit(facInit(foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight)))));
   _r.maxR=schedRounds(fa,fb,fight);return _r;
 }
 
@@ -214,6 +214,7 @@ function fightRound(fs,tA,tB){
   const A=fs.sides.a,B=fs.sides.b,fa=fs.fa,fb=fs.fb;
   const T={a:TACTICS[tA]||TACTICS.balanced,b:TACTICS[tB]||TACTICS.balanced};
   A.tactics.push(T.a.id);B.tactics.push(T.b.id);
+  tbControl(fs,T);
   const taken={a:0,b:0},kdThisRound={a:0,b:0},l0={a:A.punches.landed,b:B.punches.landed};
   const exchanges=[];
   const snap=()=>({hA:Math.round(Math.max(0,A.h)),hB:Math.round(Math.max(0,B.h)),stA:Math.round(Math.max(0,A.sta)),stB:Math.round(Math.max(0,B.sta))});
@@ -222,16 +223,17 @@ function fightRound(fs,tA,tB){
   function attack(x){
     const y=x==='a'?'b':'a';
     const att=fs.sides[x],def=fs.sides[y],Ta=T[x],Td=T[y];
+    tbGas(fs,x,push);
     const af=att.f,df=def.f;
     // Volume and accuracy
     const Pc=PACE[att.pace]||PACE.steady;
     const thrown=Math.max(1,Math.round((3+Math.floor(Math.random()*4)+(af.styleKey==='SWARMER'?1:0))*Pc.vol));
-    const accBase=(.24+af.speed/420)*(att.st.sM||1)*Ta.acc*att.accCamp*(1-Math.min(.25,(df.speed-50)/400))*(att.sta/100*.4+.6)*(att.focus||1)*(att.cut&&att.cutSev>=2?.94:1)*(att.swell>=2?.88:1)*(1+(att.stBon||0))*(1-(att.stPen||0));
+    const accBase=(.24+af.speed/420)*(att.st.sM||1)*Ta.acc*att.accCamp*(1-Math.min(.25,(df.speed-50)/400))*(att.sta/100*.4+.6)*(att.focus||1)*(att.cut&&att.cutSev>=2?.94:1)*(att.swell>=2?.88:1)*(1+(att.stBon||0))*(1-(att.stPen||0))*(fs.rc===x?1.03:1)*(att.gassed?.88:1);
     const landed=Math.max(0,Math.min(thrown,Math.round(thrown*accBase*(.7+Math.random()*.6))));
     att.punches.thrown+=thrown;att.punches.landed+=landed;
     // Damage: steady attrition from clean punches...
     const pw=af.power/80*(att.st.pM||1)*att.mm*att.camp*att.morale;
-    const guard=Math.max(.05,Math.min(.8,((df.chin+def.chinBonus)/150)*(def.st.cM||1)*(.7+Math.random()*.3)*Td.def));
+    const guard=Math.max(.05,Math.min(.8,((df.chin+def.chinBonus)/150)*(def.st.cM||1)*(.7+Math.random()*.3)*Td.def*(def.gassed?.9:1)));
     const staF=.6+att.sta/250;
     let n=landed*FK.chip*pw*Ta.dmg*staF*(1-guard)*(.6+Math.random()*.8);
     // ...plus the occasional big shot that can change a fight
@@ -241,11 +243,11 @@ function fightRound(fs,tA,tB){
     if(bigShot)n+=FK.bigDmg*pw*(1.2-df.chin/150)*(.6+Math.random()*.8)*staF;
     def.h-=n;taken[y]+=n;
     if(n>8&&Math.random()<.12*(af.power/70))def.swell=(def.swell||0)+.5+Math.random()*.4;
-    att.sta-=(2.2+Math.random()*1.8)*Ta.staCost*Pc.sta;
+    att.sta-=(2.2+Math.random()*1.8)*Ta.staCost*Pc.sta*(att.endM||1);
     def.sta-=(1+Math.random()*1.2)*Ta.bodyDrain;
     if(Ta.id==='body')def.body+=n*FK.bodyAcc;
     // Knockdown — only off a big shot, more likely the more worn down the fighter is
-    const kdChance=bigShot?FK.kd*(1.35-def.h/100)*(1.5-(df.chin+def.chinBonus)/100):0;
+    const kdChance=bigShot?FK.kd*(1.35-def.h/100)*(1.5-(df.chin+def.chinBonus)/100)*(def.kd>0?(def.kd2M||1):1):0;
     if(kdChance>0&&kdThisRound[y]<3&&Math.random()<kdChance){
       def.kd++;kdThisRound[y]++;
       def.h=Math.max(10,def.h-4);
@@ -261,7 +263,7 @@ function fightRound(fs,tA,tB){
     if(def.h<12&&bigShot&&Math.random()<.5*(fs.refQ?fs.refQ[y]:1)){fs.winner=att.f;fs.method='TKO';fs.stopReason='Referee stoppage';fs.koRnd=r;
       push({by:x,type:'stop',thrown,landed,act:`🛑 ${df.name} is defenceless on the ropes — the referee jumps in and WAVES IT OFF!`});return true;}
     // Cut
-    if(r>=3&&!def.cut&&af.power>=68&&(bigShot||n>7)&&Math.random()<.06){
+    if(r>=3&&!def.cut&&af.power>=68&&(bigShot||n>7)&&Math.random()<.06*(def.cutM||1)){
       def.cut=true;def.cutSev=1;
       push({by:x,type:'cut',thrown,landed,act:`🩸 ${df.name} is cut! Blood running from above the eye — the cut man will be busy.`});
     }
@@ -277,7 +279,7 @@ function fightRound(fs,tA,tB){
 
   for(let ex=0;ex<(isW(fs.fa.dIdx)?4:5);ex++){
     // Whoever has the faster hands tends to lead the exchange
-    const first=(fa.speed+Math.random()*30)>=(fb.speed+Math.random()*30)?'a':'b';
+    const first=fs.rc&&Math.random()<.35?fs.rc:(fa.speed+Math.random()*30)>=(fb.speed+Math.random()*30)?'a':'b';   // the man in control leads more often
     if(attack(first))break;
     if(attack(first==='a'?'b':'a'))break;
     A.sta=Math.max(8,A.sta+1);B.sta=Math.max(8,B.sta+1);
@@ -307,7 +309,7 @@ function fightRound(fs,tA,tB){
       else if(net<0)sa=9+net;   // A was dropped more
       else{
         const Jd=fs.judges&&fs.judges[j],jl=Jd?Jd.lean:(fs.lean||0)*.15;
-        const bias=(taken.b-taken.a)*(Jd?Jd.wd:1)+(Jd?((A.punches.landed-l0.a)-(B.punches.landed-l0.b))*Jd.wl:0)+jl+(Math.random()-.5)*FK.judgeNoise*(Jd?Jd.noise:1)*(1+(taken.a+taken.b)/30)+(A.cut?-.4:0)+(B.cut?.4:0);
+        const bias=(taken.b-taken.a)*(Jd?Jd.wd:1)+(Jd?((A.punches.landed-l0.a)-(B.punches.landed-l0.b))*Jd.wl:0)+jl+(Math.random()-.5)*FK.judgeNoise*(Jd?Jd.noise:1)*(1+(taken.a+taken.b)/30)+(A.cut?-.4:0)+(B.cut?.4:0)+(fs.rc==='a'?.1:fs.rc==='b'?-.1:0);
         const pA=1/(1+Math.exp(-(bias*1.8+(fs.ctrl||0)*1.6+jl*1.5+((fa.starPower||0)-(fb.starPower||0))/120)));if(Math.random()<pA)sb=9;else sa=9;
       }
       fs.jR[j].push({a:Math.max(5,Math.max(7,sa)-(fs.dedR.a||0)),b:Math.max(5,Math.max(7,sb)-(fs.dedR.b||0))});
@@ -332,7 +334,7 @@ function fightRound(fs,tA,tB){
     cA:fs.jR[0].reduce((s,x)=>s+x.a,0),cB:fs.jR[0].reduce((s,x)=>s+x.b,0),
     judgeA:last?.a,judgeB:last?.b,
     knockdown:kdThisRound.a||kdThisRound.b?kdThisRound:null,
-    cutA:A.cut,cutB:B.cut,kdA:A.kd,kdB:B.kd,tacticA:T.a.id,tacticB:T.b.id,ded:fs.dedR.a||fs.dedR.b?{...fs.dedR}:null,
+    cutA:A.cut,cutB:B.cut,kdA:A.kd,kdB:B.kd,tacticA:T.a.id,tacticB:T.b.id,ctrl:fs.rc,ded:fs.dedR.a||fs.dedR.b?{...fs.dedR}:null,
   };
   fs.evts.push(ev);
   return ev;
@@ -356,7 +358,7 @@ function finalizeFight(fs){
     }
     if(fs.tech)method=draw?'Technical Draw':method.replace('Decision','Technical Decision');
   }
-  return{winner,loser:winner===fa?fb:fa,draw,nc:!!fs.nc,tech:!!fs.tech,dqSide:fs.dqSide||null,deductions:fs.fouls?{a:fs.fouls.a.ded,b:fs.fouls.b.ded}:null,method,evts:fs.evts,judges,koRnd:fs.koRnd,fa,fb,
+  return{winner,loser:winner===fa?fb:fa,draw,nc:!!fs.nc,tech:!!fs.tech,dqSide:fs.dqSide||null,deductions:fs.fouls?{a:fs.fouls.a.ded,b:fs.fouls.b.ded}:null,method,evts:fs.evts,judges,koRnd:fs.koRnd,fa,fb,ctrlR:fs.ctrlR,
     punchesA:A.punches,punchesB:B.punches,kdA:A.kd,kdB:B.kd,cutA:A.cut,cutB:B.cut,stopReason:fs.stopReason,
     tacticsA:A.tactics,tacticsB:B.tactics,loc:fs.loc,lean:fs.lean,ref:fs.ref?fs.ref.name:null};
 }
@@ -463,6 +465,7 @@ function getRichCommentary(fa,fb,hA,hB,dA,dB,round,exchange){
   if(dB>dA*2.2)return pick(COMMENTARY.DOMINANT_A)(fa,fb);
   if(dA>dB*2.2)return pick(COMMENTARY.DOMINANT_B)(fa,fb);
   if(exchange===4)return pick(COMMENTARY.LATE_ROUND)(fa,fb);
+  if(COMMENTARY.EARLY&&Math.random()<.12){const P=round<=3?COMMENTARY.EARLY:round>=10?COMMENTARY.CHAMP_ROUNDS:COMMENTARY.MIDDLE;return pick(P)(fa,fb,round);}
   const stylePools={SWARMER:COMMENTARY.SWARMER_ATK,SLUGGER:COMMENTARY.SLUGGER_ATK,OUTBOXER:COMMENTARY.OUTBOXER_ATK,COUNTER:COMMENTARY.COUNTER_ATK,BOXER_P:COMMENTARY.BOXER_P_ATK};
   if(Math.random()<.4&&stylePools[fa.styleKey])return pick(stylePools[fa.styleKey])(fa,fb);
   const pool=[...COMMENTARY.CLEAN,...COMMENTARY.MISS,...COMMENTARY.BODY,...COMMENTARY.CLINCH];

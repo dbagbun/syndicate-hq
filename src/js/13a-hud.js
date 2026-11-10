@@ -334,7 +334,7 @@ function finishHUD(result,fight,onDone){
     document.getElementById('momentum-display')?.remove();
     document.getElementById('punch-counter')?.remove();
     document.getElementById('analytics-wrap')?.remove();
-    if(myF)setTimeout(()=>showPressConf(result,fight),200);
+    if(myF&&!fight.dream)setTimeout(()=>showPressConf(result,fight),200);
     onDone(result);
   };
   // Scroll to show result + scorecard
