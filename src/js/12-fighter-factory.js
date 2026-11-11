@@ -366,7 +366,7 @@ function finalizeFight(fs){
 // Auto-sim for AI fights and anything not watched live
 function simulate(fa,fb,fight){
   const fs=createFight(fa,fb,fight);
-  while(!fs.winner&&fs.round<(fs.maxR||12))fightRound(fs,aiTactic(fs,'a'),aiTactic(fs,'b'));
+  while(!fs.winner&&fs.round<(fs.maxR||12))fightRound(fs,planTactic(fs,'a'),planTactic(fs,'b'));
   return finalizeFight(fs);
 }
 

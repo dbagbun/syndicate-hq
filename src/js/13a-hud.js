@@ -55,11 +55,13 @@ function showPreFight(fa,fb,fight,onOK){
       <div class="pf-row"><span class="pf-lbl">${fight.venue.name}</span><span class="pf-val" style="color:var(--orange)">${fight.attend.toLocaleString()} fans</span></div>
       <div class="pf-row"><span class="pf-lbl">Gate Revenue</span><span class="pf-val" style="color:var(--green)">+$${fight.revenue.toLocaleString()}</span></div>
     </div>`:''}
+    ${myF&&!fight.neutral&&!isPromo()?planHTML(myF):''}
     <div style="display:flex;gap:8px;margin-top:6px">
       <button class="btn g" id="pf-go" style="flex:1;padding:10px;font-size:calc(15px * var(--fs,1))">▶ LET'S FIGHT</button>
       <button class="btn" id="pf-cancel" style="padding:10px">CANCEL</button>
     </div>`;
   if(isW(fa.dIdx)){const pb=document.getElementById('pf-body');pb.innerHTML=sheify(pb.innerHTML);}
+  if(myF)planWire(document.getElementById('pf-body'),myF);
   document.getElementById('pf-bg').classList.add('on');
   document.getElementById('pf-go').onclick=()=>{document.getElementById('pf-bg').classList.remove('on');onOK();};
   document.getElementById('pf-cancel').onclick=()=>document.getElementById('pf-bg').classList.remove('on');
@@ -117,7 +119,7 @@ function startHUD(fa,fb,fight,onDone){
   const tf=bill.title;
   const mySide=fight.neutral?null:fa.myFighter?'a':fb.myFighter?'b':null;
   const myF=mySide?fsx.sides[mySide].f:null;
-  let myTactic='balanced',myPace='steady';
+  let myTactic='balanced',myPace='steady',planAuto=false;
   const tKeys=isBoxer()?[...TACTIC_KEYS,'clinch']:TACTIC_KEYS;
 
   const titleEl=document.getElementById('hud-title');
@@ -261,7 +263,8 @@ function startHUD(fa,fb,fight,onDone){
     } else {
       const oppK=mySide==='a'?'b':'a';
       const adv=cornerAdvice(fsx,mySide);
-      if(pre)myTactic=adv.t;
+      const hasPlan=planOn(myF),planT=hasPlan?planTactic(fsx,mySide):null;
+      if(hasPlan)myTactic=planT;else if(pre)myTactic=adv.t;
       const oppLast=ev?TACTICS[fsx.sides[oppK].tactics[fsx.sides[oppK].tactics.length-1]]:null;
       wrap.innerHTML=`<div class="corner-panel">
         <div class="corner-title">${pre?'GAME PLAN':'CORNER'} — ${last(myF).toUpperCase()}</div>
@@ -273,6 +276,7 @@ function startHUD(fa,fb,fight,onDone){
         ${ev?roundReport(fsx,ev,mySide):''}${ftTip(fsx,ev,mySide)}
         ${cutmanReport(fsx,mySide)}
         <div style="font-size:calc(13.5px * var(--fs,1));margin-bottom:9px;padding:6px 9px;border-left:3px solid var(--gold);background:#1a1400">🗣 <b style="color:var(--gold)">${trainerTitle(myF)}:</b> "${adv.why}" <span style="color:var(--dim)">— suggests ${TACTICS[adv.t].name}</span></div>
+        ${hasPlan?`<div class="plan-line">📋 The plan (${PLAN_KEYS.find(x=>x[0]===planSlot(fsx,mySide))[1].toLowerCase()}): <b>${TACTICS[planT].name}</b> <button class="btn" id="plan-run">⏩ LET THE PLAN RUN</button></div>`:''}
         <div class="corner-choices cc${tKeys.length}">
           ${tKeys.map((k,i)=>{const t=TACTICS[k];return `<div class="corner-btn ${k===myTactic?'selected':''}" data-corner="${k}">
             <span class="corner-btn-icon">${t.icon}</span>
@@ -304,6 +308,8 @@ function startHUD(fa,fb,fight,onDone){
       };
     });
     document.getElementById('corner-next-btn').onclick=()=>{wrap.remove();beginRound();};
+    const pr=document.getElementById('plan-run');if(pr)pr.onclick=()=>{planAuto=true;myTactic=planTactic(fsx,mySide);wrap.remove();beginRound();};
+    if(planAuto&&mySide&&planOn(myF)){myTactic=planTactic(fsx,mySide);wrap.remove();setTimeout(beginRound,hudSpd/3);}
   }
 
   if(mySide)showCornerPanel(null);else beginRound();

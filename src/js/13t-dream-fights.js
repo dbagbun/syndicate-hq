@@ -54,7 +54,7 @@ function dreamRun(ka,kb,watch){
   if(watch){document.getElementById('set-bg').classList.remove('on');
     startHUD(A,B,fight,res=>{dreamRecord(A,B,res,true);renderAll();openDream();});return 'watching';}
   const fs=createFight(A,B,fight);fs.maxR=12;
-  while(!fs.winner&&fs.round<fs.maxR)fightRound(fs,aiTactic(fs,'a'),aiTactic(fs,'b'));
+  while(!fs.winner&&fs.round<fs.maxR)fightRound(fs,planTactic(fs,'a'),planTactic(fs,'b'));
   const res=finalizeFight(fs);const line=dreamRecord(A,B,res,false);openDream(line+(size?` (${size})`:''));return res;
 }
 function openDream(msg){
