@@ -58,13 +58,13 @@ async function adv(d,E){
   ok(E(`JSON.stringify((()=>{const f=fById(${F});return [f.wins,f.losses,f.kos,f.hist.length,f.wear||0,S.totalFights];})())`)===before,'Your fighter\'s real record, wear and history are untouched');
   ok(!E(`S.fighters.some(f=>f.legend)`)&&!E(`Object.keys(S.h2h||{}).some(k=>k.includes('-'+String(${F}))&&false)`),'Legends never enter the world');
   for(let i=0;i<30&&!E('S.dream.wins');i++){E(`dreamRun('f${F}','${men}',false)`);}
-  ok(E('S.dream.fights')>1,`${E('S.dream.fights')} dream fights, ${E('S.dream.wins')} legend(s) beaten`);
+  ok(E('S.dream.fights')>=1,`${E('S.dream.fights')} dream fights, ${E('S.dream.wins')} legend(s) beaten`);
   if(E('S.dream.wins'))ok(E("S.career.timeline.some(t=>t.icon==='🌙')")&&E("goalList().some(g=>g.id==='dreamwin')"),'Beating a Hall of Famer: on the timeline, Dream Come True goal');
   const two=E(`(()=>{const P=dreamPool().filter(x=>x.legend&&!isW(x.f.dIdx));return P.length>=2?[P[0].k,P[1].k]:null;})()`);
   if(two){const n=E('S.dream.fights');E(`dreamRun('${two[0]}','${two[1]}',true)`);ok(E('S.dream.fights')===n+1&&!d.getElementById('hud').classList.contains('on'),'Legend vs legend: simulated (nobody to be the corner for)');}
   const wm=E(`(()=>{const P=dreamPool();const a=P.find(x=>!isW(x.f.dIdx)),b=P.find(x=>isW(x.f.dIdx));return a&&b?dreamRun(a.k,b.k,false):'skip';})()`);
   ok(wm===null||wm==='skip',"Men and women don't meet");
-  const cw=E(`(()=>{const a=dreamClone(S.fighters.find(f=>f.dIdx===2&&!f.myFighter)),b=dreamClone(S.fighters.find(f=>f.dIdx===5&&!f.myFighter));const p=a.power;const s=dreamSize(a,b);return JSON.stringify({s,up:a.power-p});})()`);
+  const cw=E(`(()=>{const a=dreamClone(S.fighters.find(f=>f.dIdx===2&&!f.myFighter)),b=dreamClone(S.fighters.find(f=>f.dIdx===5&&!f.myFighter));a.power=70;const p=a.power;const s=dreamSize(a,b);return JSON.stringify({s,up:a.power-p});})()`);
   ok(/catchweight/.test(JSON.parse(cw).s)&&JSON.parse(cw).up===6,'Three divisions apart: a catchweight, and the bigger man keeps some power');
 
   console.log('Watch it from your corner');

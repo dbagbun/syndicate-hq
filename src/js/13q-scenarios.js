@@ -67,12 +67,54 @@ const SCEN=[
     win:()=>(S.undisputedWon||0)>=1,
     prog(){let best=0,txt='No belts yet';S.myF.forEach(f=>{const n=getBelts(f.id).length;if(n>best){best=n;txt=`${f.name} holds ${n} of 4 belts`;}});return [Math.min(.95,best/4),txt];},
     bonus:()=>(S.career.titles||0)*100},
+  {id:'heavy',icon:'🦍',name:'The Big Men',mode:'stable',wks:260,diff:'pro',
+    blurb:'Heavyweights sell the tickets and break the hearts. You have two of them: an unbeaten 24-year-old and a 30-year-old contender who has been close before.',
+    goal:'Win a heavyweight world title within 5 seasons.',
+    start(){S.cash+=10000;S.cashHistory=[S.cash];scenAddFighter({d:0,age:24,p:74,s:66,c:70,w:8,l:0,pot:90,sp:12});scenAddFighter({d:0,age:30,p:82,s:66,c:77,w:22,l:3,pot:83,sp:25});rebuildR();},
+    tick(){if(S.myF.some(f=>getBelts(f.id).some(b=>b.dIdx===0)))S.scen.hw=true;},
+    win:()=>!!S.scen.hw,
+    prog(){const f=S.myF.filter(x=>x.dIdx===0).sort((a,b)=>a.rank-b.rank)[0];return [f?Math.max(0,Math.min(.95,(40-f.rank)/40)):0,f?`Best heavyweight: ${f.name}, world #${f.rank}`:'No heavyweights on the books'];},
+    bonus:()=>S.myF.reduce((t,f)=>t+getBelts(f.id).filter(b=>b.dIdx===0).length,0)*150},
+  {id:'kids',icon:'🎒',name:'The Class of Year One',mode:'stable',wks:312,diff:'pro',
+    blurb:'Three 18-year-olds with all the talent in the world and nothing on their records. No shortcuts: the title has to come from one of these three.',
+    goal:'Win a world title with one of your three teenagers within 6 seasons.',
+    start(){const ds=[8,6,4];S.scen.base.ids=ds.map((d,i)=>scenAddFighter({d,age:18,p:58+i*2,s:62-i,c:58+i,w:0,l:0,pot:90+i,sp:3}).id);rebuildR();},
+    win:()=>(S.scen.base.ids||[]).some(id=>{const f=fById(id);return f&&f.myFighter&&(f.titlesWon||0)>=1;}),
+    fail:()=>!(S.scen.base.ids||[]).some(id=>{const f=fById(id);return f&&f.myFighter;}),
+    prog(){const f=(S.scen.base.ids||[]).map(fById).filter(x=>x&&x.myFighter).sort((a,b)=>a.rank-b.rank)[0];return [f?Math.max(0,Math.min(.95,(80-f.rank)/80)):0,f?`Best of the three: ${f.name}, world #${f.rank}`:'All three have gone'];},
+    bonus:()=>(S.scen.base.ids||[]).map(fById).filter(x=>x&&x.myFighter).length*80},
+  {id:'chosen',icon:'⭐',name:'The Chosen One',mode:'stable',wks:260,diff:'pro',
+    blurb:'Once in a generation: 22 years old, 14-0, and the best judges in the sport already whispering the words "pound for pound". Don\'t waste it.',
+    goal:'Take a fighter to No.1 in the pound-for-pound rankings within 5 seasons.',
+    start(){scenAddFighter({d:pick([4,6,8]),age:22,p:80,s:83,c:78,w:14,l:0,pot:97,sp:28});rebuildR();},
+    win:()=>{const P=S.p4p||{};return [(P.m||[])[0],(P.w||[])[0]].some(id=>{const f=id!=null&&fById(id);return f&&f.myFighter;});},
+    prog(){const f=S.myF.filter(x=>p4pPos(x)).sort((a,b)=>p4pPos(a)-p4pPos(b))[0],b=S.myF.slice().sort((x,y)=>x.rank-y.rank)[0];return [f?Math.min(.95,(11-p4pPos(f))/10):b?Math.max(0,Math.min(.4,(30-b.rank)/75)):0,f?`${f.name}: pound-for-pound No.${p4pPos(f)}`:b?`${b.name}: world #${b.rank}, not yet on the P4P list`:''];},
+    bonus:()=>(S.career.titles||0)*100},
+  {id:'journey',icon:'🧳',name:'The Journeyman',mode:'boxer',wks:156,diff:'pro',
+    blurb:'12 wins, 14 losses. You are the man promoters phone when their prospect needs a safe night\'s work. You are 29 and you have had enough of being safe.',
+    goal:'Reach the world top 20 within 3 seasons.',
+    boxer:{d:5,pts:{power:15,speed:13,chin:22}},
+    start(){const f=meF();Object.assign(f,{age:29,power:67,speed:65,chin:72,pot:79,starPower:4,wins:12,losses:14,kos:4,streak:0,wear:20});f.rating=Math.round((f.power+f.speed+f.chin)/3);f.peakRating=f.rating;f.rH=[f.rating];
+      f.hist=[{week:-8,opp:'—',r:'L',method:'UD'},{week:-20,opp:'—',r:'W',method:'SD'},{week:-31,opp:'—',r:'L',method:'TKO'}];rebuildR();},
+    win:()=>{const f=meF();return !!f&&f.rank<=20;},
+    fail:()=>!meF(),
+    prog(){const f=meF();return f?[Math.max(0,Math.min(.95,(100-f.rank)/80)),`${recTxt(f)} · world #${f.rank}`]:[0,''];},
+    bonus:()=>{const f=meF();return f?Math.max(0,f.wins-12)*40:0;}},
+  {id:'shoestring',icon:'🪙',name:'On a Shoestring',mode:'promo',wks:208,diff:'pro',
+    blurb:'Your backers pulled out the week before launch. The founding roster is signed, the first show is booked, and there is less than half the money you planned on.',
+    goal:'Have $300,000 in the bank within 4 seasons. Go bankrupt and it\'s over.',
+    promo:{name:'Shoestring Boxing League',abbr:'SBL',divs:[6,8,4],founding:true},
+    start(){S.cash=90000;S.cashHistory=[S.cash];},
+    win:()=>S.cash>=300000,
+    prog(){return [Math.max(0,Math.min(.95,S.cash/300000)),`${money(S.cash)} of $300,000`];},
+    bonus:()=>Math.round(prState().legit*5)},
 ];
 const scenById=id=>SCEN.find(s=>s.id===id)||null;
 function scenBests(){try{return JSON.parse(localStorage.getItem(SCEN_KEY)||'{}');}catch(e){return {};}}
 function scenSaveBest(id,score,won){const B=scenBests(),b=B[id]||{best:0,won:0,plays:0};b.plays++;if(won)b.won++;const nb=score>b.best;if(nb){b.best=score;b.date=new Date().toISOString().slice(0,10);}B[id]=b;try{localStorage.setItem(SCEN_KEY,JSON.stringify(B));}catch(e){}return nb;}
 // the career fields a scenario sets on the new-career screen
 function scenCareer(id,name){
+  if(id==='daily'){const day=dailyDate(),r=dailySeedOn(day);let c;try{c=scenCareer(dailyScen(day).id,name);}finally{dailySeedOff(r);}return c?{...c,daily:day}:null;}
   const s=scenById(id);if(!s)return null;
   const base={diff:s.diff,years:0,scen:id,manager:name||'',gym:s.name};
   if(s.mode==='boxer'){const nat=pick(NAT_POOL);
@@ -85,6 +127,7 @@ function scenStart(){
   const id=pendingCareer&&pendingCareer.scen,s=scenById(id);if(!s)return;
   if(isBoxer()&&!S.career.gym)S.career.gym=meF().name;
   S.scen={id,start:S.week,dl:S.week+s.wks,base:{},status:null,score:0};
+  if(pendingCareer.daily){S.scen.daily=pendingCareer.daily;S.scen.key='daily:'+pendingCareer.daily;}
   s.start();
   milestone(s.icon,`Scenario: ${s.name}. ${s.goal}`);
   log(`${s.icon} SCENARIO — ${s.name.toUpperCase()}: ${s.goal}`,'hot');
@@ -102,17 +145,17 @@ function scenScore(won){
 }
 function scenFinish(status,evts){
   const S2=S.scen;if(!S2||S2.status)return;const s=scenById(S2.id);
-  S2.status=status;S2.endWk=S.week;S2.score=scenScore(status==='won');S2.newBest=scenSaveBest(S2.id,S2.score,status==='won');
+  S2.status=status;S2.endWk=S.week;S2.score=scenScore(status==='won');S2.newBest=scenSaveBest(S2.key||S2.id,S2.score,status==='won');
   const msg=status==='won'?`${s.icon} SCENARIO COMPLETE — ${s.name}: done in ${S.week-S2.start} weeks. Score ${S2.score.toLocaleString()}.`:`${s.icon} SCENARIO OVER — ${s.name}: ${scenWhy()}. Score ${S2.score.toLocaleString()}.`;
   log(msg,status==='won'?'hot':'red');milestone(status==='won'?'🏁':'⛔',msg.replace(/^\S+ /,''));if(evts)evts.push(msg);
   saveGame();setTimeout(()=>{try{openScenResult();}catch(e){}},400);
 }
 function scenWhy(){const S2=S.scen,s=scenById(S2.id);if(S2.status==='won')return 'goal reached';if(S.career&&S.career.status==='bankrupt')return 'the gym went bankrupt';if(s.fail&&s.fail())return s.id==='prodigy'?'the unbeaten record is gone':'the career is over';return 'time ran out';}
 function openScenResult(){
-  const S2=S.scen;if(!S2||!S2.status)return;const s=scenById(S2.id),B=scenBests()[S2.id]||{};
+  const S2=S.scen;if(!S2||!S2.status)return;const s=scenById(S2.id),B=scenBests()[S2.key||S2.id]||{};
   const bg=document.getElementById('set-bg'),body=document.getElementById('set-body');
   document.getElementById('set-title').textContent=`${s.icon} ${s.name.toUpperCase()}`;
-  body.innerHTML=`<div class="aw-env"><div class="aw-cat">${S2.status==='won'?'Scenario complete':'Scenario over'}</div>
+  body.innerHTML=`<div class="aw-env">${S2.daily?`<div class="aw-step">📅 Daily challenge · ${S2.daily}</div>`:''}<div class="aw-cat">${S2.status==='won'?'Scenario complete':'Scenario over'}</div>
     <p class="doc-dim">${S2.status==='won'?`Done in ${S2.endWk-S2.start} weeks of ${s.wks}.`:`${scenWhy()[0].toUpperCase()+scenWhy().slice(1)}.`}</p>
     <div class="aw-win${S2.status==='won'?' mine':''}">${S2.score.toLocaleString()} points</div>
     <p>${S2.newBest?'🎉 A new best for this scenario!':`Your best: ${(B.best||0).toLocaleString()}`} · completed ${B.won||0} of ${B.plays||0} attempts</p>
@@ -126,14 +169,14 @@ function openScenResult(){
 function scenCardHTML(){
   const S2=S.scen;if(!S2)return '';const s=scenById(S2.id);if(!s)return '';
   const [p,txt]=s.prog(),left=Math.max(0,S2.dl-S.week);
-  return `<section class="scn-card${S2.status?' done':''}"><div class="scn-h">${s.icon} <b>${s.name}</b><span>${S2.status?(S2.status==='won'?`Complete · ${S2.score.toLocaleString()} pts`:`Over · ${S2.score.toLocaleString()} pts`):`${left} week${left===1?'':'s'} left`}</span></div>
+  return `<section class="scn-card${S2.status?' done':''}"><div class="scn-h">${S2.daily?'📅 ':''}${s.icon} <b>${S2.daily?'Daily challenge — ':''}${s.name}</b><span>${S2.status?(S2.status==='won'?`Complete · ${S2.score.toLocaleString()} pts`:`Over · ${S2.score.toLocaleString()} pts`):`${left} week${left===1?'':'s'} left`}</span></div>
     <div class="scn-g">${s.goal}</div>${S2.status?'':`<div class="scn-bar"><i style="width:${Math.round(p*100)}%"></i></div><div class="scn-p">${txt}</div>`}</section>`;
 }
 // the new-career screen's list
 function scenSetupHTML(){
   const B=scenBests();
   return `<div class="su-f"><label>Your name (optional)<input id="scn-name" maxlength="24" placeholder="e.g. Dbag"></label></div>
-    <div class="su-d su-m scn-list">${SCEN.map((s,i)=>{const b=B[s.id];return `<button class="su-o${i?'':' on'}" data-scen="${s.id}"><b>${s.icon} ${s.name}</b><span>${s.blurb}</span><em>🎯 ${s.goal} · ${{stable:'Stable',boxer:'Boxer',promo:'Promotion'}[s.mode]} · ${DIFFS[s.diff].name}${b?` · best ${b.best.toLocaleString()} (${b.won}/${b.plays} won)`:''}</em></button>`;}).join('')}</div>`;
+    <div class="su-d su-m scn-list">${(()=>{const day=dailyDate(),s=dailyScen(day),b=B['daily:'+day];return `<button class="su-o" data-scen="daily"><b>📅 Daily challenge — ${day}</b><span>Today it's <b>${s.icon} ${s.name}</b>, in the same starting world for everyone who plays today. Compare scores with your friends.</span><em>🎯 ${s.goal}${b?` · your best today ${b.best.toLocaleString()}`:''}</em></button>`;})()}${SCEN.map((s,i)=>{const b=B[s.id];return `<button class="su-o${i?'':' on'}" data-scen="${s.id}"><b>${s.icon} ${s.name}</b><span>${s.blurb}</span><em>🎯 ${s.goal} · ${{stable:'Stable',boxer:'Boxer',promo:'Promotion'}[s.mode]} · ${DIFFS[s.diff].name}${b?` · best ${b.best.toLocaleString()} (${b.won}/${b.plays} won)`:''}</em></button>`;}).join('')}</div>`;
 }
 function scenSetupWire(box){
   let id=SCEN[0].id;
@@ -203,3 +246,15 @@ function cardOpen(){
   bg.classList.add('on');document.getElementById('card-close').onclick=()=>bg.classList.remove('on');
   return D;
 }
+
+// ── Daily challenge: one scenario a day, and the same starting world for everyone that day
+const dailyDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const dailyHash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+const dailyScen=day=>SCEN[dailyHash('scen'+day)%SCEN.length];
+// swap in a seeded random while the world is built; returns the real one to put back
+function dailySeedOn(day){
+  let a=dailyHash('world'+day);const real=Math.random;
+  Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  return real;
+}
+function dailySeedOff(real){if(real)Math.random=real;}

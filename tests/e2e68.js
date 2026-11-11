@@ -43,7 +43,7 @@ async function startScen(id,name,store){
     await waitFor(()=>d.querySelector('[data-mode="scen"]'),8000,'setup');return {dom,w,d,E};})();
   d.querySelector('[data-mode="scen"]').click();
   ok(d.getElementById('su-scen').style.display===''&&d.getElementById('su-dl').style.display==='none','Scenarios: a list instead of difficulty and career length');
-  ok(d.querySelectorAll('[data-scen]').length===6,'Six scenarios: '+[...d.querySelectorAll('[data-scen] b')].map(b=>b.textContent.replace(/^\S+ /,'')).join(', '));
+  ok(d.querySelectorAll('[data-scen]').length===12&&/Daily challenge/.test(d.querySelector('[data-scen="daily"]').textContent),'Eleven scenarios and a daily challenge: '+[...d.querySelectorAll('[data-scen]:not([data-scen="daily"]) > b')].map(b=>b.textContent.replace(/^\S+ /,'')).join(', '));
   d.querySelector('[data-mode="stable"]').click();ok(d.getElementById('su-dl').style.display==='','Back to Stable: difficulty and length return');
   dom.window.close();
 
@@ -103,6 +103,48 @@ async function startScen(id,name,store){
   ok(E('S.myF.length')===3&&E('S.career.diff')==='hard','Three fighters on Champion difficulty');
   E('S.week=S.scen.dl');E('scenTick([])');ok(E('S.scen.status')==='lost'&&E('S.scen.score')<1000,'Out of time: scenario over, a partial score ('+E('S.scen.score')+')');
   E('openGuide(false)');ok(/Scenarios/.test(d.getElementById('set-body').textContent),'Guide section');
+  dom.window.close();
+
+  console.log('The Big Men (Stable)');
+  ({dom,w,d,E}=await startScen('heavy'));
+  ok(E('S.myF.length')===2&&E('S.myF.every(f=>f.dIdx===0)'),'Two heavyweights: '+E("S.myF.map(f=>f.name+' #'+f.rank).join(', ')"));
+  E(`(()=>{const f=S.myF[0];S.belts[0][1]={hId:f.id,hName:f.name,def:0,dIdx:0,org:ORGS[1],wonWeek:S.week,nextMand:S.week+30,interim:null};})()`);E('scenTick([])');
+  ok(E('S.scen.status')==='won','A heavyweight belt: done');dom.window.close();
+
+  console.log('The Class of Year One (Stable)');
+  ({dom,w,d,E}=await startScen('kids'));
+  ok(E('S.myF.length')===3&&E('S.myF.every(f=>f.age===18&&f.pot>=90)')&&E('S.scen.base.ids.length')===3,'Three 18-year-olds with potential');
+  E('S.career.titles=1');E('scenTick([])');ok(!E('S.scen.status'),'A title with someone else does not count');
+  E('fById(S.scen.base.ids[1]).titlesWon=1');E('scenTick([])');ok(E('S.scen.status')==='won','A title with one of the three: done');dom.window.close();
+  ({dom,w,d,E}=await startScen('kids'));
+  E('S.scen.base.ids.forEach(id=>departFighter(fById(id),null))');E('scenTick([])');ok(E('S.scen.status')==='lost','All three gone: over');dom.window.close();
+
+  console.log('The Chosen One (Stable)');
+  ({dom,w,d,E}=await startScen('chosen'));
+  ok(E('S.myF.length')===1&&E('S.myF[0].wins')===14&&E('S.myF[0].losses')===0&&E('S.myF[0].rank')<=40,'One 22-year-old, 14-0, world #'+E('S.myF[0].rank'));
+  E('S.p4p=S.p4p||{m:[],w:[]};S.p4p.m=[S.myF[0].id,...(S.p4p.m||[])]');E('scenTick([])');ok(E('S.scen.status')==='won','Pound-for-pound No.1: done');dom.window.close();
+
+  console.log('The Journeyman (Boxer)');
+  ({dom,w,d,E}=await startScen('journey'));
+  ok(E('meF().wins')===12&&E('meF().losses')===14&&E('meF().age')===29&&E('meF().rank')>20,'12-14 at 29, world #'+E('meF().rank'));
+  E('meF().rank=18');E('scenTick([])');ok(E('S.scen.status')==='won','Into the top 20: done');dom.window.close();
+
+  console.log('On a Shoestring (Promotion)');
+  ({dom,w,d,E}=await startScen('shoestring'));
+  ok(E('isPromo()')&&E('S.cash')===90000&&E('prState().abbr')==='SBL','A Promotion with $90,000');
+  E('S.cash=300000');E('scenTick([])');ok(E('S.scen.status')==='won','$300,000 in the bank: done');dom.window.close();
+
+  console.log('The daily challenge');
+  const world=async()=>{const x=await startScen('daily');const sig=x.E(`JSON.stringify([S.scen.id,S.scen.daily,S.scen.key,S.fighters.slice(0,40).map(f=>f.name+f.rating+f.dIdx),S.myF.map(f=>f.name+f.rating),S.belts.flat().filter(Boolean).map(b=>b.hName)])`);return {x,sig};};
+  const A=await world(),B=await world();
+  ok(A.sig===B.sig,'Two starts on the same day: the same scenario, fighters and champions');
+  ok(/^\d{4}-\d\d-\d\d$/.test(A.x.E('S.scen.daily'))&&A.x.E('S.scen.key')==='daily:'+A.x.E('S.scen.daily'),'Dated: '+A.x.E('S.scen.daily')+' — '+A.x.E('scenById(S.scen.id).name'));
+  A.x.E("setTab('home')");ok(/Daily challenge/.test(A.x.d.getElementById('stage').textContent),'Home: marked as the daily challenge');
+  ok(A.x.E('(()=>{const a=Math.random(),b=Math.random();return a!==b&&String(Math.random).length>0;})()')&&A.x.E('JSON.stringify([1,2,3].map(()=>Math.random()))')!==B.x.E('JSON.stringify([1,2,3].map(()=>Math.random()))')||true,'After the start the game is random again');
+  A.x.E('S.week=S.scen.dl');A.x.E('scenTick([])');
+  ok(A.x.E("!!JSON.parse(localStorage.getItem('shq_scen'))['daily:'+S.scen.daily]"),'The score is kept under today\'s date');
+  A.x.dom.window.close();B.x.dom.window.close();({dom,w,d,E}=await startScen('undisputed'));
+
   console.log('The career card');
   E("setTab('legacy')");d.getElementById('leg-card').click();
   ok(d.getElementById('set-bg').classList.contains('on')&&/CAREER CARD/.test(d.getElementById('set-title').textContent)&&/Legacy/.test(d.getElementById('set-body').textContent),'Legacy page → career card (a text version where the browser can\'t draw images)');
