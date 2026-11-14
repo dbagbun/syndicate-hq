@@ -1225,6 +1225,16 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .tb-r b{text-align:right;font-family:'Share Tech Mono',monospace;}
 @media (max-width:600px){.tb-grid{grid-template-columns:1fr;}}
 .dr-res{margin:6px 0 8px;padding:7px 10px;border-left:3px solid var(--gold);background:#1a1400;font-size:calc(14px * var(--fs,1));}
+/* fight plans */
+.plan-box{margin:10px 0 6px;border:1px solid var(--border2);border-radius:4px;padding:6px 8px;background:var(--panel2);}
+.plan-sum{color:var(--dim);letter-spacing:0;text-transform:none;}
+.plan-pre{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;}.plan-pre .btn{padding:2px 8px;font-size:calc(12.5px * var(--fs,1));}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px 10px;}
+.plan-grid label{display:flex;flex-direction:column;font-size:calc(12px * var(--fs,1));color:var(--dim2);gap:2px;}
+.plan-grid select{background:#191613;border:1px solid var(--border2);color:var(--text);padding:4px;font-family:inherit;font-size:calc(13.5px * var(--fs,1));}
+.plan-note{font-size:calc(12px * var(--fs,1));color:var(--dim);margin-top:5px;}
+.plan-line{font-size:calc(13.5px * var(--fs,1));margin-bottom:8px;padding:6px 9px;border-left:3px solid var(--blue);background:#10161c;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.plan-line .btn{margin-left:auto;padding:2px 10px;}
 </style>
 </head>
 <body>
@@ -8317,7 +8327,7 @@ function finalizeFight(fs){
 // Auto-sim for AI fights and anything not watched live
 function simulate(fa,fb,fight){
   const fs=createFight(fa,fb,fight);
-  while(!fs.winner&&fs.round<(fs.maxR||12))fightRound(fs,aiTactic(fs,'a'),aiTactic(fs,'b'));
+  while(!fs.winner&&fs.round<(fs.maxR||12))fightRound(fs,planTactic(fs,'a'),planTactic(fs,'b'));
   return finalizeFight(fs);
 }
 
@@ -8848,11 +8858,13 @@ function showPreFight(fa,fb,fight,onOK){
       <div class="pf-row"><span class="pf-lbl">${fight.venue.name}</span><span class="pf-val" style="color:var(--orange)">${fight.attend.toLocaleString()} fans</span></div>
       <div class="pf-row"><span class="pf-lbl">Gate Revenue</span><span class="pf-val" style="color:var(--green)">+$${fight.revenue.toLocaleString()}</span></div>
     </div>`:''}
+    ${myF&&!fight.neutral&&!isPromo()?planHTML(myF):''}
     <div style="display:flex;gap:8px;margin-top:6px">
       <button class="btn g" id="pf-go" style="flex:1;padding:10px;font-size:calc(15px * var(--fs,1))">▶ LET'S FIGHT</button>
       <button class="btn" id="pf-cancel" style="padding:10px">CANCEL</button>
     </div>`;
   if(isW(fa.dIdx)){const pb=document.getElementById('pf-body');pb.innerHTML=sheify(pb.innerHTML);}
+  if(myF)planWire(document.getElementById('pf-body'),myF);
   document.getElementById('pf-bg').classList.add('on');
   document.getElementById('pf-go').onclick=()=>{document.getElementById('pf-bg').classList.remove('on');onOK();};
   document.getElementById('pf-cancel').onclick=()=>document.getElementById('pf-bg').classList.remove('on');
@@ -8910,7 +8922,7 @@ function startHUD(fa,fb,fight,onDone){
   const tf=bill.title;
   const mySide=fight.neutral?null:fa.myFighter?'a':fb.myFighter?'b':null;
   const myF=mySide?fsx.sides[mySide].f:null;
-  let myTactic='balanced',myPace='steady';
+  let myTactic='balanced',myPace='steady',planAuto=false;
   const tKeys=isBoxer()?[...TACTIC_KEYS,'clinch']:TACTIC_KEYS;
 
   const titleEl=document.getElementById('hud-title');
@@ -9054,7 +9066,8 @@ function startHUD(fa,fb,fight,onDone){
     } else {
       const oppK=mySide==='a'?'b':'a';
       const adv=cornerAdvice(fsx,mySide);
-      if(pre)myTactic=adv.t;
+      const hasPlan=planOn(myF),planT=hasPlan?planTactic(fsx,mySide):null;
+      if(hasPlan)myTactic=planT;else if(pre)myTactic=adv.t;
       const oppLast=ev?TACTICS[fsx.sides[oppK].tactics[fsx.sides[oppK].tactics.length-1]]:null;
       wrap.innerHTML=`<div class="corner-panel">
         <div class="corner-title">${pre?'GAME PLAN':'CORNER'} — ${last(myF).toUpperCase()}</div>
@@ -9066,6 +9079,7 @@ function startHUD(fa,fb,fight,onDone){
         ${ev?roundReport(fsx,ev,mySide):''}${ftTip(fsx,ev,mySide)}
         ${cutmanReport(fsx,mySide)}
         <div style="font-size:calc(13.5px * var(--fs,1));margin-bottom:9px;padding:6px 9px;border-left:3px solid var(--gold);background:#1a1400">🗣 <b style="color:var(--gold)">${trainerTitle(myF)}:</b> "${adv.why}" <span style="color:var(--dim)">— suggests ${TACTICS[adv.t].name}</span></div>
+        ${hasPlan?`<div class="plan-line">📋 The plan (${PLAN_KEYS.find(x=>x[0]===planSlot(fsx,mySide))[1].toLowerCase()}): <b>${TACTICS[planT].name}</b> <button class="btn" id="plan-run">⏩ LET THE PLAN RUN</button></div>`:''}
         <div class="corner-choices cc${tKeys.length}">
           ${tKeys.map((k,i)=>{const t=TACTICS[k];return `<div class="corner-btn ${k===myTactic?'selected':''}" data-corner="${k}">
             <span class="corner-btn-icon">${t.icon}</span>
@@ -9097,6 +9111,8 @@ function startHUD(fa,fb,fight,onDone){
       };
     });
     document.getElementById('corner-next-btn').onclick=()=>{wrap.remove();beginRound();};
+    const pr=document.getElementById('plan-run');if(pr)pr.onclick=()=>{planAuto=true;myTactic=planTactic(fsx,mySide);wrap.remove();beginRound();};
+    if(planAuto&&mySide&&planOn(myF)){myTactic=planTactic(fsx,mySide);wrap.remove();setTimeout(beginRound,hudSpd/3);}
   }
 
   if(mySide)showCornerPanel(null);else beginRound();
@@ -12397,12 +12413,54 @@ const SCEN=[
     win:()=>(S.undisputedWon||0)>=1,
     prog(){let best=0,txt='No belts yet';S.myF.forEach(f=>{const n=getBelts(f.id).length;if(n>best){best=n;txt=`${f.name} holds ${n} of 4 belts`;}});return [Math.min(.95,best/4),txt];},
     bonus:()=>(S.career.titles||0)*100},
+  {id:'heavy',icon:'🦍',name:'The Big Men',mode:'stable',wks:260,diff:'pro',
+    blurb:'Heavyweights sell the tickets and break the hearts. You have two of them: an unbeaten 24-year-old and a 30-year-old contender who has been close before.',
+    goal:'Win a heavyweight world title within 5 seasons.',
+    start(){S.cash+=10000;S.cashHistory=[S.cash];scenAddFighter({d:0,age:24,p:74,s:66,c:70,w:8,l:0,pot:90,sp:12});scenAddFighter({d:0,age:30,p:82,s:66,c:77,w:22,l:3,pot:83,sp:25});rebuildR();},
+    tick(){if(S.myF.some(f=>getBelts(f.id).some(b=>b.dIdx===0)))S.scen.hw=true;},
+    win:()=>!!S.scen.hw,
+    prog(){const f=S.myF.filter(x=>x.dIdx===0).sort((a,b)=>a.rank-b.rank)[0];return [f?Math.max(0,Math.min(.95,(40-f.rank)/40)):0,f?`Best heavyweight: ${f.name}, world #${f.rank}`:'No heavyweights on the books'];},
+    bonus:()=>S.myF.reduce((t,f)=>t+getBelts(f.id).filter(b=>b.dIdx===0).length,0)*150},
+  {id:'kids',icon:'🎒',name:'The Class of Year One',mode:'stable',wks:312,diff:'pro',
+    blurb:'Three 18-year-olds with all the talent in the world and nothing on their records. No shortcuts: the title has to come from one of these three.',
+    goal:'Win a world title with one of your three teenagers within 6 seasons.',
+    start(){const ds=[8,6,4];S.scen.base.ids=ds.map((d,i)=>scenAddFighter({d,age:18,p:58+i*2,s:62-i,c:58+i,w:0,l:0,pot:90+i,sp:3}).id);rebuildR();},
+    win:()=>(S.scen.base.ids||[]).some(id=>{const f=fById(id);return f&&f.myFighter&&(f.titlesWon||0)>=1;}),
+    fail:()=>!(S.scen.base.ids||[]).some(id=>{const f=fById(id);return f&&f.myFighter;}),
+    prog(){const f=(S.scen.base.ids||[]).map(fById).filter(x=>x&&x.myFighter).sort((a,b)=>a.rank-b.rank)[0];return [f?Math.max(0,Math.min(.95,(80-f.rank)/80)):0,f?`Best of the three: ${f.name}, world #${f.rank}`:'All three have gone'];},
+    bonus:()=>(S.scen.base.ids||[]).map(fById).filter(x=>x&&x.myFighter).length*80},
+  {id:'chosen',icon:'⭐',name:'The Chosen One',mode:'stable',wks:260,diff:'pro',
+    blurb:'Once in a generation: 22 years old, 14-0, and the best judges in the sport already whispering the words "pound for pound". Don\'t waste it.',
+    goal:'Take a fighter to No.1 in the pound-for-pound rankings within 5 seasons.',
+    start(){scenAddFighter({d:pick([4,6,8]),age:22,p:80,s:83,c:78,w:14,l:0,pot:97,sp:28});rebuildR();},
+    win:()=>{const P=S.p4p||{};return [(P.m||[])[0],(P.w||[])[0]].some(id=>{const f=id!=null&&fById(id);return f&&f.myFighter;});},
+    prog(){const f=S.myF.filter(x=>p4pPos(x)).sort((a,b)=>p4pPos(a)-p4pPos(b))[0],b=S.myF.slice().sort((x,y)=>x.rank-y.rank)[0];return [f?Math.min(.95,(11-p4pPos(f))/10):b?Math.max(0,Math.min(.4,(30-b.rank)/75)):0,f?`${f.name}: pound-for-pound No.${p4pPos(f)}`:b?`${b.name}: world #${b.rank}, not yet on the P4P list`:''];},
+    bonus:()=>(S.career.titles||0)*100},
+  {id:'journey',icon:'🧳',name:'The Journeyman',mode:'boxer',wks:156,diff:'pro',
+    blurb:'12 wins, 14 losses. You are the man promoters phone when their prospect needs a safe night\'s work. You are 29 and you have had enough of being safe.',
+    goal:'Reach the world top 20 within 3 seasons.',
+    boxer:{d:5,pts:{power:15,speed:13,chin:22}},
+    start(){const f=meF();Object.assign(f,{age:29,power:67,speed:65,chin:72,pot:79,starPower:4,wins:12,losses:14,kos:4,streak:0,wear:20});f.rating=Math.round((f.power+f.speed+f.chin)/3);f.peakRating=f.rating;f.rH=[f.rating];
+      f.hist=[{week:-8,opp:'—',r:'L',method:'UD'},{week:-20,opp:'—',r:'W',method:'SD'},{week:-31,opp:'—',r:'L',method:'TKO'}];rebuildR();},
+    win:()=>{const f=meF();return !!f&&f.rank<=20;},
+    fail:()=>!meF(),
+    prog(){const f=meF();return f?[Math.max(0,Math.min(.95,(100-f.rank)/80)),`${recTxt(f)} · world #${f.rank}`]:[0,''];},
+    bonus:()=>{const f=meF();return f?Math.max(0,f.wins-12)*40:0;}},
+  {id:'shoestring',icon:'🪙',name:'On a Shoestring',mode:'promo',wks:208,diff:'pro',
+    blurb:'Your backers pulled out the week before launch. The founding roster is signed, the first show is booked, and there is less than half the money you planned on.',
+    goal:'Have $300,000 in the bank within 4 seasons. Go bankrupt and it\'s over.',
+    promo:{name:'Shoestring Boxing League',abbr:'SBL',divs:[6,8,4],founding:true},
+    start(){S.cash=90000;S.cashHistory=[S.cash];},
+    win:()=>S.cash>=300000,
+    prog(){return [Math.max(0,Math.min(.95,S.cash/300000)),`${money(S.cash)} of $300,000`];},
+    bonus:()=>Math.round(prState().legit*5)},
 ];
 const scenById=id=>SCEN.find(s=>s.id===id)||null;
 function scenBests(){try{return JSON.parse(localStorage.getItem(SCEN_KEY)||'{}');}catch(e){return {};}}
 function scenSaveBest(id,score,won){const B=scenBests(),b=B[id]||{best:0,won:0,plays:0};b.plays++;if(won)b.won++;const nb=score>b.best;if(nb){b.best=score;b.date=new Date().toISOString().slice(0,10);}B[id]=b;try{localStorage.setItem(SCEN_KEY,JSON.stringify(B));}catch(e){}return nb;}
 // the career fields a scenario sets on the new-career screen
 function scenCareer(id,name){
+  if(id==='daily'){const day=dailyDate(),r=dailySeedOn(day);let c;try{c=scenCareer(dailyScen(day).id,name);}finally{dailySeedOff(r);}return c?{...c,daily:day}:null;}
   const s=scenById(id);if(!s)return null;
   const base={diff:s.diff,years:0,scen:id,manager:name||'',gym:s.name};
   if(s.mode==='boxer'){const nat=pick(NAT_POOL);
@@ -12415,6 +12473,7 @@ function scenStart(){
   const id=pendingCareer&&pendingCareer.scen,s=scenById(id);if(!s)return;
   if(isBoxer()&&!S.career.gym)S.career.gym=meF().name;
   S.scen={id,start:S.week,dl:S.week+s.wks,base:{},status:null,score:0};
+  if(pendingCareer.daily){S.scen.daily=pendingCareer.daily;S.scen.key='daily:'+pendingCareer.daily;}
   s.start();
   milestone(s.icon,`Scenario: ${s.name}. ${s.goal}`);
   log(`${s.icon} SCENARIO — ${s.name.toUpperCase()}: ${s.goal}`,'hot');
@@ -12432,17 +12491,17 @@ function scenScore(won){
 }
 function scenFinish(status,evts){
   const S2=S.scen;if(!S2||S2.status)return;const s=scenById(S2.id);
-  S2.status=status;S2.endWk=S.week;S2.score=scenScore(status==='won');S2.newBest=scenSaveBest(S2.id,S2.score,status==='won');
+  S2.status=status;S2.endWk=S.week;S2.score=scenScore(status==='won');S2.newBest=scenSaveBest(S2.key||S2.id,S2.score,status==='won');
   const msg=status==='won'?`${s.icon} SCENARIO COMPLETE — ${s.name}: done in ${S.week-S2.start} weeks. Score ${S2.score.toLocaleString()}.`:`${s.icon} SCENARIO OVER — ${s.name}: ${scenWhy()}. Score ${S2.score.toLocaleString()}.`;
   log(msg,status==='won'?'hot':'red');milestone(status==='won'?'🏁':'⛔',msg.replace(/^\S+ /,''));if(evts)evts.push(msg);
   saveGame();setTimeout(()=>{try{openScenResult();}catch(e){}},400);
 }
 function scenWhy(){const S2=S.scen,s=scenById(S2.id);if(S2.status==='won')return 'goal reached';if(S.career&&S.career.status==='bankrupt')return 'the gym went bankrupt';if(s.fail&&s.fail())return s.id==='prodigy'?'the unbeaten record is gone':'the career is over';return 'time ran out';}
 function openScenResult(){
-  const S2=S.scen;if(!S2||!S2.status)return;const s=scenById(S2.id),B=scenBests()[S2.id]||{};
+  const S2=S.scen;if(!S2||!S2.status)return;const s=scenById(S2.id),B=scenBests()[S2.key||S2.id]||{};
   const bg=document.getElementById('set-bg'),body=document.getElementById('set-body');
   document.getElementById('set-title').textContent=`${s.icon} ${s.name.toUpperCase()}`;
-  body.innerHTML=`<div class="aw-env"><div class="aw-cat">${S2.status==='won'?'Scenario complete':'Scenario over'}</div>
+  body.innerHTML=`<div class="aw-env">${S2.daily?`<div class="aw-step">📅 Daily challenge · ${S2.daily}</div>`:''}<div class="aw-cat">${S2.status==='won'?'Scenario complete':'Scenario over'}</div>
     <p class="doc-dim">${S2.status==='won'?`Done in ${S2.endWk-S2.start} weeks of ${s.wks}.`:`${scenWhy()[0].toUpperCase()+scenWhy().slice(1)}.`}</p>
     <div class="aw-win${S2.status==='won'?' mine':''}">${S2.score.toLocaleString()} points</div>
     <p>${S2.newBest?'🎉 A new best for this scenario!':`Your best: ${(B.best||0).toLocaleString()}`} · completed ${B.won||0} of ${B.plays||0} attempts</p>
@@ -12456,14 +12515,14 @@ function openScenResult(){
 function scenCardHTML(){
   const S2=S.scen;if(!S2)return '';const s=scenById(S2.id);if(!s)return '';
   const [p,txt]=s.prog(),left=Math.max(0,S2.dl-S.week);
-  return `<section class="scn-card${S2.status?' done':''}"><div class="scn-h">${s.icon} <b>${s.name}</b><span>${S2.status?(S2.status==='won'?`Complete · ${S2.score.toLocaleString()} pts`:`Over · ${S2.score.toLocaleString()} pts`):`${left} week${left===1?'':'s'} left`}</span></div>
+  return `<section class="scn-card${S2.status?' done':''}"><div class="scn-h">${S2.daily?'📅 ':''}${s.icon} <b>${S2.daily?'Daily challenge — ':''}${s.name}</b><span>${S2.status?(S2.status==='won'?`Complete · ${S2.score.toLocaleString()} pts`:`Over · ${S2.score.toLocaleString()} pts`):`${left} week${left===1?'':'s'} left`}</span></div>
     <div class="scn-g">${s.goal}</div>${S2.status?'':`<div class="scn-bar"><i style="width:${Math.round(p*100)}%"></i></div><div class="scn-p">${txt}</div>`}</section>`;
 }
 // the new-career screen's list
 function scenSetupHTML(){
   const B=scenBests();
   return `<div class="su-f"><label>Your name (optional)<input id="scn-name" maxlength="24" placeholder="e.g. Dbag"></label></div>
-    <div class="su-d su-m scn-list">${SCEN.map((s,i)=>{const b=B[s.id];return `<button class="su-o${i?'':' on'}" data-scen="${s.id}"><b>${s.icon} ${s.name}</b><span>${s.blurb}</span><em>🎯 ${s.goal} · ${{stable:'Stable',boxer:'Boxer',promo:'Promotion'}[s.mode]} · ${DIFFS[s.diff].name}${b?` · best ${b.best.toLocaleString()} (${b.won}/${b.plays} won)`:''}</em></button>`;}).join('')}</div>`;
+    <div class="su-d su-m scn-list">${(()=>{const day=dailyDate(),s=dailyScen(day),b=B['daily:'+day];return `<button class="su-o" data-scen="daily"><b>📅 Daily challenge — ${day}</b><span>Today it's <b>${s.icon} ${s.name}</b>, in the same starting world for everyone who plays today. Compare scores with your friends.</span><em>🎯 ${s.goal}${b?` · your best today ${b.best.toLocaleString()}`:''}</em></button>`;})()}${SCEN.map((s,i)=>{const b=B[s.id];return `<button class="su-o${i?'':' on'}" data-scen="${s.id}"><b>${s.icon} ${s.name}</b><span>${s.blurb}</span><em>🎯 ${s.goal} · ${{stable:'Stable',boxer:'Boxer',promo:'Promotion'}[s.mode]} · ${DIFFS[s.diff].name}${b?` · best ${b.best.toLocaleString()} (${b.won}/${b.plays} won)`:''}</em></button>`;}).join('')}</div>`;
 }
 function scenSetupWire(box){
   let id=SCEN[0].id;
@@ -12533,6 +12592,18 @@ function cardOpen(){
   bg.classList.add('on');document.getElementById('card-close').onclick=()=>bg.classList.remove('on');
   return D;
 }
+
+// ── Daily challenge: one scenario a day, and the same starting world for everyone that day
+const dailyDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const dailyHash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+const dailyScen=day=>SCEN[dailyHash('scen'+day)%SCEN.length];
+// swap in a seeded random while the world is built; returns the real one to put back
+function dailySeedOn(day){
+  let a=dailyHash('world'+day);const real=Math.random;
+  Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  return real;
+}
+function dailySeedOff(real){if(real)Math.random=real;}
 // ═══════════════════════════════════════════════
 // MORE WORDS — extra commentary, round-aware lines, world news, crowd
 // reactions, walk-out music and media shows, so long careers repeat less.
@@ -12774,7 +12845,7 @@ function dreamRun(ka,kb,watch){
   if(watch){document.getElementById('set-bg').classList.remove('on');
     startHUD(A,B,fight,res=>{dreamRecord(A,B,res,true);renderAll();openDream();});return 'watching';}
   const fs=createFight(A,B,fight);fs.maxR=12;
-  while(!fs.winner&&fs.round<fs.maxR)fightRound(fs,aiTactic(fs,'a'),aiTactic(fs,'b'));
+  while(!fs.winner&&fs.round<fs.maxR)fightRound(fs,planTactic(fs,'a'),planTactic(fs,'b'));
   const res=finalizeFight(fs);const line=dreamRecord(A,B,res,false);openDream(line+(size?` (${size})`:''));return res;
 }
 function openDream(msg){
@@ -12796,6 +12867,63 @@ function openDream(msg){
 GOALS.push({id:'dreamwin',icon:'🌙',name:'Dream Come True',desc:'Beat a Hall of Famer in a dream fight',rw:{$:5000,r:1},chk:s=>(s.dream?.wins||0)>=1,pg:s=>({c:Math.min(1,s.dream?.wins||0),m:1})});
 PR_GOALS.add('dreamwin');
 GUIDE.splice(9,0,['🌙 Dream fights',`History → Hall of Fame → <b>Dream fights</b>: put any two fighters in the ring — yours, today's pound-for-pound stars, or Hall of Famers rebuilt at their best — and find out who'd win. Watch it from your corner or simulate it. Exhibitions never touch real records or belts; fighters from different divisions meet at a catchweight, and the bigger man keeps a little extra power.`]);
+// ═══════════════════════════════════════════════
+// FIGHT PLANS — set the plan before the bell: a tactic for the early, middle
+// and late rounds, and what to do when he's hurt, when the other man is hurt,
+// and when the cards are for or against him late on. Simulated fights follow
+// it; in a live fight the corner starts each round on it, and you can let the
+// plan run. "Trainer decides" hands that part back to the corner.
+// fighters: f.plan {e,m,l,hurt,fin,ahead,behind} — tactic ids or 'auto'
+// ═══════════════════════════════════════════════
+const PLAN_KEYS=[['e','Early rounds'],['m','Middle rounds'],['l','Late rounds'],['hurt','If he\'s hurt'],['fin','If the other man is hurt'],['ahead','Ahead late'],['behind','Behind late']];
+const PLAN_PRESETS={
+  auto:   {n:'Trainer decides',p:{e:'auto',m:'auto',l:'auto',hurt:'auto',fin:'auto',ahead:'auto',behind:'auto'}},
+  boxer:  {n:'Box and bank rounds',p:{e:'box',m:'box',l:'box',hurt:'box',fin:'balanced',ahead:'box',behind:'ko'}},
+  press:  {n:'Break him down',p:{e:'body',m:'body',l:'ko',hurt:'box',fin:'ko',ahead:'balanced',behind:'ko'}},
+  fast:   {n:'Start fast',p:{e:'ko',m:'balanced',l:'box',hurt:'box',fin:'ko',ahead:'box',behind:'ko'}},
+  late:   {n:'Late surge',p:{e:'box',m:'body',l:'ko',hurt:'box',fin:'ko',ahead:'balanced',behind:'ko'}},
+};
+const planOf=f=>f&&f.plan?f.plan:null;
+const planOn=f=>{const P=planOf(f);return !!P&&PLAN_KEYS.some(([k])=>P[k]&&P[k]!=='auto');};
+const planOpts=k=>['auto',...TACTIC_KEYS,...(isBoxer()&&k==='hurt'?['clinch']:[])];
+const planName=t=>t==='auto'||!TACTICS[t]?'Trainer decides':TACTICS[t].name[0]+TACTICS[t].name.slice(1).toLowerCase();
+// which line of the plan applies to the coming round
+function planSlot(fs,side){
+  const s=fs.sides[side],o=fs.sides[side==='a'?'b':'a'],next=fs.round+1,maxR=fs.maxR||12;
+  const mine=fs.jR[0].reduce((t,x)=>t+(side==='a'?x.a:x.b),0),theirs=fs.jR[0].reduce((t,x)=>t+(side==='a'?x.b:x.a),0);
+  if(s.h<32)return 'hurt';
+  if(o.h<38)return 'fin';
+  const late=next>Math.ceil(maxR*2/3);
+  if(late&&mine-theirs>=2)return 'ahead';
+  if(late&&theirs-mine>=2)return 'behind';
+  return next<=Math.ceil(maxR/3)?'e':late?'l':'m';
+}
+// the tactic for the coming round: the plan's, or the corner's own call
+function planTactic(fs,side){
+  const f=fs.sides[side].f,P=planOf(f);
+  if(!P||!f.myFighter||isPromo())return aiTactic(fs,side);
+  const t=P[planSlot(fs,side)];
+  return t&&t!=='auto'&&TACTICS[t]?t:aiTactic(fs,side);
+}
+function planSummary(f){
+  const P=planOf(f);if(!planOn(f))return 'Trainer decides everything';
+  return [['e','Early'],['m','middle'],['l','late']].map(([k,l])=>`${l}: ${planName(P[k]||'auto').toLowerCase()}`).join(' · ');
+}
+function planHTML(f){
+  const P=planOf(f)||PLAN_PRESETS.auto.p;
+  return `<div class="plan-box" data-plan="${f.id}"><div class="tb-h">📋 Fight plan <span class="plan-sum">${planOn(f)?'':'— the trainer decides'}</span></div>
+    <div class="plan-pre">${Object.entries(PLAN_PRESETS).map(([k,v])=>`<button class="btn" data-planpre="${k}">${v.n}</button>`).join('')}</div>
+    <div class="plan-grid">${PLAN_KEYS.map(([k,l])=>`<label>${isFem(f)?sheify(l):l}<select data-plank="${k}">${planOpts(k).map(t=>`<option value="${t}"${(P[k]||'auto')===t?' selected':''}>${planName(t)}</option>`).join('')}</select></label>`).join('')}</div>
+    <div class="plan-note">Early, middle and late are thirds of the scheduled distance. Simulated fights follow the plan; live, the corner starts each round on it.</div></div>`;
+}
+function planWire(root,f,onChange){
+  const box=root.querySelector(`[data-plan="${f.id}"]`);if(!box)return;
+  const sync=()=>{const P=f.plan||PLAN_PRESETS.auto.p;box.querySelectorAll('[data-plank]').forEach(s=>{s.value=P[s.dataset.plank]||'auto';});
+    box.querySelector('.plan-sum').textContent=planOn(f)?'':'— the trainer decides';if(onChange)onChange();};
+  box.querySelectorAll('[data-plank]').forEach(s=>s.onchange=()=>{f.plan={...PLAN_PRESETS.auto.p,...(f.plan||{})};f.plan[s.dataset.plank]=s.value;sync();});
+  box.querySelectorAll('[data-planpre]').forEach(b=>b.onclick=()=>{f.plan={...PLAN_PRESETS[b.dataset.planpre].p};sync();});
+}
+GUIDE.splice(8,0,['📋 Fight plans',`Set a <b>fight plan</b> on a fighter's profile or on the pre-fight screen: a tactic for the early, middle and late rounds (thirds of the scheduled distance), plus what to do if he's hurt, if the other man is hurt, and when he's ahead or behind on the cards late on. Pick a preset or build your own; anything left on "Trainer decides" is the corner's call. <b>Simulated fights follow the plan</b>. In a live fight the corner starts each round on the plan — change it whenever you like, or press <b>Let the plan run</b> and watch.`]);
 // ═══════════════════════════════════════════════
 // PROCESS FIGHT RESULT
 // ═══════════════════════════════════════════════
@@ -12978,9 +13106,11 @@ function showProfile(f){
         <div style="font-size:calc(12px * var(--fs,1));color:var(--dim);margin-top:3px">Power +12% · Speed +8% · Conditioning +10% stamina</div>
       </div>
       <div style="margin-top:10px"><button class="btn b" id="wmbtn-${f.id}" style="width:100%">⚖️ CHANGE DIVISION</button></div>
+      ${isPromo()?'':planHTML(f)}
     </div>`;
     campEl.querySelectorAll('[data-attr]').forEach(b=>{b.onclick=()=>{spendTP(f,b.dataset.attr);showProfile(f);};});
     campEl.querySelectorAll('[data-camp]').forEach(b=>{b.onclick=()=>{f.campFocus=f.campFocus===b.dataset.camp?null:b.dataset.camp;showProfile(f);};});
+    planWire(campEl,f);
     const wmb=document.getElementById(`wmbtn-${f.id}`);
     if(wmb)wmb.onclick=()=>{document.getElementById('prof-bg').classList.remove('on');openWM(f);};
   } else campEl.innerHTML='';
@@ -13783,6 +13913,10 @@ document.getElementById('newgame-link').onclick=()=>{
 };
 
 function init(){
+  const _dr=pendingCareer&&pendingCareer.daily?dailySeedOn(pendingCareer.daily):null;
+  try{initWorld_();}finally{dailySeedOff(_dr);}
+}
+function initWorld_(){
   buildWorld();if(pendingCareer&&pendingCareer.mode==='boxer')startBoxer(pendingCareer.boxer);else if(pendingCareer&&pendingCareer.mode==='promo')S.mode='promo';else if(!pendingCareer||pendingCareer.roster!=='none')buildStable();initBelts();initRival();initCareers();initTV();initAcademy();initStory();
   if(pendingCareer)S.career={...pendingCareer,startWeek:1,titles:0,defences:0,timeline:[],ended:false,bailout:false};
   initCareerMode();applyDifficultyStart();if(isPromo())prStart(pendingCareer.promo);scenStart();genCard();genOffers();recalcSp();updGoalBadge();

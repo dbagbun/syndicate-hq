@@ -46,7 +46,8 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   E(`window.__v=S.rankings[1][3];const was=__v.rank;__v.losses+=8;__v.hist=[{week:S.week-1,r:'L'},{week:S.week-8,r:'L'},{week:S.week-15,r:'L'}];rebuildR();window.__was=was;`);
   ok(E('__v.rank')>E('__was'),'Losing streak drops a contender ('+E('__was')+' → '+E('__v.rank')+')');
   // 4. world fights record history and match similar levels
-  for(let i=0;i<30;i++){E('advWeek()');await sleep(10);['ev-bg','wsum-bg','review-bg','press-bg','celeb','prof-bg','am-bg','fw-bg','deal-bg','promo-bg','pf-bg','wm-bg','camp-bg','fn-bg','set-bg'].forEach(id=>d.getElementById(id)?.classList.remove('on'));}
+  for(let i=0;i<30;i++){const w0=E('S.week');E('advWeek()');for(let k=0;k<60&&E('S.week')===w0&&!d.getElementById('fn-bg').classList.contains('on');k++)await sleep(10);   // under load a week can take longer than one tick
+    ['ev-bg','wsum-bg','review-bg','press-bg','celeb','prof-bg','am-bg','fw-bg','deal-bg','promo-bg','pf-bg','wm-bg','camp-bg','fn-bg','set-bg'].forEach(id=>d.getElementById(id)?.classList.remove('on'));}
   ok(E('S.fighters.filter(f=>!f.myFighter&&f.hist&&f.hist.length).length')>100,'World fights now write fight histories');
   ok(E('S.fighters.every(f=>f.rank)'),'Everyone has a rank');
   const sz=E('JSON.stringify(serializeGame()).length')/1024;ok(sz<1500,'Save size sane ('+Math.round(sz)+' KB)');

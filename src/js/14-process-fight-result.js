@@ -180,9 +180,11 @@ function showProfile(f){
         <div style="font-size:calc(12px * var(--fs,1));color:var(--dim);margin-top:3px">Power +12% · Speed +8% · Conditioning +10% stamina</div>
       </div>
       <div style="margin-top:10px"><button class="btn b" id="wmbtn-${f.id}" style="width:100%">⚖️ CHANGE DIVISION</button></div>
+      ${isPromo()?'':planHTML(f)}
     </div>`;
     campEl.querySelectorAll('[data-attr]').forEach(b=>{b.onclick=()=>{spendTP(f,b.dataset.attr);showProfile(f);};});
     campEl.querySelectorAll('[data-camp]').forEach(b=>{b.onclick=()=>{f.campFocus=f.campFocus===b.dataset.camp?null:b.dataset.camp;showProfile(f);};});
+    planWire(campEl,f);
     const wmb=document.getElementById(`wmbtn-${f.id}`);
     if(wmb)wmb.onclick=()=>{document.getElementById('prof-bg').classList.remove('on');openWM(f);};
   } else campEl.innerHTML='';
