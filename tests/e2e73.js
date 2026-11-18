@@ -97,6 +97,10 @@ async function start(year,mode,custom){
   ok(E('S.cal.y0')===E('REAL_YEAR')&&!E('eraRules().kd3')&&E('eraRules().tr.WBC')===12,'Default: this year, modern rules');
   const kd=E(`(()=>{let three=0;for(let i=0;i<300;i++){const a=S.fighters[3],b=S.fighters[8];const fs=createFight(a,b,null);fs.sides.b.h=30;fs.sides.b.chin=20;while(!fs.winner&&fs.round<3)fightRound(fs,'ko','balanced');if(fs.stopReason==='Three knockdowns in a round')three++;}return three;})()`);
   ok(kd===0,'No three-knockdown stoppages under modern rules');
+  {let bad=0,seen=0;for(let i=0;i<60;i++){E('S.myF.forEach((f,i)=>{f.coolUntil=0;f.bookedOnCard=false;f.morale=i?80:30;});const r=Math.random;Math.random=()=>0.01;try{triggerEvent();}finally{Math.random=r;}');
+    const t=d.getElementById('ev-desc').textContent,c=[...d.querySelectorAll('#ev-choices .evch-btn')].map(b=>b.textContent).join('|'),names=E('S.myF.map(f=>f.name)');
+    const a=names.filter(n=>t.includes(n)),b=names.filter(n=>c.includes(n));if(a.length&&b.length){seen++;if(a[0]!==b[0])bad++;}d.getElementById('ev-bg').classList.remove('on');}
+   ok(seen>0&&bad===0,`Gym events name the same fighter in the text and on the buttons (${seen} checked)`);}
   E('openGuide(false)');ok(/Dates, eras and rules/.test(d.getElementById('set-body').textContent),'Guide section');
   console.log(errors.length?'ERRORS:\n'+errors.join('\n'):'ERRORS: none');
   process.exit(0);

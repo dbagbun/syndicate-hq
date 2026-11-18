@@ -7868,7 +7868,7 @@ document.addEventListener('keydown',e=>{
 const EVENTS=[
   {id:'inj',title:'SPARRING INCIDENT',cond:s=>s.myF.some(f=>!f.bookedOnCard&&f.coolUntil<=s.week),
    desc:f=>`${f.name} suffered a hand injury in sparring. Minor — but your call.`,
-   choices:s=>{const f=s.myF.find(x=>!x.bookedOnCard&&x.coolUntil<=s.week)||s.myF[0];return[
+   who:s=>s.myF.find(x=>!x.bookedOnCard&&x.coolUntil<=s.week)||s.myF[0],choices:(s,f)=>{return[
      {t:`Rest ${f.name} — 3 weeks`,a:()=>{f.coolUntil=s.week+3;adjM(f,5);log(`${f.name} resting.`,'');}},
      {t:`Medical push-through ($2,500)`,cost:2500,a:()=>{if(S.cash<2500){alert('Need $2,500!');return;}ledger(`${f.name} medical`,-2500);log(`${f.name} pushed through.`,'');}},
    ];}},
@@ -7880,7 +7880,7 @@ const EVENTS=[
    ]},
   {id:'mc',title:'LOCKER ROOM TENSION',cond:s=>s.myF.some(f=>f.morale<35),
    desc:f=>`Team atmosphere is toxic. ${f.name} and others are disgruntled — it's affecting training.`,
-   choices:s=>{const f=s.myF.find(x=>x.morale<35)||s.myF[0];return[
+   who:s=>s.myF.find(x=>x.morale<35)||s.myF[0],choices:(s,f)=>{return[
      {t:'Team dinner and bonus ($4,000)',cost:4000,a:()=>{if(S.cash<4000){alert('Need $4,000!');return;}ledger('Team event',-4000);S.myF.forEach(x=>adjM(x,25));log('Morale boost across stable.','green');}},
      {t:'Tough love — train harder',a:()=>{S.myF.forEach(x=>adjM(x,-5));log('Team dissatisfied.','red');}},
    ];}},
@@ -7896,7 +7896,7 @@ const EVENTS=[
      ];}},
   {id:'wd',title:'WAGE DISPUTE',cond:s=>s.myF.some(f=>f.morale<50&&(f.wage||0)<300),
    desc:f=>`${f.name} is unhappy with $${f.wage}/wk and threatening to force a release.`,
-   choices:s=>{const f=s.myF.find(x=>x.morale<50&&(x.wage||0)<300)||s.myF[0];return[
+   who:s=>s.myF.find(x=>x.morale<50&&(x.wage||0)<300)||s.myF[0],choices:(s,f)=>{return[
      {t:`Raise ${f.name}'s wage +$150/wk`,a:()=>{f.wage=(f.wage||0)+150;adjM(f,25);log(`${f.name} raised — morale restored.`,'green');}},
      {t:'Hold firm',a:()=>{adjM(f,-20);log(`${f.name} furious.`,'red');}},
    ];}},
@@ -7931,10 +7931,10 @@ function triggerEvent(){
   const elig=EVENTS.filter(e=>e.cond(S)&&!((isBoxer()||isPromo())&&BOXER_SKIP_EV.has(e.title)));
   if(!elig.length||Math.random()>.3)return;
   const ev=elig[Math.floor(Math.random()*elig.length)];
-  const tF=S.myF.length?S.myF[Math.floor(Math.random()*S.myF.length)]:null;
+  const tF=ev.who?ev.who(S):S.myF.length?S.myF[Math.floor(Math.random()*S.myF.length)]:null;   // the fighter the story is about, for the text and the buttons alike
   document.getElementById('ev-title').textContent=ev.title;
   document.getElementById('ev-desc').textContent=ev.desc(tF||{name:'your fighter',wage:0,nick:''});
-  const ch=ev.choices(S);
+  const ch=ev.choices(S,tF);
   document.getElementById('ev-choices').innerHTML=ch.map((c,i)=>`
     <button class="evch-btn" data-ci="${i}">${c.t}${c.cost?`<div class="evch-cost">Cost: $${c.cost.toLocaleString()}</div>`:''}</button>`).join('');
   document.getElementById('ev-bg').classList.add('on');
