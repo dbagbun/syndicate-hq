@@ -71,15 +71,19 @@ function slotRow(){
   let el=document.getElementById('splash-slots');
   if(!el){el=document.createElement('div');el.id='splash-slots';el.className='slot-row';const m=document.getElementById('splash-menu');m.insertBefore(el,m.firstChild);}
   el.innerHTML=[0,1,2].map(i=>{const d=readSlot(i),on=i===SAVE_SLOT;
-    const t=d?`Y${Math.ceil(d.st.week/52)} W${((d.st.week-1)%52)+1} · $${Math.round(d.st.cash/1000)}k · ${d.myF.length} ftr${d.st.career&&d.st.career.gym?' · '+d.st.career.gym:''}`:'empty';
+    const t=d?`${wkTxtFor(d.st.week,d.st.cal&&d.st.cal.y0?d.st.cal.y0:REAL_YEAR-(Math.ceil(d.st.week/52)-1))} · $${Math.round(d.st.cash/1000)}k · ${d.myF.length} ftr${d.st.career&&d.st.career.gym?' · '+d.st.career.gym:''}`:'empty';
     return `<button class="slot-c${on?' on':''}${d?'':' empty'}" data-slot="${i}"><b>SLOT ${i+1}</b><span>${t}</span></button>`;}).join('')+
-    `<div class="slot-tools"><a id="slot-exp">⬇ export this slot</a><a id="slot-imp">⬆ import into this slot</a><a id="slot-del">🗑 clear this slot</a></div>`;
+    `<div class="slot-tools"><a id="slot-exp">⬇ export this slot</a><a id="slot-imp">⬆ import into this slot</a><a id="slot-paste">📥 paste a save code</a><a id="slot-del">🗑 clear this slot</a></div>`;
   el.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{setSlot(+b.dataset.slot);showStartMenu();});
   const ex=el.querySelector('#slot-exp');ex.onclick=()=>{const raw=localStorage.getItem(SAVE_KEY);if(!raw){toast('Nothing in this slot to export.','r');return;}
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([saveText(raw)],{type:'application/json'}));a.download=`syndicate-hq-slot${SAVE_SLOT+1}.json`;a.click();};
   el.querySelector('#slot-imp').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
-    inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!(d&&d.v===3&&Array.isArray(d.fighters)))throw 0;
-      if(readSlot(SAVE_SLOT)&&!confirm(`Overwrite the career in slot ${SAVE_SLOT+1}?`))return;localStorage.setItem(SAVE_KEY,r.result);showStartMenu();}catch(e){alert('That file is not a Syndicate HQ save.');}};r.readAsText(f);};inp.click();};
+    inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const R=bkRead(String(r.result));if(!R){alert('That file is not a Syndicate HQ save.');return;}
+      if(readSlot(SAVE_SLOT)&&!confirm(`Overwrite the career in slot ${SAVE_SLOT+1} with ${bkDescribe(R.d)}?`))return;try{localStorage.setItem(SAVE_KEY,lzPack(R.json));}catch(e){alert('Not enough storage space for that save.');return;}showStartMenu();};r.readAsText(f);};inp.click();};
+  el.querySelector('#slot-paste').onclick=()=>{const old=el.querySelector('#slot-pastebox');if(old){old.style.display=old.style.display==='none'?'':'none';return;}
+    el.insertAdjacentHTML('beforeend',`<div id="slot-pastebox" class="slot-paste"><textarea class="bk-ta" placeholder="Paste a save code (it starts SHQ1:)"></textarea><button class="btn g" id="slot-pastego">LOAD INTO SLOT ${SAVE_SLOT+1}</button></div>`);
+    el.querySelector('#slot-pastego').onclick=()=>{const R=bkRead(el.querySelector('#slot-pastebox textarea').value);if(!R){alert('That is not a Syndicate HQ save code.');return;}
+      if(readSlot(SAVE_SLOT)&&!confirm(`Overwrite the career in slot ${SAVE_SLOT+1} with ${bkDescribe(R.d)}?`))return;try{localStorage.setItem(SAVE_KEY,lzPack(R.json));}catch(e){alert('Not enough storage space for that save.');return;}showStartMenu();};};
   el.querySelector('#slot-del').onclick=()=>{if(!readSlot(SAVE_SLOT))return;if(!confirm(`Delete the career in slot ${SAVE_SLOT+1}? This cannot be undone.`))return;try{localStorage.removeItem(SAVE_KEY);}catch(e){}showStartMenu();};
 }
 function continueGame(d){

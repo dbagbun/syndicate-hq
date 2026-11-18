@@ -46,7 +46,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   console.log('Loading');
   dom=makeDom(html,{shq_save_v3:sv,shq_guide:'1'});w=dom.window;d=w.document;E=x=>w.eval(x);
   await waitFor(()=>d.getElementById('btn-continue')&&d.getElementById('splash-menu').classList.contains('on'),8000,'menu');
-  ok(/W\d/.test(d.getElementById('splash-slots').textContent),'Start menu reads the compressed slot');
+  ok(/\d{4} ·/.test(d.getElementById('splash-slots').textContent),'Start menu reads the compressed slot');
   d.getElementById('btn-continue').click();await waitFor(()=>E('gameReady'),8000,'cont');
   ok(E('S.week')===wk&&E('S.cash')===cash&&E('S.myF.map(f=>f.id).join()')===ids,'Continue: week, cash and roster restored');
   const plain=E('JSON.stringify(serializeGame())');dom.window.close();

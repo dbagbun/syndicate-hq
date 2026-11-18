@@ -1249,3 +1249,7 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .cf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:5px 10px;margin:4px 0;}
 .cf-grid label{display:flex;flex-direction:column;font-size:calc(12px * var(--fs,1));color:var(--dim2);gap:2px;}
 .cf-grid input{background:#191613;border:1px solid var(--border2);color:var(--text);padding:5px;font-family:inherit;font-size:calc(14px * var(--fs,1));}
+/* backup & transfer */
+.bk-ta{width:100%;min-height:70px;margin:6px 0;background:#191613;border:1px solid var(--border2);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:calc(11.5px * var(--fs,1));padding:6px;box-sizing:border-box;word-break:break-all;}
+.slot-paste{width:100%;display:flex;flex-direction:column;gap:4px;margin-top:6px;}
+.su-restore{margin-top:10px;text-align:center;font-size:calc(13.5px * var(--fs,1));}.su-restore a{color:var(--gold);cursor:pointer;}.su-restore #su-restorebox{text-align:left;margin-top:6px;}

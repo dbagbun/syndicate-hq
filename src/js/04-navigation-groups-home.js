@@ -479,9 +479,16 @@ function showSetup(){
     <div class="su-y">${[[0,'Open-ended','Play as long as you like and retire when you choose.'],[5,'5 seasons','A focused career. Final score after year 5.'],[10,'10 seasons','Build a dynasty. Final score after year 10.']].map(([y,l,dsc])=>`<button class="su-o${y===years?' on':''}" data-yrs="${y}"><b>${l}</b><span>${dsc}</span></button>`).join('')}</div></div>
     <button class="splash-btn main" id="su-go" style="margin-top:14px;width:100%">Start career</button>
     ${[0,1,2].some(i=>readSlot(i))?'<button class="splash-btn alt" id="su-back" style="margin-top:8px;width:100%">‹ BACK TO SAVE SLOTS</button>':''}
+    <div class="su-restore"><a id="su-restore">📥 Moving a career from another device? Paste its save code</a>
+      <div id="su-restorebox" style="display:none"><textarea class="bk-ta" placeholder="Paste a save code (it starts SHQ1:) or the contents of a backup file"></textarea><div class="snote" id="su-restoreprev"></div><button class="splash-btn alt" id="su-restorego" style="width:100%">LOAD INTO SLOT ${SAVE_SLOT+1}</button></div></div>
     ${hofHTML(5)}`;
   box.classList.add('on');
   {const bk=document.getElementById('su-back');if(bk)bk.onclick=()=>{box.classList.remove('on');showStartMenu();};}
+  {const rb=box.querySelector('#su-restorebox'),ta=rb.querySelector('textarea'),pv=rb.querySelector('#su-restoreprev');
+    box.querySelector('#su-restore').onclick=()=>{rb.style.display=rb.style.display==='none'?'':'none';};
+    ta.oninput=()=>{const R=ta.value.trim().length>20?bkRead(ta.value):null;pv.textContent=ta.value.trim().length>20?(R?`Found: ${bkDescribe(R.d)}.`:'That is not a Syndicate HQ save.'):'';};
+    rb.querySelector('#su-restorego').onclick=()=>{const R=bkRead(ta.value);if(!R){alert('That is not a Syndicate HQ save code.');return;}
+      try{localStorage.setItem(SAVE_KEY,lzPack(R.json));}catch(e){alert('Not enough storage space for that save.');return;}box.classList.remove('on');showStartMenu();};}
   const bxSpec=boxerSetupWire(box),prSpec=promoSetupWire(box),scSpec=scenSetupWire(box),erSpec=eraSetupWire(box);
   box.querySelectorAll('[data-roster]').forEach(b=>b.onclick=()=>{roster=b.dataset.roster;box.querySelectorAll('[data-roster]').forEach(x=>x.classList.toggle('on',x===b));});
   box.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;box.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));
