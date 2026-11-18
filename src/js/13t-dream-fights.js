@@ -22,7 +22,8 @@ function dreamPool(){
   const out=[];
   S.myF.forEach(f=>out.push({k:'f'+f.id,l:`⭐ ${f.name} (yours) — ${recTxt(f)}, ${DIVS[f.dIdx].abbr}`,f,mine:true}));
   const P=S.p4p||{};[...(P.m||[]),...(P.w||[])].map(fById).filter(f=>f&&!f.myFighter).forEach(f=>out.push({k:'f'+f.id,l:`P4P ${f.name} — ${recTxt(f)}, ${DIVS[f.dIdx].abbr}`,f}));
-  ((S.hof||{}).ind||[]).forEach((c,i)=>out.push({k:'h'+i,l:`🏛 ${c.name} — ${c.w}-${c.l}${c.t?`, ${c.t}× champion`:''}, ${c.div}`,f:dreamLegend(c),legend:true}));
+  (hofState().ind||[]).forEach((c,i)=>out.push({k:'h'+i,l:`🏛 ${c.name} — ${c.w}-${c.l}${c.t?`, ${c.t}× champion`:''}, ${c.div}`,f:dreamLegend(c),legend:true}));
+  (S.customF||[]).forEach((c,i)=>{const f=dreamLegend(c);f.legend=false;f.created=true;f.nick=c.nick||'';out.push({k:'c'+i,l:`✏️ ${c.name} (created) — ${c.w}-${c.l}, ${c.div}`,f});});
   return out;
 }
 // a clone, so nothing in the exhibition touches the real fighter

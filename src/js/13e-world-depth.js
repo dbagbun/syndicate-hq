@@ -245,7 +245,7 @@ function mktList(divs,askOf){
 }
 function mktBarHTML(divOpts){
   const b=(k,v,l)=>`<button class="dft-btn ${mktF[k]===v?'on':''}" data-mkf="${k}:${v}">${l}</button>`;
-  return `<div class="div-filter">${divOpts.map(([v,l])=>b('div',v,l)).join('')}</div>
+  return `<div class="cf-open"><button class="btn" data-cfopen="1">✏️ Create a fighter</button></div><div class="div-filter">${divOpts.map(([v,l])=>b('div',v,l)).join('')}</div>
     <div class="div-filter">${Object.entries(MKT_LEVEL).map(([v,[l]])=>b('lvl',v,l)).join('')}<span class="mkt-sep"></span>${Object.entries(MKT_CON).map(([v,[l]])=>b('con',v,l)).join('')}<span class="mkt-sep"></span>${Object.entries(MKT_SORT).map(([v,l])=>b('sort',v,l)).join('')}</div>`;
 }
 function mktMoreHTML(total){return total>mktF.n?`<button class="btn" data-mkmore="1" style="width:100%;margin-top:6px">SHOW MORE (${Math.min(40,total-mktF.n)} of ${total-mktF.n} more)</button>`:'';}
