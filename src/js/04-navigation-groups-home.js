@@ -42,7 +42,7 @@ function posterName(f){const p=f.name.split(' ');const last=p.pop();return `<spa
 function renderHome(el){
   if(isPromo()){renderPrHome(el);return;}
   if(inAmateurs()){renderAmHome(el);return;}
-  document.getElementById('bcast-txt').textContent=`Year ${getYear()}, week ${getYearWeek()}`;
+  document.getElementById('bcast-txt').textContent=wkLong(S.week);
   const items=buildInbox();
   const mine=S.card.filter(c=>c.isMine).sort((a,b)=>(a.fightWeek||0)-(b.fightWeek||0));
   const next=mine[0];
@@ -57,7 +57,7 @@ function renderHome(el){
     const watch=wo<=0?`<button class="btn g" id="hp-watch">Watch fight</button>`:'';
     h+=`<section class="hero-poster${bill.title?' title':''}">
       <div class="hp-top"><span class="hp-bill">${bill.label?bill.label.replace(/^★\s*/,''):(next.venue?next.venue.name:DIVS[me.dIdx].name+' bout')}</span>
-        <span class="hp-when">${wo<=0?'Fight night is tonight':wo===1?'Fight night next week':`Fight night in ${wo} weeks`} · Week ${next.fightWeek} · ${fightLoc(next).city}</span></div>
+        <span class="hp-when">${wo<=0?'Fight night is tonight':wo===1?'Fight night next week':`Fight night in ${wo} weeks`} · ${wkTxt(next.fightWeek)} · ${fightLoc(next).city}</span></div>
       <div class="hp-match">${sideHTML(next.fa,'blue')}<div class="hp-vs">vs</div>${sideHTML(next.fb,'red')}</div>
       <div class="hp-foot"><div class="hp-chips">${fightChips(next,bill).replace(/<span class="chip hype">.*?<\/span>/,'')}</div>
         <div class="hp-purse">${money(next.purse)} purse · ${isBoxer()?'you keep':'your'} ${pct(cutOf(me))}</div></div>
@@ -66,8 +66,8 @@ function renderHome(el){
     </section>`;
   } else {
     const ready=S.myF.filter(f=>!f.bookedOnCard&&f.coolUntil<=S.week&&!f.injury);
-    h+=`<section class="hero-poster empty"><div class="hp-top"><span class="hp-bill">No fight booked</span><span class="hp-when">Week ${S.week}</span></div>
-      <div class="hp-empty">${!isBoxer()&&!S.myF.length?'Your gym is empty. Sign free agents in Business → Contracts & free agents, or pay a scout to find a prospect nobody else has spotted.':isBoxer()?(ready.length?'You\'re fit and ready. Fights pay the bills — pick an offer that moves you up the rankings.':meF()&&meF().injury?`You\'re injured — back around Week ${meF().injury.until}.`:'You\'re resting between fights. Train, and wait for the right offer.'):`${ready.length?`${ready.length} of your fighters ${ready.length===1?'is':'are'} ready to fight.`:'Your fighters are resting.'} Fights pay the bills — take an offer or put on your own show.`}</div>
+    h+=`<section class="hero-poster empty"><div class="hp-top"><span class="hp-bill">No fight booked</span><span class="hp-when">${wkTxt(S.week)}</span></div>
+      <div class="hp-empty">${!isBoxer()&&!S.myF.length?'Your gym is empty. Sign free agents in Business → Contracts & free agents, or pay a scout to find a prospect nobody else has spotted.':isBoxer()?(ready.length?'You\'re fit and ready. Fights pay the bills — pick an offer that moves you up the rankings.':meF()&&meF().injury?`You\'re injured — back around ${wkTxt(meF().injury.until)}.`:'You\'re resting between fights. Train, and wait for the right offer.'):`${ready.length?`${ready.length} of your fighters ${ready.length===1?'is':'are'} ready to fight.`:'Your fighters are resting.'} Fights pay the bills — take an offer or put on your own show.`}</div>
       <div class="hp-acts">${!isBoxer()&&!S.myF.length?'<button class="btn g" id="hp-market">Find fighters</button><button class="btn" id="hp-scout">Scout a prospect ($1,000)</button>':`<button class="btn g" id="hp-offers">See offers (${S.offers.length})</button>`}${isBoxer()?(meF()?'<button class="btn" id="hp-me">Your profile & training</button>':''):S.myF.length?'<button class="btn o" id="hp-promote">Promote your own event</button>':''}</div></section>`;
   }
   const acts=items.filter(i=>i.type==='urg'||i.type==='wrn'||i.btns);
@@ -166,7 +166,7 @@ function bookIronFight(me,ir,kind){
   const fight={fa:me,fb:ir,purse,isMine:true,isTitle:isTF(me,ir,d),venue:null,fightWeek:wk,campWeeks:wk-S.week,coPromo:kind==='copromo',showdown:kind==='showdown'};
   if(kind==='showdown')fight.stake=S.story.stake;
   S.card.push(fight);me.bookedOnCard=ir.bookedOnCard=true;S.offers=S.offers.filter(o=>o.fighter!==me);
-  log(kind==='showdown'?`⚔ THE SHOWDOWN IS ON: ${me.name} vs ${ir.name}, Week ${wk}. ${money(fight.stake)} side bet with ${VANE}.`:`🤝 Co-promotion with Iron Syndicate: ${me.name} vs ${ir.name}, Week ${wk} — ${money(purse)} purse.`,'hot');
+  log(kind==='showdown'?`⚔ THE SHOWDOWN IS ON: ${me.name} vs ${ir.name}, ${wkTxt(wk)}. ${money(fight.stake)} side bet with ${VANE}.`:`🤝 Co-promotion with Iron Syndicate: ${me.name} vs ${ir.name}, ${wkTxt(wk)} — ${money(purse)} purse.`,'hot');
   return fight;
 }
 
@@ -331,14 +331,14 @@ function renderRivalry(el){
   </section>
   <h3 class="hh">The promotional war</h3>
   <div class="war"><div class="war-side me"><b>${W.me}</b>Syndicate HQ</div><div class="war-bar"><i style="width:${mp}%"></i></div><div class="war-side ir"><b>${W.iron}</b>Iron Syndicate</div></div>
-  <div class="war-note">Points come from beating each other's fighters (more for title fights), stealing fighters, and every world title held (3 each).${t.act===2?` The Showdown comes when either side pulls clear — or by Week ${(t.act2Week||S.week)+70}.`:''}</div>`;
-  if(t.calls.length&&t.act<5)h+=`<h3 class="hh" style="margin-top:14px">On the line</h3>`+t.calls.map(c=>`<div class="call"><div class="call-who">📞 ${callerName(c)} · answer by Week ${c.exp}</div><div class="call-q">${c.text}</div>
+  <div class="war-note">Points come from beating each other's fighters (more for title fights), stealing fighters, and every world title held (3 each).${t.act===2?` The Showdown comes when either side pulls clear — or by ${wkTxt((t.act2Week||S.week)+70)}.`:''}</div>`;
+  if(t.calls.length&&t.act<5)h+=`<h3 class="hh" style="margin-top:14px">On the line</h3>`+t.calls.map(c=>`<div class="call"><div class="call-who">📞 ${callerName(c)} · answer by ${wkTxt(c.exp)}</div><div class="call-q">${c.text}</div>
     <div class="call-ch">${c.choices.map(x=>`<button class="evch-btn" data-sc="${c.id}:${x.k}"><b>${x.l}</b>${x.d?`<div style="font-size:calc(13px * var(--fs,1));color:var(--dim2)">${x.d}</div>`:''}</button>`).join('')}</div></div>`).join('');
   const sd=S.card.find(c=>c.showdown);
-  if(sd)h+=`<div class="call" style="border-color:var(--gold)"><div class="call-who" style="color:var(--gold)">⚔ The Showdown — Week ${sd.fightWeek}</div><div class="call-q" style="font-style:normal">${sd.fa.name} vs ${sd.fb.name} · ${money(sd.stake||0)} side bet</div></div>`;
-  h+=`<div class="home-grid" style="margin-top:14px"><section class="hcol"><h3 class="hh">Conversations</h3>${t.log.length?t.log.slice(0,8).map(l=>`<div class="convo"><div class="cv-v"><span>Wk ${l.wk} · ${l.who||'Vane'}</span>${l.vane}</div><div class="cv-y"><span>You</span>${l.you}</div>${l.reply?`<div class="cv-r">${l.reply}</div>`:''}</div>`).join(''):'<div class="ha-empty">He hasn\'t called yet.</div>'}</section>
+  if(sd)h+=`<div class="call" style="border-color:var(--gold)"><div class="call-who" style="color:var(--gold)">⚔ The Showdown — ${wkTxt(sd.fightWeek)}</div><div class="call-q" style="font-style:normal">${sd.fa.name} vs ${sd.fb.name} · ${money(sd.stake||0)} side bet</div></div>`;
+  h+=`<div class="home-grid" style="margin-top:14px"><section class="hcol"><h3 class="hh">Conversations</h3>${t.log.length?t.log.slice(0,8).map(l=>`<div class="convo"><div class="cv-v"><span>${wkShort(l.wk)} · ${l.who||'Vane'}</span>${l.vane}</div><div class="cv-y"><span>You</span>${l.you}</div>${l.reply?`<div class="cv-r">${l.reply}</div>`:''}</div>`).join(''):'<div class="ha-empty">He hasn\'t called yet.</div>'}</section>
     <section class="hcol"><h3 class="hh">Iron Syndicate fighters</h3>${ironFighters().sort((a,b)=>a.rank-b.rank).map(f=>`<button class="hs-row" data-hf="${f.id}"><span class="hs-n">${nbf(f.nat)} ${f.name}${getBelts(f.id).length?` <em>${getBelts(f.id).map(b=>b.org).join(' ')}</em>`:''}</span><span class="hs-m">${DIVS[f.dIdx].abbr} #${f.rank} · ${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</span><span class="hs-s">${f.rating}</span></button>`).join('')||'<div class="ha-empty">None left.</div>'}
-      <h3 class="hh" style="margin-top:14px">Head to head</h3>${t.results.length?t.results.slice(0,8).map(r=>`<div class="kv"><span>Wk ${r.wk}${r.showdown?' · SHOWDOWN':''}</span><b class="${r.won?'pos':'neg'}">${r.won?`${r.me} beat ${r.ir}`:`${r.ir} beat ${r.me}`}</b></div>`).join(''):'<div class="ha-empty">Your fighters haven\'t met his yet.</div>'}</section></div>`;
+      <h3 class="hh" style="margin-top:14px">Head to head</h3>${t.results.length?t.results.slice(0,8).map(r=>`<div class="kv"><span>${wkShort(r.wk)}${r.showdown?' · SHOWDOWN':''}</span><b class="${r.won?'pos':'neg'}">${r.won?`${r.me} beat ${r.ir}`:`${r.ir} beat ${r.me}`}</b></div>`).join(''):'<div class="ha-empty">Your fighters haven\'t met his yet.</div>'}</section></div>`;
   el.innerHTML=h;
   el.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const[i,k]=b.dataset.sc.split(':');storyChoice(+i,k);renderAll();});
   el.querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>{const f=fById(+b.dataset.hf);if(f)showProfile(f);});
@@ -440,7 +440,7 @@ function showCareerSummary(){
       <div><h4>Where the points came from</h4>${rows.sort((a,b)=>b.pts-a.pts).slice(0,6).map(r=>`<p class="cs-row"><span>${r.l} (${r.n})</span><b>${r.pts}</b></p>`).join('')}${DIFF().mult!==1?`<p class="cs-row"><span>${DIFF().name} difficulty</span><b>×${DIFF().mult}</b></p>`:''}</div>
     </div>
     ${wrapHTML()}<h4 style="margin-top:12px">Moments</h4>
-    <div class="cs-tl">${C.timeline.slice(0,10).map(t=>`<div><span>Wk ${t.wk}</span>${t.icon} ${t.text}</div>`).join('')}</div>
+    <div class="cs-tl">${C.timeline.slice(0,10).map(t=>`<div><span>${wkShort(t.wk)}</span>${t.icon} ${t.text}</div>`).join('')}</div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
       ${broke||(isBoxer()&&!meF())?'':'<button class="btn g" id="cs-cont" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">Keep playing (score is locked)</button>'}
  <button class="btn" id="cs-card" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">🖼 Career card</button>
@@ -473,7 +473,7 @@ function showSetup(){
     <div id="su-boxer" style="display:none">${boxerSetupHTML()}</div>
     <div id="su-promo" style="display:none">${promoSetupHTML()}</div>
     <div id="su-scen" style="display:none">${scenSetupHTML()}</div>
-    <div id="su-dl"><div class="su-l">Difficulty</div>
+    <div id="su-dl">${eraSetupHTML()}<div class="su-l">Difficulty</div>
     <div class="su-d">${Object.entries(DIFFS).map(([k,v])=>`<button class="su-o${k===diff?' on':''}" data-diff="${k}"><b>${v.name}</b><span>${v.desc}</span><em>$${v.cash.toLocaleString()} to start · score ×${v.mult}</em></button>`).join('')}</div>
     <div class="su-l">Career length</div>
     <div class="su-y">${[[0,'Open-ended','Play as long as you like and retire when you choose.'],[5,'5 seasons','A focused career. Final score after year 5.'],[10,'10 seasons','Build a dynasty. Final score after year 10.']].map(([y,l,dsc])=>`<button class="su-o${y===years?' on':''}" data-yrs="${y}"><b>${l}</b><span>${dsc}</span></button>`).join('')}</div></div>
@@ -482,7 +482,7 @@ function showSetup(){
     ${hofHTML(5)}`;
   box.classList.add('on');
   {const bk=document.getElementById('su-back');if(bk)bk.onclick=()=>{box.classList.remove('on');showStartMenu();};}
-  const bxSpec=boxerSetupWire(box),prSpec=promoSetupWire(box),scSpec=scenSetupWire(box);
+  const bxSpec=boxerSetupWire(box),prSpec=promoSetupWire(box),scSpec=scenSetupWire(box),erSpec=eraSetupWire(box);
   box.querySelectorAll('[data-roster]').forEach(b=>b.onclick=()=>{roster=b.dataset.roster;box.querySelectorAll('[data-roster]').forEach(x=>x.classList.toggle('on',x===b));});
   box.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;box.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));
     box.querySelector('#su-stable').style.display=mode==='stable'?'':'none';box.querySelector('#su-boxer').style.display=mode==='boxer'?'':'none';box.querySelector('#su-promo').style.display=mode==='promo'?'':'none';
@@ -494,14 +494,14 @@ function showSetup(){
     if(mode==='scen'){const sp=scSpec();document.getElementById('su-go').disabled=true;pendingCareer=scenCareer(sp.id,sp.name);}
     else if(mode==='promo'){const sp=prSpec();if(!sp.name){toast('Name your promotion.','r');return;}
       document.getElementById('su-go').disabled=true;
-      pendingCareer={diff,years,mode:'promo',promo:sp,manager:'',gym:sp.name};}
+      pendingCareer={diff,years,mode:'promo',promo:sp,manager:'',gym:sp.name,...erSpec()};}
     else if(mode==='boxer'){const sp=bxSpec();if(!sp.name){toast('Give your fighter a name.','r');return;}
       if(sp.pts.power+sp.pts.speed+sp.pts.chin<BOXER_POINTS){toast(`You still have ${BOXER_POINTS-sp.pts.power-sp.pts.speed-sp.pts.chin} ability points to spend.`,'r');return;}
       document.getElementById('su-go').disabled=true;
-      pendingCareer={diff,years,mode:'boxer',boxer:sp,manager:sp.name,gym:sp.name};}
+      pendingCareer={diff,years,mode:'boxer',boxer:sp,manager:sp.name,gym:sp.name,...erSpec()};}
     else{
     document.getElementById('su-go').disabled=true;
-    pendingCareer={diff,years,roster,manager:document.getElementById('su-man').value.trim(),gym:document.getElementById('su-gym').value.trim()||'Syndicate HQ'};}
+    pendingCareer={diff,years,roster,manager:document.getElementById('su-man').value.trim(),gym:document.getElementById('su-gym').value.trim()||'Syndicate HQ',...erSpec()};}
     try{localStorage.removeItem(SAVE_KEY);}catch(e){}
     closeSplash(()=>init());
   };
@@ -520,7 +520,7 @@ function renderLegacy(el){
   <div class="home-grid"><section class="hcol"><h3 class="hh">Where the points come from</h3>
     ${rows.map(r=>`<div class="kv ${r.n?'':'zero'}"><span>${r.l}${r.n?` — ${r.n}`:''}</span><b>${r.pts?r.pts.toLocaleString():`${r.each} each`}</b></div>`).join('')}
   </section><section class="hcol"><h3 class="hh">Career timeline</h3>
-    ${C.timeline.length?C.timeline.slice(0,18).map(t=>`<div class="tl"><span>Wk ${t.wk}</span><div>${t.icon} ${t.text}</div></div>`).join(''):'<div class="ha-empty">Your story starts here.</div>'}
+    ${C.timeline.length?C.timeline.slice(0,18).map(t=>`<div class="tl"><span>${wkShort(t.wk)}</span><div>${t.icon} ${t.text}</div></div>`).join(''):'<div class="ha-empty">Your story starts here.</div>'}
     ${hofHTML(10)}
     ${!C.ended?`<button class="btn r" id="leg-retire" style="margin-top:14px">${C.years?'Retire early':'Retire from the sport'} — lock in my score</button>`:''}
   </section></div>`;

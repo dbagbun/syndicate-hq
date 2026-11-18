@@ -85,7 +85,7 @@ function sfTick(evts){
     const pr=[...sfPairs(false,null),...sfPairs(true,null)].filter(([a,b])=>sfFree(a,S.week+4)&&sfFree(b,S.week+4))[0];
     G.next=S.week+20+rnd(14);
     if(pr){const[a,b]=pr;G.ann={a:a.id,b:b.id,wk:S.week+4};a.bookedOnCard=b.bookedOnCard=false;a.coolUntil=Math.max(a.coolUntil,S.week+4);b.coolUntil=Math.max(b.coolUntil,S.week+4);
-      log(`💥 SUPERFIGHT SIGNED: ${a.name} (P4P #${p4pPos(a)}, ${DIVS[a.dIdx].name}) vs ${b.name} (P4P #${p4pPos(b)}, ${DIVS[b.dIdx].name}) at a catchweight — Week ${S.week+4}.`,'hot');
+      log(`💥 SUPERFIGHT SIGNED: ${a.name} (P4P #${p4pPos(a)}, ${DIVS[a.dIdx].name}) vs ${b.name} (P4P #${p4pPos(b)}, ${DIVS[b.dIdx].name}) at a catchweight — ${wkTxt(S.week+4)}.`,'hot');
       if(evts)evts.push(`💥 Superfight: ${a.name} v ${b.name}`);}
   }
   // your fighter gets the call
@@ -99,7 +99,7 @@ function sfTick(evts){
 }
 function sfInbox(items){
   if(isPromo())return;
-  S.offers.filter(o=>o.sf&&o.fighter.myFighter).forEach(o=>items.push({type:'urg',icon:'💥',title:`SUPERFIGHT OFFER — ${o.fighter.name.toUpperCase()} vs ${o.opp.name.toUpperCase()}`,desc:`P4P #${p4pPos(o.opp)||'—'} from ${DIVS[o.opp.dIdx].name}, at a catchweight. ${money(o.purse)} purse. No belts on the line — just the argument about who's the best in the world. ${o.fighter.dIdx>o.opp.dIdx?`${o.fighter.name.split(' ').pop()} is moving up and gives away a little size.`:`${o.opp.name.split(' ').pop()} is moving up to meet him.`} Expires Week ${o.exp}.`,act:'offers'}));
+  S.offers.filter(o=>o.sf&&o.fighter.myFighter).forEach(o=>items.push({type:'urg',icon:'💥',title:`SUPERFIGHT OFFER — ${o.fighter.name.toUpperCase()} vs ${o.opp.name.toUpperCase()}`,desc:`P4P #${p4pPos(o.opp)||'—'} from ${DIVS[o.opp.dIdx].name}, at a catchweight. ${money(o.purse)} purse. No belts on the line — just the argument about who's the best in the world. ${o.fighter.dIdx>o.opp.dIdx?`${o.fighter.name.split(' ').pop()} is moving up and gives away a little size.`:`${o.opp.name.split(' ').pop()} is moving up to meet him.`} Expires ${wkTxt(o.exp)}.`,act:'offers'}));
 }
 // the P4P page: superfights and the record book
 function sfHTML(){
@@ -108,8 +108,8 @@ function sfHTML(){
   const reigns=[...G.reigns,...liveRows].sort((a,b)=>b.wks-a.wks).slice(0,6);
   return `<div class="div-hdr">💥 Superfights</div>
     <div class="snote" style="margin:2px 0">When P4P stars from neighbouring divisions meet, the lighter man moves up and gives away a little size. Win one and the P4P list takes notice.</div>
-    ${A&&B?`<div class="kv"><span>Signed for Week ${G.ann.wk}</span><b>${A.name} (${DIVS[A.dIdx].abbr}) vs ${B.name} (${DIVS[B.dIdx].abbr})</b></div>`:''}
-    ${G.done.length?G.done.slice(0,6).map(x=>`<div class="kv"><span>Wk ${x.wk} · ${x.da}/${x.db}${x.mine?' · yours':''}</span><b>${x.w?`${x.w} def. ${x.w===x.a?x.b:x.a}`:`${x.a} drew with ${x.b}`} — ${x.m}${x.r?' Rd '+x.r:''}</b></div>`).join(''):'<div class="ha-empty">No superfights yet.</div>'}
+    ${A&&B?`<div class="kv"><span>Signed for ${wkTxt(G.ann.wk)}</span><b>${A.name} (${DIVS[A.dIdx].abbr}) vs ${B.name} (${DIVS[B.dIdx].abbr})</b></div>`:''}
+    ${G.done.length?G.done.slice(0,6).map(x=>`<div class="kv"><span>${wkShort(x.wk)} · ${x.da}/${x.db}${x.mine?' · yours':''}</span><b>${x.w?`${x.w} def. ${x.w===x.a?x.b:x.a}`:`${x.a} drew with ${x.b}`} — ${x.m}${x.r?' Rd '+x.r:''}</b></div>`).join(''):'<div class="ha-empty">No superfights yet.</div>'}
     <div class="div-hdr">👑 Longest reigns at P4P No.1</div>
     ${reigns.length?reigns.map(r=>`<div class="kv"><span>${r.k==='w'?"Women's":"Men's"}${r.live?' · current':''}</span><b>${r.name} — ${r.wks} week${r.wks===1?'':'s'}</b></div>`).join(''):'<div class="ha-empty">The record book is empty.</div>'}`;
 }

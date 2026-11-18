@@ -41,7 +41,7 @@ function bookKrossFight(me,kf,kind){
   const purse=Math.round(calcPurse(Math.min(me.rank,kf.rank),d,kind==='heir'||isTF(me,kf,d))*(kind==='heir'?2:1.5));
   const fight={fa:me,fb:kf,purse,isMine:true,isTitle:isTF(me,kf,d),venue:null,fightWeek:wk,campWeeks:wk-S.week,heirFight:kind==='heir',krossCallout:kind==='callout',catchweight:me.dIdx!==kf.dIdx};
   S.card.push(fight);me.bookedOnCard=kf.bookedOnCard=true;S.offers=S.offers.filter(o=>o.fighter!==me);
-  log(kind==='heir'?`👑 THE HEIR: ${me.name} vs ${kf.name}, Week ${wk}${fight.catchweight?' (catchweight)':''}. Kross Promotions' future on the line.`:`⚔ ${KROSS} call-out accepted: ${me.name} vs ${kf.name}, Week ${wk} — ${money(purse)} purse.`,'hot');
+  log(kind==='heir'?`👑 THE HEIR: ${me.name} vs ${kf.name}, ${wkTxt(wk)}${fight.catchweight?' (catchweight)':''}. Kross Promotions' future on the line.`:`⚔ ${KROSS} call-out accepted: ${me.name} vs ${kf.name}, ${wkTxt(wk)} — ${money(purse)} purse.`,'hot');
   return fight;
 }
 function krossChoice(c,k){
@@ -158,10 +158,10 @@ function renderKross(){
     <div class="vane-mono" style="background:#183a63;border-color:#3B8FE0">NK</div>
     <div style="flex:1;min-width:0"><div class="vane-ch">Chapter ${t.act}: ${ACTS[t.act].name}</div><div class="vane-desc">${ACTS[t.act].desc}</div>
       ${t.act===5?`<div class="vane-heat"><span>Heat between you and ${NADIA}</span><div><i style="width:${Math.round(K.heat||0)}%"></i></div><b>${Math.round(K.heat||0)}</b></div>`:''}</div></section>
-  ${t.calls.length?`<h3 class="hh">On the line</h3>`+t.calls.map(c=>`<div class="call"${c.caller==='nadia'?' style="border-left-color:#3B8FE0;border-color:#1d3a5a"':''}><div class="call-who"${c.caller==='nadia'?' style="color:#6fb0f0"':''}>📞 ${callerName(c)} · answer by Week ${c.exp}</div><div class="call-q">${c.text}</div><div class="call-ch">${c.choices.map(x=>`<button class="evch-btn" data-sc="${c.id}:${x.k}"><b>${x.l}</b>${x.d?`<div style="font-size:calc(13px * var(--fs,1));color:var(--dim2)">${x.d}</div>`:''}</button>`).join('')}</div></div>`).join(''):''}
+  ${t.calls.length?`<h3 class="hh">On the line</h3>`+t.calls.map(c=>`<div class="call"${c.caller==='nadia'?' style="border-left-color:#3B8FE0;border-color:#1d3a5a"':''}><div class="call-who"${c.caller==='nadia'?' style="color:#6fb0f0"':''}>📞 ${callerName(c)} · answer by ${wkTxt(c.exp)}</div><div class="call-q">${c.text}</div><div class="call-ch">${c.choices.map(x=>`<button class="evch-btn" data-sc="${c.id}:${x.k}"><b>${x.l}</b>${x.d?`<div style="font-size:calc(13px * var(--fs,1));color:var(--dim2)">${x.d}</div>`:''}</button>`).join('')}</div></div>`).join(''):''}
   ${t.act===5?`<h3 class="hh">The new war</h3>
   <div class="war"><div class="war-side me"><b>${T.me}</b>You</div><div class="war-bar" style="background:#3B8FE0"><i style="width:${mp}%"></i></div><div class="war-side ir"><b style="color:#6fb0f0">${T.kr}</b>${KROSS}</div></div>
-  ${h?`<div class="call" style="border-left-color:#3B8FE0;border-color:#1d3a5a;margin-top:12px"><div class="call-who" style="color:#6fb0f0">👑 The Heir</div><div class="call-q" style="font-style:normal"><b>${h.name}</b> — ${h.wins}-${h.losses}${h.draws?'-'+h.draws:''}, ${DIVS[h.dIdx].name} #${h.rank}, rating ${h.rating}, age ${h.age}. ${h.rank<=3?'He\'s ready. She\'ll call.':`She'll put him in with your best once he's top 3 (or by Week ${(t.act5Week||0)+80}).`}</div></div>`:''}
+  ${h?`<div class="call" style="border-left-color:#3B8FE0;border-color:#1d3a5a;margin-top:12px"><div class="call-who" style="color:#6fb0f0">👑 The Heir</div><div class="call-q" style="font-style:normal"><b>${h.name}</b> — ${h.wins}-${h.losses}${h.draws?'-'+h.draws:''}, ${DIVS[h.dIdx].name} #${h.rank}, rating ${h.rating}, age ${h.age}. ${h.rank<=3?'He\'s ready. She\'ll call.':`She'll put him in with your best once he's top 3 (or by ${wkTxt((t.act5Week||0)+80)}).`}</div></div>`:''}
   <h3 class="hh" style="margin-top:12px">${KROSS} fighters</h3>${krossFighters().sort((a,b)=>a.rank-b.rank).map(f=>`<button class="hs-row" data-hf="${f.id}"><span class="hs-n">${nbf(f.nat)} ${f.name}${f.heir?' <em style="background:#3B8FE0">THE HEIR</em>':''}${getBelts(f.id).length?` <em>${getBelts(f.id).map(b=>b.org).join(' ')}</em>`:''}</span><span class="hs-m">${DIVS[f.dIdx].abbr} #${f.rank} · ${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</span><span class="hs-s">${f.rating}</span></button>`).join('')}`:''}
   <h3 class="hh" style="margin-top:18px">Before her: Iron Syndicate</h3>`;
 }
@@ -434,13 +434,13 @@ function disputeInbox(items){
     const me=fById(d.fid),opp=fById(d.oid);if(!me)return;
     const on=opp?opp.name:'his opponent',cardTxt=d.card?` Judge ${d.card.judge} had it ${d.card.hi}–${d.card.lo}.`:'';
     if(d.stage==='open'&&d.type==='robbed')items.push({type:'urg',icon:'⚖',title:`${me.name.toUpperCase()} WAS ROBBED IN ${d.city.toUpperCase()}`,
-      desc:`He out-landed ${on} ${d.landed[0]}–${d.landed[1]} and lost the ${d.method.toLowerCase()}.${cardTxt} How do you respond? Decide by Week ${d.exp}.`,
+      desc:`He out-landed ${on} ${d.landed[0]}–${d.landed[1]} and lost the ${d.method.toLowerCase()}.${cardTxt} How do you respond? Decide by ${wkTxt(d.exp)}.`,
       btns:[{l:`⚖ PROTEST ${money(protestCost(d))}`,c:'b',fn:()=>disputeChoice(d.id,'protest')},{l:'📣 GO PUBLIC',c:'o',fn:()=>disputeChoice(d.id,'public')},{l:'MOVE ON',c:'r',fn:()=>disputeChoice(d.id,'move')}]});
     else if(d.stage==='open')items.push({type:'urg',icon:'⚖',title:`${on.toUpperCase()}'S CAMP IS CRYING ROBBERY`,
-      desc:`${on} out-landed ${me.name} ${d.landed[1]}–${d.landed[0]} in ${d.city}.${cardTxt} They want a rematch, and the press is with them. Decide by Week ${d.exp}.`,
+      desc:`${on} out-landed ${me.name} ${d.landed[1]}–${d.landed[0]} in ${d.city}.${cardTxt} They want a rematch, and the press is with them. Decide by ${wkTxt(d.exp)}.`,
       btns:[{l:'🤝 REMATCH — NEUTRAL',c:'g',fn:()=>disputeChoice(d.id,'grant')},{l:'🏠 REMATCH — AT HOME',c:'b',fn:()=>disputeChoice(d.id,'home')},{l:'REFUSE',c:'r',fn:()=>disputeChoice(d.id,'refuse')}]});
-    else if(d.stage==='protest')items.push({type:'inf',icon:'⚖',title:`PROTEST UNDER REVIEW — ${me.name}`,desc:`The commission rules on the ${d.city} scorecards in Week ${d.resolve}.`});
-    else if(d.stage==='public')items.push({type:'inf',icon:'📣',title:`WAITING ON ${on.toUpperCase()}`,desc:`${me.name} has called him out. An answer is due by Week ${d.resolve}.`});
+    else if(d.stage==='protest')items.push({type:'inf',icon:'⚖',title:`PROTEST UNDER REVIEW — ${me.name}`,desc:`The commission rules on the ${d.city} scorecards on ${wkTxt(d.resolve)}.`});
+    else if(d.stage==='public')items.push({type:'inf',icon:'📣',title:`WAITING ON ${on.toUpperCase()}`,desc:`${me.name} has called him out. An answer is due by ${wkTxt(d.resolve)}.`});
     else if(d.stage==='await')items.push({type:'inf',icon:'🔥',title:`GRUDGE REMATCH WAITING — ${me.name}`,desc:`The offer comes through once ${me.name} and ${on} are both free to fight.`});
   });
 }

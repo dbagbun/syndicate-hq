@@ -65,7 +65,7 @@ window.botWeek=function(){
     await waitFor(()=>E('gameReady'));
     if(OV)E(`Object.assign(DIFFS['${diff}'],${OV});`);
     E(BOT);
-    E(`window.ACC={};const L0=ledger;window.ledger=function(m,a){let k=String(m).replace(/Wk\\d+ overhead/,'Overhead').replace(/—.*$/,'').replace(/\\(.*?\\)/g,'').replace(/[A-Z][a-z]+ [A-Z][a-z]+/g,'·').replace(/:.*$/,'').trim();if(/WIN/.test(m)||/ purse /.test(m))k='Purse commission';if(/loss/.test(m))k='Loss costs';ACC[k]=(ACC[k]||0)+a;return L0(m,a);};`);
+    E(`window.ACC={};const L0=ledger;window.ledger=function(m,a){let k=String(m).replace(/Weekly overhead.*/,'Overhead').replace(/—.*$/,'').replace(/\\(.*?\\)/g,'').replace(/[A-Z][a-z]+ [A-Z][a-z]+/g,'·').replace(/:.*$/,'').trim();if(/WIN/.test(m)||/ purse /.test(m))k='Purse commission';if(/loss/.test(m))k='Loss costs';ACC[k]=(ACC[k]||0)+a;return L0(m,a);};`);
     // make the bot run fast: rendering and saving are not part of the simulation
     E(`window.renderAll=()=>{};window.renderStage=()=>{};window.showWSum=()=>{};window.saveGame=()=>true;window.queueSave=()=>{};window.triggerEvent=()=>{};`);
     let minCash=E('S.cash'),guard=0;const yearly=[];

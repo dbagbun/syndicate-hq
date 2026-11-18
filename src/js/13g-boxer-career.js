@@ -66,7 +66,7 @@ function bxWait(){
   S.offers=S.offers.filter(o=>o.fighter!==me||o.forced);
   B.wait=Math.min(3,B.wait+1);B.genWk=B.waitWk=S.week;
   adjM(me,-3);me.starPower=Math.max(0,(me.starPower||0)-.5);
-  log(`🕰 ${me.name} turns down every offer on the table. Week ${S.week+1} should bring better money — ${B.wait>1?`that's ${B.wait} weeks of waiting; `:''}the fans won't wait for ever.`,'blue');
+  log(`🕰 ${me.name} turns down every offer on the table. ${wkTxt(S.week+1)} should bring better money — ${B.wait>1?`that's ${B.wait} weeks of waiting; `:''}the fans won't wait for ever.`,'blue');
 }
 
 // ── Call-outs
@@ -83,7 +83,7 @@ function bxCanCall(opp,me=meF()){
   if(!me||!opp)return 'no';
   const you=isBoxer(),cd=you?bx().callCd:(me.callCd||0);
   if(opp.dIdx!==me.dIdx)return 'Call-outs are for your own division.';
-  if(cd>S.week)return `${you?'You':me.name} called someone out recently — try again in Week ${cd}.`;
+  if(cd>S.week)return `${you?'You':me.name} called someone out recently — try again on ${wkTxt(cd)}.`;
   if(me.bookedOnCard||S.card.some(c=>c.fa===me||c.fb===me))return `${you?'You already have':me.name+' already has'} a fight booked.`;
   if(me.injury)return `${you?'You\'re':me.name+' is'} injured.`;
   if(!you&&(me.contract&&me.contract.fightsRemaining===0||me.weightCamp>S.week||gpLocked(me.id)))return `${me.name} can't take a new fight right now.`;
@@ -99,7 +99,7 @@ function bxCallOut(opp,me=meF()){
     S.offers=S.offers.filter(o=>!(o.fighter===me&&o.opp===opp));
     const o=bxMakeOffer(me,opp,opp.rank<me.rank?'step':'level',you?undefined:1);o.purse=Math.round(o.purse*1.2/100)*100;o.desc='📣 CALL-OUT ACCEPTED — '+o.desc;o.callout=true;
     S.offers.unshift(o);if(you)bx().callOpp=opp.id;else me.callOpp=opp.id;boostStar(me,3);
-    log(`📣 ${me.name} calls out ${opp.name} — and he says yes. Week ${o.fw}, ${money(o.purse)}.`,'hot');toast(`📣 ${opp.name} accepts! The fight is on the Offers page.`,'g',4500);
+    log(`📣 ${me.name} calls out ${opp.name} — and he says yes. ${wkTxt(o.fw)}, ${money(o.purse)}.`,'hot');toast(`📣 ${opp.name} accepts! The fight is on the Offers page.`,'g',4500);
     return true;
   }
   boostStar(me,1);
@@ -145,7 +145,7 @@ function bxPromAfter(win,draw){
 // ── Manager
 function bxCanMgr(id){
   const M=BX_MGR[id],me=meF(),B=bx();if(!M||!me||B.mgr===id)return 'current';
-  if(S.week-B.mgrWk<13)return `You changed manager in Week ${B.mgrWk} — wait until Week ${B.mgrWk+13}.`;
+  if(S.week-B.mgrWk<13)return `You changed manager on ${wkTxt(B.mgrWk)} — wait until ${wkTxt(B.mgrWk+13)}.`;
   if(M.sp&&(me.starPower||0)<M.sp&&me.rank>M.rank)return `He only takes on stars (star power ${M.sp}) or the world top ${M.rank}.`;
   if(S.cash<M.fee)return `Buying out your old manager costs ${money(M.fee)}.`;
   return null;
@@ -181,10 +181,10 @@ function bxAfter(fight,result){
 }
 function bxInbox(items){
   if(!isBoxer()||S.boxerAm)return;const me=meF(),B=bx();if(!me)return;
-  B.pitches.forEach((p,i)=>items.push({type:'urg',icon:'✉️',title:`${p.n.toUpperCase()} WANT TO PROMOTE YOU`,desc:`${money(p.bonus)} up front, ${p.fights} fights. ${BX_PROM[p.focus].d} Purses +${Math.round((BX_PROM[p.focus].purse-1)*100)}% and an extra offer each week. Answer by Week ${p.exp}.`,
+  B.pitches.forEach((p,i)=>items.push({type:'urg',icon:'✉️',title:`${p.n.toUpperCase()} WANT TO PROMOTE YOU`,desc:`${money(p.bonus)} up front, ${p.fights} fights. ${BX_PROM[p.focus].d} Purses +${Math.round((BX_PROM[p.focus].purse-1)*100)}% and an extra offer each week. Answer by ${wkTxt(p.exp)}.`,
     btns:[{l:`✍️ SIGN (${money(p.bonus)})`,c:'g',fn:()=>bxSignProm(i)},{l:'NOT NOW',c:'r',fn:()=>{B.pitches.splice(i,1);}}]}));
   const c=B.inCall&&fById(B.inCall.fid);
-  if(c)items.push({type:'urg',icon:'📣',title:`${c.name.toUpperCase()} (#${c.rank}) CALLS YOU OUT`,desc:`${recTxt(c)} · rating ${c.rating}. Answer by Week ${B.inCall.exp} — ignoring him costs you with the fans.`,
+  if(c)items.push({type:'urg',icon:'📣',title:`${c.name.toUpperCase()} (#${c.rank}) CALLS YOU OUT`,desc:`${recTxt(c)} · rating ${c.rating}. Answer by ${wkTxt(B.inCall.exp)} — ignoring him costs you with the fans.`,
     btns:[{l:'ACCEPT THE CHALLENGE',c:'g',fn:()=>bxCallAccept()},{l:'IGNORE',c:'r',fn:()=>bxCallIgnore()}]});
 }
 
@@ -203,7 +203,7 @@ function renderBxTeam(el){
     <div class="div-hdr">🤝 Manager</div><div class="pr-inv">${mgrs}</div>
     <div class="div-hdr">✍️ Promoter</div>${prom}
     <div class="div-hdr">📣 Call someone out</div>
-    <div class="snote" style="margin:2px 0">Pick a fight in public. Men above you are less keen; stars, a good manager and a loud-mouthed opponent help. Accepted call-outs pay 20% more and build your name; refusals still get you noticed. One every six weeks${B.callCd>S.week?` — next in Week ${B.callCd}`:''}.</div>
+    <div class="snote" style="margin:2px 0">Pick a fight in public. Men above you are less keen; stars, a good manager and a loud-mouthed opponent help. Accepted call-outs pay 20% more and build your name; refusals still get you noticed. One every six weeks${B.callCd>S.week?` — next on ${wkTxt(B.callCd)}`:''}.</div>
     <table class="rtable"><thead><tr><th>#</th><th>FIGHTER</th><th>REC</th><th>RTG</th><th>⭐</th><th>CHANCE</th><th></th></tr></thead><tbody>${R.map(f=>{const why=bxCanCall(f);
       return `<tr data-fid="${f.id}"><td>${f.rank}</td><td>${nb(f.nat)} ${f.name}${beltsIn(f,f.dIdx).map(b=>` <span class="tag tag-ch">${b.org}</span>`).join('')}${f.stable?` <span style="color:var(--dim);font-size:calc(11px * var(--fs,1))">${f.stable}</span>`:''}</td><td>${recTxt(f)}</td><td style="color:var(--gold)">${f.rating}</td><td>${Math.round(f.starPower||0)}</td>
         <td>${why?'—':Math.round(bxCallChance(me,f)*100)+'%'}</td><td>${why?`<span class="pr-hint" title="${why}">${f.bookedOnCard?'booked':'—'}</span>`:`<button class="btn o" data-bxc="${f.id}" style="padding:1px 8px">CALL OUT</button>`}</td></tr>`;}).join('')}</tbody></table>

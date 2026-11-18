@@ -190,7 +190,7 @@ function createOrder(type,d,oi){
     const me=A.myFighter?A:B,them=A.myFighter?B:A;
     const what=type==='mandatory'?(A.myFighter?`${org} orders your champion ${A.name} to face mandatory challenger ${B.name}`:`${org} names ${B.name} mandatory challenger to ${div} champion ${A.name}`)
       :type==='vacant'?`${org} orders ${A.name} vs ${B.name} for the VACANT ${div} title`:`${org} sanctions an INTERIM ${div} title: ${A.name} vs ${B.name}`;
-    log(`📜 ${what}. Make a deal by Week ${o.negUntil} or it goes to a purse bid.`,'hot');
+    log(`📜 ${what}. Make a deal by ${wkTxt(o.negUntil)} or it goes to a purse bid.`,'hot');
     toast(`📜 ${org} ${ORDER_LABEL[type]} ORDERED — ${me.name} vs ${them.name}`,'t',6000);
   } else if(b&&fById(b.hId)?.myFighter&&type==='interim'){
     log(`📜 ${org} sanctions an INTERIM ${div} title (${A.name} vs ${B.name}) while your champion ${b.hName} is sidelined.`,'red');
@@ -222,7 +222,7 @@ function scheduleOrderFight(o,terms){
   if(terms.playerPromotes){const v=bestVenue(),L=hometown(me),g=crowdGate(v,L,me,them);Object.assign(fight,{venue:v,loc:L,attend:g.att,revenue:g.rev,rentPaid:false});S.eventsPromoted=(S.eventsPromoted||0)+1;}
   S.card.push(fight);me.bookedOnCard=them.bookedOnCard=true;
   S.offers=S.offers.filter(x=>x.fighter!==me);
-  log(`📅 ${ORGS[o.oi]} ${ORDER_LABEL[o.type]}: ${me.name} vs ${them.name} — Week ${fw}. Total purse ${money(terms.total)} (${terms.playerPromotes?'you promote':terms.promoter}). ${me.name}'s share: ${money(fight.purse)}.`,'blue');
+  log(`📅 ${ORGS[o.oi]} ${ORDER_LABEL[o.type]}: ${me.name} vs ${them.name} — ${wkTxt(fw)}. Total purse ${money(terms.total)} (${terms.playerPromotes?'you promote':terms.promoter}). ${me.name}'s share: ${money(fight.purse)}.`,'blue');
 }
 
 // ── Purse bids: sealed envelopes, highest bid wins the right to promote
@@ -624,7 +624,7 @@ function orderCardsHTML(){
         Market purse ${money(o.purseTotal)} · split ${Math.round(o.split[0]*100)}/${Math.round(o.split[1]*100)} · <b style="color:var(--green)">${me.name}: ${money(o.purseTotal*share)}</b> (your ${pct(cutOf(me))}: ${money(o.purseTotal*share*cutOf(me))})<br/>
         ${o.champClause?`<span style="color:var(--blue)">⚖ Champion's terms include an immediate rematch clause.</span><br/>`:''}
         ${o.stepAsideOffer?`<span style="color:var(--orange)">💼 ${A.name}'s team offers ${money(o.stepAsideOffer)} for ${me.name} to step aside.</span><br/>`:''}
-        <span class="of-warn">⏳ Deal by Week ${o.negUntil} — after that it goes to a purse bid automatically.</span>
+        <span class="of-warn">⏳ Deal by ${wkTxt(o.negUntil)} — after that it goes to a purse bid automatically.</span>
       </div>
       <div class="of-acts" style="min-width:150px">
         <button class="btn g" data-oact="sign" data-oid="${o.id}">SIGN AT MARKET</button>
@@ -646,7 +646,7 @@ function orderAction(o,act){
     if(S.cash<fee){toast(`Need ${money(fee)} to pay the step-aside fee.`,'r');return;}
     ledger(`Step-aside fee to ${B.name}`,-fee);if(b){b.nextMand=S.week+16;b.stepAsides=(b.stepAsides||0)+1;}
     cancelOrder(o);log(`💼 ${A.name} pays ${B.name} ${money(fee)} to step aside — ${org} mandatory pushed back 16 weeks.`,'blue');
-    toast(`💼 Step-aside paid — mandatory delayed to ~Week ${S.week+16}`,'b',4000);
+    toast(`💼 Step-aside paid — mandatory delayed to ~${wkTxt(S.week+16)}`,'b',4000);
   }
   else if(act==='takestep'){
     const cut=Math.round(o.stepAsideOffer*cutOf(me));ledger(`Step-aside money — ${me.name} (${pct(cutOf(me))})`,cut);
@@ -668,7 +668,7 @@ function orderAction(o,act){
 function orderLine(f){
   const o=activeOrderFor(f.id);if(!o)return '';
   const other=fById(o.aId===f.id?o.bId:o.aId);
-  return `<div style="margin-top:4px;font-size:calc(13px * var(--fs,1));color:var(--gold)">📜 ${ORGS[o.oi]} ${ORDER_LABEL[o.type]} vs ${other?other.name:'?'} — ${o.status==='negotiating'?`deal by Wk ${o.negUntil}`:`Wk ${o.fightWeek}`}</div>`;
+  return `<div style="margin-top:4px;font-size:calc(13px * var(--fs,1));color:var(--gold)">📜 ${ORGS[o.oi]} ${ORDER_LABEL[o.type]} vs ${other?other.name:'?'} — ${o.status==='negotiating'?`deal by ${wkShort(o.negUntil)}`:`${wkShort(o.fightWeek)}`}</div>`;
 }
 
 

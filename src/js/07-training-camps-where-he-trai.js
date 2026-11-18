@@ -85,7 +85,7 @@ function campInjuryChoice(id,k){
   if(k==='pull'){gainRep(-1);pull(`❌ ${me.name} pulls out of the ${opp.name} fight. The promoter is not happy.`);}
   else if(k==='postpone'){
     if(Math.random()<.6&&!fight.orderId){fight.fightWeek+=5;fight.campWeeks=(fight.campWeeks||0)+5;fight.fw=null;fight._settle=null;c.wks=Math.max(0,c.wks-2);
-      log(`📅 ${opp.name}'s team agrees to postpone. ${me.name} vs ${opp.name} moves to Week ${fight.fightWeek}.`,'blue');}
+      log(`📅 ${opp.name}'s team agrees to postpone. ${me.name} vs ${opp.name} moves to ${wkTxt(fight.fightWeek)}.`,'blue');}
     else pull(`❌ ${opp.name}'s team won't wait — ${me.name} is out and the fight is off.`);
   } else {c.hurt=true;c.hurtKey=key;log(`🩹 ${me.name} will fight through the ${INJURIES[key].name.toLowerCase()}. Nobody outside the camp can know.`,'purple');}
 }
@@ -284,7 +284,7 @@ function trLine(f){
 
 // Trainers page
 function renderTrainers(el){
-  document.getElementById('bcast-txt').textContent=`TRAINERS — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`TRAINERS — ${wkTxt(S.week).toUpperCase()}`;
   const P=trPool(),hired=P.filter(t=>t.hired);
   const opts=f=>`<option value="">Gym coaches</option>`+hired.map(t=>`<option value="${t.id}" ${f.trainerId===t.id?'selected':''}>${t.name} ${starStr(t.stars)}</option>`).join('');
   const rows=S.myF.map(f=>{const t=trOf(f),fit=t?fitLbl(trFit(t,f)):null;
@@ -387,7 +387,7 @@ function mediaTick(){
 function mediaInbox(items){
   (S.mediaQ||[]).filter(q=>q.type==='req').forEach(q=>{const f=fById(q.fid);if(!f)return;
     const camp=S.card.some(c=>inCampWindow(c)&&(c.fa===f||c.fb===f));
-    items.push({type:'inf',icon:'🎙',title:`${q.show.toUpperCase()} WANTS ${f.name.toUpperCase()}`,desc:`A sit-down interview. Star power and followers${camp?' — but he\'s in camp, and it costs half a day of training':''}. Answer by Week ${q.exp}.`,
+    items.push({type:'inf',icon:'🎙',title:`${q.show.toUpperCase()} WANTS ${f.name.toUpperCase()}`,desc:`A sit-down interview. Star power and followers${camp?' — but he\'s in camp, and it costs half a day of training':''}. Answer by ${wkTxt(q.exp)}.`,
       btns:[{l:'🎙 SAY YES',c:'g',fn:()=>mediaReq(q.id,'yes')},{l:'NO THANKS',c:'r',fn:()=>mediaReq(q.id,'no')}]});});
 }
 
@@ -413,11 +413,11 @@ function awardsYear(){
   const A=awardsState(),yr=A.yr,out={yr};
   const give=(k,label,c)=>{if(!c)return;out[k]=c;
     const mine=[fById(c.w),fById(c.l)].filter(f=>f&&f.myFighter);
-    log(`🏆 ${label}, Year ${yr}: ${c.wn} vs ${c.ln} — ${c.method}${c.method==='KO'||c.method==='TKO'?' in round '+c.rnd:''}.`,mine.length?'blue':'world');
+    log(`🏆 ${label} ${seasonYear(yr)}: ${c.wn} vs ${c.ln} — ${c.method}${c.method==='KO'||c.method==='TKO'?' in round '+c.rnd:''}.`,mine.length?'blue':'world');
     mine.forEach(f=>{boostStar(f,f.id===c.w?6:3);f.socialBoost=(f.socialBoost||0)+20000;});if(mine.length)gainRep(2);};
   give('foty','Fight of the Year',A.foty[0]);give('koty','Knockout of the Year',A.koty[0]);give('upset','Upset of the Year',A.upset[0]);
   const top=Object.entries(A.wins).sort((a,b)=>b[1]-a[1])[0];
-  if(top){const f=fById(+top[0]);if(f){out.foy={id:f.id,name:f.name,mine:!!f.myFighter};log(`🏆 Fighter of the Year, Year ${yr}: ${f.name}.`,f.myFighter?'blue':'world');if(f.myFighter){boostStar(f,8);personaShift(f,5);gainRep(3);}}}
+  if(top){const f=fById(+top[0]);if(f){out.foy={id:f.id,name:f.name,mine:!!f.myFighter};log(`🏆 Fighter of the Year ${seasonYear(yr)}: ${f.name}.`,f.myFighter?'blue':'world');if(f.myFighter){boostStar(f,8);personaShift(f,5);gainRep(3);}}}
   awardsExtra(A,out);
   A.hist.unshift(out);A.hist.length=Math.min(A.hist.length,10);
   A.yr=yr+1;A.foty=[];A.koty=[];A.upset=[];A.wins={};
@@ -425,12 +425,12 @@ function awardsYear(){
 
 // ── Media page
 function renderMedia(el){
-  document.getElementById('bcast-txt').textContent=`MEDIA & FANS — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`MEDIA & FANS — ${wkTxt(S.week).toUpperCase()}`;
   const A=awardsState();
   const rows=S.myF.map(f=>{const p=persona(f),a=align(f),targets=S.rankings[f.dIdx].filter(x=>!x.myFighter&&x.rank&&x.rank<=15&&x!==f).slice(0,10),ready=mediaReady(f);
     return `<div class="md-card"><div class="md-h">${nbf(f.nat)} <b>${f.name}</b> <span class="md-fol">📱 ${fmtK(followers(f))} followers</span> <span class="ct ${p.cls}">${p.icon} ${p.name}</span></div>
       <div class="md-bar"><span>😈 Villain</span><div class="md-track"><div class="md-pin" style="left:${(a+100)/2}%"></div></div><span>Hero 💙</span></div>
-      <div class="md-row">⭐ Star power ${Math.round(f.starPower||0)} ${ready?'':`<span style="color:var(--dim)"> · next post Week ${f.mediaCd}</span>`}</div>
+      <div class="md-row">⭐ Star power ${Math.round(f.starPower||0)} ${ready?'':`<span style="color:var(--dim)"> · next post ${wkTxt(f.mediaCd)}</span>`}</div>
       <div class="md-acts">
         <select class="tr-sel" data-mdt="${f.id}" ${ready?'':'disabled'}>${targets.map(t=>`<option value="${t.id}">#${t.rank} ${t.name}</option>`).join('')}</select>
         <button class="btn b" data-mdco="${f.id}" data-tone="respect" ${ready&&targets.length?'':'disabled'}>📣 CALL OUT</button>
@@ -438,13 +438,13 @@ function renderMedia(el){
         <button class="btn" data-mdhl="${f.id}" ${ready?'':'disabled'}>🎬 HIGHLIGHT REEL $1,500</button>
         <button class="btn g" data-mdch="${f.id}" ${ready?'':'disabled'}>💙 CHARITY EVENT $3,000</button>
       </div></div>`;}).join('');
-  const race=(arr,lbl)=>`<div class="md-aw"><div class="md-awh">${lbl}</div>${arr.length?arr.slice(0,3).map((c,i)=>`<div class="md-awr${c.mine?' mine':''}"><span>${i+1}.</span> ${c.wn} vs ${c.ln} <em>${c.method}${c.method==='KO'||c.method==='TKO'?' R'+c.rnd:''} · Wk ${c.wk}</em></div>`).join(''):'<div class="md-awr" style="color:var(--dim)">No contenders yet</div>'}</div>`;
+  const race=(arr,lbl)=>`<div class="md-aw"><div class="md-awh">${lbl}</div>${arr.length?arr.slice(0,3).map((c,i)=>`<div class="md-awr${c.mine?' mine':''}"><span>${i+1}.</span> ${c.wn} vs ${c.ln} <em>${c.method}${c.method==='KO'||c.method==='TKO'?' R'+c.rnd:''} · ${wkShort(c.wk)}</em></div>`).join(''):'<div class="md-awr" style="color:var(--dim)">No contenders yet</div>'}</div>`;
   const foy=Object.entries(A.wins).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id,v],i)=>{const f=fById(+id);return f?`<div class="md-awr${f.myFighter?' mine':''}"><span>${i+1}.</span> ${f.name} <em>${v} pts</em></div>`:'';}).join('')||'<div class="md-awr" style="color:var(--dim)">No contenders yet</div>';
   el.innerHTML=`<div class="snote">Every fighter has a following — and a reputation. Fan favourites earn more from sponsors and get the crowd on their side; villains sell just as many tickets, because people pay to see them lose. One post or appearance per fighter every ${MEDIA_CD} weeks.</div>
     <div class="ptitle">YOUR FIGHTERS</div>${rows}
-    <div class="ptitle" style="margin-top:14px">AWARDS RACE — YEAR ${A.yr}</div>
+    <div class="ptitle" style="margin-top:14px">AWARDS RACE — ${seasonYear(A.yr)}</div>
     <div class="md-aws">${race(A.foty,'🥊 Fight of the Year')}${race(A.koty,'💥 Knockout of the Year')}${race(A.upset,'😱 Upset of the Year')}<div class="md-aw"><div class="md-awh">🏆 Fighter of the Year</div>${foy}</div></div>
-    ${A.hist.length?`<div class="ptitle" style="margin-top:14px">PAST WINNERS</div>${A.hist.map(h=>`<div class="md-hist"><b>Year ${h.yr}</b> · FOTY ${h.foty?`${h.foty.wn} vs ${h.foty.ln}`:'—'} · KOTY ${h.koty?h.koty.wn:'—'} · Upset ${h.upset?h.upset.wn:'—'} · Fighter ${h.foy?h.foy.name:'—'}</div>`).join('')}`:''}`;
+    ${A.hist.length?`<div class="ptitle" style="margin-top:14px">PAST WINNERS</div>${A.hist.map(h=>`<div class="md-hist"><b>${seasonYear(h.yr)}</b> · FOTY ${h.foty?`${h.foty.wn} vs ${h.foty.ln}`:'—'} · KOTY ${h.koty?h.koty.wn:'—'} · Upset ${h.upset?h.upset.wn:'—'} · Fighter ${h.foy?h.foy.name:'—'}</div>`).join('')}`:''}`;
   const re=()=>{renderMedia(el);renderFin();};
   el.querySelectorAll('[data-mdco]').forEach(b=>b.onclick=()=>{const f=fById(+b.dataset.mdco),s=el.querySelector(`[data-mdt="${b.dataset.mdco}"]`),t=s&&fById(+s.value);if(f&&t&&callOut(f,t,b.dataset.tone))re();});
   el.querySelectorAll('[data-mdhl]').forEach(b=>b.onclick=()=>{const f=fById(+b.dataset.mdhl);if(f&&highlightReel(f))re();});
@@ -572,7 +572,7 @@ function lifeInbox(items){
       baby:[`👶 ${f.name.toUpperCase()} IS GOING TO BE A FATHER`,`Send a gift, or just your congratulations.`,[['SEND A GIFT $2,000','g','gift'],['CONGRATULATE HIM','b','congrats']]],
       venture:[`📊 ${f.name.toUpperCase()} WANTS TO START A ${q.what&&q.what.toUpperCase()}`,`He'd put in ${money(q.amt||0)} of his own money. Some fighters' businesses take off; most don't.`,[['BACK HIM','o','back'],['TALK HIM OUT OF IT','b','talk']]],
     }[q.type];if(!E)return;
-    items.push({type:'wrn',icon:'🏠',title:E[0],desc:E[1]+` Answer by Week ${q.exp}.`,btns:E[2].map(([l,c,k])=>({l,c,fn:()=>lifeChoice(q.id,k)}))});
+    items.push({type:'wrn',icon:'🏠',title:E[0],desc:E[1]+` Answer by ${wkTxt(q.exp)}.`,btns:E[2].map(([l,c,k])=>({l,c,fn:()=>lifeChoice(q.id,k)}))});
   });
 }
 

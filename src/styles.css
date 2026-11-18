@@ -1227,3 +1227,8 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .plan-note{font-size:calc(12px * var(--fs,1));color:var(--dim);margin-top:5px;}
 .plan-line{font-size:calc(13.5px * var(--fs,1));margin-bottom:8px;padding:6px 9px;border-left:3px solid var(--blue);background:#10161c;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .plan-line .btn{margin-left:auto;padding:2px 10px;}
+/* calendar & era rules */
+.ni-d{color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:.85em;margin-right:3px;}
+.era-custom{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:calc(13.5px * var(--fs,1));margin:4px 0;}
+.era-custom select{background:#191613;border:1px solid var(--border2);color:var(--text);padding:3px;font-family:inherit;}
+.era-chk{display:flex;align-items:center;gap:5px;cursor:pointer;}

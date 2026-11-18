@@ -58,7 +58,7 @@ function showStartMenu(){
   const n=d.myF.length,belts=(st.belts||[]).flat().filter(b=>b&&d.myF.includes(b.hId)).length;
   const ago=Math.round((Date.now()-d.savedAt)/60000);
   document.getElementById('splash-tip').style.display='none';
-  document.getElementById('splash-save').innerHTML=`SAVED CAREER FOUND<br><b>YEAR ${yr} · WEEK ${yw}</b> &nbsp;·&nbsp; <b>$${st.cash.toLocaleString()}</b> &nbsp;·&nbsp; <b>${n}</b> fighter${n!==1?'s':''} &nbsp;·&nbsp; <b>${belts}</b> belt${belts!==1?'s':''} &nbsp;·&nbsp; Rep <b>${st.rep}</b><br><span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">Saved ${ago<1?'just now':ago<60?ago+' min ago':ago<1440?Math.round(ago/60)+' hr ago':Math.round(ago/1440)+' days ago'}</span>`;
+  document.getElementById('splash-save').innerHTML=`SAVED CAREER FOUND<br><b>${wkTxtFor(st.week,st.cal&&st.cal.y0?st.cal.y0:REAL_YEAR-(yr-1)).toUpperCase()}</b> &nbsp;·&nbsp; <b>$${st.cash.toLocaleString()}</b> &nbsp;·&nbsp; <b>${n}</b> fighter${n!==1?'s':''} &nbsp;·&nbsp; <b>${belts}</b> belt${belts!==1?'s':''} &nbsp;·&nbsp; Rep <b>${st.rep}</b><br><span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">Saved ${ago<1?'just now':ago<60?ago+' min ago':ago<1440?Math.round(ago/60)+' hr ago':Math.round(ago/1440)+' days ago'}</span>`;
   document.getElementById('splash-menu').classList.add('on');
   document.getElementById('btn-continue').onclick=()=>closeSplash(()=>continueGame(d));
   document.getElementById('btn-newgame').onclick=()=>{
@@ -95,9 +95,9 @@ function continueGame(d){
   try{fixDoubleBookings();}catch(e){console.error(e);}
   gameReady=true;
   updGoalBadge();updateSeasonBar();
-  log(`Welcome back. Year ${getYear()}, Week ${getYearWeek()} — the gym is as you left it.`,'hot');
+  log(`Welcome back. It's ${wkLong(S.week)} — the gym is as you left it.`,'hot');
   renderAll();
-  toast(`🥊 Career resumed — Year ${getYear()} · Week ${getYearWeek()}`,'t',4000);
+  toast(`🥊 Career resumed — ${wkLong(S.week)}`,'t',4000);
 }
 document.getElementById('newgame-link').onclick=()=>{
   if(!confirm('Start a new career? Your current career will be wiped.'))return;
@@ -111,6 +111,7 @@ function init(){
   try{initWorld_();}finally{dailySeedOff(_dr);}
 }
 function initWorld_(){
+  S.cal={y0:(pendingCareer&&pendingCareer.year)||REAL_YEAR};S.era=(pendingCareer&&pendingCareer.rules)||{mode:'history'};
   buildWorld();if(pendingCareer&&pendingCareer.mode==='boxer')startBoxer(pendingCareer.boxer);else if(pendingCareer&&pendingCareer.mode==='promo')S.mode='promo';else if(!pendingCareer||pendingCareer.roster!=='none')buildStable();initBelts();initRival();initCareers();initTV();initAcademy();initStory();
   if(pendingCareer)S.career={...pendingCareer,startWeek:1,titles:0,defences:0,timeline:[],ended:false,bailout:false};
   initCareerMode();applyDifficultyStart();if(isPromo())prStart(pendingCareer.promo);scenStart();genCard();genOffers();recalcSp();updGoalBadge();
@@ -119,7 +120,7 @@ function initWorld_(){
   if(!isBoxer()&&!isPromo())log('Welcome to Syndicate HQ. Build your stable. Win titles. Dominate boxing.','hot');
   if(lsGet('shq_guide','0')!=='1')setTimeout(()=>{try{openWelcome();}catch(e){}},900);
   if(inAmateurs()){const a=S.boxerAm;log(`${a.name}, ${a.age}, laces up as an amateur ${DIVS[a.dIdx].name.toLowerCase()}. Enter tournaments, win medals — and turn pro when you're ready (18 or older).`,'hot');log('Your first step: enter a Regional Championships from the Overview page. Press SPACE to advance.','blue');}
-  else if(isPromo()){const P=prState();log(S.myF.length?`🏟 ${P.name} is open for business: ${S.myF.length} fighters signed, ${P.abbr} ${P.next.num} in Week ${P.next.wk}. Build the card on the Event page.`:`🏟 ${P.name} is open for business — with an empty roster. ${P.abbr} ${P.next.num} is in Week ${P.next.wk}: sign fighters in Business → Contracts & free agents, then build the card on the Event page.`,'hot');log('Sign better fighters as your legitimacy grows. Press SPACE to advance.','blue');}
+  else if(isPromo()){const P=prState();log(S.myF.length?`🏟 ${P.name} is open for business: ${S.myF.length} fighters signed, ${P.abbr} ${P.next.num} on ${wkTxt(P.next.wk)}. Build the card on the Event page.`:`🏟 ${P.name} is open for business — with an empty roster. ${P.abbr} ${P.next.num} is on ${wkTxt(P.next.wk)}: sign fighters in Business → Contracts & free agents, then build the card on the Event page.`,'hot');log('Sign better fighters as your legitimacy grows. Press SPACE to advance.','blue');}
   else if(isBoxer()){const f=meF(),t=seasonT()[0];log(`${f.name} turns pro: a 20-year-old ${DIVS[f.dIdx].name.toLowerCase()} with everything to prove. Take an offer, set your camp, and fight every round yourself.`,'hot');
     log(`Year 1 target: ${t.wins} wins · ${money(t.cash)} in the bank · Rep ${t.rep}. Press SPACE to begin.`,'blue');}
   else{log('⚔ IRON SYNDICATE has entered the sport — your rival grows stronger each year.','red');

@@ -246,8 +246,10 @@ const boutsOf=f=>(f.wins||0)+(f.losses||0)+(f.draws||0);
 function schedRounds(fa,fb,fight){
   if(fight&&fight.rounds)return fight.rounds;
   const w=isW(fa.dIdx),top=w?10:12;
-  if(fight&&(fight.titleType||fight.vacantOn||fight.elim))return top;
-  if(titleContext(fa,fb,fight).title)return top;
+  if(fight&&fight.elim)return top;
+  const tOrgs=fight&&fight.orgIdx!=null?[ORGS[fight.orgIdx]]:fight&&fight.vacantOn?fight.vacantOn.ois.map(i=>ORGS[i]):null;
+  if(fight&&(fight.titleType||fight.vacantOn))return w?top:eraTitleRounds(tOrgs);
+  {const ctx=titleContext(fa,fb,fight);if(ctx.title)return w?top:eraTitleRounds(tOrgs||ctx.orgs);}   // 15 rounds in the old days
   const exp=Math.min(boutsOf(fa),boutsOf(fb)),best=Math.min(fa.rank||99,fb.rank||99),worst=Math.max(fa.rank||99,fb.rank||99);
   let r;
   if(exp<=3&&best>15)r=4;               // novices
@@ -417,15 +419,15 @@ function h2hOf(a,b){const L=(S.h2h||{})[pairKey(a,b)]||[];let wa=0,wb=0,dr=0;L.f
 // ── The History tab
 let histDiv='all',histQ='';
 function renderHistory(el){
-  document.getElementById('bcast-txt').textContent=`HISTORY BOOK — YEAR ${getYear()}`;
+  document.getElementById('bcast-txt').textContent=`HISTORY BOOK — ${calYearOf(S.week)}`;
   linealInit();
-  const wk=w=>`Y${Math.floor((w-1)/52)+1} W${((w-1)%52)+1}`;
+  const wk=w=>wkShort(w);
   const divBtns=`<div class="div-filter"><button class="dft-btn ${histDiv==='all'?'on':''}" data-hd="all">ALL</button>${DIVS.map((x,i)=>`<button class="dft-btn ${histDiv===String(i)?'on':''}" data-hd="${i}">${x.abbr}</button>`).join('')}</div>`;
   const dShow=histDiv==='all'?DIVS.map((_,i)=>i):[+histDiv];
   // upcoming
   const up=[...S.card.filter(c=>c.isMine&&c.fightWeek).map(c=>({wk:c.fightWeek,t:`${c.fa.name} vs ${c.fb.name}`,l:fightBill(c).label||DIVS[c.fa.dIdx].name,mine:true})),
     ...S.orders.filter(o=>o.fightWeek&&o.status==='scheduled').map(o=>({wk:o.fightWeek,t:`${hName(fById(o.aId))} vs ${hName(fById(o.bId))}`,l:`${ORGS[o.oi]} ${DIVS[o.d].name} ${ORDER_LABEL[o.type].toLowerCase()}`}))].sort((a,b)=>a.wk-b.wk).slice(0,12);
-  let h=`<div class="ptitle">📅 COMING UP</div>${up.length?`<table class="rtable"><tbody>${up.map(u=>`<tr class="${u.mine?'mr':''}"><td style="white-space:nowrap">Week ${u.wk}</td><td>${u.t}</td><td style="color:var(--gold);font-size:calc(12.5px * var(--fs,1))">${u.l}</td></tr>`).join('')}</tbody></table>`:'<div class="snote">Nothing scheduled yet.</div>'}`;
+  let h=`<div class="ptitle">📅 COMING UP</div>${up.length?`<table class="rtable"><tbody>${up.map(u=>`<tr class="${u.mine?'mr':''}"><td style="white-space:nowrap">${wkTxt(u.wk)}</td><td>${u.t}</td><td style="color:var(--gold);font-size:calc(12.5px * var(--fs,1))">${u.l}</td></tr>`).join('')}</tbody></table>`:'<div class="snote">Nothing scheduled yet.</div>'}`;
   // lineal
   h+=`<div class="ptitle" style="margin-top:14px">👑 LINEAL CHAMPIONS — the man who beat the man</div>${divBtns}<table class="rtable"><thead><tr><th>DIVISION</th><th>LINEAL CHAMPION</th><th>SINCE</th><th>THE LINE</th></tr></thead><tbody>${dShow.map(d=>{const L=S.lineal[d];const f=L&&L.id&&fById(L.id);
     return `<tr class="${f&&f.myFighter?'mr':''}"><td>${DIVS[d].name}</td><td>${f?`${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> <span class="hs-rec">${recTxt(f)}</span>`:'<span style="color:var(--dim)">vacant</span>'}</td><td style="white-space:nowrap">${L?wk(L.since):''}</td><td style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${L?L.line.slice(0,4).map(x=>`${x.n} <i>(${x.how})</i>`).join(' ← '):''}</td></tr>`;}).join('')}</tbody></table>`;

@@ -37,7 +37,7 @@ function prRivalTick(evts){
     // the next show — and when you're the bigger draw, they go head to head with you
     let nx=S.week+4+rnd(3);
     if(ev&&ev.wk>S.week&&Math.abs(ev.wk-nx)<=2&&P.legit>=r.legit-5&&!prsTruce(r)&&Math.random()<.3+r.grudge*.1){
-      nx=ev.wk;r.clashWk=S.week;log(`⚔ ${r.n} schedule ${r.abbr} ${r.seq+1} on the same night as ${P.abbr} ${ev.num} (Week ${ev.wk}).`,'red');
+      nx=ev.wk;r.clashWk=S.week;log(`⚔ ${r.n} schedule ${r.abbr} ${r.seq+1} on the same night as ${P.abbr} ${ev.num} (${wkTxt(ev.wk)}).`,'red');
       if(evts)evts.push(`⚔ ${r.abbr} counter-programme ${P.abbr} ${ev.num}`);
     } else if(ev&&nx===ev.wk)nx++;   // otherwise they keep out of your way
     r.wk=nx;
@@ -52,7 +52,7 @@ function prSignCost(f,over){
   if(A&&A.top)bonus=Math.max(bonus,A.top.bonus*1.15);
   return Math.round(bonus/500)*500+releaseFee(f);
 }
-function prBidNote(f){const A=auctionOf(f);return A&&A.top?`🔨 ${A.top.by} bid ${money(A.top.bonus)} · closes Wk ${A.closes}`:A?`🔨 bidding open · closes Wk ${A.closes}`:'';}
+function prBidNote(f){const A=auctionOf(f);return A&&A.top?`🔨 ${A.top.by} bid ${money(A.top.bonus)} · closes ${wkShort(A.closes)}`:A?`🔨 bidding open · closes ${wkShort(A.closes)}`:'';}
 
 // ── Raids: rivals go after your fighters as their deals run down
 function prRaidTick(evts){
@@ -180,7 +180,7 @@ function prScoutTick(evts){
 const prPushCost=f=>Math.round((5000+(f.starPower||0)*600)/500)*500;
 function prPush(f){
   if(!f||!f.myFighter)return false;
-  if(S.week<(f.prPush||-99)+8){toast(`${f.name} had a media push in Week ${f.prPush} — wait until Week ${f.prPush+8}.`,'r');return false;}
+  if(S.week<(f.prPush||-99)+8){toast(`${f.name} had a media push on ${wkTxt(f.prPush)} — wait until ${wkTxt(f.prPush+8)}.`,'r');return false;}
   const c=prPushCost(f);if(S.cash<c){toast(`A media push costs ${money(c)}.`,'r');return false;}
   ledger(`Media push — ${f.name}`,-c);f.prPush=S.week;const b=f.starPower||0;boostStar(f,9);adjM(f,4);
   log(`📣 ${prState().abbr} put money behind ${f.name}: star power ${Math.round(b)} → ${Math.round(f.starPower)}.`,'green');
@@ -221,9 +221,9 @@ function prHoldPay(f){
   const ask=f.prHold&&f.prHold.ask||prAsk(f).purse;
   f.contract.purse=ask;f.prHold=null;adjM(f,8);log(`💼 ${f.name}'s new deal: ${money(ask)} a fight. He's back in camp.`,'green');
 }
-function prHoldFirm(f){f.prHold.until=S.week+8;adjM(f,-15);log(`💼 You won't budge. ${f.name} sits out until Week ${f.prHold.until}.`,'red');}
+function prHoldFirm(f){f.prHold.until=S.week+8;adjM(f,-15);log(`💼 You won't budge. ${f.name} sits out until ${wkTxt(f.prHold.until)}.`,'red');}
 function prDemRelease(f){f.prDem=null;log(`${f.name} is released at his request.`,'blue');prUnbook(f);departFighter(f,null);}
-function prDemRefuse(f){f.prDem=null;f.prLow=0;f.prRelWk=S.week;f.prHold={wk:S.week,until:S.week+3,ask:prAsk(f).purse};adjM(f,8);log(`You refuse to release ${f.name}. He stays — grudgingly — and sits out until Week ${S.week+3}.`,'red');}
+function prDemRefuse(f){f.prDem=null;f.prLow=0;f.prRelWk=S.week;f.prHold={wk:S.week,until:S.week+3,ask:prAsk(f).purse};adjM(f,8);log(`You refuse to release ${f.name}. He stays — grudgingly — and sits out until ${wkTxt(S.week+3)}.`,'red');}
 // after a show: owed title shots that didn't happen
 function prDemandAfter(res){
   const titled=new Set(res.filter(x=>x.b.title).flatMap(x=>[x.b.a,x.b.b]));
@@ -258,9 +258,9 @@ function prBizInbox(items){
     if(f.prRaid&&f.contract&&f.contract.fightsRemaining<=1&&!f.leavingTo)items.push({type:'wrn',icon:'🦈',title:`${f.prRaid.by.toUpperCase()} WANT ${f.name.toUpperCase()}`,desc:`His deal ends after ${f.contract.fightsRemaining?'his next fight':'this week'}. To keep him you'll pay ${Math.round((f.prRaid.mult-1)*100)}% over his asking price.`,
       btns:f.contract.fightsRemaining?[]:[{l:`✍️ MATCH IT — ${money(prResignCost(f))}`,c:'g',fn:()=>prResign(f)}]});
   });
-  if(B.offer)items.push({type:'urg',icon:'🏛',title:`THE ${B.offer.org} OFFER RECOGNITION`,desc:`For ${money(B.offer.fee)} they recognise your champions for a year: title fights draw bigger crowds and count for more. Answer by Week ${B.offer.exp}.`,
+  if(B.offer)items.push({type:'urg',icon:'🏛',title:`THE ${B.offer.org} OFFER RECOGNITION`,desc:`For ${money(B.offer.fee)} they recognise your champions for a year: title fights draw bigger crowds and count for more. Answer by ${wkTxt(B.offer.exp)}.`,
     btns:[{l:`ACCEPT ${money(B.offer.fee)}`,c:'g',fn:()=>prBodyAccept()},{l:'DECLINE',c:'r',fn:()=>prBodyDecline()}]});
-  if(t.id!=='spot'&&t.until-S.week<=4&&t.until>S.week)items.push({type:'wrn',icon:'📺',title:`YOUR TV DEAL ENDS IN WEEK ${t.until}`,desc:`Pick a partner for the next 26 weeks or your shows are sold one at a time.`,act:'company'});
+  if(t.id!=='spot'&&t.until-S.week<=4&&t.until>S.week)items.push({type:'wrn',icon:'📺',title:`YOUR TV DEAL ENDS IN ${wkTxt(t.until).toUpperCase()}`,desc:`Pick a partner for the next 26 weeks or your shows are sold one at a time.`,act:'company'});
   const cl=P.next&&P.next.wk-S.week<=3&&prClash(P.next.wk);
   if(cl)items.push({type:'wrn',icon:'⚔',title:`${cl.abbr} RUN A SHOW THE SAME NIGHT AS ${P.abbr} ${P.next.num}`,desc:`Expect about ${Math.round(prClashCut(cl)*100)}% less at the gate and on TV — or move your date.`,act:'event'});
 }
@@ -273,13 +273,13 @@ function renderPrCompany(el){
   const nxA=PR_ARENA[I.arena+1],nxS=PR_SCOUT[I.scout+1];
   const tvRows=Object.entries(PR_TV).map(([id,x])=>{const cur=t.id===id,can=P.legit>=x.legit&&prTvOpen()&&!cur;
     return `<tr class="${cur?'rch':''}"><td><b>${x.n}</b><div style="color:var(--dim);font-size:calc(12px * var(--fs,1))">${x.d}</div></td><td>×${x.m}</td><td>${x.ppv?'yes':'no'}</td><td>${x.legit||'—'}</td><td>${x.sign?money(x.sign):'—'}</td>
-      <td>${cur?`<span class="pos">${id==='spot'?'current':`until Wk ${t.until}`}</span>`:can?`<button class="btn g" data-prtv="${id}" style="padding:1px 8px">SIGN</button>`:`<span style="color:var(--dim);font-size:calc(12px * var(--fs,1))">${P.legit<x.legit?'needs legitimacy '+x.legit:'locked in'}</span>`}</td></tr>`;}).join('');
+      <td>${cur?`<span class="pos">${id==='spot'?'current':`until ${wkShort(t.until)}`}</span>`:can?`<button class="btn g" data-prtv="${id}" style="padding:1px 8px">SIGN</button>`:`<span style="color:var(--dim);font-size:calc(12px * var(--fs,1))">${P.legit<x.legit?'needs legitimacy '+x.legit:'locked in'}</span>`}</td></tr>`;}).join('');
   const rel=o=>{const v=Math.round(B.rel[o]||0);return `<span style="color:${v<=-25?'var(--red)':v<0?'var(--gold)':'var(--green)'}">${v<=-25?'hostile':v<0?'cool':'neutral'}${v?` (${v})`:''}</span>`;};
   const finds=(I.finds||[]).map(fById).filter(f=>f&&!f.myFighter&&!f.stable);
   el.innerHTML=`<div class="snote">Run the business: who shows your events, when you run them, and what you build. Rival promotions are watching — they'll run shows against yours and chase your fighters when their deals run down.</div>
     ${prsHTML()}
     <div class="div-hdr">📺 TV partner</div>
-    <div class="snote" style="margin:2px 0">Current: <b>${T.n}</b>${t.id!=='spot'?` until Week ${t.until} · ${t.strikes} breach${t.strikes===1?'':'es'} (1st is a warning, 2nd a fine, 3rd they walk)`:''}. You can change partner when you have no deal or in the last six weeks of one.</div>
+    <div class="snote" style="margin:2px 0">Current: <b>${T.n}</b>${t.id!=='spot'?` until ${wkTxt(t.until)} · ${t.strikes} breach${t.strikes===1?'':'es'} (1st is a warning, 2nd a fine, 3rd they walk)`:''}. You can change partner when you have no deal or in the last six weeks of one.</div>
     <table class="rtable"><thead><tr><th>PARTNER</th><th>RIGHTS</th><th>PPV</th><th>LEGIT</th><th>SIGNING</th><th></th></tr></thead><tbody>${tvRows}</tbody></table>
     <div class="div-hdr">🗓 Calendar</div>
     <div class="snote" style="margin:2px 0">Gap between shows after each event: <select id="pr-gap">${[3,4,5,6,8].map(g=>`<option value="${g}"${(P.interval||4)===g?' selected':''}>${g} weeks</option>`).join('')}</select> · move a single show on the Event page.</div>
@@ -295,11 +295,11 @@ function renderPrCompany(el){
       <div class="pr-ic"><b>📣 Media pushes</b><span>Put money behind a fighter (Roster → promote): star power sells tickets and PPVs. Once every 8 weeks per fighter.</span></div>
     </div>
     <div class="div-hdr">🏛 Sanctioning bodies</div>
-    <div class="snote" style="margin:2px 0">They lose a champion every time you sign one, and they don't forget. Hostile bodies tell their champions not to sign (+10 legitimacy needed). ${prRecog()?`<b>The ${B.deal.org} recognise your titles until Week ${B.deal.until}</b> — title fights draw more.`:P.legit<40?'At legitimacy 40 they start offering recognition deals.':'Recognition offers come every quarter.'}</div>
+    <div class="snote" style="margin:2px 0">They lose a champion every time you sign one, and they don't forget. Hostile bodies tell their champions not to sign (+10 legitimacy needed). ${prRecog()?`<b>The ${B.deal.org} recognise your titles until ${wkTxt(B.deal.until)}</b> — title fights draw more.`:P.legit<40?'At legitimacy 40 they start offering recognition deals.':'Recognition offers come every quarter.'}</div>
     <div class="kv-row">${ORGS.map(o=>`<div class="kv"><span>${o}</span><b>${rel(o)}</b></div>`).join('')}</div>
     <div class="div-hdr">⚔ Rival promotions</div>
     <table class="rtable"><thead><tr><th>PROMOTION</th><th>LEGIT</th><th>FIGHTERS</th><th>WORLD TOP 10</th><th>LAST SHOW</th><th>NEXT</th></tr></thead><tbody>${rv.map(r=>{const R=prRivalRoster(r);
-      return `<tr><td><b>${r.n}</b> (${r.abbr})</td><td>${Math.round(r.legit)}</td><td>${R.length}</td><td>${R.filter(f=>f.rank<=10).length}</td><td>${r.last?`${r.abbr} ${r.last.num}: ${r.last.main}`:'—'}</td><td style="color:${P.next&&r.wk===P.next.wk?'var(--red)':'inherit'}">Wk ${r.wk}${P.next&&r.wk===P.next.wk?' ⚔':''}</td></tr>`;}).join('')}
+      return `<tr><td><b>${r.n}</b> (${r.abbr})</td><td>${Math.round(r.legit)}</td><td>${R.length}</td><td>${R.filter(f=>f.rank<=10).length}</td><td>${r.last?`${r.abbr} ${r.last.num}: ${r.last.main}`:'—'}</td><td style="color:${P.next&&r.wk===P.next.wk?'var(--red)':'inherit'}">${wkShort(r.wk)}${P.next&&r.wk===P.next.wk?' ⚔':''}</td></tr>`;}).join('')}
       <tr class="rch"><td><b>${P.name}</b> (${P.abbr})</td><td>${Math.round(P.legit)}</td><td>${S.myF.length}</td><td>${S.myF.filter(f=>f.rank<=10).length}</td><td>${P.events[0]?`${P.abbr} ${P.events[0].num}: ${P.events[0].main}`:'—'}</td><td>${P.next?'Wk '+P.next.wk:'—'}</td></tr></tbody></table>`;
   el.querySelectorAll('[data-prtv]').forEach(b=>b.onclick=()=>{if(prTvSign(b.dataset.prtv))renderAll();});
   el.querySelectorAll('[data-prbuy]').forEach(b=>b.onclick=()=>{if(prBuy(b.dataset.prbuy))renderAll();});
@@ -314,7 +314,7 @@ function prDateOpts(){
 function prSetDate(wk){
   const e=prEv();if(!e)return;e.wk=wk;
   e.bouts=e.bouts.filter(b=>{const A=fById(b.a),B=fById(b.b),ok=[A,B].every(f=>f&&prOkFor(f,wk));
-    if(!ok)toast(`${A?.name} vs ${B?.name} comes off — not available for Week ${wk}.`,'r',3500);return ok;});
+    if(!ok)toast(`${A?.name} vs ${B?.name} comes off — not available for ${wkTxt(wk)}.`,'r',3500);return ok;});
 }
 GOALS.push(
   {id:'prtv', icon:'📺',name:'Prime Time',      desc:'Sign with the national network', mode:'promo',rw:{$:30000,r:0},chk:s=>s.pr?.tvd?.id==='network',pg:s=>({c:s.pr?.tvd?.id==='network'?1:0,m:1})},

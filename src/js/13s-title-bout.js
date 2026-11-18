@@ -32,7 +32,7 @@ function tbInit(fs){
     s.kd2M=1+(5.2-R.KR)*.06;       // knockdown chance once he has been down
     s.cutM=1+(7-R.CT)*.08;         // chance of being cut
   });
-  fs.ctrlR={a:0,b:0};return fs;
+  fs.ctrlR={a:0,b:0};fs.rules=eraRules();return fs;
 }
 // who controls this round: the more aggressive man gets the first chance, control decides it
 function tbControl(fs,T){

@@ -191,7 +191,7 @@ function showProfile(f){
   const histEl=document.getElementById('prof-hist');
   if(f.hist&&f.hist.length){
     histEl.innerHTML=`<div class="msec"><div class="msec-title">RECENT FIGHTS</div>`+
-      f.hist.slice(0,6).map(h=>`<div class="fhi ${h.r==='W'?'w':h.r==='D'||h.r==='NC'?'d':'l'}">Wk${h.week} — ${h.r} ${h.r==='W'?'def.':h.r==='D'?'drew with':h.r==='NC'?'no contest with':'lost to'} ${h.opp} (${h.method})</div>`).join('')+`</div>`;
+      f.hist.slice(0,6).map(h=>`<div class="fhi ${h.r==='W'?'w':h.r==='D'||h.r==='NC'?'d':'l'}">${wkShort(h.week)} — ${h.r} ${h.r==='W'?'def.':h.r==='D'?'drew with':h.r==='NC'?'no contest with':'lost to'} ${h.opp} (${h.method})</div>`).join('')+`</div>`;
   } else histEl.innerHTML='';
   const actEl=document.getElementById('prof-acts');actEl.innerHTML='';
   const addBtn=(cls,txt,fn,dis)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=txt;if(dis)b.disabled=true;b.onclick=fn;actEl.appendChild(b);};

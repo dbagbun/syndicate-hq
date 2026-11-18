@@ -129,9 +129,9 @@ function standDown(J,wks){if(J){J.banUntil=S.week+wks;}}
 
 // Officials tab
 function renderOfficials(el){
-  document.getElementById('bcast-txt').textContent=`OFFICIALS — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`OFFICIALS — ${wkTxt(S.week).toUpperCase()}`;
   const P=offPool();
-  const jRows=P.judges.slice().sort((a,b)=>(b.contro||0)-(a.contro||0)||a.name.localeCompare(b.name)).map(j=>`<tr><td>${flag(j.nat)} <b>${j.name}</b></td><td>${natName(j.nat)}</td><td>${tagHTML(judgeTags(j))}</td><td class="num">${j.contro||0}</td><td>${(j.banUntil||0)>S.week?`<span class="ct ct-away">Stood down to Wk ${j.banUntil}</span>`:'<span style="color:var(--dim)">Active</span>'}</td></tr>`).join('');
+  const jRows=P.judges.slice().sort((a,b)=>(b.contro||0)-(a.contro||0)||a.name.localeCompare(b.name)).map(j=>`<tr><td>${flag(j.nat)} <b>${j.name}</b></td><td>${natName(j.nat)}</td><td>${tagHTML(judgeTags(j))}</td><td class="num">${j.contro||0}</td><td>${(j.banUntil||0)>S.week?`<span class="ct ct-away">Stood down to ${wkShort(j.banUntil)}</span>`:'<span style="color:var(--dim)">Active</span>'}</td></tr>`).join('');
   const rRows=P.refs.map(r=>`<tr><td>${flag(r.nat)} <b>${r.name}</b></td><td>${natName(r.nat)}</td><td>${tagHTML(refTags(r))}</td><td class="num">${r.contro||0}</td><td>${(r.banUntil||0)>S.week?`<span class="ct ct-away">Stood down</span>`:'<span style="color:var(--dim)">Active</span>'}</td></tr>`).join('');
   el.innerHTML=`<div class="snote">Three judges and a referee work every fight. Local commissions use local officials; the sanctioning bodies send at least two neutral judges to title fights. Away from home you can ask for neutral officials when you sign, and before the first bell you get one objection per fight.</div>
     <div class="ptitle off-h">JUDGES</div><div class="off-wrap"><table class="mk-table off-t"><thead><tr><th>Judge</th><th>Country</th><th>Known for</th><th class="num">Disputed cards</th><th>Status</th></tr></thead><tbody>${jRows}</tbody></table></div>
@@ -195,13 +195,13 @@ const medCost=C=>[2000,3500,6000][C.strict];
 function licence(f,loc,wk){
   const C=commOf(loc),s=C.strict,w=wk||S.week;
   const no=(why,fix)=>({ok:false,hard:!fix,why,fix:fix||null,cost:fix?medCost(C):0,C});
-  if((f.drugBan||0)>w)return no(`Banned for a failed drug test until Week ${f.drugBan}`);
-  if((f.medSusp||0)>w)return no(`Medical suspension until Week ${f.medSusp}`);
+  if((f.drugBan||0)>w)return no(`Banned for a failed drug test until ${wkTxt(f.drugBan)}`);
+  if((f.medSusp||0)>w)return no(`Medical suspension until ${wkTxt(f.medSusp)}`);
   if(f.scanPending&&s>=1)return no('Suspended until he has a brain scan');
   if(f.strictBan&&s>=1)return no('Failed brain scan — only lax commissions will license him');
   if(f.retinaRisk&&s>=1)return no('Fails the eye exam — untreated retina');
   if(f.eyeHist&&s>=2)return no('Retina history — this commission won\'t license him');
-  if(((f.licFail||{})[C.id]||0)>w)return no(`Failed this commission's medical — can't reapply until Week ${f.licFail[C.id]}`);
+  if(((f.licFail||{})[C.id]||0)>w)return no(`Failed this commission's medical — can't reapply until ${wkTxt(f.licFail[C.id])}`);
   if(f.age>=45&&s>=1)return no('Too old for this commission (45+)');
   const need=(f.age>=40&&s>=2)||(f.age>=42&&s>=1)||((f.koStreak||0)>=3&&s>=1);
   if(need&&!(((f.lic||{})[C.id]||0)>w))return no(f.age>=40?'Over-40 medical required':'Extra medical after repeated knockouts','medical');
@@ -274,12 +274,12 @@ function commInbox(items){
 function licLine(f){
   if(!f.myFighter)return '';
   const t=[];
-  if((f.medSusp||0)>S.week)t.push(`<span style="color:var(--red)">🩺 Suspended to Wk ${f.medSusp}</span>`);
+  if((f.medSusp||0)>S.week)t.push(`<span style="color:var(--red)">🩺 Suspended to ${wkShort(f.medSusp)}</span>`);
   if(f.scanPending)t.push('<span style="color:var(--red)">🩺 Brain scan needed</span>');
   if(f.strictBan)t.push('<span style="color:var(--red)">🩺 Lax commissions only</span>');
   else if(f.retinaRisk)t.push('<span style="color:var(--red)">🩺 Fails eye exams — lax commissions only</span>');
   else if(f.eyeHist)t.push('<span style="color:var(--orange)">🩺 Retina history — no strict commissions</span>');
-  if((f.drugBan||0)>S.week)t.unshift(`<span style="color:var(--red)">🧪 Banned to Wk ${f.drugBan}</span>`);
+  if((f.drugBan||0)>S.week)t.unshift(`<span style="color:var(--red)">🧪 Banned to ${wkShort(f.drugBan)}</span>`);
   if(f.dirty&&dopePolicy()==='lax')t.push('<span style="color:var(--orange)">💉 Using — and you know it</span>');
   if(!t.length)t.push('<span style="color:var(--green)">🩺 Licensed</span>');
   return ' | '+t.join(' · ');

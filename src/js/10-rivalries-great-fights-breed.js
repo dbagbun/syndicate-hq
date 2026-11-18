@@ -81,7 +81,7 @@ function auctionOpen(f){
   const A={id:++S.decSeq,fid:f.id,open:S.week,closes:S.week+3+rnd(2),bidders,top:null,bids:[],done:false,engaged:false};
   S.auctions.push(A);
   auctionRound(A);
-  log(`🔨 BIDDING WAR: ${f.name} (${DIVS[f.dIdx].name} #${f.rank}, age ${f.age}) is a free agent — ${bidders.join(', ')} ${bidders.length>1?'are':'is'} circling. Bids close Week ${A.closes}.`,'hot');
+  log(`🔨 BIDDING WAR: ${f.name} (${DIVS[f.dIdx].name} #${f.rank}, age ${f.age}) is a free agent — ${bidders.join(', ')} ${bidders.length>1?'are':'is'} circling. Bids close ${wkTxt(A.closes)}.`,'hot');
 }
 function auctionRound(A){
   const f=fById(A.fid);if(!f)return;const ask=fighterAsk(f,'sign');
@@ -133,14 +133,14 @@ function auctionInbox(items){
   if(isBoxer()||isPromo())return;
   (S.auctions||[]).filter(A=>!A.done).slice(0,2).forEach(A=>{const f=fById(A.fid);if(!f||f.stable)return;
     items.push({type:'wrn',icon:'🔨',title:`BIDDING WAR — ${f.name.toUpperCase()}`,
-      desc:`${DIVS[f.dIdx].name} #${f.rank} · age ${f.age}. ${A.top?`Best bid: ${A.top.by} at ${money(A.top.bonus)} up front, ${pct(A.top.cut)} cut.`:'No bids yet.'} ${A.bidders.length} promoter${A.bidders.length>1?'s':''} still in. Closes Week ${A.closes}.`,
+      desc:`${DIVS[f.dIdx].name} #${f.rank} · age ${f.age}. ${A.top?`Best bid: ${A.top.by} at ${money(A.top.bonus)} up front, ${pct(A.top.cut)} cut.`:'No bids yet.'} ${A.bidders.length} promoter${A.bidders.length>1?'s':''} still in. Closes ${wkTxt(A.closes)}.`,
       btns:[{l:'🔨 ENTER THE BIDDING',c:'g',fn:()=>openDeal(f,'sign')}]});});
 }
 function auctionHTML(){
   const L=(S.auctions||[]).filter(A=>!A.done&&fById(A.fid)&&!fById(A.fid).stable);
   if(!L.length)return '';
   return `<div class="ptitle" style="margin:12px 0 6px">🔨 BIDDING WARS — CLOSING SOON</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>DIV</th><th>BEST BID</th><th>IN THE HUNT</th><th>CLOSES</th><th></th></tr></thead><tbody>`+
-    L.map(A=>{const f=fById(A.fid);return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${A.top?`<b style="color:var(--gold)">${money(A.top.bonus)}</b> · ${A.top.by}`:'—'}</td><td style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${A.bidders.join(', ')}</td><td>Wk ${A.closes}</td><td><button class="btn g" data-mk="deal:${f.id}">BID</button></td></tr>`;}).join('')+`</tbody></table></div>`;
+    L.map(A=>{const f=fById(A.fid);return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${A.top?`<b style="color:var(--gold)">${money(A.top.bonus)}</b> · ${A.top.by}`:'—'}</td><td style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${A.bidders.join(', ')}</td><td>${wkShort(A.closes)}</td><td><button class="btn g" data-mk="deal:${f.id}">BID</button></td></tr>`;}).join('')+`</tbody></table></div>`;
 }
 function promoterHTML(){
   promoInit();
@@ -234,11 +234,13 @@ function openSettings(){
   body.innerHTML=row('SOUND',`<div style="display:flex;gap:10px;align-items:center"><button class="btn ${SFX.on?'g':''}" id="st-snd" style="min-width:90px">${SFX.on?'🔊 ON':'🔇 OFF'}</button><input type="range" id="st-vol" min="0" max="100" value="${vol}" class="wage-sl" style="flex:1"/><b id="st-volv" style="min-width:36px;text-align:right">${vol}%</b></div>`)+
     row('RING ANIMATION',`<button class="btn ${lsGet('shq_ring','1')!=='0'?'g':''}" id="st-ring" style="min-width:120px">${lsGet('shq_ring','1')!=='0'?'🥊 ON':'OFF'}</button> <span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim)">Takes effect from the next fight.</span>`)+
     row('LIVE FIGHT SPEED',seg(SPEEDS,spd,'data-sspd'))+
+    (typeof gameReady!=='undefined'&&gameReady?row(`RULES — ${eraLabel().toUpperCase()}`,eraSettingsHTML()):'')+
     row('FIGHT-NIGHT TIPS',`<button class="btn ${ftOn()?'g':''}" id="st-ftips" style="min-width:120px">${ftOn()?'💡 ON':'OFF'}</button> <span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim)">Tips in the corner during your next live fight.</span>`)+
     row('TEXT SIZE',seg(FS_STEPS.map((x,i)=>[i,x[1]]),fsI,'data-sfs'))+
     row('SAVE',`<div style="font-size:calc(13.5px * var(--fs,1));color:var(--dim2)">Saves automatically. Playing in <b>slot ${SAVE_SLOT+1}</b> — switch slots from the start screen (reload the page).</div>`)+
     `<div style="display:flex;gap:8px"><button class="btn" id="st-guide" style="flex:1;padding:9px">📖 HOW TO PLAY</button><button class="btn g" id="st-close" style="flex:1;padding:9px">DONE</button></div>`;
   body.querySelector('#st-snd').onclick=()=>{SFX.toggle();const b2=document.getElementById('snd-btn');if(b2)b2.textContent=SFX.on?'🔊':'🔇';openSettings();};
+  eraSettingsWire(body,openSettings);
   body.querySelector('#st-ftips').onclick=()=>{if(ftOn())ftDone();else ftReset();openSettings();};
   body.querySelector('#st-ring').onclick=()=>{lsSet('shq_ring',lsGet('shq_ring','1')!=='0'?'0':'1');openSettings();};
   body.querySelector('#st-vol').oninput=e=>{SFX.setVol(+e.target.value/100);document.getElementById('st-volv').textContent=e.target.value+'%';};
@@ -376,7 +378,7 @@ function timelineAfter(fa,fb,res,ctx){
 }
 function timelineHTML(f){
   const T=f.tl||[];if(!T.length)return '';
-  const wk=w=>`Y${Math.floor((w-1)/52)+1} W${((w-1)%52)+1}`;
+  const wk=w=>wkShort(w);
   return `<details class="car-tl" style="margin-top:8px"><summary style="cursor:pointer;color:var(--gold);font-size:calc(13px * var(--fs,1))">📜 Career timeline (${T.length})</summary>${T.slice(0,14).map(t=>`<div style="font-size:calc(13px * var(--fs,1));padding:2px 0;color:var(--dim2)"><span style="color:var(--dim);display:inline-block;min-width:62px">${wk(t.wk)}</span> ${t.icon} ${t.text}</div>`).join('')}</details>`;
 }
 // camp: more happens than injuries
@@ -466,9 +468,9 @@ function updateSeasonBar(){
   const prog=document.getElementById('season-prog');
   const wkLeft=document.getElementById('season-wk-left');
   const rival=document.getElementById('rival-status');
-  if(el)el.innerHTML=`<span>Year ${year}</span><span style="color:var(--dim2);font-family:'Barlow Condensed',sans-serif;font-size:calc(14px * var(--fs,1))">wk ${yw}/${YEAR_WEEKS}</span>`;
+  if(el)el.innerHTML=`<span>${calYearOf(S.week)}</span><span style="color:var(--dim2);font-family:'Barlow Condensed',sans-serif;font-size:calc(14px * var(--fs,1))">${wkDate(S.week).toUTCString().slice(0,3)} ${wkTiny(S.week)}</span>`;
   if(prog)prog.style.width=((yw/YEAR_WEEKS)*100)+'%';
-  if(wkLeft)wkLeft.textContent=`Week ${yw} of ${YEAR_WEEKS}`;
+  if(wkLeft)wkLeft.textContent=`${wkLong(S.week)} · week ${yw} of ${YEAR_WEEKS} this season`;
   if(rival&&S.rival){
     const rb=S.rival.belts||0;
     rival.textContent=rb>myBeltCount()?`⚔ IRON SYNDICATE: ${S.rival.wins||0}W ${rb}🏆`:'';
@@ -494,7 +496,7 @@ function triggerYearEnd(){
   } else if(grade==='A'){
     const bonus=25000+(year*5000);ledger('Year-end bonus',bonus);gainRep(10);
     bon=`Performance bonus: +$${bonus.toLocaleString()} · Rep +10`;
-    toast(isBoxer()?`★ A YEAR TO REMEMBER — Year ${year}!`:`★ MANAGER OF THE YEAR — Year ${year}!`,'t',6000);
+    toast(isBoxer()?`★ A YEAR TO REMEMBER — ${seasonYear(year)}!`:`★ MANAGER OF THE YEAR — ${seasonYear(year)}!`,'t',6000);
   } else if(grade==='B'){
     ledger('Solid season bonus',10000);gainRep(5);bon='Bonus: +$10,000 · Rep +5';
   }
@@ -507,7 +509,7 @@ function triggerYearEnd(){
     nf.chin=Math.min(85,(S.rival.power||50)+Math.floor(Math.random()*10));
     nf.rating=Math.round((nf.power+nf.speed+nf.chin)/3);nf.stable='Iron Syndicate';
     S.fighters.push(nf);rebuildR();
-    log(`Iron Syndicate grows — signs ${nf.nat.code} ${nf.name} for Year ${year+1}.`,'red');
+    log(`Iron Syndicate grows — signs ${nf.nat.code} ${nf.name} for ${seasonYear(year+1)}.`,'red');
   }
   const tRows=[
     {label:'Total Wins',met:winsOK,actual:S.totalWins,target:t.wins},
@@ -515,13 +517,13 @@ function triggerYearEnd(){
     {label:'Reputation',met:repOK,actual:S.rep,target:t.rep},
     {label:'World titles',met:beltsOK,actual:myBeltCount(),target:t.belts},
   ];
-  document.getElementById('review-title').textContent=`YEAR ${year} REVIEW`;
+  document.getElementById('review-title').textContent=`${seasonYear(year)} REVIEW`;
   document.getElementById('review-body').innerHTML=`
     <div style="text-align:center;margin-bottom:14px">
       <div class="review-grade" style="color:${gradeColor}">${grade}</div>
       <div style="font-size:calc(14px * var(--fs,1));color:var(--dim);letter-spacing:2px;margin-top:4px">${grade==='A'?'OUTSTANDING':grade==='B'?'SOLID SEASON':grade==='C'?'WORK TO DO':grade==='D'?'DISAPPOINTING':'CRISIS'}</div>
     </div>
-    <div style="font-size:calc(13px * var(--fs,1));color:var(--dim);margin-bottom:10px;text-align:center;letter-spacing:.5px">${t.label} — Year ${year} targets</div>
+    <div style="font-size:calc(13px * var(--fs,1));color:var(--dim);margin-bottom:10px;text-align:center;letter-spacing:.5px">${t.label} — ${seasonYear(year)} targets</div>
     ${tRows.map(r=>`<div class="review-target">
       <span><span class="review-target-icon">${r.met?'✓':'✗'}</span>${r.label}</span>
       <span><span class="${r.met?'review-target-met':'review-target-miss'}">${r.actual}</span><span style="color:var(--dim)"> / ${r.target}</span></span>
@@ -529,9 +531,9 @@ function triggerYearEnd(){
     ${cons?`<div class="review-consequence">⚠ ${cons}</div>`:''}
     ${bon?`<div class="review-bonus">★ ${bon}</div>`:''}
     <div style="margin-top:12px;font-size:calc(13.5px * var(--fs,1));color:var(--dim);padding:8px;background:#191613;border-radius:3px">
-      <b style="color:var(--text)">YEAR ${year+1} TARGETS:</b> ${T[Math.min(si,T.length-1)]?.label||'Keep building the dynasty'}
+      <b style="color:var(--text)">${seasonYear(year+1)} TARGETS:</b> ${T[Math.min(si,T.length-1)]?.label||'Keep building the dynasty'}
     </div>
-    <button class="btn g" onclick="document.getElementById('review-bg').classList.remove('on')" style="width:100%;padding:9px;margin-top:12px;font-size:calc(15px * var(--fs,1))">BEGIN YEAR ${year+1} ▶</button>`;
+    <button class="btn g" onclick="document.getElementById('review-bg').classList.remove('on')" style="width:100%;padding:9px;margin-top:12px;font-size:calc(15px * var(--fs,1))">BEGIN ${seasonYear(year+1)} ▶</button>`;
   document.getElementById('review-bg').classList.add('on');
 }
 function initRival(){

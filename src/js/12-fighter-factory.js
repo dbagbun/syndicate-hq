@@ -248,18 +248,27 @@ function fightRound(fs,tA,tB){
     if(Ta.id==='body')def.body+=n*FK.bodyAcc;
     // Knockdown — only off a big shot, more likely the more worn down the fighter is
     const kdChance=bigShot?FK.kd*(1.35-def.h/100)*(1.5-(df.chin+def.chinBonus)/100)*(def.kd>0?(def.kd2M||1):1):0;
-    if(kdChance>0&&kdThisRound[y]<3&&Math.random()<kdChance){
+    const RL=fs.rules||{kd3:true};
+    if(kdChance>0&&kdThisRound[y]<(RL.kd3?3:4)&&Math.random()<kdChance){
       def.kd++;kdThisRound[y]++;
       def.h=Math.max(10,def.h-4);
       push({by:x,type:'kd',thrown,landed,act:`⚡ DOWN GOES ${df.name.toUpperCase()}! ${kdThisRound[y]>1?`Knockdown ${kdThisRound[y]} in the round`:def.kd>1?`Knockdown ${def.kd} in the fight`:'Knockdown'} — he beats the count but he's badly shaken!`});
-      if(kdThisRound[y]>=3){fs.winner=att.f;fs.method='TKO';fs.stopReason='Three knockdowns in a round';fs.koRnd=r;
+      if(kdThisRound[y]>=3&&RL.kd3){fs.winner=att.f;fs.method='TKO';fs.stopReason='Three knockdowns in a round';fs.koRnd=r;
         push({by:x,type:'stop',thrown:0,landed:0,act:`🛑 Three knockdowns in the round — the referee waves it off! ${af.name} wins by TKO!`});return true;}
+      if(kdThisRound[y]>=3&&!RL.kd3&&Math.random()<.7){fs.winner=att.f;fs.method='TKO';fs.stopReason='Referee stoppage';fs.koRnd=r;   // no rule needed: most referees have seen enough
+        push({by:x,type:'stop',thrown:0,landed:0,act:`🛑 Down for the third time in the round — the referee has seen enough. ${af.name} wins by TKO!`});return true;}
+      if(fs._lastEx&&RL.bell){push({by:x,type:'normal',thrown:0,landed:0,act:`🔔 ${df.name} is up at seven — and the bell goes! Saved by the bell.`});return false;}
       const kdW=1+.35*(def.kd-1)+.5*(kdThisRound[y]-1); // every trip to the canvas makes the referee warier
       if(def.h<30&&Math.random()<Math.min(.85,.5*kdW)*(fs.refQ?fs.refQ[y]:1)||Math.random()<.14*kdW*(fs.refQ?fs.refQ[y]:1)){fs.winner=att.f;fs.method=def.h<15&&Math.random()<.5?'KO':'TKO';fs.stopReason=fs.method==='KO'?'Counted out':'Referee stoppage';fs.koRnd=r;
         push({by:x,type:'stop',thrown:0,landed:0,act:fs.method==='KO'?`🛑 ${df.name} can't beat the count — ${af.name} wins by KNOCKOUT!`:`🛑 ${df.name} rises on unsteady legs — the referee looks into his eyes and has seen enough. STOPPED!`});return true;}
       return false;
     }
     // Referee steps in on a fighter taking sustained punishment
+    // the standing eight: a badly hurt fighter gets a count on his feet — it scores as a knockdown
+    if(RL.s8&&def.h<16&&n>4&&Math.random()<.3){def.kd++;kdThisRound[y]++;def.h=Math.min(100,def.h+6);def.sta=Math.min(def.maxSta,def.sta+4);
+      push({by:x,type:'kd',thrown,landed,act:`✋ STANDING EIGHT COUNT! The referee steps in and gives ${df.name} a count on his feet.`});
+      if(kdThisRound[y]>=3&&RL.kd3){fs.winner=att.f;fs.method='TKO';fs.stopReason='Three knockdowns in a round';fs.koRnd=r;push({by:x,type:'stop',thrown:0,landed:0,act:`🛑 That's three in the round — the three-knockdown rule ends it! ${af.name} wins by TKO!`});return true;}
+      return false;}
     if(def.h<12&&bigShot&&Math.random()<.5*(fs.refQ?fs.refQ[y]:1)){fs.winner=att.f;fs.method='TKO';fs.stopReason='Referee stoppage';fs.koRnd=r;
       push({by:x,type:'stop',thrown,landed,act:`🛑 ${df.name} is defenceless on the ropes — the referee jumps in and WAVES IT OFF!`});return true;}
     // Cut
@@ -277,7 +286,9 @@ function fightRound(fs,tA,tB){
     return false;
   }
 
-  for(let ex=0;ex<(isW(fs.fa.dIdx)?4:5);ex++){
+  const nEx=isW(fs.fa.dIdx)?4:5;
+  for(let ex=0;ex<nEx;ex++){
+    fs._lastEx=ex===nEx-1;
     // Whoever has the faster hands tends to lead the exchange
     const first=fs.rc&&Math.random()<.35?fs.rc:(fa.speed+Math.random()*30)>=(fb.speed+Math.random()*30)?'a':'b';   // the man in control leads more often
     if(attack(first))break;

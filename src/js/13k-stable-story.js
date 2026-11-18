@@ -117,8 +117,8 @@ function sstInvLine(L){
 function sstHTML(){
   const B=S.sst;if(!B||(!B.log.length&&!B.inv))return '';
   return `<div class="ptitle" style="margin:4px 0 7px">📖 STORIES FROM THE GYM</div>
-    ${B.inv?`<div class="snote" style="margin:0 0 6px">💼 An investor takes 15% of the gym's fight-night income until Week ${B.inv.until}.</div>`:''}
-    <div class="bxs-log">${B.log.slice(0,8).map(x=>`<div><span>Wk ${x.wk}</span><b>${x.t}</b> — ${x.c}</div>`).join('')}</div>`;
+    ${B.inv?`<div class="snote" style="margin:0 0 6px">💼 An investor takes 15% of the gym's fight-night income until ${wkTxt(B.inv.until)}.</div>`:''}
+    <div class="bxs-log">${B.log.slice(0,8).map(x=>`<div><span>${wkShort(x.wk)}</span><b>${x.t}</b> — ${x.c}</div>`).join('')}</div>`;
 }
 GOALS.push({id:'stloyal',icon:'🤝',name:'Loyalty Pays',desc:'Win a world title with a fighter you stood by',mode:'stable',rw:{$:25000,r:3},chk:s=>(s.sst?.loyalTitle||0)>=1,pg:s=>({c:Math.min(1,s.sst?.loyalTitle||0),m:1})});
 GUIDE_MODES['📖 Stories from the gym (Stable)']='stable';

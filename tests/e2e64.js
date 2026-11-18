@@ -99,7 +99,7 @@ async function adv(d,E){
   console.log('The History page');
   E("setTab('history')");const st=d.getElementById('stage').textContent;
   ok(/THE RECORD BOOK/.test(st)&&/Longest winning streak/.test(st)&&/YOUR GYM'S BEST/.test(st),'Record book and your gym\'s best');
-  ok(/YEAR-END AWARDS/.test(st)&&/Comeback of the Year/.test(st)&&/HALL OF FAME/.test(st)&&/Class of Yr/.test(st),'Awards by year and the Hall of Fame');
+  ok(/YEAR-END AWARDS/.test(st)&&/Comeback of the Year/.test(st)&&/HALL OF FAME/.test(st)&&/Class of \d{4}/.test(st),'Awards by year and the Hall of Fame');
   d.querySelector('[data-awreplay]').click();ok(d.getElementById('set-bg').classList.contains('on'),'Watch the awards again');d.getElementById('set-bg').classList.remove('on');
   E('openGuide(false)');ok(/Awards, records and the Hall of Fame/.test(d.getElementById('set-body').textContent),'Guide section');d.getElementById('set-bg').classList.remove('on');
 

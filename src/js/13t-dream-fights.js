@@ -66,7 +66,7 @@ function openDream(msg){
     ${msg?`<div class="dr-res">${msg}</div>`:''}
     <div class="su-f"><label>Red corner<select id="dr-a">${opt(0)}</select></label><label>Blue corner<select id="dr-b">${opt(firstLegend===0?1:firstLegend)}</select></label></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn p" id="dr-watch" style="flex:1">▶ WATCH (YOUR CORNER)</button><button class="btn g" id="dr-sim" style="flex:1">⏩ SIMULATE</button></div>
-    ${D.log.length?`<div class="ptitle" style="margin-top:12px">Dream fight results${D.wins?` · you've beaten ${D.wins} Hall of Famer${D.wins>1?'s':''}`:''}</div><div class="bxs-log">${D.log.slice(0,8).map(x=>`<div><span>Wk ${x.wk}</span>${x.w?`<b>${x.w}</b> def. ${x.w===x.a?x.b:x.a}`:`${x.a} drew with ${x.b}`} — ${x.m}${x.r?' R'+x.r:''}</div>`).join('')}</div>`:''}`;
+    ${D.log.length?`<div class="ptitle" style="margin-top:12px">Dream fight results${D.wins?` · you've beaten ${D.wins} Hall of Famer${D.wins>1?'s':''}`:''}</div><div class="bxs-log">${D.log.slice(0,8).map(x=>`<div><span>${wkShort(x.wk)}</span>${x.w?`<b>${x.w}</b> def. ${x.w===x.a?x.b:x.a}`:`${x.a} drew with ${x.b}`} — ${x.m}${x.r?' R'+x.r:''}</div>`).join('')}</div>`:''}`;
   bg.classList.add('on');
   const g=id=>document.getElementById(id).value;
   document.getElementById('dr-sim').onclick=()=>dreamRun(g('dr-a'),g('dr-b'),false);

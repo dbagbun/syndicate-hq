@@ -171,7 +171,7 @@ function decide(dc,choice){
     if(f.injury){
       const left=Math.max(1,f.injury.until-S.week);
       if(Math.random()<.12){f.injury.until+=6;permHit(f,['speed']);log(`⚠ Complications in ${f.name}'s surgery — another 6 weeks out and he's lost a step.`,'red');}
-      else{f.injury.until=S.week+Math.round(left*.65);log(`✓ ${f.name}'s surgery went well — back around Week ${f.injury.until}.`,'green');}
+      else{f.injury.until=S.week+Math.round(left*.65);log(`✓ ${f.name}'s surgery went well — back around ${wkTxt(f.injury.until)}.`,'green');}
       f.coolUntil=f.injury.until;
     }
     f.retinaRisk=false;
@@ -315,9 +315,9 @@ function dealAsk(f,mode){
 }
 function openDeal(f,mode){
   mode=mode||dealMode(f);
-  if(mode==='blocked'){toast(`Iron Syndicate won't release ${f.name}. Wait until his deal is nearly up (Week ${f.contract.until-8}).`,'r',5000);return;}
+  if(mode==='blocked'){toast(`Iron Syndicate won't release ${f.name}. Wait until his deal is nearly up (${wkTxt(f.contract.until-8)}).`,'r',5000);return;}
   if(!f.myFighter&&S.myF.length>=8){toast('Your stable is full — 8 fighters max.','r');return;}
-  if((f.noTalksUntil||0)>S.week){toast(`${f.name}'s camp won't take your calls until Week ${f.noTalksUntil}.`,'r',4000);return;}
+  if((f.noTalksUntil||0)>S.week){toast(`${f.name}'s camp won't take your calls until ${wkTxt(f.noTalksUntil)}.`,'r',4000);return;}
   const ask=dealAsk(f,mode);
   dealState={f,mode,ask,fee:releaseFee(f),patience:ask.patience,msg:'',done:false,
     offer:{bonus:ask.bonus,cut:Math.min(BASE_CUT,ask.maxCut),wage:ask.wage,fights:ask.fights}};
@@ -416,7 +416,7 @@ function submitDeal(){
   ].sort((x,y)=>y.g-x.g);
   if(st.patience<=0){
     st.done=true;f.noTalksUntil=S.week+6;mgrRelAdj(f,-6);
-    msg.innerHTML=`<div class="snote" style="border-left-color:var(--red);margin-top:10px"><b style="color:var(--red)">TALKS COLLAPSE.</b> His agent hangs up — no more talks until Week ${f.noTalksUntil}.</div>`;
+    msg.innerHTML=`<div class="snote" style="border-left-color:var(--red);margin-top:10px"><b style="color:var(--red)">TALKS COLLAPSE.</b> His agent hangs up — no more talks until ${wkTxt(f.noTalksUntil)}.</div>`;
     document.getElementById('dv-btns').innerHTML='<button class="btn" id="dl-done" style="flex:1;padding:9px">CLOSE</button>';
     document.getElementById('dl-done').onclick=closeDeal;
     if(f.myFighter)adjM(f,-6);
@@ -429,19 +429,19 @@ function submitDeal(){
 
 // ── Contracts & free agency tab
 function renderMarket(el){
-  document.getElementById('bcast-txt').textContent=`CONTRACTS & FREE AGENCY — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`CONTRACTS & FREE AGENCY — ${wkTxt(S.week).toUpperCase()}`;
   let h=`<div class="snote">Every deal has four terms: the signing bonus, your cut of his purses, his weekly wage and the number of fights. Better fighters accept a smaller cut. When a contract runs out you have 6 weeks to agree a new one — and rival promoters circle fighters in the last fight of a deal.</div>`;
   const myP=S.poach.filter(p=>{const f=fById(p.fid);return f&&f.myFighter;});
   if(myP.length){
     h+=`<div class="ptitle" style="margin-bottom:6px">🦈 RIVAL OFFERS FOR YOUR FIGHTERS</div>`+myP.map(p=>{const f=fById(p.fid);return `<div class="offer order-card" style="border-left-color:var(--red)">
       <div class="of-icon">🦈</div><div class="of-text"><strong>${p.by} want ${f.name}</strong><br/>
       ${money(p.bonus)} up front · ${pct(p.cut)} cut · $${p.wage}/wk · ${p.fights} fights<br/>
-      <span class="of-warn">Answer by Week ${p.exp} — or he agrees terms with them.</span></div>
+      <span class="of-warn">Answer by ${wkTxt(p.exp)} — or he agrees terms with them.</span></div>
       <div class="of-acts"><button class="btn g" data-mk="match:${f.id}">BEAT THE OFFER</button><button class="btn r" data-mk="letgo:${p.fid}">LET HIM GO</button></div></div>`;}).join('');
   }
   h+=`<div class="ptitle" style="margin:6px 0">YOUR STABLE — CONTRACTS</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>CUT</th><th>FIGHTS</th><th>WAGE</th><th>VALUE</th><th>STATUS</th><th></th></tr></thead><tbody>`+
     (S.myF.map(f=>{const c=f.contract||{};const exp=c.fightsRemaining===0;
-      const status=f.leavingTo?`<span style="color:var(--red)">➜ ${f.leavingTo}</span>`:exp?`<span style="color:var(--red)">EXPIRED · leaves Wk ${(c.expiredWeek||S.week)+6}</span>`:S.poach.some(p=>p.fid===f.id)?'<span style="color:var(--red)">Rival offer</span>':c.fairCut!=null&&c.cut>c.fairCut+.04?'<span style="color:var(--orange)">Feels underpaid</span>':c.fightsRemaining===1?'<span style="color:var(--gold)">Last fight</span>':'<span style="color:var(--green)">Settled</span>';
+      const status=f.leavingTo?`<span style="color:var(--red)">➜ ${f.leavingTo}</span>`:exp?`<span style="color:var(--red)">EXPIRED · leaves ${wkShort((c.expiredWeek||S.week)+6)}</span>`:S.poach.some(p=>p.fid===f.id)?'<span style="color:var(--red)">Rival offer</span>':c.fairCut!=null&&c.cut>c.fairCut+.04?'<span style="color:var(--orange)">Feels underpaid</span>':c.fightsRemaining===1?'<span style="color:var(--gold)">Last fight</span>':'<span style="color:var(--green)">Settled</span>';
       return `<tr><td><a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}</td><td>${pct(cutOf(f))}</td><td>${c.fightsRemaining??'—'}/${c.fightsTotal??'—'}</td><td>$${f.wage||0}</td><td>${money(fighterValue(f))}</td><td>${status}</td><td><button class="btn ${exp||f.leavingTo?'r':'b'}" data-mk="deal:${f.id}">${exp?'RE-SIGN':'NEW DEAL'}</button></td></tr>`;}).join('')||'<tr><td colspan="7" style="color:var(--dim)">No fighters signed.</td></tr>')+`</tbody></table></div>`;
   h+=auctionHTML();
   mktInit();
@@ -475,16 +475,16 @@ function careerHTML(f){
   if(f.myFighter&&f.contract&&f.contract.promo){const c=f.contract;con=c.fightsRemaining===0?`<span style="color:var(--red)">Expired — re-sign him from the inbox or he leaves</span>`:`${c.fightsRemaining}/${c.fightsTotal} fights left · ${money(c.purse)} a fight`;}
   else if(f.myFighter&&f.contract&&f.contract.boxer)con=`You keep ${pct(cutOf(f))} of every purse — your manager & trainer take ${pct(1-cutOf(f))}`;
   else if(f.myFighter&&f.contract){const c=f.contract;
-    con=c.fightsRemaining===0?`<span style="color:var(--red)">Expired — leaves Week ${(c.expiredWeek||S.week)+6} unless re-signed</span>`:`${c.fightsRemaining}/${c.fightsTotal} fights · ${pct(cutOf(f))} cut · $${f.wage||0}/wk`;
+    con=c.fightsRemaining===0?`<span style="color:var(--red)">Expired — leaves ${wkTxt((c.expiredWeek||S.week)+6)} unless re-signed</span>`:`${c.fightsRemaining}/${c.fightsTotal} fights · ${pct(cutOf(f))} cut · $${f.wage||0}/wk`;
     if(f.leavingTo)con+=`<br><span style="color:var(--red)">Agreed to join ${f.leavingTo} when this deal ends</span>`;}
-  else if(f.stable&&f.contract?.until!=null){const fee=releaseFee(f);con=`${f.stable} · to Week ${f.contract.until}${fee?` · release fee ${money(fee)}`:' · <span style="color:var(--green)">open to offers</span>'}`;}
+  else if(f.stable&&f.contract?.until!=null){const fee=releaseFee(f);con=`${f.stable} · to ${wkTxt(f.contract.until)}${fee?` · release fee ${money(fee)}`:' · <span style="color:var(--green)">open to offers</span>'}`;}
   else if(!f.myFighter){const a=fighterAsk(f,'sign');con=`<span style="color:var(--green)">FREE AGENT</span> — asking ~${money(a.bonus)}, ≤${pct(a.maxCut)} cut${f.rivalInterest?' · 🔥 rival interest':''}`;}
   const hist=(f.rH||[]).concat(f.rating);
   return `<div class="msec"><div class="msec-title">CAREER</div>
     <div class="car-row"><span>Phase</span><b style="color:${ph.c}">${ph.l}</b></div>
     <div class="car-row"><span>Potential</span><b style="color:var(--gold)">${'★'.repeat(st)}${'☆'.repeat(5-st)}</b></div>
     <div class="car-row"><span>Punishment taken</span><span class="wear-bg"><span class="wear-fill" style="width:${w}%;background:${w>=70?'var(--red)':w>=45?'var(--orange)':'var(--green)'}"></span></span><b>${w}</b></div>
-    ${f.injury?`<div class="car-row" style="color:var(--red)"><span>🏥 ${f.injury.name}</span><b>back Wk ${f.injury.until}</b></div>`:''}
+    ${f.injury?`<div class="car-row" style="color:var(--red)"><span>🏥 ${f.injury.name}</span><b>back ${wkShort(f.injury.until)}</b></div>`:''}
     ${f.retinaRisk?`<div class="car-row" style="color:var(--red)"><span>⚠ Fighting on with a damaged retina</span></div>`:''}
     ${(()=>{const L=layoffOf(f),rl=rustLbl(rustOf(f,null,0)),sc=Object.entries(f.scars||{}).filter(([k,n])=>n>0&&INJURIES[k]).map(([k,n])=>`${INJURIES[k].name.toLowerCase()}${n>1?' ×'+n:''}`);
       return (rl?`<div class="car-row" style="color:${rl[1]}"><span>🕸 ${rl[0]} — ${L} weeks since his last fight</span></div>`:'')+(sc.length?`<div class="car-row" style="font-size:calc(13px * var(--fs,1));color:var(--dim)"><span>🩹 Medical history: ${sc.join(', ')}${(f.scars&&f.scars.hand>=2)?' · <b style="color:var(--orange)">brittle hands</b>':''}</span></div>`:'')+timelineHTML(f);})()}
