@@ -24,8 +24,8 @@ function renderStable(){
       <div class="fc-r2"><span class="fc-meta">${DIVS[f.dIdx].abbr}${tp>0?` · <span style="color:var(--blue)">${tp}pt</span>`:''}</span><span class="fc-rec">${f.wins}W-${f.losses}L${f.draws?'-'+f.draws+'D':''}${(f.streak||0)>=2?` 🔥${f.streak}`:''}</span></div>
       <div class="fc-st ${sc}">${st}</div>${orderLine(f)}
       ${f.contract&&f.contract.promo?`<div style="font-size:calc(11.5px * var(--fs,1));color:${f.contract.fightsRemaining===0?'var(--red)':f.contract.fightsRemaining===1?'var(--gold)':'var(--blue)'};margin-top:2px">📋 ${f.contract.fightsRemaining===0?'EXPIRED — re-sign him':`${f.contract.fightsRemaining} fight${f.contract.fightsRemaining>1?'s':''} left · ${money(f.contract.purse)}/fight`}${prBelt(f.dIdx)&&prBelt(f.dIdx).hId===f.id?' · 🏆 CHAMPION':''}</div>`:''}
-      ${f.contract&&!f.contract.boxer&&!f.contract.promo?`<div style="font-size:calc(11.5px * var(--fs,1));color:${f.contract.fightsRemaining===0||f.leavingTo?'var(--red)':f.contract.fightsRemaining===1?'var(--gold)':'var(--blue)'};margin-top:2px">📋 ${f.contract.fightsRemaining===0?`EXPIRED — leaves Wk ${(f.contract.expiredWeek||S.week)+6}`:`${f.contract.fightsRemaining}/${f.contract.fightsTotal} fights · ${pct(cutOf(f))} cut`}${f.leavingTo?` · ➜ ${f.leavingTo}`:''}</div>`:''}
-      ${f.injury?`<div style="font-size:calc(11.5px * var(--fs,1));color:var(--red);margin-top:1px">🏥 ${f.injury.name} — back Wk ${f.injury.until}</div>`:''}
+      ${f.contract&&!f.contract.boxer&&!f.contract.promo?`<div style="font-size:calc(11.5px * var(--fs,1));color:${f.contract.fightsRemaining===0||f.leavingTo?'var(--red)':f.contract.fightsRemaining===1?'var(--gold)':'var(--blue)'};margin-top:2px">📋 ${f.contract.fightsRemaining===0?`EXPIRED — leaves ${wkShort((f.contract.expiredWeek||S.week)+6)}`:`${f.contract.fightsRemaining}/${f.contract.fightsTotal} fights · ${pct(cutOf(f))} cut`}${f.leavingTo?` · ➜ ${f.leavingTo}`:''}</div>`:''}
+      ${f.injury?`<div style="font-size:calc(11.5px * var(--fs,1));color:var(--red);margin-top:1px">🏥 ${f.injury.name} — back ${wkShort(f.injury.until)}</div>`:''}
       ${sp>0?`<div class="star-bar-wrap"><span style="font-size:calc(11.5px * var(--fs,1));color:var(--gold-dim)">⭐${sp}</span><div class="star-bar-bg" style="flex:1"><div class="star-bar-fill" style="width:${sp}%"></div></div></div>`:''}
       <div class="fc-mb"><div class="fc-mf" style="width:${m}%;background:${mCol(m)}"></div></div>
     </div>`;
@@ -64,7 +64,7 @@ function renderStage(){
 }
 
 function renderStaff(el){
-  document.getElementById('bcast-txt').textContent=`GYM STAFF — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`GYM STAFF — ${wkTxt(S.week).toUpperCase()}`;
   const sb=getStaffBonus();
   const totalStaffCost=staffCost();
   let html=`<div class="snote">Every role is a real person: hire from a shortlist that changes every eight weeks. Better staff (more ★) give bigger bonuses and cost more — and the best get poached. Wages come out of overhead.</div>`;
@@ -90,7 +90,7 @@ function renderStaff(el){
 
 function renderCard(el){
   ensureFightWeeks();
-  document.getElementById('bcast-txt').textContent=`WEEK ${S.week} — FIGHT CARD`;
+  document.getElementById('bcast-txt').textContent=`${wkTxt(S.week).toUpperCase()} — FIGHT CARD`;
   if(!S.card.length){el.innerHTML='<div class="empty">No fights scheduled.<br>Accept an Offer or Promote your own Event.</div>';return;}
 
   const myFights=S.card.filter(f=>f.isMine);
@@ -107,7 +107,7 @@ function renderCard(el){
       const myF=fight.fa.myFighter?fight.fa:fight.fb;
       const oppF=fight.fa===myF?fight.fb:fight.fa;
       const bill=fightBill(fight),chips=fightChips(fight,bill);
-      let dateLabel=hFW?(ready?'★ FIGHT NIGHT':(wo===1?'FIGHT NEXT WEEK':`WEEK ${fight.fightWeek} · IN ${wo} WEEKS`)):'UNSCHEDULED';
+      let dateLabel=hFW?(ready?'★ FIGHT NIGHT':(wo===1?'FIGHT NEXT WEEK':`${wkTxt(fight.fightWeek).toUpperCase()} · IN ${wo} WEEKS`)):'UNSCHEDULED';
       let dateColor=ready?'var(--green)':wo<=2?'var(--gold)':'var(--dim)';
       html+=`<div class="fight-poster ${bill.title?'title-poster':''} ${fight.venue?'promoted':''}">
         <div class="poster-top">
@@ -172,7 +172,7 @@ function renderCard(el){
 
 let rankDivFilter='all',rankAll=false;
 function renderRankings(el){
-  document.getElementById('bcast-txt').textContent=`WORLD RANKINGS — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`WORLD RANKINGS — ${wkTxt(S.week).toUpperCase()}`;
   // Division filter buttons
   let orgBar=`<div class="div-filter"><button class="dft-btn ${rankOrgFilter==='all'?'on':''}" data-of="all">OVERALL</button>${ORGS.map((o,oi)=>`<button class="dft-btn ${rankOrgFilter===String(oi)?'on':''}" data-of="${oi}">${o}</button>`).join('')}<button class="dft-btn ${rankOrgFilter==='p4p'?'on':''}" data-of="p4p">POUND FOR POUND</button></div>`;
   if(rankOrgFilter==='p4p'){
@@ -252,7 +252,7 @@ function offerRefresh(o){ // rest/camp status is live, not frozen at the moment 
   return o;}
 function renderOffers(el){
   S.offers=S.offers.filter(o=>o.forced||!offerClash(o));
-  document.getElementById('bcast-txt').textContent=`PROMOTER OFFERS — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`PROMOTER OFFERS — ${wkTxt(S.week).toUpperCase()}`;
   const oh=orderCardsHTML();
   const bindOrders=()=>el.querySelectorAll('[data-oact]').forEach(b=>{b.onclick=()=>{const o=S.orders.find(x=>x.id===+b.dataset.oid);if(o)orderAction(o,b.dataset.oact);};});
   if(!S.offers.length){el.innerHTML=bxOffersHead()+(oh||'<div class="empty">No offers available.<br>Fighters resting, in weight camp, or already booked.<br>Advance week for new offers, or Promote your own Event.</div>');bindOrders();bxOffersWire(el);return;}
@@ -284,14 +284,14 @@ function renderOffers(el){
         ${o.rematchClause==='opp'?`<br/><span style="color:var(--blue)">⚖ The champion's contract includes an immediate rematch clause if he loses.</span>`:''}${optLine(o)}
         ${o.canRematch&&!o.isRematch?`<br/><label style="font-size:calc(13px * var(--fs,1));color:var(--blue);cursor:pointer"><input type="checkbox" data-rcl="${i}" ${o.wantRematch?'checked':''} style="vertical-align:middle"/> Insist on a rematch clause if ${o.fighter.name} loses the belt (purse −10%)</label>`:''}
         ${o.counter?`<br/><span style="color:var(--orange)">⏳ Counter-offer pending...</span>`:
-          o.eligible?`<br/><span style="color:var(--blue)">📅 Fight date: Week ${o.fw} · ${schedRounds(o.fighter,o.opp,{elim:o.elim})} rounds · ${wo}wk camp window</span>`:
+          o.eligible?`<br/><span style="color:var(--blue)">📅 Fight date: ${wkTxt(o.fw)} · ${schedRounds(o.fighter,o.opp,{elim:o.elim})} rounds · ${wo}wk camp window</span>`:
           `<br/><span class="of-warn">⏳ ${o.fighter.name} ${o.wl>0?`needs ${o.wl} more wk${o.wl!==1?'s':''} rest`:`is in weight camp for ${o.wc} more wk${o.wc!==1?'s':''}`}</span>`}
-        <br/><span style="font-size:calc(12px * var(--fs,1));color:${o.forced?'var(--red)':'var(--dim)'}">${o.forced?`Signed automatically in Week ${o.exp} unless you buy him out`:`Offer expires: Week ${o.exp}`}</span>
+        <br/><span style="font-size:calc(12px * var(--fs,1));color:${o.forced?'var(--red)':'var(--dim)'}">${o.forced?`Signed automatically on ${wkTxt(o.exp)} unless you buy him out`:`Offer expires: ${wkTxt(o.exp)}`}</span>
         <div id="neg-${i}"></div>
       </div>
       <div class="of-acts">
         ${acts}
-        <div class="of-note">${o.eligible?'Wk'+o.fw:'camp first'}</div>
+        <div class="of-note">${o.eligible?wkTiny(o.fw):'camp first'}</div>
       </div>
     </div>`;
   }).join('');
@@ -337,7 +337,7 @@ function renderOffers(el){
 }
 
 function renderBelts(el){
-  document.getElementById('bcast-txt').textContent=`WORLD TITLE BELTS — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`WORLD TITLE BELTS — ${wkTxt(S.week).toUpperCase()}`;
   let html=`<div class="snote">Four sanctioning bodies, four belts per division. The <b>WBA</b> picks its contender from its top 4, the <b>WBC</b> favours the biggest names, the <b>IBF</b> always orders its highest-ranked contender and the <b>WBO</b> its top 2. Champions must face a mandatory challenger every 30–40 weeks — or pay him to step aside, or vacate.</div>`;
   DIVS.forEach((div,d)=>{
     const ud=S.undisputed&&S.undisputed[d],uf=ud&&fById(ud);
@@ -363,7 +363,7 @@ function renderBelts(el){
 }
 
 function renderGoals(el){
-  document.getElementById('bcast-txt').textContent=`MANAGER GOALS — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`MANAGER GOALS — ${wkTxt(S.week).toUpperCase()}`;
   const G=goalList(),act=G.filter(g=>!S.goals.has(g.id)),done=G.filter(g=>S.goals.has(g.id));
   let html=`<div class="snote">${done.length}/${G.length} completed. Each goal rewards cash and reputation.</div>`;
   if(act.length){
@@ -384,7 +384,7 @@ function renderGoals(el){
 }
 
 function renderSponsors(el){
-  document.getElementById('bcast-txt').textContent=`SPONSORSHIPS — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`SPONSORSHIPS — ${wkTxt(S.week).toUpperCase()}`;
   const avail=getSponsors();
   let html=`<div class="snote">Passive weekly income. Grow stable size and rep to unlock higher tiers.</div>`;
   if(S.sponsors.length){
@@ -419,7 +419,7 @@ function renderSponsors(el){
 }
 
 function renderGym(el){
-  document.getElementById('bcast-txt').textContent=`GYM & REPUTATION — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`GYM & REPUTATION — ${wkTxt(S.week).toUpperCase()}`;
   const tier=getRepTier();const next=REP_MS.find(m=>S.rep<m.rep);
   const winRate=S.totalFights>0?Math.round((S.totalWins/S.totalFights)*100):0;
   const netPerWeek=S.sponsorInc-OH();
@@ -452,11 +452,11 @@ function renderGym(el){
     </div>
     <canvas class="sparkline-canvas" id="cash-sparkline" width="400" height="80"></canvas>
     <div style="display:flex;justify-content:space-between;font-size:calc(12px * var(--fs,1));color:var(--dim);margin-top:4px">
-      <span>${S.cashHistory&&S.cashHistory.length?'Wk'+(S.week-S.cashHistory.length+1):''}</span>
+      <span>${S.cashHistory&&S.cashHistory.length?wkTiny(S.week-S.cashHistory.length+1):''}</span>
       <span style="color:${weeksLeft<8?'var(--red)':weeksLeft<16?'var(--gold)':'var(--dim)'}">
         ${netPerWeek<0?`⚠ ${weeksLeft} weeks of runway`:'Positive cash flow'}
       </span>
-      <span>Wk${S.week}</span>
+      <span>${wkTiny(S.week)}</span>
     </div>
   </div>
 
@@ -496,7 +496,7 @@ function renderGym(el){
       Net: <b style="color:${S.sponsorInc-OH()>=0?'var(--green)':'var(--red)'}">${S.sponsorInc-OH()>=0?'+':''}\$${(S.sponsorInc-OH()).toLocaleString()}/wk</b>
     </span>
   </div>`;
-  html+=`<div class="ptitle" style="margin-top:12px;margin-bottom:7px">🏛️ SYNDICATE HALL OF LEGENDS</div>`+((S.legends||[]).length?S.legends.map(l=>`<div class="legend"><div style="font-size:22px">🏛️</div><div style="flex:1"><b>${flag(l.nat)} ${l.name}</b> <span style="color:var(--dim)">"${l.nick}"</span><br><span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">${l.div} · retired Wk ${l.wk} at ${l.age||'?'} · peak rating ${l.peak} · earned ${money(l.earn)}</span></div><div style="text-align:right;font-family:'Share Tech Mono',monospace">${l.w}-${l.l}${l.titles?`<br><span style="color:var(--gold)">${l.titles}× champ</span>`:''}</div></div>`).join(''):'<div style="font-size:calc(13px * var(--fs,1));color:var(--dim)">No legends yet. Fighters you retire with honours are remembered here.</div>');
+  html+=`<div class="ptitle" style="margin-top:12px;margin-bottom:7px">🏛️ SYNDICATE HALL OF LEGENDS</div>`+((S.legends||[]).length?S.legends.map(l=>`<div class="legend"><div style="font-size:22px">🏛️</div><div style="flex:1"><b>${flag(l.nat)} ${l.name}</b> <span style="color:var(--dim)">"${l.nick}"</span><br><span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">${l.div} · retired ${wkShort(l.wk)} at ${l.age||'?'} · peak rating ${l.peak} · earned ${money(l.earn)}</span></div><div style="text-align:right;font-family:'Share Tech Mono',monospace">${l.w}-${l.l}${l.titles?`<br><span style="color:var(--gold)">${l.titles}× champ</span>`:''}</div></div>`).join(''):'<div style="font-size:calc(13px * var(--fs,1));color:var(--dim)">No legends yet. Fighters you retire with honours are remembered here.</div>');
   if(isStable())html=facHTML()+sstHTML()+html;
   el.innerHTML=html;facWire(el);
 
@@ -517,7 +517,7 @@ function renderNews(){
     if(f==='world')return n.type==='world'||n.type==='';
     return true;
   });
-  document.getElementById('news-list').innerHTML=items.slice(0,35).map(n=>`<div class="ni ${n.type}">Wk${n.week}: ${n.msg}</div>`).join('')||'<div class="ni">No news yet.</div>';
+  document.getElementById('news-list').innerHTML=items.slice(0,35).map(n=>`<div class="ni ${n.type}"><span class="ni-d">${wkTiny(n.week)}</span> ${n.msg}</div>`).join('')||'<div class="ni">No news yet.</div>';
 }
 
 function renderFin(){

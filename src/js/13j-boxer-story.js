@@ -163,7 +163,7 @@ function bxStoryHTML(){
   return `<div class="div-hdr">📖 Your story</div>
     ${n?`<div class="bxs-nem"><div><b>${nb(n.nat)} ${n.name}</b> <span style="color:var(--dim)">"${n.nick}" · ${n.stable||'free agent'}</span><div class="bxs-rec">${bxNemRec(n)} · rating ${n.rating}</div></div>
       <div class="bxs-heat"><span>Heat</span><div><i style="width:${Math.min(100,Math.round(B.heat))}%"></i></div><b>${B.nemFights?`${B.nemWins}-${B.nemFights-B.nemWins} between you`:'never met'}</b></div></div>`:''}
-    ${B.log.length?`<div class="bxs-log">${B.log.slice(0,8).map(x=>`<div><span>Wk ${x.wk}</span><b>${x.t}</b> — ${x.c}</div>`).join('')}</div>`:'<div class="snote">Your story is just starting.</div>'}`;
+    ${B.log.length?`<div class="bxs-log">${B.log.slice(0,8).map(x=>`<div><span>${wkShort(x.wk)}</span><b>${x.t}</b> — ${x.c}</div>`).join('')}</div>`:'<div class="snote">Your story is just starting.</div>'}`;
 }
 GOALS.push({id:'bxnem',icon:'🔥',name:'Settled It',desc:'Beat your nemesis',mode:'boxer',rw:{$:15000,r:0},chk:s=>(s.bxs?.nemWins||0)>=1,pg:s=>({c:Math.min(1,s.bxs?.nemWins||0),m:1})});
 GUIDE_MODES['📖 Your story (Boxer mode)']='boxer';

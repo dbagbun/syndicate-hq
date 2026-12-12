@@ -23,7 +23,7 @@ function advWeek(){
     if(S.cashHistory.length>20)S.cashHistory.shift();
 
     const oh=OH();
-    ledger(`Wk${S.week} overhead`,-oh);
+    ledger(`Weekly overhead (${wkTiny(S.week)})`,-oh);
     if(S.sponsorInc>0)ledger('Sponsor income',S.sponsorInc);
     if(!isBoxer())ledger('Gym memberships',memberIncome());
     weeklyTrain();fireWorldTicker();
@@ -84,7 +84,7 @@ function advWeek(){
       }
     });
     S.card=S.card.filter(f=>f.isMine);
-    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);bxTick(weekEvents);bxStoryTick(weekEvents);facTick(weekEvents);sstTick(weekEvents);prsTick(weekEvents);sfTick(weekEvents);recTick(weekEvents);scenTick(weekEvents);wmTick(weekEvents);coTick(weekEvents);genCard();genOffers();
+    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);bxTick(weekEvents);bxStoryTick(weekEvents);facTick(weekEvents);sstTick(weekEvents);prsTick(weekEvents);sfTick(weekEvents);recTick(weekEvents);scenTick(weekEvents);eraTick(weekEvents);wmTick(weekEvents);coTick(weekEvents);genCard();genOffers();
     // Rematch clauses that weren't answered are enforced
     S.offers.filter(o=>o.forced&&o.exp<=S.week).forEach(o=>{acceptOffer(o,true);weekEvents.push(`🔁 Rematch enforced: ${o.fighter.name} vs ${o.opp.name}`);});
 

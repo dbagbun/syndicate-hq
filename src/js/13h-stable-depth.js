@@ -19,7 +19,7 @@ function facUpkeep(){if(!isStable()||!S.fac)return 0;return Object.keys(FAC).red
 function facWhy(k){
   const F=facS(),nx=FAC_LV[(F[k]||0)+1];
   if(!nx)return 'fully built';
-  if(F.build)return `builders are busy on the ${FAC[F.build.k].n.toLowerCase()} until Week ${F.build.done}`;
+  if(F.build)return `builders are busy on the ${FAC[F.build.k].n.toLowerCase()} until ${wkTxt(F.build.done)}`;
   if(S.rep<nx.rep)return `needs reputation ${nx.rep}`;
   if(S.cash<nx.cost)return `costs ${money(nx.cost)}`;
   return null;
@@ -29,7 +29,7 @@ function facBuild(k){
   const F=facS(),lv=(F[k]||0)+1,L=FAC_LV[lv];
   ledger(`Building: ${FAC[k].n} (level ${lv})`,-L.cost);
   F.build={k,lv,done:S.week+L.wk};
-  log(`🏗 Work starts on the ${FAC[k].n.toLowerCase()} (level ${lv}) — ready in Week ${F.build.done}.`,'blue');
+  log(`🏗 Work starts on the ${FAC[k].n.toLowerCase()} (level ${lv}) — ready on ${wkTxt(F.build.done)}.`,'blue');
   return true;
 }
 function facTick(evts){
@@ -49,10 +49,10 @@ function facInit(fs){
 function facHTML(){
   const F=facS();
   return `<div class="ptitle" style="margin-bottom:7px">🏗 FACILITIES</div>
-    <div class="snote" style="margin:0 0 6px">Build up the gym. Each facility has three levels; one project at a time. Upkeep ${money(facUpkeep())}/wk.${F.build?` <b>Building: ${FAC[F.build.k].n} level ${F.build.lv} — ready Week ${F.build.done}.</b>`:''}</div>
+    <div class="snote" style="margin:0 0 6px">Build up the gym. Each facility has three levels; one project at a time. Upkeep ${money(facUpkeep())}/wk.${F.build?` <b>Building: ${FAC[F.build.k].n} level ${F.build.lv} — ready ${wkTxt(F.build.done)}.</b>`:''}</div>
     <div class="pr-inv">${Object.entries(FAC).map(([k,X])=>{const lv=F[k]||0,nx=FAC_LV[lv+1],why=facWhy(k),busy=F.build&&F.build.k===k;
       return `<div class="pr-ic${lv?' on':''}"><b>${X.icon} ${X.n} <span class="fac-lv">${'●'.repeat(lv)}${'○'.repeat(3-lv)}</span></b><span>${X.d} ${lv?`Now: ${X.eff(lv)}.`:''}${nx?` Level ${lv+1}: ${X.eff(lv+1)}.`:''}</span>
-        ${busy?`<span class="pr-hint">🏗 under construction — Week ${F.build.done}</span>`:nx?`<button class="btn ${why?'':'g'}" data-fac="${k}"${why?' disabled':''}>${lv?'UPGRADE':'BUILD'} — ${money(nx.cost)} · ${nx.wk} wks · +${money(nx.up)}/wk</button>${why&&why!=='fully built'?`<span class="pr-hint">${why}</span>`:''}`:'<span class="pos">Fully built</span>'}</div>`;}).join('')}</div>`;
+        ${busy?`<span class="pr-hint">🏗 under construction — ${wkTxt(F.build.done)}</span>`:nx?`<button class="btn ${why?'':'g'}" data-fac="${k}"${why?' disabled':''}>${lv?'UPGRADE':'BUILD'} — ${money(nx.cost)} · ${nx.wk} wks · +${money(nx.up)}/wk</button>${why&&why!=='fully built'?`<span class="pr-hint">${why}</span>`:''}`:'<span class="pos">Fully built</span>'}</div>`;}).join('')}</div>`;
 }
 function facWire(el){el.querySelectorAll('[data-fac]').forEach(b=>b.onclick=()=>{if(facBuild(b.dataset.fac))renderAll();});}
 
@@ -100,7 +100,7 @@ function coAnswer(c,yes){
 function coInbox(items){
   if(!isStable())return;
   (S.coIn||[]).forEach(c=>{const f=fById(c.fid),o=fById(c.oid);if(!f||!o)return;
-    items.push({type:'urg',icon:'📣',title:`${o.name.toUpperCase()} (#${o.rank}) CALLS OUT ${f.name.toUpperCase()}`,desc:`${recTxt(o)} · rating ${o.rating} vs your #${f.rank}, rating ${f.rating}. Answer by Week ${c.exp} — ignoring him costs ${f.name.split(' ').pop()} with the fans.`,
+    items.push({type:'urg',icon:'📣',title:`${o.name.toUpperCase()} (#${o.rank}) CALLS OUT ${f.name.toUpperCase()}`,desc:`${recTxt(o)} · rating ${o.rating} vs your #${f.rank}, rating ${f.rating}. Answer by ${wkTxt(c.exp)} — ignoring him costs ${f.name.split(' ').pop()} with the fans.`,
       btns:[{l:'ACCEPT THE CHALLENGE',c:'g',fn:()=>coAnswer(c,true)},{l:'IGNORE',c:'r',fn:()=>coAnswer(c,false)}]});});
 }
 function stCallAfter(fight,result){

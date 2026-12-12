@@ -140,7 +140,7 @@ function gpAnnounce(evts){
   const t={id:++G.seq,d,name:`${DIVS[d].name} Grand Prix`,yr:getYear(),ann:S.week,wks:[qf,qf+8,qf+18],seeds,rounds:[],r:0,
     status:'open',entryUntil:S.week+(elig.length?3:1),invite:elig.length?elig:null,mine:null,oi:rnd(4),pot:0};
   G.cur=t;
-  log(`🏆 The ${t.name} is announced: eight of the division's best, three rounds, one trophy — and the winner becomes ${ORGS[t.oi]} mandatory challenger. Quarter-finals in Week ${qf}.`,elig.length?'hot':'world');
+  log(`🏆 The ${t.name} is announced: eight of the division's best, three rounds, one trophy — and the winner becomes ${ORGS[t.oi]} mandatory challenger. Quarter-finals on ${wkTxt(qf)}.`,elig.length?'hot':'world');
   if(elig.length){toast(`🏆 ${t.name} — your fighters are invited!`,'t',6000);if(evts)evts.push(`🏆 Invited: ${t.name}`);}
   else if(evts)evts.push(`🏆 ${t.name} announced`);
 }
@@ -182,7 +182,7 @@ function gpBook(t,m){
     gpId:t.id,gpR:t.r,rounds:gpRnds(t),beltStake:[]});
   me.bookedOnCard=opp.bookedOnCard=true;
   S.offers=S.offers.filter(o=>o.fighter!==me||o.forced);
-  log(`📅 ${t.name} ${GP_RND[t.r]}: ${me.name} vs ${opp.name} — Week ${m.wk}. Purse ${money(purse)}.`,'blue');
+  log(`📅 ${t.name} ${GP_RND[t.r]}: ${me.name} vs ${opp.name} — ${wkTxt(m.wk)}. Purse ${money(purse)}.`,'blue');
 }
 function gpWalk(t,m,winner,why){
   m.w=winner.id;m.meth='Walkover';m.txt=`${winner.name} advances — ${why}`;
@@ -243,7 +243,7 @@ function gpAdvance(t,evts){
   if(t.r===2){gpFinish(t,evts);return;}
   const ws=R.map(m=>m.w);t.r++;
   t.rounds.push(ws.reduce((a,id,i)=>{if(i%2===0)a.push({a:id,b:ws[i+1],w:null,wk:t.wks[t.r]});return a;},[]));
-  log(`🏆 ${t.name} ${GP_RND[t.r]}${t.r===1?'s':''} set: ${t.rounds[t.r].map(m=>`${fById(m.a).name} v ${fById(m.b).name}`).join(' · ')} — Week ${t.wks[t.r]}.`,t.rounds[t.r].some(m=>gpMineIn(t,m))?'hot':'world');
+  log(`🏆 ${t.name} ${GP_RND[t.r]}${t.r===1?'s':''} set: ${t.rounds[t.r].map(m=>`${fById(m.a).name} v ${fById(m.b).name}`).join(' · ')} — ${wkTxt(t.wks[t.r])}.`,t.rounds[t.r].some(m=>gpMineIn(t,m))?'hot':'world');
   t.rounds[t.r].forEach(m=>gpBook(t,m));
 }
 function gpFinish(t,evts){
@@ -289,23 +289,23 @@ function gpInbox(items){
   const el=t.invite.map(fById).filter(f=>f&&f.myFighter);
   if(!el.length)return;
   items.push({type:'urg',icon:'🏆',title:`GRAND PRIX INVITATION — ${t.name.toUpperCase()}`,
-    desc:`Eight fighters, quarter-finals in Week ${t.wks[0]}, final in Week ${t.wks[2]}. Purses every round, a prize for the winner and an ${ORGS[t.oi]} mandatory shot. One entry per gym — answer by Week ${t.entryUntil}.`,
+    desc:`Eight fighters, quarter-finals on ${wkTxt(t.wks[0])}, final on ${wkTxt(t.wks[2])}. Purses every round, a prize for the winner and an ${ORGS[t.oi]} mandatory shot. One entry per gym — answer by ${wkTxt(t.entryUntil)}.`,
     btns:[...el.map(f=>({l:`ENTER ${f.name.toUpperCase()}`,c:'g',fn:()=>gpEnter(f.id)})),{l:'DECLINE',c:'r',fn:()=>gpDecline()}]});
 }
 function gpMatchHTML(t,m){
   const nm=id=>{const f=fById(id);if(!f)return '<span style="color:var(--dim)">TBC</span>';const out=m.w&&m.w!==id;
     return `<div class="gp-f${m.w===id?' w':''}${out?' l':''}${f.myFighter?' mine':''}" data-fid="${f.id}">${nb(f.nat)} ${f.name} <span class="hs-rec">${recTxt(f)}</span></div>`;};
-  return `<div class="gp-m">${nm(m.a)}${nm(m.b)}<div class="gp-res">${m.w?m.txt||m.meth:`Week ${m.wk}`}</div></div>`;
+  return `<div class="gp-m">${nm(m.a)}${nm(m.b)}<div class="gp-res">${m.w?m.txt||m.meth:`${wkTxt(m.wk)}`}</div></div>`;
 }
 function renderGP(el){
-  document.getElementById('bcast-txt').textContent=`GRAND PRIX — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`GRAND PRIX — ${wkTxt(S.week).toUpperCase()}`;
   const G=gpState(),t=G.cur;
   let h=`<div class="snote">Grand Prix tournaments: eight of a division's best, single elimination. Fighters are paid every round, the winner takes the trophy and prize money and becomes mandatory challenger for a world title. Belt-holders stay out of it. A draw goes to whoever is ahead on the judges' combined totals.</div>`;
-  if(!t)h+=`<div class="empty">No Grand Prix running. The next one is expected around Week ${G.next}.</div>`;
+  if(!t)h+=`<div class="empty">No Grand Prix running. The next one is expected around ${wkTxt(G.next)}.</div>`;
   else if(t.status==='open'){
     const el=(t.invite||[]).map(fById).filter(Boolean);
     h+=`<div class="div-hdr">${t.name} — the field</div><div class="gp-field">${t.seeds.map(fById).filter(Boolean).map(f=>`<div class="gp-f" data-fid="${f.id}">#${f.rank} ${nb(f.nat)} ${f.name} <span class="hs-rec">${recTxt(f)}</span></div>`).join('')}</div>
-      <div class="snote">Quarter-finals Week ${t.wks[0]} · semi-finals Week ${t.wks[1]} · final Week ${t.wks[2]}. Winner: ${ORGS[t.oi]} mandatory.</div>`;
+      <div class="snote">Quarter-finals ${wkTxt(t.wks[0])} · semi-finals ${wkTxt(t.wks[1])} · final ${wkTxt(t.wks[2])}. Winner: ${ORGS[t.oi]} mandatory.</div>`;
     if(el.length)h+=`<div class="gp-acts">${el.map(f=>`<button class="btn g" data-gpe="${f.id}">ENTER ${f.name.toUpperCase()}</button>`).join('')}<button class="btn r" data-gpd="1">DECLINE</button></div>`;
   } else {
     h+=`<div class="div-hdr">${t.name} <span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">prize ${money(t.pot)} · winner becomes ${ORGS[t.oi]} mandatory · ${gpRnds(t)} rounds</span></div>

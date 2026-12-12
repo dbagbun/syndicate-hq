@@ -80,7 +80,7 @@ function serializeGame(){
   const pick=(o,keys)=>Object.fromEntries(keys.map(k=>[k,o[k]]));
   return{
     v:3,savedAt:Date.now(),uid:UID,
-    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob','bxs','sst','sf','prs','awNight','recs','hof','recMine','hofMine','multiWeight','scen','dream']),
+    st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob','bxs','sst','sf','prs','awNight','recs','hof','recMine','hofMine','multiWeight','scen','dream','cal','era','customF','lastBackup']),
     fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
@@ -93,7 +93,7 @@ function saveGame(){
   try{
     localStorage.setItem(SAVE_KEY,lzPack(JSON.stringify(serializeGame())));
     const ind=document.getElementById('save-ind');
-    if(ind){ind.style.color='';ind.textContent=`✓ Saved · ${SAVE_SLOT?'Slot '+(SAVE_SLOT+1)+' · ':''}Wk ${S.week}`;}
+    if(ind){ind.style.color='';ind.textContent=`✓ Saved · ${SAVE_SLOT?'Slot '+(SAVE_SLOT+1)+' · ':''}${wkShort(S.week)}`;}
     return true;
   }catch(e){
     // storage full: trim the oldest records and try once more
@@ -102,7 +102,7 @@ function saveGame(){
       if(S.tHist&&S.tHist.length>200)S.tHist=S.tHist.slice(0,200);
       if(S.h2h){const ks=Object.keys(S.h2h);if(ks.length>700)ks.slice(0,ks.length-700).forEach(k=>delete S.h2h[k]);}
       localStorage.setItem(SAVE_KEY,lzPack(JSON.stringify(serializeGame())));
-      const ind=document.getElementById('save-ind');if(ind){ind.style.color='';ind.textContent=`✓ Saved (trimmed) · Wk ${S.week}`;}
+      const ind=document.getElementById('save-ind');if(ind){ind.style.color='';ind.textContent=`✓ Saved (trimmed) · ${wkShort(S.week)}`;}
       return true;
     }catch(e2){}
     const ind=document.getElementById('save-ind');

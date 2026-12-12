@@ -165,7 +165,7 @@ function amEnter(key){
   if(a.entered.includes(key))return;
   const fee=AM_FEE[ev.tier]||0;if(S.cash<fee){toast(`Entry costs ${money(fee)}.`,'r');return;}
   if(fee)ledger(`${ev.name} entry`,-fee);
-  a.entered.push(key);log(`✍️ You're entered in the ${ev.name} — Week ${ev.wk}.`,'blue');
+  a.entered.push(key);log(`✍️ You're entered in the ${ev.name} — ${wkTxt(ev.wk)}.`,'blue');
 }
 function amBouts(a,ev,evts){
   initAcademy();const A=S.academy;
@@ -229,29 +229,29 @@ function turnBoxerPro(auto){
 }
 function amInbox(items){
   const a=S.boxerAm;if(!isBoxer()||!a)return;
-  amEventsBetween(S.week+1,S.week+4).forEach(ev=>{if(!a.entered.includes(ev.key)&&!amEligible(a,ev))items.push({type:'wrn',icon:ev.tier==='olympics'?'🏅':'🥊',title:`${ev.name.toUpperCase()} — WEEK ${ev.wk}`,desc:`You're eligible${AM_FEE[ev.tier]?` · entry ${money(AM_FEE[ev.tier])}`:' · the national team pays'}.`,btns:[{l:'ENTER',c:'g',fn:()=>amEnter(ev.key)}]});});
+  amEventsBetween(S.week+1,S.week+4).forEach(ev=>{if(!a.entered.includes(ev.key)&&!amEligible(a,ev))items.push({type:'wrn',icon:ev.tier==='olympics'?'🏅':'🥊',title:`${ev.name.toUpperCase()} — ${wkTxt(ev.wk).toUpperCase()}`,desc:`You're eligible${AM_FEE[ev.tier]?` · entry ${money(AM_FEE[ev.tier])}`:' · the national team pays'}.`,btns:[{l:'ENTER',c:'g',fn:()=>amEnter(ev.key)}]});});
   if(a.trainPts>=3)items.push({type:'inf',icon:'🏋️',title:`${a.trainPts} TRAINING POINTS TO SPEND`,desc:'Spend them on the Overview page.',act:null});
   if(a.age>=23)items.push({type:'wrn',icon:'💼',title:'TIME TO TURN PRO?',desc:`You're ${a.age}. At 25 you turn over whether you like it or not.`,btns:[{l:'💼 TURN PRO',c:'g',fn:()=>turnBoxerPro()}]});
 }
 function renderAmHome(el){
   const a=S.boxerAm,r=amR(a),cost=v=>v>=85?3:v>=70?2:1;
-  document.getElementById('bcast-txt').textContent=`Year ${getYear()}, week ${getYearWeek()} — amateur`;
+  document.getElementById('bcast-txt').textContent=`${wkLong(S.week)} — amateur`;
   const evs=amEventsBetween(S.week+1,S.week+40);
   const all=buildInbox(),items=all.filter(i=>i.btns);
   el.innerHTML=scenCardHTML()+(obCardHTML()||obNextHTML())+`<section class="hero-poster empty"><div class="hp-top"><span class="hp-bill">🥇 Amateur career</span><span class="hp-when">Age ${a.age} · ${DIVS[a.dIdx].name}</span></div>
       <div class="am-me">
         <div><div class="hp-name">${posterName(a)}</div><div class="hp-nat">${flag(a.nat.code,'lg')} ${a.nat.name} · ${STYLES[a.styleKey].name} · ${STANCES[a.stance||'O'].name}</div>
-          <div class="hp-rec">Amateur record ${a.amW}-${a.amL} ${a.medals.map(m=>MEDAL_ICON[m.medal]).join('')}${a.olyQ&&a.olyQ>=getYear()?' · ✈ Olympic qualified':''}${a.injUntil>S.week?` · 🏥 injured to Wk ${a.injUntil}`:''}</div></div>
+          <div class="hp-rec">Amateur record ${a.amW}-${a.amL} ${a.medals.map(m=>MEDAL_ICON[m.medal]).join('')}${a.olyQ&&a.olyQ>=getYear()?' · ✈ Olympic qualified':''}${a.injUntil>S.week?` · 🏥 injured to ${wkShort(a.injUntil)}`:''}</div></div>
         <div class="am-train"><div class="msec-title">TRAINING — ${a.trainPts}pt · rating ${r} · ceiling ~${a.pot}</div>
           ${['power','speed','chin'].map(k=>`<div class="trow"><div class="tlbl">${k.toUpperCase()} <b>${a[k]}</b></div><div class="tbg"><div class="tfill" style="width:${a[k]}%;background:${k==='power'?'#dd4400':k==='speed'?'#0088bb':'#8844cc'}"></div></div><button class="tbtn" data-amt="${k}" ${a.trainPts<cost(a[k])||r>=a.pot?'disabled':''}>+1</button></div>`).join('')}</div>
       </div>
       <div class="hp-acts">${a.age>=18?`<button class="btn g" id="am-pro">💼 Turn professional</button>`:`<span style="color:var(--dim)">You can turn pro at 18.</span>`}<span style="color:var(--dim);font-size:calc(12.5px * var(--fs,1))">Stipend ${money(amStipend(a))}/wk${amPedigree(a)?' · decorated amateur: you\'ll be fast-tracked as a pro':''} · medals so far bring ⭐${Math.min(60,a.star+3)} star power to the pros</span></div></section>
     <div class="home-grid"><section class="hcol"><h3 class="hh">Tournaments</h3>
       ${evs.map(ev=>{const why=amEligible({...a,age:a.age+(ev.wk-S.week>=52?1:0)},ev),inn=a.entered.includes(ev.key);
-        return `<div class="kv"><span>${ev.tier==='olympics'?'🏅':'🥊'} ${ev.name} <span style="color:var(--dim)">Wk ${ev.wk}${AM_FEE[ev.tier]?' · '+money(AM_FEE[ev.tier]):''}</span></span><b>${inn?'<span class="pos">Entered</span>':why?`<span style="color:var(--dim)">${why}</span>`:`<button class="btn g" data-ame="${ev.key}" style="padding:1px 9px">Enter</button>`}</b></div>`;}).join('')||'<div class="ha-empty">No tournaments in the next few months.</div>'}
+        return `<div class="kv"><span>${ev.tier==='olympics'?'🏅':'🥊'} ${ev.name} <span style="color:var(--dim)">${wkShort(ev.wk)}${AM_FEE[ev.tier]?' · '+money(AM_FEE[ev.tier]):''}</span></span><b>${inn?'<span class="pos">Entered</span>':why?`<span style="color:var(--dim)">${why}</span>`:`<button class="btn g" data-ame="${ev.key}" style="padding:1px 9px">Enter</button>`}</b></div>`;}).join('')||'<div class="ha-empty">No tournaments in the next few months.</div>'}
       ${items.length?`<h3 class="hh" style="margin-top:16px">This week</h3>${items.map(i=>homeAction(i,all.indexOf(i))).join('')}`:''}
     </section><section class="hcol"><h3 class="hh">Results</h3>
-      ${a.results.length?a.results.map(x=>`<div class="kv"><span>${x.name} <span style="color:var(--dim)">Wk ${x.wk}</span></span><b>${x.medal?MEDAL_ICON[x.medal]+' '+x.medal:x.rec}</b></div>`).join(''):'<div class="ha-empty">No tournaments yet. Enter one to start your amateur record.</div>'}
+      ${a.results.length?a.results.map(x=>`<div class="kv"><span>${x.name} <span style="color:var(--dim)">${wkShort(x.wk)}</span></span><b>${x.medal?MEDAL_ICON[x.medal]+' '+x.medal:x.rec}</b></div>`).join(''):'<div class="ha-empty">No tournaments yet. Enter one to start your amateur record.</div>'}
       <h3 class="hh" style="margin-top:16px">Money</h3>
       <div class="kv"><span>Cash</span><b>${money(S.cash)}</b></div><div class="kv"><span>Stipend</span><b class="pos">+${money(amStipend(a))}/wk</b></div>
       <h3 class="hh" style="margin-top:16px">Latest</h3>${S.news.slice(0,4).map(n=>`<div class="hn ${n.type}">${n.msg}</div>`).join('')}

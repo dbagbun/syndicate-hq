@@ -30,17 +30,17 @@ function awardsExtra(A,out){
   out.nom.foy=W.slice(0,3).map(x=>x.f.name);
   const pick1=(k,arr,label,star)=>{out.nom[k]=arr.slice(0,3).map(x=>x.f.name);const x=arr[0];if(!x)return;
     out[k]={id:x.f.id,name:x.f.name,mine:!!x.f.myFighter};
-    log(`🏆 ${label}, Year ${out.yr}: ${x.f.name}.`,x.f.myFighter?'blue':'world');if(x.f.myFighter){boostStar(x.f,star);gainRep(1);}};
+    log(`🏆 ${label} ${seasonYear(out.yr)}: ${x.f.name}.`,x.f.myFighter?'blue':'world');if(x.f.myFighter){boostStar(x.f,star);gainRep(1);}};
   pick1('pros',W.filter(x=>x.f.age<=24),'Prospect of the Year',5);
   pick1('wfoy',W.filter(x=>isW(x.f.dIdx)),'Women\'s Fighter of the Year',6);
   const cb=(A.cb||[])[0];
-  if(cb){out.cb=cb;log(`🏆 Comeback of the Year, Year ${out.yr}: ${cb.wn} — back from a stoppage to beat ${cb.ln}.`,cb.mine?'blue':'world');
+  if(cb){out.cb=cb;log(`🏆 Comeback of the Year ${seasonYear(out.yr)}: ${cb.wn} — back from a stoppage to beat ${cb.ln}.`,cb.mine?'blue':'world');
     const f=fById(cb.w);if(f&&f.myFighter){boostStar(f,5);adjM(f,8);}}
   const G=Object.entries(A.gym||{}).sort((a,b)=>b[1]-a[1]);
   out.nom.gym=G.slice(0,3).map(([k])=>k==='__me'?awMyName():k);
   if(G[0]){const mine=G[0][0]==='__me';out.gym={name:mine?awMyName():G[0][0],mine,pts:G[0][1],promo:isPromo()};
-    log(`🏆 ${isPromo()?'Promotion':'Gym'} of the Year, Year ${out.yr}: ${out.gym.name}.`,mine?'hot':'world');
-    if(mine){if(isPromo())prState().legit=Math.min(100,prState().legit+2);else gainRep(3);milestone('🏢',`${out.gym.name}: ${isPromo()?'Promotion':'Gym'} of the Year, Year ${out.yr}`);}}
+    log(`🏆 ${isPromo()?'Promotion':'Gym'} of the Year ${seasonYear(out.yr)}: ${out.gym.name}.`,mine?'hot':'world');
+    if(mine){if(isPromo())prState().legit=Math.min(100,prState().legit+2);else gainRep(3);milestone('🏢',`${out.gym.name}: ${isPromo()?'Promotion':'Gym'} of the Year ${seasonYear(out.yr)}`);}}
   Object.keys(A.ko||{}).forEach(id=>{if(S.week-A.ko[id]>78)delete A.ko[id];});
   A.cb=[];A.gym={};
   S.awNight={yr:out.yr,wk:S.week};
@@ -53,7 +53,7 @@ function openAwards(yr){
   const A=awardsState(),h=(A.hist||[]).find(x=>x.yr===yr);if(!h)return;
   const cats=AW_CATS.filter(([k])=>h[k]);awIdx=0;
   const bg=document.getElementById('set-bg'),body=document.getElementById('set-body');
-  document.getElementById('set-title').textContent=`THE YEAR ${yr} AWARDS`;
+  document.getElementById('set-title').textContent=`THE ${seasonYear(yr)} AWARDS`;
   const show=()=>{
     if(awIdx>=cats.length){const n=awMineCount(h);
       body.innerHTML=`<div class="aw-env"><div class="aw-cat">That's a wrap</div><div class="aw-win">${n?`${n} award${n>1?'s':''} for your ${isBoxer()?'career':isPromo()?'promotion':'gym'}`:'Nothing for you this year'}</div><p class="doc-dim">${n?'The trophies go in the cabinet.':'There\'s always next year.'}</p><button class="btn g" id="aw-close" style="width:100%;margin-top:10px">CLOSE</button></div>`;
@@ -63,7 +63,7 @@ function openAwards(yr){
     body.innerHTML=`<div class="aw-env"><div class="aw-step">${awIdx+1} / ${cats.length}</div><div class="aw-cat">${lab}</div>
       ${nom.length>1?`<div class="aw-nom">The nominees: ${nom.map(n=>`<span>${n}</span>`).join(' · ')}</div>`:''}
       <div class="aw-and">…and the winner is</div><div class="aw-win${c.mine?' mine':''}">${win}</div>
-      ${c.method?`<div class="doc-dim">${c.method}${/KO/.test(c.method)?' in round '+c.rnd:''}${c.wk?` · Week ${c.wk}`:''}</div>`:''}
+      ${c.method?`<div class="doc-dim">${c.method}${/KO/.test(c.method)?' in round '+c.rnd:''}${c.wk?` · ${wkTxt(c.wk)}`:''}</div>`:''}
       ${c.mine?'<div class="aw-yours">🎉 That\'s one of yours!</div>':''}
       <button class="btn g" id="aw-next" style="width:100%;margin-top:12px">${awIdx<cats.length-1?'NEXT ENVELOPE ▶':'FINISH'}</button></div>`;
     if(c.mine)try{SFX.roar(.8);}catch(e){}
@@ -75,7 +75,7 @@ function openAwards(yr){
 function awInbox(items){
   const N=S.awNight;if(!N||N.seen||S.week-N.wk>3)return;
   const h=((S.awards||{}).hist||[]).find(x=>x.yr===N.yr);if(!h)return;const n=awMineCount(h);
-  items.push({type:n?'gd':'inf',icon:'🏆',title:`THE YEAR ${N.yr} AWARDS NIGHT`,desc:n?`Your ${isBoxer()?'name is':'people are'} on ${n} of the envelopes. Put on a suit.`:'The sport hands out its year-end awards. Fight, Knockout, Upset, Comeback, Prospect and Fighter of the Year.',
+  items.push({type:n?'gd':'inf',icon:'🏆',title:`THE ${seasonYear(N.yr)} AWARDS NIGHT`,desc:n?`Your ${isBoxer()?'name is':'people are'} on ${n} of the envelopes. Put on a suit.`:'The sport hands out its year-end awards. Fight, Knockout, Upset, Comeback, Prospect and Fighter of the Year.',
     btns:[{l:'🏆 WATCH THE AWARDS',c:'g',fn:()=>openAwards(N.yr)}]});
 }
 
@@ -135,7 +135,7 @@ function hofVoteYear(){
   const bal=H.pool.filter(c=>S.week-c.ret>=104).map(c=>({c,p:hofPct(c)})).sort((a,b)=>b.p-a.p);
   const cls=bal.filter(x=>x.p>=75).slice(0,4);
   cls.forEach(({c,p})=>{H.ind.unshift({...c,yr,pct:p});H.pool=H.pool.filter(x=>x!==c);
-    log(`🏛 ${c.name} (${c.w}-${c.l}${c.d?'-'+c.d:''}${c.t?`, ${c.t}× world champion`:''}) is voted into the Hall of Fame with ${p}% — class of Year ${yr}.`,c.mine?'hot':'world');
+    log(`🏛 ${c.name} (${c.w}-${c.l}${c.d?'-'+c.d:''}${c.t?`, ${c.t}× world champion`:''}) is voted into the Hall of Fame with ${p}% — class of ${seasonYear(yr)}.`,c.mine?'hot':'world');
     if(c.mine){gainRep(4);milestone('🏛',`${c.name} inducted into the Hall of Fame (${p}%)`);S.hofMine=(S.hofMine||0)+1;}});
   bal.forEach(x=>{if(!cls.includes(x)){x.c.yrs++;x.c.last=x.p;}});
   H.pool=H.pool.filter(c=>c.yrs<6&&!(c.yrs>0&&c.last<10));
@@ -148,17 +148,17 @@ function hofVoteYear(){
 function histExtraHTML(){
   const R=S.recs||{},A=awardsState(),H=hofState();
   const recRows=REC_DEFS.filter(([k])=>R[k]&&R[k].v>0).map(([k,label,unit])=>{const r=R[k],f=fById(r.id);
-    return `<tr class="${r.mine||(f&&f.myFighter)?'mr':''}"><td>${label}</td><td><b>${r.v}${unit?' '+unit:''}</b></td><td>${flag(r.nat)} ${f?`<a data-pf="${f.id}">${r.name}</a>`:r.name} <span style="color:var(--dim)">${r.div}${f?'':' · retired'}</span></td><td style="white-space:nowrap">Wk ${r.wk}</td></tr>`;}).join('');
+    return `<tr class="${r.mine||(f&&f.myFighter)?'mr':''}"><td>${label}</td><td><b>${r.v}${unit?' '+unit:''}</b></td><td>${flag(r.nat)} ${f?`<a data-pf="${f.id}">${r.name}</a>`:r.name} <span style="color:var(--dim)">${r.div}${f?'':' · retired'}</span></td><td style="white-space:nowrap">${wkShort(r.wk)}</td></tr>`;}).join('');
   const mine=[...S.myF.map(f=>({n:f.name,w:f.wins,t:f.titlesWon||0,e:f.earnings||0,p:f.peakRating||f.rating})),...(S.legends||[]).map(l=>({n:l.name,w:l.w,t:l.titles||0,e:l.earn||0,p:l.peak||0}))];
   const best=(k,lab,fmt)=>{const x=mine.slice().sort((a,b)=>b[k]-a[k])[0];return x&&x[k]?`<div class="kv"><span>${lab}</span><b>${x.n} · ${fmt?fmt(x[k]):x[k]}</b></div>`:'';};
   const yours=isBoxer()?'':`<div class="ptitle" style="margin-top:14px">🏠 ${isPromo()?'YOUR PROMOTION\'S':'YOUR GYM\'S'} BEST</div><div class="kv-row">${best('w','Most wins')}${best('t','Most world titles')}${isPromo()?'':best('e','Highest earnings',money)}${best('p','Highest peak rating')}</div>`;
-  const awRows=(A.hist||[]).map(h=>`<tr><td><b>Year ${h.yr}</b></td>${AW_CATS.map(([k])=>{const c=h[k];return `<td class="${c&&c.mine?'aw-mine':''}">${c?(c.wn||c.name):'—'}</td>`;}).join('')}</tr>`).join('');
-  const hof=H.ind.slice(0,30).map(c=>`<tr class="${c.mine?'mr':''}"><td style="white-space:nowrap">${c.past?'Before your time':`Class of Yr ${c.yr}`}</td><td>${flag(c.nat)} <b>${c.name}</b> <span style="color:var(--dim)">${c.div}</span></td><td>${c.w}-${c.l}${c.d?'-'+c.d:''} (${c.ko} KO)</td><td>${c.t?`${c.t}× champ`:'—'}${c.def?` · ${c.def} def`:''}</td><td>${c.pct}%</td></tr>`).join('');
+  const awRows=(A.hist||[]).map(h=>`<tr><td><b>${seasonYear(h.yr)}</b></td>${AW_CATS.map(([k])=>{const c=h[k];return `<td class="${c&&c.mine?'aw-mine':''}">${c?(c.wn||c.name):'—'}</td>`;}).join('')}</tr>`).join('');
+  const hof=H.ind.slice(0,30).map(c=>`<tr class="${c.mine?'mr':''}"><td style="white-space:nowrap">${c.past?'Before your time':`Class of ${seasonYear(c.yr)}`}</td><td>${flag(c.nat)} <b>${c.name}</b> <span style="color:var(--dim)">${c.div}</span></td><td>${c.w}-${c.l}${c.d?'-'+c.d:''} (${c.ko} KO)</td><td>${c.t?`${c.t}× champ`:'—'}${c.def?` · ${c.def} def`:''}</td><td>${c.pct}%</td></tr>`).join('');
   const ballot=H.pool.filter(c=>S.week-c.ret>=104).map(c=>({c,p:hofPct(c)})).sort((a,b)=>b.p-a.p).slice(0,5);
   return `<div class="ptitle" style="margin-top:14px">📕 THE RECORD BOOK</div>${recRows?`<table class="rtable rec-table"><thead><tr><th>RECORD</th><th></th><th>HELD BY</th><th>SET</th></tr></thead><tbody>${recRows}</tbody></table>`:'<div class="snote">The record book opens next week.</div>'}
     ${yours}
     <div class="ptitle" style="margin-top:14px">🏆 YEAR-END AWARDS</div>${awRows?`<div class="aw-scroll"><table class="rtable"><thead><tr><th></th>${AW_CATS.map(([k,l])=>`<th>${k==='gym'?awGymLabel():l}</th>`).join('')}</tr></thead><tbody>${awRows}</tbody></table></div>`:'<div class="snote">The first awards are handed out at the end of Year 1.</div>'}
-    ${(A.hist||[]).length?`<button class="btn" data-awreplay="${A.hist[0].yr}" style="margin-top:6px">🏆 Watch the Year ${A.hist[0].yr} awards again</button>`:''}
+    ${(A.hist||[]).length?`<button class="btn" data-awreplay="${A.hist[0].yr}" style="margin-top:6px">🏆 Watch the ${seasonYear(A.hist[0].yr)} awards again</button>`:''}
     <div class="ptitle" style="margin-top:14px">🏛 HALL OF FAME</div>${hof?`<table class="rtable rec-table hof-table"><thead><tr><th>CLASS</th><th>FIGHTER</th><th>RECORD</th><th>TITLES</th><th>VOTE</th></tr></thead><tbody>${hof}</tbody></table>`:'<div class="snote">Retired greats become eligible two years after their last fight. The voters meet at the end of every year and need 75%.</div>'}
     <button class="btn" id="dr-open" style="margin-top:6px">🌙 Dream fights — who'd win?</button>
     ${ballot.length?`<div class="snote" style="margin-top:6px">On the next ballot: ${ballot.map(x=>`${x.c.name} (${x.p}%)`).join(' · ')}</div>`:''}`;

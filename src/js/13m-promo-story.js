@@ -150,13 +150,13 @@ function prsAfter(e,pj,res){
 }
 function prsHTML(){
   const B=S.prs;if(!B)return '';
-  const notes=[B.tvSay&&B.tvSay.until>S.week?`📺 The network picks your main events (+15% TV money) until Week ${B.tvSay.until}.`:'',
+  const notes=[B.tvSay&&B.tvSay.until>S.week?`📺 The network picks your main events (+15% TV money) until ${wkTxt(B.tvSay.until)}.`:'',
     B.adv&&B.adv.left>0?`📺 TV advance: the next ${B.adv.left} show${B.adv.left>1?'s':''} earn ${Math.round(B.adv.cut*100)}% less from TV.`:'',
-    B.stake&&B.stake.until>S.week?`💼 A media group owns 20% — a fifth of each show's profit until Week ${B.stake.until}.`:'',
-    ...prRivals().filter(prsTruce).map(r=>`🤝 Truce with ${r.n} (${prsOwner(r)}) until Week ${B.truce[r.n]}.`)].filter(Boolean);
+    B.stake&&B.stake.until>S.week?`💼 A media group owns 20% — a fifth of each show's profit until ${wkTxt(B.stake.until)}.`:'',
+    ...prRivals().filter(prsTruce).map(r=>`🤝 Truce with ${r.n} (${prsOwner(r)}) until ${wkTxt(B.truce[r.n])}.`)].filter(Boolean);
   if(!B.log.length&&!notes.length)return '';
   return `<div class="div-hdr">📖 The story so far</div>${notes.map(n=>`<div class="snote" style="margin:2px 0">${n}</div>`).join('')}
-    ${B.log.length?`<div class="bxs-log">${B.log.slice(0,8).map(x=>`<div><span>Wk ${x.wk}</span><b>${x.t}</b> — ${x.c}</div>`).join('')}</div>`:''}`;
+    ${B.log.length?`<div class="bxs-log">${B.log.slice(0,8).map(x=>`<div><span>${wkShort(x.wk)}</span><b>${x.t}</b> — ${x.c}</div>`).join('')}</div>`:''}`;
 }
 GOALS.push({id:'prface',icon:'🌟',name:'Built Here',desc:'Make a fighter the face of your company, then watch him win your title',mode:'promo',rw:{$:40000,r:3},chk:s=>(s.prs?.faceChamp||0)>=1,pg:s=>({c:Math.min(1,s.prs?.faceChamp||0),m:1})});
 GUIDE_MODES['📖 The promotion story (Promotion)']='promo';

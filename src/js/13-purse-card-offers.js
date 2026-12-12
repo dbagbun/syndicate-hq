@@ -132,7 +132,7 @@ function fixDoubleBookings(){
     const dup=[c.fa,c.fb].find(f=>f&&seen.has(f.id));
     if(dup){removeFromCard(c);[c.fa,c.fb].forEach(f=>{if(f&&f!==dup&&!S.card.some(x=>x.fa===f||x.fb===f))f.bookedOnCard=false;});
       if(c.promoter==='player'&&c.rentPaid&&c.venue){const rent=c.venue.rent||0;if(rent)ledger(`Venue rent refunded: ${c.venue.name}`,rent);}
-      log(`❌ ${c.fa.name} vs ${c.fb.name} (Week ${c.fightWeek}) cancelled — ${dup.name} was already booked to fight in Week ${S.card.find(x=>x.fa===dup||x.fb===dup)?.fightWeek}.`,'red');return;}
+      log(`❌ ${c.fa.name} vs ${c.fb.name} (${wkTxt(c.fightWeek)}) cancelled — ${dup.name} was already booked to fight on ${wkTxt(S.card.find(x=>x.fa===dup||x.fb===dup)?.fightWeek)}.`,'red');return;}
     [c.fa,c.fb].forEach(f=>{if(f)seen.add(f.id);});
   });
 }
@@ -153,9 +153,9 @@ function acceptOffer(o,silent){
     unif:!!o.unif,elim:o.elim||null,rounds:schedRounds(o.fighter,o.opp,{isTitle:o.isTitle,elim:o.elim,titleType:o.titleType}),beltStake:stakeFor(o.fighter,o.opp,o.fighter.dIdx),tvReq:o.tvReq||null,loc:o.loc||null,shortNotice:!!o.short,isRematch:!!o.isRematch,grudge:o.grudge||null,rematchClause:wantR?'mine':(o.rematchClause||null)});
   S.offers=S.offers.filter(x=>x.fighter!==o.fighter);
   adjM(o.fighter,o.forced?-4:8);
-  if(silent){log(`📅 ${o.fighter.name} vs ${o.opp.name} signed for Week ${o.fw} — ${o.desc}.`,'blue');return;}
-  toast(`✓ Fight signed: ${o.fighter.name} vs ${o.opp.name} — Week ${o.fw} (${contractFights} left on his deal)`,'g',4000);
-  log(`Signed: ${o.fighter.nat.code} ${o.fighter.name} vs ${o.opp.nat.code} ${o.opp.name}${o.isTitle?' (TITLE!)':''} — Week ${o.fw}`,'blue');
+  if(silent){log(`📅 ${o.fighter.name} vs ${o.opp.name} signed for ${wkTxt(o.fw)} — ${o.desc}.`,'blue');return;}
+  toast(`✓ Fight signed: ${o.fighter.name} vs ${o.opp.name} — ${wkTxt(o.fw)} (${contractFights} left on his deal)`,'g',4000);
+  log(`Signed: ${o.fighter.nat.code} ${o.fighter.name} vs ${o.opp.nat.code} ${o.opp.name}${o.isTitle?' (TITLE!)':''} — ${wkTxt(o.fw)}`,'blue');
   activeTab='card';document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab==='card'));
   renderAll();
 }
@@ -203,12 +203,12 @@ function openPromote(){
     const where=`<div class="ptitle" style="margin-bottom:6px">WHERE</div><div class="loc-opts">${opts.map((l,i)=>{const c=crowdTag(sf,so,l);const ok=lic(l).ok;return `<button class="loc-o${l.city===sl.city?' on':''}" data-loc="${i}" ${ok?'':`disabled title="${lic(l).why}"`}>${flag(l.code)} <b>${l.city}</b><span class="ct ${ok?c.cls:'ct-away'}">${ok?c.short:'⛔ No licence'}</span></button>`;}).join('')}</div>`;
     const running=[...bouts.map((b,i)=>`<div>${i===0?'CO-MAIN':'UNDERCARD'} · ${b.a.name} vs ${b.b.name}${b.house?' <span style="color:var(--dim)">(house fight)</span>':''}</div>`)];
     area.innerHTML=where+underSectionHTML(mOpts,hOpts,selM,selH,licU,sv)+`<div style="background:#1a1000;border:1px solid var(--orange);border-radius:3px;padding:10px;font-size:calc(13.5px * var(--fs,1));line-height:1.9;margin:10px 0 8px">
-      <strong style="color:var(--orange)">${sv.name}, ${sl.city} — Week ${fw}</strong>
+      <strong style="color:var(--orange)">${sv.name}, ${sl.city} — ${wkTxt(fw)}</strong>
       <div style="margin:4px 0 6px;padding:6px 8px;background:#120c00;border-radius:3px;line-height:1.6"><div style="color:var(--gold)"><b>MAIN EVENT · ${sf.name} vs ${so.name}</b></div>${running.join('')}</div>
       <span class="${ct.cls}">${ct.txt}</span>${g.sup>0?` · local hero sells tickets: +${Math.round(g.sup*22)}% attendance`:''}${g.vegas?' · Vegas prices: tickets +25%, rent +20%':''}${depth>0?` · <span style="color:var(--green)">card depth: +${Math.round(depth*100)}% tickets</span>`:''}<br/>🩺 ${commOf(sl).name} · ${STRICT_LBL[commOf(sl).strict]} · gate tax ${Math.round(commOf(sl).tax*100)}%${lic(sl).ok?'':` · <span style="color:var(--red)">won't license ${sf.name}: ${lic(sl).why}</span>`}<br/>
       Rent: <span style="color:var(--red)">-$${rent.toLocaleString()}</span> | Revenue: <span style="color:var(--green)">+$${rev.toLocaleString()}</span> (${att.toLocaleString()} fans)${hCost?` | House purses: <span style="color:var(--red)">-$${hCost.toLocaleString()}</span>`:''}<br/>
       Gate net: <strong style="color:${profit>=0?'var(--green)':'var(--red)'}">${profit>=0?'+':''}\$${profit.toLocaleString()}</strong> + your cut of every one of your fighters' purses<br/>
-      <span style="color:var(--blue)">Fight Night: Week ${fw}</span>
+      <span style="color:var(--blue)">Fight Night: ${wkTxt(fw)}</span>
     </div>
     <button class="btn o" id="promo-go" style="width:100%;padding:8px;font-size:calc(15px * var(--fs,1))">CONFIRM &amp; BOOK ${1+bouts.length}-FIGHT CARD</button>`;
     area.querySelectorAll('[data-loc]').forEach(b=>b.onclick=()=>{sl=opts[+b.dataset.loc];updConf();});
@@ -227,8 +227,8 @@ function openPromote(){
       bouts.forEach((b,i)=>{if(!b.mine)return;book(b.a,b.b);
         S.card.push({fa:b.a,fb:b.b,purse:calcPurse(b.a.rank,b.a.dIdx,false),isMine:true,isTitle:false,venue:null,promoter:'player',loc:sl,fightWeek:fw,campWeeks:fw-S.week,eventId:evId,billing:i===0?'co':'under',rounds:schedRounds(b.a,b.b,{billing:i===0?'co':'under'})});});
       S.eventsPromoted=(S.eventsPromoted||0)+1;
-      log(`🎪 Event booked at ${sv.name}, ${sl.city} — Week ${fw}. Main event: ${sf.name} vs ${so.name}${bouts.length?` · plus ${bouts.length} supporting bout${bouts.length>1?'s':''} (${bouts.map(b=>b.a.name.split(' ').pop()+' v '+b.b.name.split(' ').pop()).join(', ')})`:''}.`,'purple');
-      toast(`🎪 ${1+bouts.length}-fight card booked at ${sv.name} — Week ${fw}`,'',4000);
+      log(`🎪 Event booked at ${sv.name}, ${sl.city} — ${wkTxt(fw)}. Main event: ${sf.name} vs ${so.name}${bouts.length?` · plus ${bouts.length} supporting bout${bouts.length>1?'s':''} (${bouts.map(b=>b.a.name.split(' ').pop()+' v '+b.b.name.split(' ').pop()).join(', ')})`:''}.`,'purple');
+      toast(`🎪 ${1+bouts.length}-fight card booked at ${sv.name} — ${wkTxt(fw)}`,'',4000);
       document.getElementById('promo-bg').classList.remove('on');
       activeTab='card';document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab==='card'));
       chkGoals();renderAll();

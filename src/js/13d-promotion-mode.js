@@ -303,8 +303,8 @@ function prTick(evts){
 function prInbox(items){
   if(!isPromo())return;const e=prEv(),P=prState();if(!e)return;
   const wo=e.wk-S.week;
-  if(S.myF.length<4)items.push({type:'urg',icon:'✍️',title:S.myF.length?`ONLY ${S.myF.length} FIGHTER${S.myF.length>1?'S':''} ON YOUR ROSTER`:'YOUR ROSTER IS EMPTY',desc:`${P.abbr} ${e.num} is in Week ${e.wk}. Sign at least two fighters in the same division to make a fight — free agents and journeymen come cheap.`,btns:[{l:'SIGN FIGHTERS',c:'g',fn:()=>setTab('market')}]});
-  if(!e.bouts.length&&wo<=2)items.push({type:'urg',icon:'🎪',title:`${P.abbr} ${e.num} HAS NO FIGHTS — WEEK ${e.wk}`,desc:'Book a card or the event is cancelled and your legitimacy takes a hit.',btns:[{l:'🤖 LET THE MATCHMAKER FILL IT',c:'g',fn:()=>prAutoFill()},{l:'OPEN THE EVENT',c:'b',fn:()=>setTab('event')}]});
+  if(S.myF.length<4)items.push({type:'urg',icon:'✍️',title:S.myF.length?`ONLY ${S.myF.length} FIGHTER${S.myF.length>1?'S':''} ON YOUR ROSTER`:'YOUR ROSTER IS EMPTY',desc:`${P.abbr} ${e.num} is on ${wkTxt(e.wk)}. Sign at least two fighters in the same division to make a fight — free agents and journeymen come cheap.`,btns:[{l:'SIGN FIGHTERS',c:'g',fn:()=>setTab('market')}]});
+  if(!e.bouts.length&&wo<=2)items.push({type:'urg',icon:'🎪',title:`${P.abbr} ${e.num} HAS NO FIGHTS — ${wkTxt(e.wk).toUpperCase()}`,desc:'Book a card or the event is cancelled and your legitimacy takes a hit.',btns:[{l:'🤖 LET THE MATCHMAKER FILL IT',c:'g',fn:()=>prAutoFill()},{l:'OPEN THE EVENT',c:'b',fn:()=>setTab('event')}]});
   else if(wo<=0)items.push({type:'urg',icon:'🎪',title:`FIGHT NIGHT — ${P.abbr} ${e.num}`,desc:'Advance the week to put the show on.',act:'event'});
   prBizInbox(items);
   if(e.bouts.length&&wo>0&&e.bouts.length<3&&wo<=3)items.push({type:'wrn',icon:'🎪',title:`${P.abbr} ${e.num} — ONLY ${e.bouts.length} BOUT${e.bouts.length>1?'S':''}`,desc:'A thin card draws a thin crowd.',act:'event'});
@@ -331,12 +331,12 @@ function prEventHTML(){
       <div class="pr-vs"><span>${nb(A.nat)} ${A.name} <span class="hs-rec">${recTxt(A)}</span> ${stanceTag(A)}</span><em>vs</em><span>${nb(B.nat)} ${B.name} <span class="hs-rec">${recTxt(B)}</span> ${stanceTag(B)}</span></div>
       <div class="pr-bacts">${i?`<button class="linkbtn" data-prmain="${i}">make main event</button>`:''}<button class="linkbtn" data-prdel="${i}">remove</button></div></div>`;}).join('');
   const divOpts=prDivs().map(d=>`<option value="${d}">${DIVS[d].name}</option>`).join('');
-  return `<section class="hero-poster${e.bouts.some(b=>b.title)?' title':''}"><div class="hp-top"><span class="hp-bill">${P.abbr} ${e.num}</span><span class="hp-when">${e.wk-S.week<=0?'Fight night is this week':`Week ${e.wk} · in ${e.wk-S.week} week${e.wk-S.week>1?'s':''}`}</span></div>
-    <div class="pr-venue">Date <select id="pr-date">${prDateOpts().map(w=>{const c=prClash(w);return `<option value="${w}"${w===e.wk?' selected':''}>Week ${w}${c?` — ⚔ ${c.abbr} show`:''}</option>`;}).join('')}</select>
+  return `<section class="hero-poster${e.bouts.some(b=>b.title)?' title':''}"><div class="hp-top"><span class="hp-bill">${P.abbr} ${e.num}</span><span class="hp-when">${e.wk-S.week<=0?'Fight night is this week':`${wkTxt(e.wk)} · in ${e.wk-S.week} week${e.wk-S.week>1?'s':''}`}</span></div>
+    <div class="pr-venue">Date <select id="pr-date">${prDateOpts().map(w=>{const c=prClash(w);return `<option value="${w}"${w===e.wk?' selected':''}>${wkTxt(w)}${c?` — ⚔ ${c.abbr} show`:''}</option>`;}).join('')}</select>
       Venue <select id="pr-venue">${own?`<option value="own"${e.venue==='own'?' selected':''}>🏟 ${own.name} — ${own.cap.toLocaleString()} seats, yours</option>`:''}${avail.map(x=>`<option value="${x.i}"${x.i===e.venue?' selected':''}>${x.v.name} — ${x.v.cap.toLocaleString()} seats, rent ${money(x.v.rent)}</option>`).join('')}</select>
       ${pj.ppvOk?`<label class="pr-ppv"><input type="checkbox" id="pr-ppv"${e.ppv?' checked':''}> 📺 Pay-per-view</label>`:`<span class="pr-hint">${T.ppv?'PPV needs two world top-15 fighters and a big draw in the main event':`No pay-per-view on ${T.n}`}</span>`}</div>
     ${pj.clash?`<div class="pr-warn">⚔ ${pj.clash.n} run ${pj.clash.abbr} on the same night — about ${Math.round(pj.cut*100)}% off your gate and TV. Move the date to avoid it.</div>`:''}
-    ${T.gap<99?`<div class="pr-hint" style="margin:2px 0 6px">📺 ${T.n}: ${T.bouts}+ bouts${prState().lastEv!=null?`, no later than Week ${prState().lastEv+T.gap}`:''}${(e.bouts.length<T.bouts&&(e.bouts.length||e.wk-S.week<=2))||prState().lastEv!=null&&e.wk>prState().lastEv+T.gap?' — <b style="color:var(--red)">you\'ll be fined</b>':''}.</div>`:''}
+    ${T.gap<99?`<div class="pr-hint" style="margin:2px 0 6px">📺 ${T.n}: ${T.bouts}+ bouts${prState().lastEv!=null?`, no later than ${wkTxt(prState().lastEv+T.gap)}`:''}${(e.bouts.length<T.bouts&&(e.bouts.length||e.wk-S.week<=2))||prState().lastEv!=null&&e.wk>prState().lastEv+T.gap?' — <b style="color:var(--red)">you\'ll be fined</b>':''}.</div>`:''}
     ${rows||'<div class="hp-empty">No fights booked yet.</div>'}
     <div class="pr-add">${e.bouts.length<PR_MAX_BOUTS?`<select id="pr-d">${divOpts}</select><select id="pr-a"></select><span>vs</span><select id="pr-b"></select><label class="pr-tt"><input type="checkbox" id="pr-t"> title</label><button class="btn g" id="pr-addb">ADD BOUT</button>`:''}<button class="btn" id="pr-auto">🤖 MATCHMAKER: FILL THE CARD</button></div>
     <div class="pr-proj"><div class="kv"><span>Card quality</span><b>${Math.round(pj.q)} <span style="color:var(--dim)">(legitimacy drifts towards it)</span></b></div><div class="kv"><span>Crowd</span><b>~${pj.att.toLocaleString()} (${Math.round(pj.fill*100)}%)</b></div><div class="kv"><span>Gate</span><b class="pos">+${money(pj.gate)}</b></div>
@@ -378,7 +378,7 @@ function renderPrRoster(el){
         <td>${money(c.purse||0)}</td><td style="color:${c.fightsRemaining===0?'var(--red)':c.fightsRemaining===1?'var(--gold)':'inherit'}">${c.fightsRemaining===0?'EXPIRED':`${c.fightsRemaining} left`}</td>
         <td style="font-size:calc(12px * var(--fs,1));color:${f.injury||prHolding(f)||f.prDem?'var(--red)':prBookedIds().has(f.id)?'var(--blue)':wl?'var(--dim)':'var(--green)'}">${f.injury?'🏥 '+f.injury.name:prHolding(f)?'💼 holding out':f.prDem?.t==='release'?'😠 wants out':f.prDem?.t==='title'?'📢 wants title':prBookedIds().has(f.id)?'BOOKED':wl?wl+'wk rest':'Ready'}${f.prRaid?` <span title="${f.prRaid.by}">🦈</span>`:''}</td>
         <td style="white-space:nowrap"><button class="linkbtn" data-prpush="${f.id}" title="Media push: ${money(prPushCost(f))}"${S.week<(f.prPush||-99)+8?' disabled':''}>promote</button> <button class="linkbtn" data-prrel="${f.id}">release</button></td></tr>`;}).join('')}</tbody></table>`;}).join('')+
-    (P.titleHist.length?`<div class="div-hdr">Title history</div>${P.titleHist.slice(0,10).map(t=>`<div class="kv"><span>Wk ${t.wk} · ${DIVS[t.d].name}</span><b>${t.w} def. ${t.l} (${t.m})</b></div>`).join('')}`:'');
+    (P.titleHist.length?`<div class="div-hdr">Title history</div>${P.titleHist.slice(0,10).map(t=>`<div class="kv"><span>${wkShort(t.wk)} · ${DIVS[t.d].name}</span><b>${t.w} def. ${t.l} (${t.m})</b></div>`).join('')}`:'');
   el.querySelectorAll('[data-prpush]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(prPush(fById(+b.dataset.prpush)))renderAll();});
   el.querySelectorAll('[data-prrel]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const f=fById(+b.dataset.prrel);if(f&&confirm(`Release ${f.name}? You pay one purse (${money((f.contract||{}).purse||0)}).`)){prRelease(f);renderAll();}});
   el.querySelectorAll('tr[data-fid]').forEach(r=>{const f=fById(+r.dataset.fid);if(f)r.onclick=()=>showProfile(f);});
@@ -404,7 +404,7 @@ function renderPrMarket(el){
 }
 function renderPrHome(el){
   const P=prState(),e=prEv(),items=buildInbox(),acts=items.filter(i=>i.type==='urg'||i.type==='wrn'||i.btns),sh=prShare();
-  document.getElementById('bcast-txt').textContent=`Year ${getYear()}, week ${getYearWeek()} — ${P.name}`;
+  document.getElementById('bcast-txt').textContent=`${wkLong(S.week)} — ${P.name}`;
   const net=S.sponsorInc-OH();
   el.innerHTML=scenCardHTML()+(obCardHTML()||obNextHTML())+prEventHTML()+`<div class="home-grid"><section class="hcol"><h3 class="hh">This week</h3>
       ${acts.length?acts.slice(0,6).map(i=>homeAction(i,items.indexOf(i))).join(''):'<div class="ha-empty">Nothing needs you this week.</div>'}

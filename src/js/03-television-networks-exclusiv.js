@@ -106,7 +106,7 @@ function tvOfferFor(n,renewal){
 function openTalks(){
   const t=S.tv;
   if(t.deal){toast('You already have an exclusive deal.','r');return;}
-  if(S.week<t.shopCd){toast(`The networks won't take another meeting until Week ${t.shopCd}.`,'r');return;}
+  if(S.week<t.shopCd){toast(`The networks won't take another meeting until ${wkTxt(t.shopCd)}.`,'r');return;}
   t.shopCd=S.week+8;t.offers=t.offers.filter(o=>o.renewal&&o.exp>=S.week);
   const res=[];
   NETWORKS.forEach(n=>{
@@ -123,7 +123,7 @@ function acceptTV(o){
   if(o.bonus)ledger(`TV signing bonus — ${n.name}`,o.bonus);
   t.rel[o.net]=Math.min(100,t.rel[o.net]+5);
   gainRep(n.id==='meridian'||n.id==='crown'?5:3);
-  log(`📺 EXCLUSIVE: Syndicate HQ signs a ${o.fights}-fight output deal with ${n.name} — ${money(o.fee)} a fight, ${money(o.bonus)} up front. Deal runs to Week ${t.deal.end}.`,'hot');
+  log(`📺 EXCLUSIVE: Syndicate HQ signs a ${o.fights}-fight output deal with ${n.name} — ${money(o.fee)} a fight, ${money(o.bonus)} up front. Deal runs to ${wkTxt(t.deal.end)}.`,'hot');
   toast(`📺 ${n.name} deal signed — ${o.fights} fights`,'t',5000);
   chkGoals();renderAll();
 }
@@ -171,7 +171,7 @@ function tvTick(evts){
 // ── TV tab
 function renderTV(el){
   initTV();const t=S.tv,d=t.deal;
-  document.getElementById('bcast-txt').textContent=`BROADCAST DEALS & RATINGS — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`BROADCAST DEALS & RATINGS — ${wkTxt(S.week).toUpperCase()}`;
   let h=`<div class="snote">Television pays for boxing. Sign an exclusive output deal for steady fees — but you must deliver the fights. Without a deal, each fight is sold on its own for less. Ratings build stars, and networks remember who delivers.</div>`;
   if(d){
     const n=netById(d.net),left=Math.max(0,d.end-S.week),owed=Math.max(0,d.fights-d.delivered),pctD=Math.round(d.delivered/d.fights*100);
@@ -192,14 +192,14 @@ function renderTV(el){
   } else {
     h+=`<div class="tv-deal" style="border-style:dashed"><div class="tv-name" style="color:var(--dim)">NO BROADCAST DEAL</div>
       <div style="font-size:calc(13.5px * var(--fs,1));color:var(--dim);margin:4px 0 8px">Your fights are sold one at a time on the spot market — about half what a deal pays, with smaller audiences.</div>
-      <button class="btn g" id="tv-talks" ${S.week<t.shopCd?'disabled':''}>📺 OPEN TALKS WITH THE NETWORKS${S.week<t.shopCd?` (Week ${t.shopCd})`:''}</button></div>`;
+      <button class="btn g" id="tv-talks" ${S.week<t.shopCd?'disabled':''}>📺 OPEN TALKS WITH THE NETWORKS${S.week<t.shopCd?` (${wkTxt(t.shopCd)})`:''}</button></div>`;
   }
   if(t.offers.length){
     h+=`<div class="ptitle" style="margin:12px 0 6px">OFFERS ON THE TABLE</div>`+t.offers.map((o,i)=>{const n=netById(o.net);return `<div class="offer tof">
       <div class="of-icon">📺</div><div class="of-text"><strong>${o.renewal?'RENEWAL — ':''}${n.name}</strong> <span class="chip">${n.type}</span><br/>
       <b>${o.fights} fights</b> over ${o.weeks} weeks · <b style="color:var(--green)">${money(o.fee)}</b> per fight · <b style="color:var(--green)">${money(o.bonus)}</b> signing bonus<br/>
       Ratings bonus ${money(o.ratingsBonus)} over ${fmtV(o.target)} viewers · shortfall penalty ${money(o.penalty)}/fight<br/>
-      <span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">${n.desc}</span><br/><span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">Offer stands until Week ${o.exp}${o.pushed?' · FINAL OFFER':''}</span></div>
+      <span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">${n.desc}</span><br/><span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">Offer stands until ${wkTxt(o.exp)}${o.pushed?' · FINAL OFFER':''}</span></div>
       <div class="of-acts"><button class="btn g" data-tvo="acc:${i}" ${d?'disabled':''}>SIGN</button><button class="btn o" data-tvo="push:${i}" ${o.pushed||d?'disabled':''}>PUSH FOR MORE</button><button class="btn r" data-tvo="dec:${i}">DECLINE</button></div></div>`;}).join('');
   }
   h+=`<div class="ptitle" style="margin:12px 0 6px">THE NETWORKS</div><div class="belt-grid">`+NETWORKS.map(n=>{const st=netStatus(n),rel=Math.round(t.rel[n.id]);
@@ -210,7 +210,7 @@ function renderTV(el){
       <div class="belt-status ${st.k==='mine'?'me':''}" style="${st.k==='iron'?'color:var(--red)':''}">${st.l}</div></div>`;}).join('')+`</div>`;
   h+=`<div class="ptitle" style="margin:12px 0 6px">RATINGS — RECENT BROADCASTS${t.best?` · BEST ${fmtV(t.best)}`:''}</div>`;
   if(t.hist.length){const mx=Math.max(...t.hist.slice(0,12).map(x=>x.v),1);
-    h+=t.hist.slice(0,12).map(x=>`<div class="tv-bar"><span class="tv-bl">Wk${x.wk} · ${x.f}</span><span class="tv-bt"><span style="width:${Math.max(2,x.v/mx*100)}%;background:${x.kind==='deal'?'var(--gold)':'var(--blue)'}"></span></span><b>${fmtV(x.v)}</b><span class="tv-bn">${x.net}</span></div>`).join('');}
+    h+=t.hist.slice(0,12).map(x=>`<div class="tv-bar"><span class="tv-bl">${wkShort(x.wk)} · ${x.f}</span><span class="tv-bt"><span style="width:${Math.max(2,x.v/mx*100)}%;background:${x.kind==='deal'?'var(--gold)':'var(--blue)'}"></span></span><b>${fmtV(x.v)}</b><span class="tv-bn">${x.net}</span></div>`).join('');}
   else h+=`<div style="font-size:calc(13px * var(--fs,1));color:var(--dim)">No broadcasts yet.</div>`;
   el.innerHTML=h;
   document.getElementById('tv-talks')&&(document.getElementById('tv-talks').onclick=openTalks);
@@ -265,7 +265,7 @@ function newAmateur(){
 }
 function holdTrials(free){
   const A=S.academy;if(!A.level)return;
-  if(!free){if(S.week<A.trialCd){toast(`Next open trials available Week ${A.trialCd}.`,'r');return;}if(S.cash<1500){toast('Trials cost $1,500.','r');return;}ledger('Academy open trials',-1500);A.trialCd=S.week+6;}
+  if(!free){if(S.week<A.trialCd){toast(`Next open trials available ${wkTxt(A.trialCd)}.`,'r');return;}if(S.cash<1500){toast('Trials cost $1,500.','r');return;}ledger('Academy open trials',-1500);A.trialCd=S.week+6;}
   A.trials=[newAmateur(),newAmateur(),newAmateur()].map(t=>({...t,exp:S.week+3}));
   log(`🥊 ${A.trials.length} young amateurs at your ${ACAD[A.level].name} trials — scout reports in the Academy tab.`,'blue');
   if(!free)renderAll();
@@ -461,7 +461,7 @@ function amCard(a){
     <div class="am-attrs">${['power','speed','chin'].map(k=>`<span>${k.toUpperCase()} <b>${a[k]}</b></span>`).join('')}</div>
     <div style="font-size:calc(13px * var(--fs,1));display:flex;justify-content:space-between;margin-top:4px"><span>Potential <b style="color:var(--gold)">${'★'.repeat(st)}${'☆'.repeat(5-st)}</b> <span style="color:var(--dim)">est. ${est[0]}–${est[1]}</span></span><span>Amateur <b>${a.amW}-${a.amL}</b> ${a.medals.map(m=>MEDAL_ICON[m.medal]).join('')}</span></div>
     ${a.olyQ&&a.olyQ>=getYear()?'<div style="font-size:calc(12px * var(--fs,1));color:var(--gold);margin-top:2px">✈ OLYMPIC QUALIFIED</div>':''}
-    ${a.injUntil>S.week?`<div style="font-size:calc(12px * var(--fs,1));color:var(--red);margin-top:2px">🏥 Injured until Wk ${a.injUntil}</div>`:''}
+    ${a.injUntil>S.week?`<div style="font-size:calc(12px * var(--fs,1));color:var(--red);margin-top:2px">🏥 Injured until ${wkShort(a.injUntil)}</div>`:''}
     <div style="display:flex;gap:6px;margin-top:7px">
       <button class="btn ${ready&&r>=50?'g':'b'}" data-am="pro:${a.id}" ${!ready?'disabled':''} title="${ready?'':'Must be 18'}">🎓 TURN PRO${ready&&r<50?' (raw)':''}</button>
       <button class="btn r" data-am="rel:${a.id}">RELEASE</button>
@@ -469,7 +469,7 @@ function amCard(a){
 }
 function renderAcademy(el){
   initAcademy();const A=S.academy,L=ACAD[A.level],nx=ACAD[A.level+1];
-  document.getElementById('bcast-txt').textContent=`AMATEUR ACADEMY — WEEK ${S.week}`;
+  document.getElementById('bcast-txt').textContent=`AMATEUR ACADEMY — ${wkTxt(S.week).toUpperCase()}`;
   let h=`<div class="snote">Find them young, develop them in the amateurs, win medals — then turn them pro. Medals build a pedigree that fans, networks and rival promoters notice. Fighters can turn pro at 18, and by 23 they won't wait any longer.</div>`;
   h+=`<div class="tv-deal" style="border-color:var(--gold-dim);background:linear-gradient(135deg,#171100,#15120F)"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
     <div><div class="tv-name" style="color:var(--gold)">${A.level?L.name.toUpperCase():'NO ACADEMY'}</div>
@@ -477,17 +477,17 @@ function renderAcademy(el){
     <div style="text-align:right;font-size:calc(13.5px * var(--fs,1))">🥇${A.medalCount.gold} 🥈${A.medalCount.silver} 🥉${A.medalCount.bronze}${A.oly?`<br><span style="color:var(--gold)">${A.oly} Olympic medal${A.oly>1?'s':''}</span>`:''}</div></div>
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
       ${nx?`<button class="btn g" id="am-up" ${S.rep<nx.rep||S.cash<nx.cost?'disabled':''}>${A.level?'⬆ UPGRADE':'🏫 OPEN'}: ${nx.name} — ${money(nx.cost)}${nx.rep?` · Rep ${nx.rep}`:''}</button>`:''}
-      ${A.level?`<button class="btn b" id="am-trial" ${S.week<A.trialCd?'disabled':''}>OPEN TRIALS $1,500${S.week<A.trialCd?` (Wk ${A.trialCd})`:''}</button>`:''}
+      ${A.level?`<button class="btn b" id="am-trial" ${S.week<A.trialCd?'disabled':''}>OPEN TRIALS $1,500${S.week<A.trialCd?` (${wkShort(A.trialCd)})`:''}</button>`:''}
     </div>
     ${nx?`<div style="font-size:calc(12px * var(--fs,1));color:var(--dim);margin-top:5px">${nx.name}: ${nx.cap} places · faster development · better trialists (potential ${nx.potLo}–${nx.potHi}) · sharper scouting (±${nx.fuzz})</div>`:''}</div>`;
   if(A.level){
     const calls=A.calls.map(c=>{const a=A.squad.find(x=>x.id===c.id);if(!a)return '';
-      return c.type==='poach'?`<div class="offer order-card" style="border-left-color:var(--red)"><div class="of-icon">🦈</div><div class="of-text"><strong>${c.by} want to turn ${a.name} pro</strong><br/>Pedigree ${a.medals.map(m=>MEDAL_ICON[m.medal]).join('')} · decide by Week ${c.exp} or he goes.</div>
+      return c.type==='poach'?`<div class="offer order-card" style="border-left-color:var(--red)"><div class="of-icon">🦈</div><div class="of-text"><strong>${c.by} want to turn ${a.name} pro</strong><br/>Pedigree ${a.medals.map(m=>MEDAL_ICON[m.medal]).join('')} · decide by ${wkTxt(c.exp)} or he goes.</div>
         <div class="of-acts"><button class="btn g" data-amc="pro:${a.id}" ${a.age<18?'disabled':''}>TURN HIM PRO NOW</button><button class="btn b" data-amc="loyal:${a.id}">LOYALTY BONUS ${money(c.loyalty)}</button><button class="btn r" data-amc="go:${a.id}">LET HIM GO</button></div></div>`
       :`<div class="offer order-card"><div class="of-icon">🎓</div><div class="of-text"><strong>${a.name} wants to turn professional</strong><br/>He's ${a.age}. Turn him pro or he'll be unsettled.</div>
         <div class="of-acts"><button class="btn g" data-amc="pro:${a.id}">TURN PRO</button><button class="btn" data-amc="wait:${a.id}">ASK HIM TO WAIT</button></div></div>`;}).join('');
     h+=calls;
-    if(A.trials.length)h+=`<div class="ptitle" style="margin:10px 0 6px">TRIALISTS — SCOUT REPORTS (decide by Week ${A.trials[0].exp})</div><div class="am-grid">`+A.trials.map((t,i)=>{const est=amPotEst(t),st=potStars((est[0]+est[1])/2);
+    if(A.trials.length)h+=`<div class="ptitle" style="margin:10px 0 6px">TRIALISTS — SCOUT REPORTS (decide by ${wkTxt(A.trials[0].exp)})</div><div class="am-grid">`+A.trials.map((t,i)=>{const est=amPotEst(t),st=potStars((est[0]+est[1])/2);
       return `<div class="am-card"><div style="font-weight:700">${nb(t.nat)} ${t.name}</div><div style="font-size:calc(12px * var(--fs,1));color:var(--dim)">Age ${t.age} · ${DIVS[t.dIdx].name} · ${STYLES[t.styleKey].name}</div>
         <div class="am-attrs">${['power','speed','chin'].map(k=>`<span>${k.toUpperCase()} <b>${t[k]}</b></span>`).join('')}</div>
         <div style="font-size:calc(13px * var(--fs,1));margin-top:4px">Potential <b style="color:var(--gold)">${'★'.repeat(st)}${'☆'.repeat(5-st)}</b> <span style="color:var(--dim)">est. ${est[0]}–${est[1]}</span></div>
@@ -496,11 +496,11 @@ function renderAcademy(el){
     const evs=amEventsBetween(S.week,S.week+40).slice(0,6);
     h+=`<div class="ptitle" style="margin:12px 0 6px">AMATEUR CALENDAR</div>`+evs.map(ev=>{const ent=A.entries[ev.key]||[];
       const opts=A.squad.filter(a=>!ent.includes(a.id)).map(a=>{const why=amEligible(a,ev);return `<option value="${a.id}" ${why?'disabled':''}>${a.name} (${DIVS[a.dIdx].abbr}, ${amR(a)})${why?' — '+why:''}</option>`;}).join('');
-      return `<div class="am-ev ${ev.tier==='olympics'?'oly':''}"><div style="flex:1;min-width:0"><b>${ev.name}</b> <span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">Week ${ev.wk} · ${ev.size}-man brackets · ${ev.fee?money(ev.fee)+' per entry':'funded'}</span>
+      return `<div class="am-ev ${ev.tier==='olympics'?'oly':''}"><div style="flex:1;min-width:0"><b>${ev.name}</b> <span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">${wkTxt(ev.wk)} · ${ev.size}-man brackets · ${ev.fee?money(ev.fee)+' per entry':'funded'}</span>
         ${ev.req?`<div style="font-size:calc(12px * var(--fs,1));color:var(--dim)">Entry requires ${ev.req}</div>`:''}
         ${ent.length?`<div style="font-size:calc(13px * var(--fs,1));color:var(--green)">Entered: ${ent.map(id=>A.squad.find(a=>a.id===id)?.name).filter(Boolean).join(', ')}</div>`:''}</div>
         ${opts?`<select class="am-sel" data-ev="${ev.key}"><option value="">Enter…</option>${opts}</select>`:''}</div>`;}).join('');
-    if(A.results.length)h+=`<div class="ptitle" style="margin:12px 0 6px">RECENT RESULTS</div>`+A.results.slice(0,4).map((r,i)=>`<div class="am-ev" style="cursor:pointer" data-res="${i}"><div style="flex:1">${r.name} <span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">Wk ${r.wk}</span></div><div>${r.rows.map(x=>x.medal?MEDAL_ICON[x.medal]:'·').join(' ')}</div></div>`).join('');
+    if(A.results.length)h+=`<div class="ptitle" style="margin:12px 0 6px">RECENT RESULTS</div>`+A.results.slice(0,4).map((r,i)=>`<div class="am-ev" style="cursor:pointer" data-res="${i}"><div style="flex:1">${r.name} <span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">${wkShort(r.wk)}</span></div><div>${r.rows.map(x=>x.medal?MEDAL_ICON[x.medal]:'·').join(' ')}</div></div>`).join('');
   }
   const tp=topProspects(10);
   h+=`<div class="ptitle" style="margin:12px 0 6px">PROSPECT WATCH — THE BEST YOUNG PROS IN THE SPORT</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>#</th><th>PROSPECT</th><th>DIV</th><th>AGE</th><th>REC</th><th>RTG</th><th>POT</th><th>PROMOTER</th></tr></thead><tbody>`+
@@ -597,7 +597,7 @@ function resolvePullout(fight,choice,optIdx){
     fight.fightWeek=S.week+5+rnd(3);fight.campWeeks=(fight.campWeeks||0)+5;fight.fw=null;fight._settle=null;
     opp.bookedOnCard=true;opp.coolUntil=Math.min(opp.coolUntil,fight.fightWeek-1);adjM(me,-5);tvLetDown();
     if(fight.orderId){const o=S.orders.find(x=>x.id===fight.orderId);if(o)o.fightWeek=fight.fightWeek;}
-    log(`📅 ${me.name} vs ${opp.name} postponed to Week ${fight.fightWeek} — ${opp.name} ${po.reason}.`,'blue');return;
+    log(`📅 ${me.name} vs ${opp.name} postponed to ${wkTxt(fight.fightWeek)} — ${opp.name} ${po.reason}.`,'blue');return;
   } else {
     if(fight.orderId){const o=S.orders.find(x=>x.id===fight.orderId);if(o){const b=S.belts[o.d][o.oi];if(b&&o.type==='mandatory')b.nextMand=S.week+8;S.orders=S.orders.filter(x=>x!==o);}}
     removeFromCard(fight);me.bookedOnCard=false;adjM(me,-8);tvLetDown();
@@ -691,7 +691,7 @@ function renderFW(last){
   const fight=window._fwFight;if(!fight||!fight.fw){document.getElementById('fw-bg').classList.remove('on');renderAll();return;}
   const fw=fight.fw,{me,opp}=fwSides(fight),st=fwStageName(fw),heat=feudHeat(me,opp);
   document.getElementById('fw-title').textContent=`📣 FIGHT WEEK — ${me.name.toUpperCase()} vs ${opp.name.toUpperCase()}`;
-  let h=`<div style="display:flex;justify-content:space-between;align-items:center;font-size:calc(13px * var(--fs,1));margin-bottom:4px"><span>HYPE <b style="color:var(--orange);font-family:'Share Tech Mono',monospace;font-size:calc(15px * var(--fs,1))">${Math.round(fw.hype)}</b>/100${heat?` · <span style="color:var(--red)">🔥 BAD BLOOD</span>`:''}</span><span style="color:var(--dim)">Fight night: Week ${fight.fightWeek}</span></div>
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;font-size:calc(13px * var(--fs,1));margin-bottom:4px"><span>HYPE <b style="color:var(--orange);font-family:'Share Tech Mono',monospace;font-size:calc(15px * var(--fs,1))">${Math.round(fw.hype)}</b>/100${heat?` · <span style="color:var(--red)">🔥 BAD BLOOD</span>`:''}</span><span style="color:var(--dim)">Fight night: ${wkTxt(fight.fightWeek)}</span></div>
     <div class="deal-meter"><div class="deal-meter-fill" style="width:${Math.round(fw.hype)}%;background:linear-gradient(90deg,var(--gold),var(--orange),var(--red))"></div></div>
     <div class="fw-steps">${['PRESS','FACE-OFF','WEIGH-IN'].map((n,i)=>`<span class="${[fw.press,fw.faceoff,fw.weighin][i]?'done':st===['press','faceoff','weighin'][i]?'now':''}">${n}</span>`).join('')}</div>`;
   if(last)h+=`<div class="fw-out">${last}</div>`;
