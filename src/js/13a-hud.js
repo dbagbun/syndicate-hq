@@ -3,11 +3,26 @@
 // ═══════════════════════════════════════════════
 let hudIv=null,hudSpd=1800,hudStep=null;
 
+// matchup breakdown as a tale of the tape: each man's value either side of the label; the edge is lit in his corner's colour
+function tapeHTML(fa,fb,myF,mmA){
+  const row=(lbl,va,vb,edge)=>`<div class="tp-row"><span class="tp-v tp-a${edge===1?' on':''}">${va}</span><span class="tp-l">${lbl}</span><span class="tp-v tp-b${edge===2?' on':''}">${vb}</span></div>`;
+  const cmp=(x,y)=>x>y?1:y>x?2:0,st=f=>STYLES[f.styleKey||'BOXER_P'].name,disc=f=>(roughTag(f)||['Average'])[0];
+  const diff=k=>{const d=fa[k]-fb[k];return row(k[0].toUpperCase()+k.slice(1),d>0?'+'+d:'',d<0?'+'+(-d):'',cmp(fa[k],fb[k]));};
+  const mor=f=>f===myF?`<span style="color:${mCol(f.morale||60)}">${mLbl(f.morale||60)} ${f.morale||60}</span>`:'—';
+  const note=stanceNote(fa,fb);
+  return `<div class="tp-head"><span style="color:var(--blue)">${surname(fa)}</span><span></span><span style="color:var(--red)">${surname(fb)}</span></div>
+    ${row('Style',st(fa),st(fb),mmA>1.05?1:mmA<.95?2:0)}
+    ${row('Stance',stanceName(fa),stanceName(fb),stanceLead(fa,fb))}
+    ${row('Discipline',disc(fa),disc(fb),0)}
+    ${row('KO ratio',koPct(fa)+'%',koPct(fb)+'%',cmp(koPct(fa),koPct(fb)))}
+    ${diff('power')}${diff('speed')}${diff('chin')}
+    ${myF?row('Morale',mor(fa),mor(fb),0):''}
+    ${note?`<div class="tp-note">${note}</div>`:''}`;
+}
 function showPreFight(fa,fb,fight,onOK){
   const odds=calcOdds(fa,fb,fight);
   const myF=fa.myFighter?fa:fb.myFighter?fb:null;
   const mmA=SM[fa.styleKey||'BOXER_P'][fb.styleKey||'BOXER_P'];
-  const stEdge=mmA>1.05?`${STYLES[fa.styleKey||'BOXER_P'].name} has edge`:mmA<.95?`${STYLES[fb.styleKey||'BOXER_P'].name} has edge`:'Even matchup';
   const dots=f=>(f.hist||[]).slice(0,5).map(x=>`<span class="fdot ${x.r==='W'?'w':x.r==='D'||x.r==='NC'?'d':'l'}"></span>`).join('')||'<span style="color:var(--dim);font-size:calc(12px * var(--fs,1))">No fights yet</span>';
   const hdr=document.getElementById('pf-hdr');
   hdr.textContent=`${fight.isTitle?'★ TITLE FIGHT — ':''}${DIVS[fa.dIdx].name.toUpperCase()} · ${schedRounds(fa,fb,fight)} ROUNDS`;
@@ -42,14 +57,7 @@ function showPreFight(fa,fb,fight,onOK){
     </div>
     <div class="pf-sec">
       <div class="pf-sec-title">MATCHUP BREAKDOWN</div>
-      <div class="pf-row"><span class="pf-lbl">Style Edge</span><span class="pf-val">${stEdge}</span></div>
-      <div class="pf-row"><span class="pf-lbl">Stance</span><span class="pf-val">${stanceLine(fa,fb)}</span></div>
-      <div class="pf-row"><span class="pf-lbl">Discipline</span><span class="pf-val">${[fa,fb].map(f=>`${f.name.split(' ')[0]} ${(roughTag(f)||['Average'])[0]}`).join(' · ')}</span></div>
-      <div class="pf-row"><span class="pf-lbl">KO Ratio</span><span class="pf-val">${fa.name.split(' ')[0]} ${koPct(fa)}% · ${fb.name.split(' ')[0]} ${koPct(fb)}%</span></div>
-      <div class="pf-row"><span class="pf-lbl">Power</span><span class="pf-val">${fa.power>fb.power?fa.name.split(' ')[0]:fb.name.split(' ')[0]} +${Math.abs(fa.power-fb.power)}</span></div>
-      <div class="pf-row"><span class="pf-lbl">Speed</span><span class="pf-val">${fa.speed>fb.speed?fa.name.split(' ')[0]:fb.name.split(' ')[0]} +${Math.abs(fa.speed-fb.speed)}</span></div>
-      <div class="pf-row"><span class="pf-lbl">Chin</span><span class="pf-val">${fa.chin>fb.chin?fa.name.split(' ')[0]:fb.name.split(' ')[0]} +${Math.abs(fa.chin-fb.chin)}</span></div>
-      ${myF?`<div class="pf-row"><span class="pf-lbl">Morale</span><span class="pf-val" style="color:${mCol(myF.morale||60)}">${mLbl(myF.morale||60)} (${myF.morale||60}/100)</span></div>`:''}
+      ${tapeHTML(fa,fb,myF,mmA)}
     </div>
     ${locPF(fight,fa,fb)}${commPF(fight)}${offPF(fight,fa,fb)}${fight.venue?`<div class="pf-sec"><div class="pf-sec-title">VENUE</div>
       <div class="pf-row"><span class="pf-lbl">${fight.venue.name}</span><span class="pf-val" style="color:var(--orange)">${fight.attend.toLocaleString()} fans</span></div>

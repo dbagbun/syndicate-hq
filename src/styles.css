@@ -1255,3 +1255,12 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .bk-ta{width:100%;min-height:70px;margin:6px 0;background:#191613;border:1px solid var(--border2);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:calc(11.5px * var(--fs,1));padding:6px;box-sizing:border-box;word-break:break-all;}
 .slot-paste{width:100%;display:flex;flex-direction:column;gap:4px;margin-top:6px;}
 .su-restore{margin-top:10px;text-align:center;font-size:calc(13.5px * var(--fs,1));}.su-restore a{color:var(--gold);cursor:pointer;}.su-restore #su-restorebox{text-align:left;margin-top:6px;}
+/* pre-fight matchup breakdown: tale of the tape */
+.tp-head,.tp-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:baseline;}
+.tp-head{font-family:'Bebas Neue',Impact,sans-serif;font-size:calc(14px * var(--fs,1));letter-spacing:.5px;margin-bottom:2px;}
+.tp-head span:first-child,.tp-a{text-align:right;}.tp-head span:nth-child(2){min-width:76px;}
+.tp-row{font-size:calc(13.5px * var(--fs,1));padding:3px 0;border-top:1px solid rgba(255,255,255,.04);}
+.tp-l{color:var(--dim);text-align:center;min-width:76px;font-size:calc(12px * var(--fs,1));text-transform:uppercase;letter-spacing:.5px;}
+.tp-v{color:var(--dim2);}
+.tp-a.on{color:var(--blue);font-weight:600;}.tp-b.on{color:var(--red);font-weight:600;}
+.tp-note{font-size:calc(12.5px * var(--fs,1));color:var(--dim);margin-top:5px;}
