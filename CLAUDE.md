@@ -6,6 +6,7 @@ A single self-contained HTML boxing management sim (promoter/manager career: sig
 The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click to open). Node is only needed to rebuild/test; a cloud Claude Code session can do that. **After any source change, rebuild and copy `dist/syndicate-hq.html` to the repo root before committing** so the playable copy stays current.
 
 ## Layout
+- `index.html` - GitHub Pages entry point; just forwards to `syndicate-hq.html` (`.nojekyll` skips the Jekyll build)
 - `src/template.html` - page shell with `/*@@CSS@@*/` and `/*@@JS@@*/` placeholders
 - `src/styles.css` - all CSS
 - `src/js/NN-*.js` - the game script, split at banner comments (`// ═══`). Files are concatenated **in filename order into one global scope** - they are NOT modules, so top-level names must be unique across all files and `const`/`let` are subject to TDZ (don't use a module-level `const` before its file has loaded; init code that needs it goes later in the order).
