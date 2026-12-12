@@ -1263,6 +1263,15 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .bk-ta{width:100%;min-height:70px;margin:6px 0;background:#191613;border:1px solid var(--border2);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:calc(11.5px * var(--fs,1));padding:6px;box-sizing:border-box;word-break:break-all;}
 .slot-paste{width:100%;display:flex;flex-direction:column;gap:4px;margin-top:6px;}
 .su-restore{margin-top:10px;text-align:center;font-size:calc(13.5px * var(--fs,1));}.su-restore a{color:var(--gold);cursor:pointer;}.su-restore #su-restorebox{text-align:left;margin-top:6px;}
+/* pre-fight matchup breakdown: tale of the tape */
+.tp-head,.tp-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:baseline;}
+.tp-head{font-family:'Bebas Neue',Impact,sans-serif;font-size:calc(14px * var(--fs,1));letter-spacing:.5px;margin-bottom:2px;}
+.tp-head span:first-child,.tp-a{text-align:right;}.tp-head span:nth-child(2){min-width:76px;}
+.tp-row{font-size:calc(13.5px * var(--fs,1));padding:3px 0;border-top:1px solid rgba(255,255,255,.04);}
+.tp-l{color:var(--dim);text-align:center;min-width:76px;font-size:calc(12px * var(--fs,1));text-transform:uppercase;letter-spacing:.5px;}
+.tp-v{color:var(--dim2);}
+.tp-a.on{color:var(--blue);font-weight:600;}.tp-b.on{color:var(--red);font-weight:600;}
+.tp-note{font-size:calc(12.5px * var(--fs,1));color:var(--dim);margin-top:5px;}
 </style>
 </head>
 <body>
@@ -8857,11 +8866,26 @@ function calcCD(win,ko,rank){const rm=rank<=3?1.5:rank<=8?1.2:rank<=15?.9:.55;le
 // ═══════════════════════════════════════════════
 let hudIv=null,hudSpd=1800,hudStep=null;
 
+// matchup breakdown as a tale of the tape: each man's value either side of the label; the edge is lit in his corner's colour
+function tapeHTML(fa,fb,myF,mmA){
+  const row=(lbl,va,vb,edge)=>`<div class="tp-row"><span class="tp-v tp-a${edge===1?' on':''}">${va}</span><span class="tp-l">${lbl}</span><span class="tp-v tp-b${edge===2?' on':''}">${vb}</span></div>`;
+  const cmp=(x,y)=>x>y?1:y>x?2:0,st=f=>STYLES[f.styleKey||'BOXER_P'].name,disc=f=>(roughTag(f)||['Average'])[0];
+  const diff=k=>{const d=fa[k]-fb[k];return row(k[0].toUpperCase()+k.slice(1),d>0?'+'+d:'',d<0?'+'+(-d):'',cmp(fa[k],fb[k]));};
+  const mor=f=>f===myF?`<span style="color:${mCol(f.morale||60)}">${mLbl(f.morale||60)} ${f.morale||60}</span>`:'—';
+  const note=stanceNote(fa,fb);
+  return `<div class="tp-head"><span style="color:var(--blue)">${surname(fa)}</span><span></span><span style="color:var(--red)">${surname(fb)}</span></div>
+    ${row('Style',st(fa),st(fb),mmA>1.05?1:mmA<.95?2:0)}
+    ${row('Stance',stanceName(fa),stanceName(fb),stanceLead(fa,fb))}
+    ${row('Discipline',disc(fa),disc(fb),0)}
+    ${row('KO ratio',koPct(fa)+'%',koPct(fb)+'%',cmp(koPct(fa),koPct(fb)))}
+    ${diff('power')}${diff('speed')}${diff('chin')}
+    ${myF?row('Morale',mor(fa),mor(fb),0):''}
+    ${note?`<div class="tp-note">${note}</div>`:''}`;
+}
 function showPreFight(fa,fb,fight,onOK){
   const odds=calcOdds(fa,fb,fight);
   const myF=fa.myFighter?fa:fb.myFighter?fb:null;
   const mmA=SM[fa.styleKey||'BOXER_P'][fb.styleKey||'BOXER_P'];
-  const stEdge=mmA>1.05?`${STYLES[fa.styleKey||'BOXER_P'].name} has edge`:mmA<.95?`${STYLES[fb.styleKey||'BOXER_P'].name} has edge`:'Even matchup';
   const dots=f=>(f.hist||[]).slice(0,5).map(x=>`<span class="fdot ${x.r==='W'?'w':x.r==='D'||x.r==='NC'?'d':'l'}"></span>`).join('')||'<span style="color:var(--dim);font-size:calc(12px * var(--fs,1))">No fights yet</span>';
   const hdr=document.getElementById('pf-hdr');
   hdr.textContent=`${fight.isTitle?'★ TITLE FIGHT — ':''}${DIVS[fa.dIdx].name.toUpperCase()} · ${schedRounds(fa,fb,fight)} ROUNDS`;
@@ -8896,14 +8920,7 @@ function showPreFight(fa,fb,fight,onOK){
     </div>
     <div class="pf-sec">
       <div class="pf-sec-title">MATCHUP BREAKDOWN</div>
-      <div class="pf-row"><span class="pf-lbl">Style Edge</span><span class="pf-val">${stEdge}</span></div>
-      <div class="pf-row"><span class="pf-lbl">Stance</span><span class="pf-val">${stanceLine(fa,fb)}</span></div>
-      <div class="pf-row"><span class="pf-lbl">Discipline</span><span class="pf-val">${[fa,fb].map(f=>`${f.name.split(' ')[0]} ${(roughTag(f)||['Average'])[0]}`).join(' · ')}</span></div>
-      <div class="pf-row"><span class="pf-lbl">KO Ratio</span><span class="pf-val">${fa.name.split(' ')[0]} ${koPct(fa)}% · ${fb.name.split(' ')[0]} ${koPct(fb)}%</span></div>
-      <div class="pf-row"><span class="pf-lbl">Power</span><span class="pf-val">${fa.power>fb.power?fa.name.split(' ')[0]:fb.name.split(' ')[0]} +${Math.abs(fa.power-fb.power)}</span></div>
-      <div class="pf-row"><span class="pf-lbl">Speed</span><span class="pf-val">${fa.speed>fb.speed?fa.name.split(' ')[0]:fb.name.split(' ')[0]} +${Math.abs(fa.speed-fb.speed)}</span></div>
-      <div class="pf-row"><span class="pf-lbl">Chin</span><span class="pf-val">${fa.chin>fb.chin?fa.name.split(' ')[0]:fb.name.split(' ')[0]} +${Math.abs(fa.chin-fb.chin)}</span></div>
-      ${myF?`<div class="pf-row"><span class="pf-lbl">Morale</span><span class="pf-val" style="color:${mCol(myF.morale||60)}">${mLbl(myF.morale||60)} (${myF.morale||60}/100)</span></div>`:''}
+      ${tapeHTML(fa,fb,myF,mmA)}
     </div>
     ${locPF(fight,fa,fb)}${commPF(fight)}${offPF(fight,fa,fb)}${fight.venue?`<div class="pf-sec"><div class="pf-sec-title">VENUE</div>
       <div class="pf-row"><span class="pf-lbl">${fight.venue.name}</span><span class="pf-val" style="color:var(--orange)">${fight.attend.toLocaleString()} fans</span></div>
@@ -9361,12 +9378,13 @@ function stanceEdge(f,o){
 }
 function stanceMult(f,o){const e=stanceEdge(f,o);return(1+e.bon)*(1-e.pen);}
 function stanceAfter(fa,fb){[[fa,fb],[fb,fa]].forEach(([f,o])=>{if(isLefty(o))f.spExp=Math.min(20,(f.spExp||0)+1);});}
-function stanceLine(fa,fb){
-  const a=stanceOf(fa),b=stanceOf(fb);
-  if(a===b&&a!=='X')return `Both ${STANCES[a].name.toLowerCase()}`;
-  const ma=stanceMult(fa,fb),mb=stanceMult(fb,fa),lead=ma>mb?fa:fb,gap=Math.abs(ma-mb);
-  const seen=f=>isLefty(f===fa?fb:fa)&&!isLefty(f)?` · ${surname(f)} has faced ${f.spExp||0} left-hander${(f.spExp||0)===1?'':'s'}`:'';
-  return `${STANCES[a].name} vs ${STANCES[b].name}${gap>=.01?` — edge ${surname(lead)}`:' — little in it'}${seen(fa)}${seen(fb)}`;
+// who the stance match-up favours: 0 nobody, 1 fa, 2 fb
+function stanceLead(fa,fb){const ma=stanceMult(fa,fb),mb=stanceMult(fb,fa);return Math.abs(ma-mb)<.01?0:ma>mb?1:2;}
+// the orthodox man's experience against left-handers, when it matters
+function stanceNote(fa,fb){
+  const n=f=>{const o=f===fa?fb:fa;if(!isLefty(o)||isLefty(f))return '';const k=f.spExp||0;
+    return `${surname(f)} has faced ${k?k:'no'} left-hander${k===1?'':'s'}${k>=8?' — he has seen it all':k?'':' — expect him to struggle early'}.`;};
+  return [n(fa),n(fb)].filter(Boolean).join(' ');
 }
 const stanceTag=f=>isLefty(f)?`<span class="stance-tag">${STANCES[stanceOf(f)].short}</span>`:'';
 SPAR.lefty={name:'Southpaw partner',cost:600,desc:'A left-hander to get his timing right against the other stance. Only matters if the opponent is a southpaw or switch-hitter.'};

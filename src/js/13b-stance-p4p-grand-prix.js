@@ -23,12 +23,13 @@ function stanceEdge(f,o){
 }
 function stanceMult(f,o){const e=stanceEdge(f,o);return(1+e.bon)*(1-e.pen);}
 function stanceAfter(fa,fb){[[fa,fb],[fb,fa]].forEach(([f,o])=>{if(isLefty(o))f.spExp=Math.min(20,(f.spExp||0)+1);});}
-function stanceLine(fa,fb){
-  const a=stanceOf(fa),b=stanceOf(fb);
-  if(a===b&&a!=='X')return `Both ${STANCES[a].name.toLowerCase()}`;
-  const ma=stanceMult(fa,fb),mb=stanceMult(fb,fa),lead=ma>mb?fa:fb,gap=Math.abs(ma-mb);
-  const seen=f=>isLefty(f===fa?fb:fa)&&!isLefty(f)?` · ${surname(f)} has faced ${f.spExp||0} left-hander${(f.spExp||0)===1?'':'s'}`:'';
-  return `${STANCES[a].name} vs ${STANCES[b].name}${gap>=.01?` — edge ${surname(lead)}`:' — little in it'}${seen(fa)}${seen(fb)}`;
+// who the stance match-up favours: 0 nobody, 1 fa, 2 fb
+function stanceLead(fa,fb){const ma=stanceMult(fa,fb),mb=stanceMult(fb,fa);return Math.abs(ma-mb)<.01?0:ma>mb?1:2;}
+// the orthodox man's experience against left-handers, when it matters
+function stanceNote(fa,fb){
+  const n=f=>{const o=f===fa?fb:fa;if(!isLefty(o)||isLefty(f))return '';const k=f.spExp||0;
+    return `${surname(f)} has faced ${k?k:'no'} left-hander${k===1?'':'s'}${k>=8?' — he has seen it all':k?'':' — expect him to struggle early'}.`;};
+  return [n(fa),n(fb)].filter(Boolean).join(' ');
 }
 const stanceTag=f=>isLefty(f)?`<span class="stance-tag">${STANCES[stanceOf(f)].short}</span>`:'';
 SPAR.lefty={name:'Southpaw partner',cost:600,desc:'A left-hander to get his timing right against the other stance. Only matters if the opponent is a southpaw or switch-hitter.'};
