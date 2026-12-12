@@ -14,6 +14,7 @@ function wmUp(d){
 function wmMove(f,nd,silent){
   const myB=getBelts(f.id);
   myB.forEach(b=>stripBelt(b.dIdx,ORGS.indexOf(b.org),'vacated — champion moving divisions'));
+  S.belts.forEach(dv=>dv.forEach(b=>{if(b&&b.interim&&b.interim.hId===f.id)b.interim=null;}));   // interim titles stay behind too
   f.elimFor=null;S.offers=S.offers.filter(o=>o.fighter!==f&&o.opp!==f);
   const from=f.dIdx;f.dIdx=nd;f.weightCamp=S.week+2;f.coolUntil=Math.max(f.coolUntil||0,S.week+2);
   if(f.myFighter)S.divisionMoves=(S.divisionMoves||0)+1;

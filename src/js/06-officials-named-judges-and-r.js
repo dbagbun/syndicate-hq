@@ -368,7 +368,7 @@ function resolvePositive(q){
     if(o.myFighter){adjM(o,6);boostStar(o,3);}
     for(let oi=0;oi<4;oi++){const b=S.belts[q.d]&&S.belts[q.d][oi];
       if(!b||b.hId!==f.id||(b.wonWeek||0)<q.week)continue;
-      if(q.oHeld.includes(b.org)){b.hId=o.id;b.hName=o.name;b.wonWeek=S.week;log(`🏆 The ${b.org} reinstates ${o.name} as ${DIVS[q.d].name} champion.`,o.myFighter?'blue':'world');}
+      if(q.oHeld.includes(b.org)&&o.dIdx===q.d){b.hId=o.id;b.hName=o.name;b.wonWeek=S.week;log(`🏆 The ${b.org} reinstates ${o.name} as ${DIVS[q.d].name} champion.`,o.myFighter?'blue':'world');}
       else stripBelt(q.d,oi,'stripped after a failed drug test');}
     checkUndisputed(q.d);
   }

@@ -2283,6 +2283,12 @@ function aiUnification(A,B,d,evts){
 
 // Weekly tick: injuries, order validation, new orders, deadlines, world title fights
 function sanctionTick(evts){
+  // a belt (or interim belt) belongs to that division: anyone now boxing at another weight gives it up (also repairs older saves)
+  S.belts.forEach((div,d)=>div.forEach((b,oi)=>{
+    if(!b)return;const c=fById(b.hId);
+    if(c&&c.dIdx!==d){S.belts[d][oi]=null;log(`⛔ ${b.org} ${DIVS[d].name} title vacated — ${c.name} now boxes at ${DIVS[c.dIdx].name}.`,c.myFighter?'red':'world');checkUndisputed(d);return;}
+    if(b.interim){const ic=fById(b.interim.hId);if(!ic||ic.dIdx!==d)b.interim=null;}
+  }));
   // Champions get hurt in camp — that's how interim titles happen
   S.belts.forEach((div,d)=>div.forEach(b=>{
     if(!b)return;const c=fById(b.hId);
@@ -5191,7 +5197,7 @@ function resolvePositive(q){
     if(o.myFighter){adjM(o,6);boostStar(o,3);}
     for(let oi=0;oi<4;oi++){const b=S.belts[q.d]&&S.belts[q.d][oi];
       if(!b||b.hId!==f.id||(b.wonWeek||0)<q.week)continue;
-      if(q.oHeld.includes(b.org)){b.hId=o.id;b.hName=o.name;b.wonWeek=S.week;log(`🏆 The ${b.org} reinstates ${o.name} as ${DIVS[q.d].name} champion.`,o.myFighter?'blue':'world');}
+      if(q.oHeld.includes(b.org)&&o.dIdx===q.d){b.hId=o.id;b.hName=o.name;b.wonWeek=S.week;log(`🏆 The ${b.org} reinstates ${o.name} as ${DIVS[q.d].name} champion.`,o.myFighter?'blue':'world');}
       else stripBelt(q.d,oi,'stripped after a failed drug test');}
     checkUndisputed(q.d);
   }
@@ -12216,6 +12222,7 @@ function wmUp(d){
 function wmMove(f,nd,silent){
   const myB=getBelts(f.id);
   myB.forEach(b=>stripBelt(b.dIdx,ORGS.indexOf(b.org),'vacated — champion moving divisions'));
+  S.belts.forEach(dv=>dv.forEach(b=>{if(b&&b.interim&&b.interim.hId===f.id)b.interim=null;}));   // interim titles stay behind too
   f.elimFor=null;S.offers=S.offers.filter(o=>o.fighter!==f&&o.opp!==f);
   const from=f.dIdx;f.dIdx=nd;f.weightCamp=S.week+2;f.coolUntil=Math.max(f.coolUntil||0,S.week+2);
   if(f.myFighter)S.divisionMoves=(S.divisionMoves||0)+1;

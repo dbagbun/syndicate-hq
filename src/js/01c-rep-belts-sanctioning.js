@@ -372,6 +372,12 @@ function aiUnification(A,B,d,evts){
 
 // Weekly tick: injuries, order validation, new orders, deadlines, world title fights
 function sanctionTick(evts){
+  // a belt (or interim belt) belongs to that division: anyone now boxing at another weight gives it up (also repairs older saves)
+  S.belts.forEach((div,d)=>div.forEach((b,oi)=>{
+    if(!b)return;const c=fById(b.hId);
+    if(c&&c.dIdx!==d){S.belts[d][oi]=null;log(`⛔ ${b.org} ${DIVS[d].name} title vacated — ${c.name} now boxes at ${DIVS[c.dIdx].name}.`,c.myFighter?'red':'world');checkUndisputed(d);return;}
+    if(b.interim){const ic=fById(b.interim.hId);if(!ic||ic.dIdx!==d)b.interim=null;}
+  }));
   // Champions get hurt in camp — that's how interim titles happen
   S.belts.forEach((div,d)=>div.forEach(b=>{
     if(!b)return;const c=fById(b.hId);
