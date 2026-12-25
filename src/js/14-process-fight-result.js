@@ -118,9 +118,9 @@ function showProfile(f){
   const mhdr=document.querySelector('#prof-bg .mhdr');
   if(mhdr&&!mhdr.querySelector('.mhdr-avatar')){
     const av=document.createElement('div');av.className='mhdr-avatar';
-    av.style.cssText='width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid rgba(0,0,0,.3);';
-    av.innerHTML=genAvatar(f,36);mhdr.insertBefore(av,mhdr.firstChild);
-  } else if(mhdr){const av=mhdr.querySelector('.mhdr-avatar');if(av)av.innerHTML=genAvatar(f,36);}
+    av.style.cssText='width:56px;height:56px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid rgba(0,0,0,.3);';
+    av.innerHTML=genAvatar(f);mhdr.insertBefore(av,mhdr.firstChild);
+  } else if(mhdr){const av=mhdr.querySelector('.mhdr-avatar');if(av)av.innerHTML=genAvatar(f);}
   document.getElementById('prof-meta').innerHTML=
     `${nbf(f.nat)} <b>${f.nat.name}</b> · ${hometown(f).city} | Age ${f.age} | ${DIVS[f.dIdx].name} <span class="wt-tag">(${weightTag(f)})</span> | <span class="stbadge">${STYLES[f.styleKey||'BOXER_P'].name}</span> <span class="stbadge">${stanceName(f)}</span> ${traitBadge(f)}<br>`+
     `"${f.nick||'The Fighter'}" | ${f.myFighter?'Syndicate HQ':f.stable||'Free Agent'} | Manager: ${mgrLine(f)}${f.optOwed?` | <span style="color:var(--orange)">⚖ ${f.optOwed.by} hold ${f.optOwed.left} option${f.optOwed.left>1?'s':''}</span>`:''} | Rank <b>#${f.rank}</b>${gpProfileLine(f)}${f.hr?` | Home ${f.hr.hw}-${f.hr.hl} · Away ${f.hr.aw}-${f.hr.al}`:''}${licLine(f)}${trLine(f)}${mediaLine(f)}<br>`+

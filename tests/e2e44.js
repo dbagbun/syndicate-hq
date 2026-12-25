@@ -31,6 +31,9 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   ok(s.b.down&&s.ref==='wave','A stoppage: the loser goes down and the referee waves it off');
   s=await run('{by:"a",type:"stop",act:"🛑 The ringside doctor is called in... he\'s waving it off."}');
   ok(!s.b.down&&!s.a.down&&s.ref==='wave','A doctor or corner stoppage: nobody is knocked down');
+  // portraits: the same face every time, and drawing one changes nothing
+  ok(E(`(()=>{const f=S.fighters[5];delete f.walkLb;const before=JSON.stringify(f),r=Math.random;let used=0;Math.random=()=>{used++;return r();};const x=genAvatar(f),y=genAvatar(f);Math.random=r;return x===y&&x.startsWith('<svg')&&!used&&JSON.stringify(f)===before;})()`),'A portrait is stable and drawing it changes nothing');
+  ok(E(`new Set(S.fighters.slice(0,200).map(f=>genAvatar(f))).size`)>150,'Fighters look different from each other');
   s=await run('{by:"a",type:"cut",act:"cut"}',40);
   ok(s.b.bleed===1,'A cut shows on the right man');
   // live fight with the ring

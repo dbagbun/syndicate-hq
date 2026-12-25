@@ -5,8 +5,6 @@
 // touches the fight. Coordinates are a 640×300 stage, scaled for sharp screens.
 // ═══════════════════════════════════════════════
 const RG_W=640,RG_H=300,RG_FLOOR=248,RG_SCALE=1.2;
-const RG_SKIN=[['#f1c9a5','#d9a883'],['#d9a273','#bb845a'],['#b57a4d','#96603a'],['#8a5530','#6f4123'],['#66402a','#4f2f1e']];
-const RG_HAIR=['#17110d','#2d1c10','#4a2c16','#7a5126','#b98a45','#2b2b2b'];
 const rgClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rgMix=(a,b,t)=>a+(b-a)*t;
 const rgEase=t=>t*t*(3-2*t);
@@ -59,11 +57,8 @@ function makeRing(fa,fb){
   const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HOME_A=240,HOME_B=400;
   const side=(f,x,col,trim,dir)=>{
-    const h=hashU((f.id||1)*13+5),h2=hashU((f.id||1)*29+11),h3=hashU((f.id||1)*7+3);
-    const tone=RG_SKIN[Math.floor(h*RG_SKIN.length)%RG_SKIN.length];
-    const lb=typeof walkLb==='function'?walkLb(f):170,bulk=rgClamp((lb-112)/120,0,1),fem=isW(f.dIdx);
-    return {f,x,tx:x,home:x,dir,col,trim,skin:tone[0],shade:tone[1],fem,
-      hair:RG_HAIR[Math.floor(h2*RG_HAIR.length)%RG_HAIR.length],cut:fem?'tail':['crop','fade','bald','curls','crop','mohawk'][Math.floor(h3*6)%6],beard:!fem&&hashU((f.id||1)*41+1)>.66,
+    const L=fighterLook(f),fem=L.fem,bulk=L.bulk;
+    return {f,x,tx:x,home:x,dir,col,trim,skin:L.skin,shade:L.shade,fem,hair:L.hair,cut:L.cut,beard:L.beard,
       wide:(.86+bulk*.36)*(fem?.9:1),tall:(.93+bulk*.11)*(fem?.95:1),
       q:[],punch:null,react:null,hurt:0,down:null,cheer:0,bleed:0,lead:0,phase:Math.random()*6};
   };
@@ -202,13 +197,16 @@ function makeRing(fa,fb){
     // neck and head
     rgLimb(g,nx,ny+5,nx+2+P.hdx*.5,ny-4+P.hdy*.5,5.6*w,4.8,s.skin);
     const cx=nx+4+P.hdx,cy=ny-13+P.hdy;
-    if(s.cut==='tail'){rgLimb(g,cx-7,cy-3,cx-17,cy+9+(reduce?0:Math.sin(t/150)*2),4.5,2,s.hair);}
+    if(s.cut==='tail'||s.cut==='braids'){rgLimb(g,cx-7,cy-3,cx-17,cy+9+(reduce?0:Math.sin(t/150)*2),4.5,2,s.hair);}
+    if(s.cut==='bun')rgDot(g,cx-9,cy-8,5,s.hair);
+    if(s.cut==='bob')rgDot(g,cx-6,cy+2,7,s.hair);
+    if(s.cut==='afro')rgDot(g,cx-1,cy-4,14,s.hair);
     g.fillStyle=s.skin;g.beginPath();g.ellipse(cx,cy,10,11.4,.1,0,6.2832);g.fill();
     rgDot(g,cx+9.2,cy+1.5,2.4,s.skin);                                   // nose
     if(s.beard){g.fillStyle=s.hair;g.beginPath();g.ellipse(cx+3,cy+6.5,7.6,5,0,0,3.1416);g.fill();}
     if(s.cut!=='bald'){
       g.fillStyle=s.hair;
-      if(s.cut==='curls'){[[-7,-6],[-2,-10],[4,-10],[8,-6]].forEach(p=>rgDot(g,cx+p[0],cy+p[1],4.4,s.hair));}
+      if(s.cut==='curls'||s.cut==='afro'){[[-7,-6],[-2,-10],[4,-10],[8,-6]].forEach(p=>rgDot(g,cx+p[0],cy+p[1],4.4,s.hair));}
       else if(s.cut==='mohawk'){g.beginPath();g.ellipse(cx,cy-11,9,4,0,0,6.2832);g.fill();}
       else{g.beginPath();g.arc(cx-.5,cy-1,10.9,s.cut==='fade'?3.6:2.75,s.cut==='fade'?5.9:6.05);g.closePath();g.fill();}
     }
