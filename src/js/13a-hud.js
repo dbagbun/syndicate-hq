@@ -29,6 +29,7 @@ function showPreFight(fa,fb,fight,onOK){
   hdr.textContent=`${fight.isTitle?'★ TITLE FIGHT — ':''}${DIVS[fa.dIdx].name.toUpperCase()} · ${schedRounds(fa,fb,fight)} ROUNDS`;
   hdr.style.background=fight.isTitle?'linear-gradient(90deg,#a07800,#E9B92F)':'var(--gold)';
   document.getElementById('pf-body').innerHTML=`
+    ${beltRowHTML(stakeOrgs(fight),'on-pf')}
     <div class="pf-vs">
       <div class="pf-f">
         <div class="pf-fname" style="color:var(--blue)">${fa.name}</div>
@@ -169,7 +170,7 @@ function startHUD(fa,fb,fight,onDone){
   momWrap.innerHTML=`<div class="momentum-title"><span style="color:var(--blue)">${last(fa)}</span><span style="color:var(--dim)">ROUND MOMENTUM</span><span style="color:var(--red)">${last(fb)}</span></div><div class="momentum-row" id="mom-row"></div>`;
   hud.insertBefore(momWrap,document.getElementById('hlog'));
   let ring=null;
-  if(lsGet('shq_ring','1')!=='0'){try{ring=makeRing(fa,fb);window.__ring=ring;hud.insertBefore(ring.el,momWrap);ring.start();}catch(e){console.error(e);ring=null;}}
+  if(lsGet('shq_ring','1')!=='0'){try{ring=makeRing(fa,fb,fight);window.__ring=ring;hud.insertBefore(ring.el,momWrap);ring.start();}catch(e){console.error(e);ring=null;}}
 
   const pcWrap=document.createElement('div');pcWrap.id='punch-counter';pcWrap.className='punch-counter';
   pcWrap.innerHTML=`<div class="pc-side left"><div class="pc-name">${last(fa)}</div><div class="pc-stat blue" id="pc-landed-a">0</div><div style="font-size:calc(11.5px * var(--fs,1));color:var(--dim)" id="pc-acc-a">0%</div></div>

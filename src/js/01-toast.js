@@ -18,7 +18,9 @@ function showCelebration(name,org,div){
   document.getElementById('celeb-hl').textContent=`${org} CHAMPION`;
   document.getElementById('celeb-div').textContent=div.toUpperCase();
   document.getElementById('celeb-name').textContent=name;
-  const champ=S.fighters.find(x=>x.name===name);
+  const champ=S.fighters.find(x=>x.name===name),prize=document.querySelector('#celeb .celeb-icon'),won=org==='UNDISPUTED'?ORGS:org==='GRAND PRIX'?[]:[org];
+  prize.classList.toggle('belts',won.length>0);prize.classList.toggle('four',won.length>1);
+  prize.innerHTML=won.length?won.map(beltSVG).join(''):'🏆';
   document.getElementById('celeb-pt').innerHTML=champ?genAvatar(champ):'';
   const conf=document.getElementById('conf');conf.innerHTML='';
   const cols=['#E9B92F','#ffffff','#ff6600','#00ff88','#00cfff'];
