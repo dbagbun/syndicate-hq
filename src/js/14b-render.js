@@ -18,7 +18,8 @@ function renderStable(){
     else{st='✓ Ready';sc='rd';}
     const tp=f.trainPts||0;
     const sp=Math.round(f.starPower||0);
-    return `<div class="fc ${belts.length?'ch':m<35?'lm':inCamp?'ic':''}" data-id="${f.id}">
+    return `<div class="fc has-pt ${belts.length?'ch':m<35?'lm':inCamp?'ic':''}" data-id="${f.id}">
+      <div class="fc-pt">${genAvatar(f)}</div>
       <div class="fc-top"><span class="fc-name">${nbf(f.nat)} ${f.name}${f.homegrown?' 🎓':''} ${bltBadge}</span><span class="fc-rank">#${f.rank}</span></div>
       <div class="fc-nick">"${f.nick||''}" ${f.trait?`<span class="trait-badge ${f.trait.cls}">${f.trait.name}</span>`:''} ${phaseBadge(f)} <span style="font-size:calc(11.5px * var(--fs,1));color:var(--dim)">${f.age}y</span></div>
       <div class="fc-r2"><span class="fc-meta">${DIVS[f.dIdx].abbr}${tp>0?` · <span style="color:var(--blue)">${tp}pt</span>`:''}</span><span class="fc-rec">${f.wins}W-${f.losses}L${f.draws?'-'+f.draws+'D':''}${(f.streak||0)>=2?` 🔥${f.streak}`:''}</span></div>
@@ -117,14 +118,14 @@ function renderCard(el){
         ${chips?`<div style="padding:0 12px 4px">${chips}</div>`:''}
         <div class="poster-matchup">
           <div class="poster-fighter blue-corner">
-            <div class="f-avatar" style="border-color:var(--blue)">${genAvatar(myF,52)}</div>
+            <div class="f-avatar" style="border-color:var(--blue)">${genAvatar(myF)}</div>
             <div class="poster-name blue-c">${myF.name}</div>
             <div class="poster-nick">"${myF.nick||'The Fighter'}"</div>
             <div class="poster-info">${nb(myF.nat)} · Age ${myF.age}<br/>${myF.wins}W-${myF.losses}L${myF.draws?'-'+myF.draws+'D':''} · Rank #${myF.rank}<br/>${STYLES[myF.styleKey||'BOXER_P'].name}</div>
           </div>
           <div class="poster-vs">VS</div>
           <div class="poster-fighter red-corner">
-            <div class="f-avatar" style="border-color:var(--red)">${genAvatar(oppF,52)}</div>
+            <div class="f-avatar" style="border-color:var(--red)">${genAvatar(oppF)}</div>
             <div class="poster-name red-c">${oppF.name}</div>
             <div class="poster-nick">"${oppF.nick||'The Fighter'}"</div>
             <div class="poster-info">${nb(oppF.nat)} · Age ${oppF.age}<br/>${oppF.wins}W-${oppF.losses}L${oppF.draws?'-'+oppF.draws+'D':''} · Rank #${oppF.rank}<br/>${STYLES[oppF.styleKey||'BOXER_P'].name}</div>

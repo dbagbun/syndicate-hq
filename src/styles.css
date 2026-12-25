@@ -385,7 +385,7 @@ body{color:var(--text);font-family:'Barlow Condensed',sans-serif;overflow:hidden
 #gameover.on{display:flex;}
 
 /* FIGHTER AVATAR */
-.f-avatar{width:52px;height:52px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;border:2px solid transparent;position:relative;overflow:hidden;}
+.f-avatar{width:76px;height:76px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;border:2px solid transparent;position:relative;overflow:hidden;}
 .f-avatar svg{width:100%;height:100%;}
 
 /* FIGHT POSTER */
@@ -1264,3 +1264,21 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .tp-v{color:var(--dim2);}
 .tp-a.on{color:var(--blue);font-weight:600;}.tp-b.on{color:var(--red);font-weight:600;}
 .tp-note{font-size:calc(12.5px * var(--fs,1));color:var(--dim);margin-top:5px;}
+/* the ring: pinned to the top of the fight screen while you work the corner */
+.ring-wrap{position:sticky;top:0;z-index:5;width:min(780px,100%);margin:0 auto 6px;background:var(--bg);box-shadow:0 8px 10px -4px rgba(0,0,0,.7);}
+.ring-wrap.done{position:static;box-shadow:none;}
+.ring-cv{display:block;width:min(640px,100%,72vh);height:auto;margin:0 auto;border-radius:6px;background:#0c0a09;}
+
+/* fighter portraits */
+.pt{display:block;width:100%;height:100%;}
+.fc.has-pt{padding-left:58px;min-height:62px;}
+.fc-pt{position:absolute;left:8px;top:9px;width:42px;height:42px;border-radius:50%;overflow:hidden;border:1px solid var(--border2);}
+.hf-pt{display:inline-block;width:72px;height:72px;border-radius:50%;overflow:hidden;border:2px solid var(--blue);margin-bottom:4px;}
+.arena .hf:last-child .hf-pt{border-color:var(--red);}
+.tp-pts{display:flex;justify-content:space-around;margin:2px 0 6px;}
+.tp-pt{width:84px;height:84px;border-radius:50%;overflow:hidden;border:2px solid;}
+.ftooltip-pt{float:right;width:46px;height:46px;border-radius:50%;overflow:hidden;margin:0 0 4px 6px;}
+.celeb-pt{width:130px;height:130px;border-radius:50%;overflow:hidden;border:3px solid var(--gold);margin:4px auto;}
+.celeb-pt:empty{display:none;}
+@media (max-width:600px){.hf-pt{width:52px;height:52px;}.tp-pt{width:70px;height:70px;}}
+.mhdr-avatar+.mhdr-name{margin:0 auto 0 12px;}

@@ -19,6 +19,23 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   await sleep(300);
   ok(w.__calls.n>50,'Draw loop is running ('+w.__calls.n+' canvas calls)');
   E('__r.stop()');
+  // what the ring shows for each kind of event
+  const run=async(x,ms=250)=>{E(`window.__r=makeRing(S.fighters[0],S.fighters[1]);__r.start();__r.exch(${x},250)`);await sleep(ms);const s=JSON.parse(E('JSON.stringify(__r.state())'));E('__r.stop()');return s;};
+  let s=await run('{by:"a",type:"normal",thrown:1,landed:1,act:"A short uppercut."}',60);
+  ok(s.a.punch==='upper','The punch in the commentary is the punch thrown ('+s.a.punch+')');
+  s=await run('{by:"a",type:"kd",act:"DOWN GOES the man from a hook"}');
+  ok(s.b.down&&!s.a.down&&s.ref==='count'&&/KNOCKDOWN/.test(s.msg),'A knockdown puts him on the canvas and the referee counts');
+  s=await run('{by:"a",type:"kd",act:"✋ STANDING EIGHT COUNT!"}');
+  ok(!s.b.down&&s.ref==='count','A standing count keeps him on his feet');
+  s=await run('{by:"a",type:"stop",act:"🛑 The referee jumps in and WAVES IT OFF!"}');
+  ok(s.b.down&&s.ref==='wave','A stoppage: the loser goes down and the referee waves it off');
+  s=await run('{by:"a",type:"stop",act:"🛑 The ringside doctor is called in... he\'s waving it off."}');
+  ok(!s.b.down&&!s.a.down&&s.ref==='wave','A doctor or corner stoppage: nobody is knocked down');
+  // portraits: the same face every time, and drawing one changes nothing
+  ok(E(`(()=>{const f=S.fighters[5];delete f.walkLb;const before=JSON.stringify(f),r=Math.random;let used=0;Math.random=()=>{used++;return r();};const x=genAvatar(f),y=genAvatar(f);Math.random=r;return x===y&&x.startsWith('<svg')&&!used&&JSON.stringify(f)===before;})()`),'A portrait is stable and drawing it changes nothing');
+  ok(E(`new Set(S.fighters.slice(0,200).map(f=>genAvatar(f))).size`)>150,'Fighters look different from each other');
+  s=await run('{by:"a",type:"cut",act:"cut"}',40);
+  ok(s.b.bleed===1,'A cut shows on the right man');
   // live fight with the ring
   E(`document.querySelectorAll('.on[id$="-bg"]').forEach(x=>x.classList.remove('on'));window.F={fa:S.fighters.find(f=>f.dIdx===0),fb:S.fighters.filter(f=>f.dIdx===0)[1],isMine:false,purse:10000,loc:hometown(S.fighters[1]),fightWeek:S.week};startHUD(F.fa,F.fb,F,()=>{});`);
   await sleep(200);

@@ -10,7 +10,8 @@ function tapeHTML(fa,fb,myF,mmA){
   const diff=k=>{const d=fa[k]-fb[k];return row(k[0].toUpperCase()+k.slice(1),d>0?'+'+d:'',d<0?'+'+(-d):'',cmp(fa[k],fb[k]));};
   const mor=f=>f===myF?`<span style="color:${mCol(f.morale||60)}">${mLbl(f.morale||60)} ${f.morale||60}</span>`:'—';
   const note=stanceNote(fa,fb);
-  return `<div class="tp-head"><span style="color:var(--blue)">${surname(fa)}</span><span></span><span style="color:var(--red)">${surname(fb)}</span></div>
+  return `<div class="tp-pts"><span class="tp-pt" style="border-color:var(--blue)">${genAvatar(fa)}</span><span class="tp-pt" style="border-color:var(--red)">${genAvatar(fb)}</span></div>
+    <div class="tp-head"><span style="color:var(--blue)">${surname(fa)}</span><span></span><span style="color:var(--red)">${surname(fb)}</span></div>
     ${row('Style',st(fa),st(fb),mmA>1.05?1:mmA<.95?2:0)}
     ${row('Stance',stanceName(fa),stanceName(fb),stanceLead(fa,fb))}
     ${row('Discipline',disc(fa),disc(fb),0)}
@@ -139,6 +140,7 @@ function startHUD(fa,fb,fight,onDone){
   {const L=fsx.loc;if(L){const hv=document.getElementById('hud-venue');hv.innerHTML=`${flag(L.code)} LIVE FROM ${L.city.toUpperCase()}${crowdHUD(fsx)}`+(hv.textContent?'  ·  '+hv.innerHTML:'');}}
   document.getElementById('h-att').textContent=fight.venue?`${fight.attend.toLocaleString()} in attendance`:'';
   ['hnat-a','hnat-b'].forEach((id,i)=>document.getElementById(id).innerHTML=`${flag([fa,fb][i].nat.code,'lg')}${[fa,fb][i].nat.name.toUpperCase()}`);
+  ['hpt-a','hpt-b'].forEach((id,i)=>document.getElementById(id).innerHTML=genAvatar([fa,fb][i]));
   ['hname-a','hname-b'].forEach((id,i)=>document.getElementById(id).textContent=[fa,fb][i].name);
   ['hrec-a','hrec-b'].forEach((id,i)=>{const f=[fa,fb][i];document.getElementById(id).innerHTML=recBig(f);});
   ['hnick-a','hnick-b'].forEach((id,i)=>document.getElementById(id).textContent=`"${[fa,fb][i].nick||''}"`);
@@ -300,6 +302,9 @@ function startHUD(fa,fb,fight,onDone){
     }
     hud.appendChild(wrap);ftWire(wrap);
     hud.scrollTop=hud.scrollHeight;
+    // the ring stays pinned at the top: don't let it cover the start of the corner panel
+    const rw=document.getElementById('ring-wrap');
+    if(rw){const over=rw.getBoundingClientRect().bottom-wrap.getBoundingClientRect().top;if(over>-6)hud.scrollTop-=over+6;}
     wrap.querySelectorAll('.corner-btn').forEach(btn=>{
       btn.onclick=()=>{
         myTactic=btn.dataset.corner;
@@ -352,7 +357,9 @@ function finishHUD(result,fight,onDone){
     onDone(result);
   };
   // Scroll to show result + scorecard
-  setTimeout(()=>{const h=document.getElementById('hud'),dec=isDec(result.method),t=dec?document.getElementById('scorecard'):document.getElementById('h-result');h.scrollTop=Math.max(0,h.scrollTop+t.getBoundingClientRect().top-h.getBoundingClientRect().top-(dec?10:40));},100);
+  setTimeout(()=>{const h=document.getElementById('hud'),dec=isDec(result.method),t=dec?document.getElementById('scorecard'):document.getElementById('h-result'),rw=document.getElementById('ring-wrap');
+    if(rw)rw.classList.add('done');   // unpin: the result and scorecards need the whole screen
+    h.scrollTop=Math.max(0,h.scrollTop+t.getBoundingClientRect().top-h.getBoundingClientRect().top-(dec?10:40));},100);
 }
 
 function buildAnalytics(result,fight){

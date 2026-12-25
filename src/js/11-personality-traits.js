@@ -207,58 +207,9 @@ function updGoalBadge(){
 }
 
 // ═══════════════════════════════════════════════
-// FIGHTER AVATAR SVG GENERATOR
+// STYLE COLOURS (portraits are drawn in 10a-portraits.js)
 // ═══════════════════════════════════════════════
 const STYLE_COLORS={SWARMER:'#ff6600',SLUGGER:'#ff0033',OUTBOXER:'#00c8ff',COUNTER:'#b06ef3',BOXER_P:'#E9B92F'};
-const STANCE_SHAPES={
-  SWARMER:  [[26,14],[22,34],[30,34],[26,14]], // aggressive forward lean
-  SLUGGER:  [[26,12],[20,36],[32,36],[26,12]],
-  OUTBOXER: [[26,15],[24,34],[28,34],[26,15]],
-  COUNTER:  [[26,14],[23,35],[29,35],[26,14]],
-  BOXER_P:  [[26,13],[22,35],[30,35],[26,13]],
-};
-function genAvatar(f,size=48){
-  const c=STYLE_COLORS[f.styleKey||'BOXER_P']||'#E9B92F';
-  const seed=f.id%7;
-  const skinTones=['#f5c8a0','#e8a87c','#c68642','#a0522d','#8b4513','#6b3410','#4a2008'];
-  const skin=skinTones[f.nat.code==='US'?seed%4:f.nat.code==='MX'||f.nat.code==='BR'||f.nat.code==='CO'?2+seed%3:f.nat.code==='NG'||f.nat.code==='GH'||f.nat.code==='CM'?5+seed%2:seed%5];
-  const hairColors=['#191613','#222','#8B4513','#DAA520','#CC0000','#000'];
-  const hair=hairColors[seed%hairColors.length];
-  const w=size,h=size,cx=w/2;
-  // body proportions
-  const pw=f.power/100,sp=f.speed/100;
-  const bodyW=16+pw*8,torsoH=16+pw*4;
-  const legW=bodyW*0.45;
-  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <radialGradient id="bg-${f.id}" cx="50%" cy="40%">
-        <stop offset="0%" stop-color="${c}" stop-opacity=".15"/>
-        <stop offset="100%" stop-color="#000" stop-opacity=".8"/>
-      </radialGradient>
-    </defs>
-    <circle cx="${cx}" cy="${h/2}" r="${h/2}" fill="url(#bg-${f.id})"/>
-    <!-- legs -->
-    <rect x="${cx-legW-1}" y="${h*.58}" width="${legW}" height="${h*.32}" rx="3" fill="${skin}"/>
-    <rect x="${cx+1}" y="${h*.58}" width="${legW}" height="${h*.32}" rx="3" fill="${skin}"/>
-    <!-- shorts -->
-    <rect x="${cx-bodyW/2-1}" y="${h*.47}" width="${bodyW+2}" height="${h*.15}" rx="2" fill="${c}" opacity=".9"/>
-    <!-- torso -->
-    <rect x="${cx-bodyW/2}" y="${h*.27}" width="${bodyW}" height="${torsoH}" rx="3" fill="${skin}"/>
-    <!-- gloves -->
-    <circle cx="${cx-bodyW/2-4}" cy="${h*.38}" r="5" fill="${c}" opacity=".95"/>
-    <circle cx="${cx+bodyW/2+4}" cy="${h*.36}" r="5" fill="${c}" opacity=".95"/>
-    <!-- head -->
-    <circle cx="${cx}" cy="${h*.19}" r="${h*.13}" fill="${skin}"/>
-    <!-- hair -->
-    <ellipse cx="${cx}" cy="${h*.09}" rx="${h*.1}" ry="${h*.07}" fill="${hair}"/>${isFem(f)?`<ellipse cx="${cx+h*.12}" cy="${h*.2}" rx="${h*.04}" ry="${h*.1}" fill="${hair}"/><rect x="${cx-bodyW/2}" y="${h*.27}" width="${bodyW}" height="${torsoH*.45}" rx="3" fill="${c}" opacity=".85"/>`:''}
-    <!-- eyes -->
-    <circle cx="${cx-3}" cy="${h*.18}" r="1.2" fill="#191613"/>
-    <circle cx="${cx+3}" cy="${h*.18}" r="1.2" fill="#191613"/>
-    <!-- corner colour dot -->
-    <circle cx="${w-6}" cy="6" r="4" fill="${c}" opacity=".8"/>
-  </svg>`;
-}
-
 // ═══════════════════════════════════════════════
 // TOOLTIP
 // ═══════════════════════════════════════════════
@@ -271,6 +222,7 @@ function showTooltip(f,e){
   const wl=Math.max(0,f.coolUntil-S.week);
   const m=f.morale||60;
   tooltip.innerHTML=`
+    <div class="ftooltip-pt">${genAvatar(f)}</div>
     <div class="ftooltip-name">${f.name}</div>
     <div style="font-size:calc(11.5px * var(--fs,1));color:var(--gold);font-style:italic;margin-bottom:5px">"${f.nick||'The Fighter'}"</div>
     <div class="ftooltip-row"><span>Record</span><span>${f.wins}W-${f.losses}L${f.draws?'-'+f.draws+'D':''}</span></div>

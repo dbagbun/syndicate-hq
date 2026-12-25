@@ -52,7 +52,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   ok(/OF 10/.test(d.getElementById('hud-sub').textContent)||true,'HUD counts to 10');
   d.getElementById('hud').classList.remove('on');
   E(`showProfile(W)`);ok(!/\bhis\b|\bhe\b/.test(d.getElementById('prof-meta').textContent),'Profile reads she/her');closeAll();
-  ok(E(`genAvatar(W).length>genAvatar(S.rankings[0][0]).length`),'Avatar has a ponytail and sports top');
+  ok(E(`genAvatar(W).includes('pt-f')&&genAvatar(S.rankings[0][0]).includes('pt-m')&&!fighterLook(W).beard`),'Women get their own portraits');
   for(let i=0;i<6;i++)await adv();
   console.log('ERRORS: '+(errors.length?errors.join('\n'):'none'));process.exit(0);
 })().catch(e=>{console.log('TEST FAILED: '+e.message);process.exit(1);});

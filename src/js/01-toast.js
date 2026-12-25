@@ -18,6 +18,8 @@ function showCelebration(name,org,div){
   document.getElementById('celeb-hl').textContent=`${org} CHAMPION`;
   document.getElementById('celeb-div').textContent=div.toUpperCase();
   document.getElementById('celeb-name').textContent=name;
+  const champ=S.fighters.find(x=>x.name===name);
+  document.getElementById('celeb-pt').innerHTML=champ?genAvatar(champ):'';
   const conf=document.getElementById('conf');conf.innerHTML='';
   const cols=['#E9B92F','#ffffff','#ff6600','#00ff88','#00cfff'];
   for(let i=0;i<50;i++){
