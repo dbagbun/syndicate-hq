@@ -125,7 +125,7 @@ function showProfile(f){
     `${nbf(f.nat)} <b>${f.nat.name}</b> · ${hometown(f).city} | Age ${f.age} | ${DIVS[f.dIdx].name} <span class="wt-tag">(${weightTag(f)})</span> | <span class="stbadge">${STYLES[f.styleKey||'BOXER_P'].name}</span> <span class="stbadge">${stanceName(f)}</span> ${traitBadge(f)}<br>`+
     `"${f.nick||'The Fighter'}" | ${f.myFighter?'Syndicate HQ':f.stable||'Free Agent'} | Manager: ${mgrLine(f)}${f.optOwed?` | <span style="color:var(--orange)">⚖ ${f.optOwed.by} hold ${f.optOwed.left} option${f.optOwed.left>1?'s':''}</span>`:''} | Rank <b>#${f.rank}</b>${gpProfileLine(f)}${f.hr?` | Home ${f.hr.hw}-${f.hr.hl} · Away ${f.hr.aw}-${f.hr.al}`:''}${licLine(f)}${trLine(f)}${mediaLine(f)}<br>`+
     `Rating <b>${f.rating}</b>${f.peakRating>f.rating?` | Peak <b>${f.peakRating}</b>`:''}<br><span style="font-size:calc(12.5px * var(--fs,1))">${orgRanksLine(f)}</span><br><span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim2)">🕰 ${ageLine(f)}</span>`+
-    (belts.length?`<br>${belts.map(b=>`<span class="fc-belt">${b.org}</span>`).join(' ')} CHAMPION`:'')+(isLineal(f)?` <span class="fc-belt" style="background:#5a3d00">👑 LINEAL</span>`:'')+
+    (belts.length?`<br>${belts.map(b=>`<span class="fc-belt">${b.org}</span>`).join(' ')} CHAMPION`:'')+(isLineal(f)?` <span class="fc-belt" style="background:#5a3d00">👑 LINEAL</span>`:'')+beltRowHTML(belts.map(b=>b.org),'on-prof')+
     `<div class="star-bar-wrap" style="margin-top:5px">
       <span class="star-label">STAR POWER ${Math.round(f.starPower||0)}/100</span>
       <div class="star-bar-bg"><div class="star-bar-fill" style="width:${f.starPower||0}%"></div></div>

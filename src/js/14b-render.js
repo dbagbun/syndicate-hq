@@ -116,6 +116,7 @@ function renderCard(el){
           <span class="poster-date" style="color:${dateColor}">${dateLabel}</span>
         </div>
         ${chips?`<div style="padding:0 12px 4px">${chips}</div>`:''}
+        ${beltRowHTML(stakeOrgs(fight),'on-poster')}
         <div class="poster-matchup">
           <div class="poster-fighter blue-corner">
             <div class="f-avatar" style="border-color:var(--blue)">${genAvatar(myF)}</div>
@@ -138,6 +139,7 @@ function renderCard(el){
             <div class="camp-prog-bar"><div class="camp-prog-fill" style="width:${cPct}%"></div></div>
           </div>`:'<div style="flex:1"></div>'}
           <span class="poster-venue">${locChip(fight)}${fight.venue?`<br/>${fight.attend.toLocaleString()} fans · $${fight.revenue.toLocaleString()} gate`:''}</span>
+          <button class="btn" data-pst="${i}" style="font-size:calc(13.5px * var(--fs,1));padding:5px 12px">🖼 POSTER</button>
           ${wo>1?`<button class="btn ${fight.camp&&fight.camp.inj?'r':''}" data-campo="${i}" style="font-size:calc(13.5px * var(--fs,1));padding:5px 12px">🏕 CAMP</button>`:''}
           ${fight.fw&&!fight.fw.done&&wo>0?`<button class="btn ${fight.fw.pullout?'r':'o'}" data-fwk="${i}" style="font-size:calc(13.5px * var(--fs,1));padding:5px 12px">${fight.fw.pullout?'🚨 PULL-OUT':'📣 FIGHT WEEK'}</button>`:''}
           <button class="btn ${bill.title?'p':fight.venue?'o':''}" data-fi="${i}" ${!ready?'disabled':''} style="font-size:calc(13.5px * var(--fs,1));padding:5px 16px">${ready?'▶ WATCH':'🔒 '+wo+'wk'}</button>
@@ -163,6 +165,7 @@ function renderCard(el){
   }
 
   el.innerHTML=html;
+  el.querySelectorAll('[data-pst]').forEach(b=>b.onclick=()=>{const f=S.card[+b.dataset.pst];if(f)openPoster(f);});
   el.querySelectorAll('[data-fwk]').forEach(b=>b.onclick=()=>{const f=S.card[+b.dataset.fwk];if(f)openFightWeek(f);});
   el.querySelectorAll('[data-campo]').forEach(b=>b.onclick=()=>{const f=S.card[+b.dataset.campo];if(f)openCamp(f);});
   el.querySelectorAll('[data-fi]').forEach(b=>{
@@ -346,13 +349,14 @@ function renderBelts(el){
     S.belts[d].forEach((b,oi)=>{
       const o=orderOf(d,oi);let status='';
       if(o){const A=fById(o.aId),B=fById(o.bId),me=orderPlayerSide(o);
-        status=`<div class="belt-status ${me?'me':''}">📜 ${ORDER_LABEL[o.type]}: ${A?A.name:'?'} v ${B?B.name:'?'} — ${o.status==='negotiating'?'deal by Wk '+o.negUntil:'Wk '+o.fightWeek}${o.status==='scheduled'&&o.promoter?' · '+o.promoter:''}</div>`;}
-      if(!b){html+=`<div class="belt-card vacant"><div class="belt-org">${ORGS[oi]}<span>🏆</span></div><div class="belt-holder">VACANT</div>${status||'<div class="belt-status">Awaiting a sanctioned fight</div>'}</div>`;return;}
+        status=`<div class="belt-status ${me?'me':''}">📜 ${ORDER_LABEL[o.type]}: ${A?A.name:'?'} v ${B?B.name:'?'} — ${o.status==='negotiating'?'deal by '+wkShort(o.negUntil):wkShort(o.fightWeek)}${o.status==='scheduled'&&o.promoter?' · '+o.promoter:''}</div>`;}
+      if(!b){html+=`<div class="belt-card vacant"><div class="belt-art vacant">${beltSVG(ORGS[oi])}</div><div class="belt-org">${ORGS[oi]}</div><div class="belt-holder">VACANT</div>${status||'<div class="belt-status">Awaiting a sanctioned fight</div>'}</div>`;return;}
       const h=fById(b.hId),mine=h&&h.myFighter,mi=b.nextMand!=null?b.nextMand-S.week:null;
       html+=`<div class="belt-card ${mine?'mine':''}" data-bh="${b.hId}">
-        <div class="belt-org">${b.org}<span>🏆</span></div>
+        <div class="belt-art">${beltSVG(b.org)}</div>
+        <div class="belt-org">${b.org}</div>
         <div class="belt-holder">${h?nb(h.nat)+' '+h.name:b.hName}${mine?' <span class="tag tag-my">MY</span>':''}</div>
-        <div class="belt-meta">${b.def} defence${b.def!==1?'s':''}${b.wonWeek?' · champ since Wk '+b.wonWeek:''}${h&&h.coolUntil>S.week?` · <span style="color:var(--red)">out ${h.coolUntil-S.week}wk</span>`:''}</div>
+        <div class="belt-meta">${b.def} defence${b.def!==1?'s':''}${b.wonWeek?' · champ since '+wkTxt(b.wonWeek):''}${h&&h.coolUntil>S.week?` · <span style="color:var(--red)">out ${h.coolUntil-S.week}wk</span>`:''}</div>
         ${b.interim?`<div class="belt-interim">INTERIM CHAMPION: ${b.interim.hName}</div>`:''}
         ${status||(mi!=null?`<div class="belt-status ${mine&&mi<=6?'me':''}">${mi>0?`Mandatory due in ~${mi}wk`:'Mandatory overdue'}</div>`:'')}
       </div>`;

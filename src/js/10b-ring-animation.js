@@ -47,7 +47,8 @@ function rgLimb(c,x0,y0,x1,y1,w0,w1,col){
   rgDot(c,x0,y0,w0,col);rgDot(c,x1,y1,w1,col);
 }
 
-function makeRing(fa,fb){
+function makeRing(fa,fb,fight){
+  const scene=sceneOf(fight),rows=VN_ROWS[scene],lamps=VN_LIGHTS[scene];
   const W=RG_W,H=RG_H,FLOOR=RG_FLOOR;
   const el=document.createElement('div');el.id='ring-wrap';el.className='ring-wrap';
   const dpr=rgClamp(window.devicePixelRatio||1,1,2);
@@ -66,12 +67,14 @@ function makeRing(fa,fb){
   const ref={x:452,mode:'watch',who:null};
   let parts=[],hits=[],flashes=[],white=0,shake=0,excite=0,count=0,countIv=0,msg='',msgSub='',msgT=0,raf=0,last=0,dead=false;
 
-  // ── static layers: the crowd in three rows, and the ring itself
-  const crowd=[0,1,2].map(row=>{
+  // ── static layers: the room, the crowd row by row, and the ring itself
+  const [back,bx]=layer();
+  if(bx)sceneBack(bx,scene,[fa,fb].map(f=>f.name.split(' ').pop()));
+  const crowd=rows.map((R,row)=>{
     const [c,x]=layer();if(!x)return c;
-    const y=44+row*30,n=26-row*3,dim=['#1c1715','#261e1b','#322723'][row];
+    const{y,n,r}=R,dim=VN_DIM[row+3-rows.length];
     for(let i=0;i<=n;i++){
-      const h=hashU(row*97+i*31+7),px=i*(W/n)+(h-.5)*14,py=y+(hashU(row*51+i*13)-.5)*9,r=7+row*1.6;
+      const h=hashU(row*97+i*31+7),px=i*(W/n)+(h-.5)*14,py=y+(hashU(row*51+i*13)-.5)*9;
       const shirt=h<.12?'#5a2a26':h<.22?'#233552':h<.28?'#5c4a20':dim;
       x.fillStyle=shirt;x.beginPath();x.ellipse(px,py+r*2,r*1.7,r*1.6,0,3.1416,6.2832);x.fill();x.fillRect(px-r*1.7,py+r*2,r*3.4,14);
       rgDot(x,px,py,r*.82,['#4a382c','#382a22','#5a4334','#2c211b'][Math.floor(h*4)%4]);
@@ -90,7 +93,8 @@ function makeRing(fa,fb){
     r.fillStyle='rgba(233,185,47,.85)';r.fillRect(10,278,620,2);
     r.font='bold 15px "Bebas Neue",Impact,sans-serif';r.textBaseline='middle';r.textAlign='left';r.fillStyle=A.col;r.fillText(fa.name.toUpperCase(),26,290);
     r.textAlign='right';r.fillStyle=B.col;r.fillText(fb.name.toUpperCase(),614,290);
-    r.textAlign='center';r.fillStyle='rgba(233,185,47,.8)';r.fillText('CHAMPIONSHIP BOXING',320,290);
+    r.textAlign='center';r.fillStyle='rgba(233,185,47,.8)';
+    r.fillText((venueNameOf(fight)||(fight&&stakeOrgs(fight).length?'World title fight':'Championship boxing')).toUpperCase(),320,290);
   }
   const post=(c,x,top,bot,pad)=>{
     c.fillStyle=rgGrad(c,x-5,0,x+5,0,[[0,'#6b6f78'],[.4,'#d9dce2'],[1,'#41444c']]);c.fillRect(x-4,top,8,bot-top);
@@ -285,11 +289,12 @@ function makeRing(fa,fb){
     g.save();
     if(shake>0)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake*.7);
     // arena
-    g.fillStyle=rgGrad(g,0,0,0,170,[[0,'#07070a'],[1,'#15110f']]);g.fillRect(-8,-8,W+16,H+16);
+    g.fillStyle='#0b0908';g.fillRect(-8,-8,W+16,H+16);
+    g.drawImage(back,0,0,W,H);
     crowd.forEach((c,i)=>{const hop=reduce?0:Math.sin(t/(excite>0?90:700)+i*2.1)*(.8+excite*4.5);g.drawImage(c,0,hop-excite*3,W,H);});
     flashes.forEach(f=>{rgGlow(g,f.x,f.y,13,`rgba(255,255,255,${f.l/130})`);rgDot(g,f.x,f.y,1.6,'rgba(255,255,255,.9)');});
     // lights
-    [190,450].forEach(x=>{rgPoly(g,[[x-14,-6],[x+14,-6],[x+130,230],[x-130,230]],'rgba(255,240,205,.045)');rgGlow(g,x,6,30,'rgba(255,244,214,.75)');});
+    lamps.x.forEach(x=>{rgPoly(g,[[x-14,-6],[x+14,-6],[x+130,230],[x-130,230]],lamps.beam);rgGlow(g,x,6,30,lamps.glow);});
     g.drawImage(ring,0,0,W,H);
     rgGlow(g,320,214,190,'rgba(255,248,225,.16)');
     referee(t);
@@ -381,7 +386,7 @@ function makeRing(fa,fb){
     start(){raf=requestAnimationFrame(draw);},
     stop(){dead=true;clearInterval(countIv);cancelAnimationFrame(raf);},
     // for tests and screenshots
-    state:()=>({a:{x:A.x,down:!!A.down,punch:A.punch&&A.punch.type,hurt:A.hurt,bleed:A.bleed},b:{x:B.x,down:!!B.down,punch:B.punch&&B.punch.type,hurt:B.hurt,bleed:B.bleed},ref:ref.mode,count,msg:msgT>0?msg:''}),
+    state:()=>({scene,a:{x:A.x,down:!!A.down,punch:A.punch&&A.punch.type,hurt:A.hurt,bleed:A.bleed},b:{x:B.x,down:!!B.down,punch:B.punch&&B.punch.type,hurt:B.hurt,bleed:B.bleed},ref:ref.mode,count,msg:msgT>0?msg:''}),
   };
   return api;
 }

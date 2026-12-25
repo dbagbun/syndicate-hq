@@ -583,7 +583,7 @@ body{color:var(--text);font-family:'Barlow Condensed',sans-serif;overflow:hidden
 ::-webkit-scrollbar-track{background:#120F0D;}
 ::-webkit-scrollbar-thumb{background:#2a2a2a;border-radius:2px;}
 /* SANCTIONING BODIES */
-.belt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px;margin-bottom:12px;}
+.belt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:7px;margin-bottom:12px;}
 .belt-card{background:var(--panel2);border:1px solid var(--border);border-radius:3px;padding:9px 11px;cursor:pointer;transition:border-color .15s;min-width:0;}
 .belt-card:hover{border-color:var(--gold-dim);}
 .belt-card.mine{background:linear-gradient(135deg,#1f1600,#15120F);border-color:var(--gold);}
@@ -1282,3 +1282,17 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .celeb-pt:empty{display:none;}
 @media (max-width:600px){.hf-pt{width:52px;height:52px;}.tp-pt{width:70px;height:70px;}}
 .mhdr-avatar+.mhdr-name{margin:0 auto 0 12px;}
+
+/* belts */
+.belt-svg{display:block;width:100%;height:auto;}
+.belt-row{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;}
+.belt-row .belt-svg{width:120px;}
+.belt-row.on-poster{margin:2px 0 8px;}
+.belt-row.on-prof{justify-content:flex-start;margin-top:6px;}
+.belt-row.on-prof .belt-svg{width:104px;}
+.belt-row.on-pf{margin-bottom:8px;}
+.belt-art{width:min(150px,100%);margin:0 auto 4px;}
+.belt-art.vacant{filter:grayscale(1);opacity:.35;}
+.celeb-icon.belts{animation:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(440px,92vw);}
+.celeb-icon.belts .belt-svg{width:min(340px,88vw);}
+.celeb-icon.belts.four .belt-svg{width:min(200px,44vw);}

@@ -220,7 +220,7 @@ function prRunCard(watch){
   if(!watch){res.unshift({b:m,r:prFight(m)});prFinish();return;}
   document.getElementById('fn-bg').classList.remove('on');
   const A=fById(m.a),B=fById(m.b);
-  const fight={fa:A,fb:B,neutral:true,isMine:false,isTitle:false,rounds:prRounds(m),beltStake:[],venue:null,fightWeek:S.week};
+  const fight={fa:A,fb:B,neutral:true,isMine:false,isTitle:false,rounds:prRounds(m),beltStake:[],venue:null,sceneVenue:prVenue(e),promoTitle:m.title?prState().abbr:null,fightWeek:S.week};
   runHUD(A,B,fight,r=>{res.unshift({b:m,r:prApply(m,r)});prFinish();});
 }
 function prFight(b){
@@ -338,11 +338,16 @@ function prEventHTML(){
     ${pj.clash?`<div class="pr-warn">⚔ ${pj.clash.n} run ${pj.clash.abbr} on the same night — about ${Math.round(pj.cut*100)}% off your gate and TV. Move the date to avoid it.</div>`:''}
     ${T.gap<99?`<div class="pr-hint" style="margin:2px 0 6px">📺 ${T.n}: ${T.bouts}+ bouts${prState().lastEv!=null?`, no later than ${wkTxt(prState().lastEv+T.gap)}`:''}${(e.bouts.length<T.bouts&&(e.bouts.length||e.wk-S.week<=2))||prState().lastEv!=null&&e.wk>prState().lastEv+T.gap?' — <b style="color:var(--red)">you\'ll be fined</b>':''}.</div>`:''}
     ${rows||'<div class="hp-empty">No fights booked yet.</div>'}
-    <div class="pr-add">${e.bouts.length<PR_MAX_BOUTS?`<select id="pr-d">${divOpts}</select><select id="pr-a"></select><span>vs</span><select id="pr-b"></select><label class="pr-tt"><input type="checkbox" id="pr-t"> title</label><button class="btn g" id="pr-addb">ADD BOUT</button>`:''}<button class="btn" id="pr-auto">🤖 MATCHMAKER: FILL THE CARD</button></div>
+    <div class="pr-add">${e.bouts.length<PR_MAX_BOUTS?`<select id="pr-d">${divOpts}</select><select id="pr-a"></select><span>vs</span><select id="pr-b"></select><label class="pr-tt"><input type="checkbox" id="pr-t"> title</label><button class="btn g" id="pr-addb">ADD BOUT</button>`:''}<button class="btn" id="pr-auto">🤖 MATCHMAKER: FILL THE CARD</button>${e.bouts.length?'<button class="btn" id="pr-poster">🖼 EVENT POSTER</button>':''}</div>
     <div class="pr-proj"><div class="kv"><span>Card quality</span><b>${Math.round(pj.q)} <span style="color:var(--dim)">(legitimacy drifts towards it)</span></b></div><div class="kv"><span>Crowd</span><b>~${pj.att.toLocaleString()} (${Math.round(pj.fill*100)}%)</b></div><div class="kv"><span>Gate</span><b class="pos">+${money(pj.gate)}</b></div>
       <div class="kv"><span>TV rights</span><b class="pos">+${money(e.ppv&&pj.ppvOk?pj.tv*.5:pj.tv)}</b></div>${e.ppv&&pj.ppvOk?`<div class="kv"><span>PPV (~${pj.buys.toLocaleString()} buys)</span><b class="pos">+${money(Math.round(pj.buys*PPV_PRICE*PR_PPV))}</b></div>`:''}
       <div class="kv"><span>Purses (+ win bonuses ~${money(pj.bonus)})</span><b class="neg">−${money(pj.purses+pj.bonus)}</b></div><div class="kv"><span>Production & rent</span><b class="neg">−${money(pj.prod+pj.rent)}</b></div>
       <div class="kv"><span><b>Projected</b></span><b class="${pj.net<0?'neg':'pos'}">${pj.net<0?'−':'+'}${money(Math.abs(pj.net))}</b></div></div></section>`;
+}
+// the main event of your next show, as a fight the poster can draw
+function prPosterFight(e){
+  const m=e.bouts[0];
+  return {fa:fById(m.a),fb:fById(m.b),neutral:true,rounds:prRounds(m),beltStake:[],venue:null,sceneVenue:prVenue(e),promoTitle:m.title?prState().abbr:null,posterNum:e.num,fightWeek:e.wk};
 }
 function wirePrEvent(el,re){
   const e=prEv();if(!e)return;
@@ -351,6 +356,7 @@ function wirePrEvent(el,re){
   const pp=el.querySelector('#pr-ppv');if(pp)pp.onchange=()=>{e.ppv=pp.checked;re();};
   el.querySelectorAll('[data-prdel]').forEach(b=>b.onclick=()=>{prRemoveBout(+b.dataset.prdel);re();});
   el.querySelectorAll('[data-prmain]').forEach(b=>b.onclick=()=>{prMain(+b.dataset.prmain);re();});
+  const po=el.querySelector('#pr-poster');if(po)po.onclick=()=>openPoster(prPosterFight(e));
   const au=el.querySelector('#pr-auto');if(au)au.onclick=()=>{prAutoFill();re();};
   const ds=el.querySelector('#pr-d');if(!ds)return;
   const fill=()=>{const d=+ds.value,R=prRanks(d).filter(f=>prFree(f,e));
