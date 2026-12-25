@@ -300,6 +300,9 @@ function startHUD(fa,fb,fight,onDone){
     }
     hud.appendChild(wrap);ftWire(wrap);
     hud.scrollTop=hud.scrollHeight;
+    // the ring stays pinned at the top: don't let it cover the start of the corner panel
+    const rw=document.getElementById('ring-wrap');
+    if(rw){const over=rw.getBoundingClientRect().bottom-wrap.getBoundingClientRect().top;if(over>-6)hud.scrollTop-=over+6;}
     wrap.querySelectorAll('.corner-btn').forEach(btn=>{
       btn.onclick=()=>{
         myTactic=btn.dataset.corner;
@@ -352,7 +355,9 @@ function finishHUD(result,fight,onDone){
     onDone(result);
   };
   // Scroll to show result + scorecard
-  setTimeout(()=>{const h=document.getElementById('hud'),dec=isDec(result.method),t=dec?document.getElementById('scorecard'):document.getElementById('h-result');h.scrollTop=Math.max(0,h.scrollTop+t.getBoundingClientRect().top-h.getBoundingClientRect().top-(dec?10:40));},100);
+  setTimeout(()=>{const h=document.getElementById('hud'),dec=isDec(result.method),t=dec?document.getElementById('scorecard'):document.getElementById('h-result'),rw=document.getElementById('ring-wrap');
+    if(rw)rw.classList.add('done');   // unpin: the result and scorecards need the whole screen
+    h.scrollTop=Math.max(0,h.scrollTop+t.getBoundingClientRect().top-h.getBoundingClientRect().top-(dec?10:40));},100);
 }
 
 function buildAnalytics(result,fight){
