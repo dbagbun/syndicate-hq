@@ -97,6 +97,7 @@ function continueGame(d){
   try{poolMigrate();}catch(e){console.error(e);}
   try{poolMigrate4();}catch(e){console.error(e);}
   try{fixDoubleBookings();}catch(e){console.error(e);}
+  try{boxerStrayFix();}catch(e){console.error(e);}
   gameReady=true;
   updGoalBadge();updateSeasonBar();
   log(`Welcome back. It's ${wkLong(S.week)} — the gym is as you left it.`,'hot');

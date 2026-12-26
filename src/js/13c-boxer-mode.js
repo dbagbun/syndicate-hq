@@ -9,7 +9,7 @@ const BOXER_KEEP=.75;                       // manager and trainer take the rest
 const BOXER_BASE=42,BOXER_POINTS=45,BOXER_CAP=75;
 const AM_START_AGE=17,AM_BASE=32,AM_CAP=62;
 const BOXER_HIDE_TABS=new Set(['market','tv','academy']);
-const BOXER_SKIP_EV=new Set(['HOT PROSPECT AVAILABLE','WAGE DISPUTE','LOCKER ROOM TENSION']);
+const BOXER_SKIP_EV=new Set(['HOT PROSPECT AVAILABLE','WAGE DISPUTE','LOCKER ROOM TENSION','OLYMPIC MEDALLIST']);
 const BOXER_SKIP_GOALS=new Set(['3f','7f','prom','coup','legend','acad','homegrown','tvdeal','bid','war','war3','tri3','vane1','heir','slayer']);
 const BOXER_TARGETS=[
   {year:1,wins:3, cash:12000, rep:10,belts:0,label:'Win your first fights'},
@@ -32,6 +32,11 @@ function seasonT(){return isPromo()?PR_TARGETS:isBoxer()?BOXER_TARGETS:SEASON_TA
 function seasonIdx(year){return isBoxer()&&S.proWeek?year-Math.ceil(S.proWeek/52)+1:year;}
 function goalList(){return isPromo()?GOALS.filter(g=>g.mode==='promo'||PR_GOALS.has(g.id)):isBoxer()?GOALS.filter(g=>!BOXER_SKIP_GOALS.has(g.id)&&(!g.mode||g.mode==='boxer')):GOALS.filter(g=>!g.mode||g.mode==='stable');}
 const navTabs=n=>n.tabs.filter(t=>isPromo()?!PR_HIDE_TABS.has(t):!PR_ONLY_TABS.has(t)&&!(t==='team'&&!isBoxer())&&!(isBoxer()&&(BOXER_HIDE_TABS.has(t)||S.boxerAm&&AM_HIDE_TABS.has(t))));
+// a boxer signs nobody. An old weekly event let him, so careers that took it up release them.
+function boxerStrayFix(){
+  if(!isBoxer()||S.boxerAm)return;
+  S.myF.filter(f=>!f.boxer).forEach(f=>departFighter(f,null));
+}
 // what the fighter himself keeps of money paid to him: in Boxer mode that's you
 const fighterTake=f=>f&&f.boxer&&isBoxer()?cutOf(f):1-cutOf(f);
 

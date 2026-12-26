@@ -314,6 +314,7 @@ function dealAsk(f,mode){
   return a;
 }
 function openDeal(f,mode){
+  if(isBoxer()&&!f.myFighter)return;
   mode=mode||dealMode(f);
   if(mode==='blocked'){toast(`Iron Syndicate won't release ${f.name}. Wait until his deal is nearly up (${wkTxt(f.contract.until-8)}).`,'r',5000);return;}
   if(!f.myFighter&&S.myF.length>=8){toast('Your stable is full — 8 fighters max.','r');return;}
