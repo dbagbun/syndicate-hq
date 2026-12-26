@@ -208,7 +208,10 @@ function hireTrainer(t){
   ledger(t.aiId?`Prising ${t.name} away`:`Hired trainer ${t.name}`,-c);
   if(t.aiId){const f=fById(t.aiId);if(f){f.trainerId=null;f.trBond=0;log(`🧢 ${t.name} leaves ${f.name}'s corner to join your gym. ${f.name} is not happy about it.`,'blue');}t.aiId=null;}
   else log(`🧢 ${t.name} joins the gym — ${starStr(t.stars)} ${TR_PHIL[t.phil].name}.`,'blue');
-  t.hired=true;return true;
+  t.hired=true;
+  // a boxer has one trainer: the new one takes over the corner at once
+  if(isBoxer()&&meF()){assignTrainer(meF(),t.id);trPool().filter(x=>x.hired&&x!==t).forEach(fireTrainer);}
+  return true;
 }
 function fireTrainer(t){t.hired=false;S.myF.filter(f=>f.trainerId===t.id).forEach(f=>{f.trainerId=null;f.trBond=0;adjM(f,-3);});log(`🧢 ${t.name} leaves the gym.`,'');}
 function assignTrainer(f,tid){

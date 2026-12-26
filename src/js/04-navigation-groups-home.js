@@ -13,6 +13,9 @@ const navLast={};
 const ACT_GROUP={event:'fights',roster:'fights',card:'fights',offers:'fights',tv:'biz',market:'biz',sponsors:'biz',academy:'academy',goals:'gym'};
 function navGroupOf(t){return NAV.find(n=>n.tabs.includes(t))||NAV[0];}
 function setTab(t){activeTab=t;renderStage();}
+// the groups this mode shows; each opens where you last were in it, or else its first tab you can see
+const navShown=()=>NAV.filter(n=>navTabs(n).length);
+const navTarget=n=>{const t=navTabs(n);return t.includes(navLast[n.id])?navLast[n.id]:t[0];};
 function syncNav(){
   if(isBoxer()&&!navTabs(navGroupOf(activeTab)).includes(activeTab))activeTab='home';
   const g=navGroupOf(activeTab);navLast[g.id]=activeTab;
@@ -20,8 +23,8 @@ function syncNav(){
   items.forEach(i=>{if(i.type!=='urg'&&i.type!=='wrn')return;const k=i.act?ACT_GROUP[i.act]||'home':'home';cnt[k]=(cnt[k]||0)+1;});
   const bar=document.getElementById('nav-groups');
   if(bar){
-    bar.innerHTML=NAV.filter(n=>navTabs(n).length).map((n,i)=>`<button class="ng${n===g?' on':''}" data-ng="${n.id}" title="Key ${i+1}">${n.label}${cnt[n.id]?`<span class="ng-n">${cnt[n.id]}</span>`:''}</button>`).join('');
-    bar.querySelectorAll('[data-ng]').forEach(b=>b.onclick=()=>{const n=NAV.find(x=>x.id===b.dataset.ng);setTab(navLast[n.id]||n.tabs[0]);});
+    bar.innerHTML=navShown().map((n,i)=>`<button class="ng${n===g?' on':''}" data-ng="${n.id}" title="Key ${i+1}">${n.label}${cnt[n.id]?`<span class="ng-n">${cnt[n.id]}</span>`:''}</button>`).join('');
+    bar.querySelectorAll('[data-ng]').forEach(b=>b.onclick=()=>{const n=NAV.find(x=>x.id===b.dataset.ng);setTab(navTarget(n));});
   }
   const sub=document.getElementById('subtabs');
   if(sub)sub.style.display=navTabs(g).length>1?'':'none';

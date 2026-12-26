@@ -199,7 +199,8 @@ function renderBxTeam(el){
   const prom=P?`<div class="snote">Signed with <b>${P.n}</b> — ${P.left} of ${P.total} fights left. ${BX_PROM[P.focus].d} Purses +${Math.round((BX_PROM[P.focus].purse-1)*100)}% and an extra offer every week. Two losses in a row and they'll drop you.</div>`
     :`<div class="snote">No promoter: you take whatever offers your manager finds. ${B.pitches.length?'<b>Promoters are calling — see your inbox.</b>':me.rank<=70||(me.starPower||0)>=12?`Promoters look at free agents every couple of months.`:'Get into the world top 70 (or make a name) and promoters will call.'}</div>`;
   const R=(S.rankings[me.dIdx]||[]).filter(f=>f!==me&&f.rank>=Math.max(1,me.rank-20)&&f.rank<=me.rank+12).slice(0,20);
-  el.innerHTML=bxStoryHTML()+wmTeamHTML(me)+`<div class="snote">Your trainer takes ${pct(BX_TRAINER)} of every purse and your manager takes his cut — you keep <b>${pct(bxKeep())}</b>. Better teams bring more and bigger offers.</div>
+  el.innerHTML=bxStoryHTML()+wmTeamHTML(me)+`<div class="snote">Your gym takes ${pct(BX_TRAINER)} of every purse and your manager takes his cut — you keep <b>${pct(bxKeep())}</b>. Better teams bring more and bigger offers. A trainer, cutman and staff of your own are paid weekly on top.</div>
+    ${bxCornerHTML(me)}
     <div class="div-hdr">🤝 Manager</div><div class="pr-inv">${mgrs}</div>
     <div class="div-hdr">✍️ Promoter</div>${prom}
     <div class="div-hdr">📣 Call someone out</div>
@@ -209,10 +210,24 @@ function renderBxTeam(el){
         <td>${why?'—':Math.round(bxCallChance(me,f)*100)+'%'}</td><td>${why?`<span class="pr-hint" title="${why}">${f.bookedOnCard?'booked':'—'}</span>`:`<button class="btn o" data-bxc="${f.id}" style="padding:1px 8px">CALL OUT</button>`}</td></tr>`;}).join('')}</tbody></table>
     <div class="div-hdr">🕰 Waiting for better</div>
     <div class="snote" style="margin:2px 0">On the Offers page you can turn everything down: each week you wait adds 10% to the next offers (up to 30%) and makes a step-up more likely — but you lose a little momentum with the fans. ${B.wait?`<b>You've waited ${B.wait} week${B.wait>1?'s':''}: offers +${B.wait*10}%.</b>`:''}</div>`;
+  bxCornerWire(el);
   el.querySelectorAll('[data-bxm]').forEach(b=>b.onclick=()=>{if(bxSetMgr(b.dataset.bxm))renderAll();});
   const wmb=el.querySelector('#bx-wm');if(wmb)wmb.onclick=()=>openWM(me);
   el.querySelectorAll('[data-bxc]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();bxCallOut(fById(+b.dataset.bxc));renderAll();});
   el.querySelectorAll('tr[data-fid]').forEach(r=>{const f=fById(+r.dataset.fid);if(f)r.onclick=()=>showProfile(f);});
+}
+// who's in your corner, with the way to the screens where you hire them
+function bxCornerHTML(me){
+  const t=trOf(me),cm=myCutman(),crew=GYM_STAFF.filter(x=>S.staff&&S.staff.has(x.id));
+  const card=(title,text,go,label)=>`<div class="pr-ic${go[1]?' on':''}"><b>${title}</b><span>${text}</span><button class="btn g" data-bxgo="${go[0]}">${label}</button></div>`;
+  return `<div class="div-hdr">🧢 Your corner</div><div class="pr-inv">
+    ${card('Trainer',t?`${t.name} ${starStr(t.stars)} · ${TR_PHIL[t.phil].name} · ${money(t.fee)}/wk`:'No trainer of your own yet: the gym coaches look after you.',['trainers',!!t],t?'CHANGE TRAINER':'HIRE A TRAINER')}
+    ${card('Cutman',cm?`${cm.name} ${stars(cm.skill)} · ${money(cm.cost)}/wk`:'Whoever the venue provides on the night.',['cutman',!!cm],cm?'CHANGE CUTMAN':'HIRE A CUTMAN')}
+    ${card('Support staff',crew.length?crew.map(x=>`${x.name}: ${(staffPerson(x.id)||{}).name||'hired'}`).join(' · '):'Fitness coach, nutritionist, doctor and more.',['staff',crew.length>0],'HIRE STAFF')}
+  </div>`;
+}
+function bxCornerWire(el){
+  el.querySelectorAll('[data-bxgo]').forEach(b=>b.onclick=()=>{const k=b.dataset.bxgo;setTab(k==='cutman'?'staff':k);if(k==='cutman')obFlash('[data-cmhire],[data-cmfire]');});
 }
 // the strip at the top of the Offers page
 function bxOffersHead(){

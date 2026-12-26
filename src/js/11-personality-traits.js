@@ -303,8 +303,8 @@ document.addEventListener('keydown',e=>{
   }
   if(anyOpen)return;
   if(e.key>='1'&&e.key<='6'){
-    const g=NAV[parseInt(e.key)-1],t=g&&(navLast[g.id]||g.tabs[0]);
-    if(t){activeTab=t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));renderStage();}
+    const g=navShown()[parseInt(e.key)-1];
+    if(g)setTab(navTarget(g));
     return;
   }
   if(e.key===' '||e.key==='Enter'){
