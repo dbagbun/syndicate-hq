@@ -532,7 +532,6 @@ function renderFin(){
   document.getElementById('net-d').className='sv'+(net<0?' d':net===0?' w':'');
   document.getElementById('wages-d').textContent=`$${wages().toLocaleString()}/wk`;
   document.getElementById('cash-d').textContent=`$${S.cash.toLocaleString()}`;
-  document.getElementById('week-d').textContent=S.week;
   document.getElementById('cash-d').className='sv'+(S.cash<3000?' d':S.cash<8000?' w':'');
   document.getElementById('rep-d').textContent=S.rep;
   document.getElementById('rep-bar').style.width=S.rep+'%';
