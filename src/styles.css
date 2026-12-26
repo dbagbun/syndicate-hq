@@ -852,7 +852,7 @@ body{font-size:calc(15px * var(--fs,1));font-variant-numeric:tabular-nums;}
   .logo{font-size:22px;}.logo small{display:none;}
   .topbar-stats{order:3;width:100%;overflow-x:auto;}
   .topbar-stats .sg{padding:0 10px 0 0;border:0;}
-  .topbar-stats .sg:nth-child(2),.topbar-stats .sg:nth-child(4){display:none;}
+  .topbar-stats .sg-wide{display:none;}
   .topbar .season-bar{width:110px;}
   .save-ind,.newgame-link{display:none;}
   .adv-btn{padding:8px 14px;font-size:calc(16px * var(--fs,1));}

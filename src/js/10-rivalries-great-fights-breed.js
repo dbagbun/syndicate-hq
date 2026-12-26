@@ -236,11 +236,13 @@ function openSettings(){
     row('LIVE FIGHT SPEED',seg(SPEEDS,spd,'data-sspd'))+
     (typeof gameReady!=='undefined'&&gameReady?row(`RULES — ${eraLabel().toUpperCase()}`,eraSettingsHTML())+row('BACKUP & TRANSFER',`<button class="btn" id="st-bk" style="min-width:160px">💾 Backup & transfer</button> <span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim)">${S.lastBackup!=null?`Last backup ${wkTxt(S.lastBackup)}`:'Never backed up'}</span>`):'')+
     row('FIGHT-NIGHT TIPS',`<button class="btn ${ftOn()?'g':''}" id="st-ftips" style="min-width:120px">${ftOn()?'💡 ON':'OFF'}</button> <span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim)">Tips in the corner during your next live fight.</span>`)+
+    (appOnWeb()?row('ON YOUR PHONE',appSettingsHTML()):'')+
     row('TEXT SIZE',seg(FS_STEPS.map((x,i)=>[i,x[1]]),fsI,'data-sfs'))+
     row('SAVE',`<div style="font-size:calc(13.5px * var(--fs,1));color:var(--dim2)">Saves automatically. Playing in <b>slot ${SAVE_SLOT+1}</b> — switch slots from the start screen (reload the page).</div>`)+
     `<div style="display:flex;gap:8px"><button class="btn" id="st-guide" style="flex:1;padding:9px">📖 HOW TO PLAY</button><button class="btn g" id="st-close" style="flex:1;padding:9px">DONE</button></div>`;
   body.querySelector('#st-snd').onclick=()=>{SFX.toggle();const b2=document.getElementById('snd-btn');if(b2)b2.textContent=SFX.on?'🔊':'🔇';openSettings();};
   eraSettingsWire(body,openSettings);
+  appSettingsWire(body);
   {const bk=body.querySelector('#st-bk');if(bk)bk.onclick=()=>openBackup();}
   body.querySelector('#st-ftips').onclick=()=>{if(ftOn())ftDone();else ftReset();openSettings();};
   body.querySelector('#st-ring').onclick=()=>{lsSet('shq_ring',lsGet('shq_ring','1')!=='0'?'0':'1');openSettings();};
