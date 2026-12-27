@@ -391,7 +391,7 @@ function renderGoals(el){
 function renderSponsors(el){
   document.getElementById('bcast-txt').textContent=`SPONSORSHIPS — ${wkTxt(S.week).toUpperCase()}`;
   const avail=getSponsors();
-  let html=`<div class="snote">Passive weekly income. Grow stable size and rep to unlock higher tiers.</div>`;
+  let html=isBoxer()?bxMoneyHTML():`<div class="snote">Passive weekly income. Grow stable size and rep to unlock higher tiers.</div>`;
   if(S.sponsors.length){
     html+=`<div class="ptitle" style="margin-bottom:6px">ACTIVE — +$${S.sponsorInc.toLocaleString()}/wk</div>`;
     S.sponsors.forEach(s=>{html+=`<div class="sp-bar"><span class="sp-name">${s.name}</span><span class="sp-inc">+$${s.wk.toLocaleString()}/wk</span></div>`;});html+=`<br>`;
@@ -399,22 +399,22 @@ function renderSponsors(el){
   if(avail.length){
     html+=`<div class="ptitle" style="margin-bottom:6px">AVAILABLE</div>`;
     avail.forEach((s,i)=>{
-      const ok=S.cash>=s.fee&&S.rep>=s.mR;
+      const fee=sponsorFee(s),ok=S.cash>=fee;
       html+=`<div class="offer"><div class="of-icon">💰</div>
-        <div class="of-text"><strong>${s.name}</strong><br/>+$${s.wk.toLocaleString()}/wk passive income<br/>Requires: ${s.mF} fighters | Rep ${s.mR}+${s.fee?`<br/>Fee: $${s.fee.toLocaleString()}`:''}
-          ${S.rep<s.mR?`<br/><span class="of-warn">Need Rep ${s.mR} (have ${S.rep})</span>`:''}
+        <div class="of-text"><strong>${s.name}</strong><br/>+$${s.wk.toLocaleString()}/wk passive income<br/>${isBoxer()?s.bx.need:`Requires: ${s.mF} fighters | Rep ${s.mR}+`}${fee?`<br/>Fee: $${fee.toLocaleString()}`:''}
         </div>
         <div class="of-acts"><button class="btn ${ok?'g':'r'}" data-si="${i}" ${!ok?'disabled':''}>SIGN</button></div>
       </div>`;
     });
   }
-  if(!S.sponsors.length&&!avail.length)html+=`<div class="empty">No sponsors available yet.<br>Build stable and reputation.</div>`;
+  if(isBoxer())html+=bxSponsorGoalsHTML();
+  else if(!S.sponsors.length&&!avail.length)html+=`<div class="empty">No sponsors available yet.<br>Build stable and reputation.</div>`;
   el.innerHTML=html;
   el.querySelectorAll('[data-si]').forEach(b=>{
     if(b.disabled)return;
     b.onclick=()=>{
-      const s=getSponsors()[parseInt(b.dataset.si)];if(!s||S.cash<s.fee)return;
-      if(s.fee>0)ledger(`Signed: ${s.name}`,-s.fee);
+      const s=getSponsors()[parseInt(b.dataset.si)];if(!s||S.cash<sponsorFee(s))return;
+      if(sponsorFee(s))ledger(`Signed: ${s.name}`,-sponsorFee(s));
       S.sponsors.push(s);recalcSp();
       toast(`✓ Sponsor: ${s.name} +$${s.wk.toLocaleString()}/wk`,'g',4000);
       log(`Sponsor signed: ${s.name} — +$${s.wk.toLocaleString()}/wk`,'green');
@@ -427,7 +427,7 @@ function renderGym(el){
   document.getElementById('bcast-txt').textContent=`GYM & REPUTATION — ${wkTxt(S.week).toUpperCase()}`;
   const tier=getRepTier();const next=REP_MS.find(m=>S.rep<m.rep);
   const winRate=S.totalFights>0?Math.round((S.totalWins/S.totalFights)*100):0;
-  const netPerWeek=S.sponsorInc-OH();
+  const netPerWeek=weekIn()-weekOut();
   const weeksLeft=netPerWeek<0?Math.floor(S.cash/Math.abs(netPerWeek)):999;
 
   let html=`
@@ -473,8 +473,8 @@ function renderGym(el){
       ['Win Rate',`${winRate}%`],
       ['KOs Delivered',S.totalKOs],
       ['Belts Held',myBeltCount()],
-      ['Weekly Income',`$${S.sponsorInc.toLocaleString()}`],
-      ['Weekly Overhead',`$${OH().toLocaleString()}`],
+      ['Weekly Income',`$${weekIn().toLocaleString()}`],
+      ['Weekly Overhead',`$${weekOut().toLocaleString()}`],
       ['Events Promoted',S.eventsPromoted||0],
       ['Weeks Active',S.week],
     ].map(([l,v])=>`<div class="stat-box"><div class="stat-box-l">${l}</div><div class="stat-box-v" style="font-size:${String(v).length>6?'14px':'18px'}">${v}</div></div>`).join('')}
@@ -496,9 +496,10 @@ function renderGym(el){
     Academy upkeep: <b style="color:${academyUpkeep()>0?'var(--red)':'var(--dim)'}">$${academyUpkeep().toLocaleString()}/wk</b><br/>
     Gym staff: <b style="color:${staffCost()>0?'var(--red)':'var(--dim)'}">$${staffCost().toLocaleString()}/wk</b><br/>
     <span style="border-top:1px solid var(--border);display:block;padding-top:4px;margin-top:4px">
-      Total overhead: <b style="color:var(--text)">$${OH().toLocaleString()}/wk</b> &nbsp;|&nbsp;
-      Sponsor income: <b style="color:var(--green)">+$${S.sponsorInc.toLocaleString()}/wk</b> &nbsp;|&nbsp;
-      Net: <b style="color:${S.sponsorInc-OH()>=0?'var(--green)':'var(--red)'}">${S.sponsorInc-OH()>=0?'+':''}\$${(S.sponsorInc-OH()).toLocaleString()}/wk</b>
+      Trainers: <b style="color:var(--text)">$${trainerFees().toLocaleString()}/wk</b> &nbsp;|&nbsp;
+      Total going out: <b style="color:var(--text)">$${weekOut().toLocaleString()}/wk</b> &nbsp;|&nbsp;
+      Coming in: <b style="color:var(--green)">+$${weekIn().toLocaleString()}/wk</b> &nbsp;|&nbsp;
+      Net: <b style="color:${netPerWeek>=0?'var(--green)':'var(--red)'}">${netPerWeek>=0?'+':'-'}$${Math.abs(netPerWeek).toLocaleString()}/wk</b>
     </span>
   </div>`;
   html+=`<div class="ptitle" style="margin-top:12px;margin-bottom:7px">🏛️ SYNDICATE HALL OF LEGENDS</div>`+((S.legends||[]).length?S.legends.map(l=>`<div class="legend"><div style="font-size:22px">🏛️</div><div style="flex:1"><b>${flag(l.nat)} ${l.name}</b> <span style="color:var(--dim)">"${l.nick}"</span><br><span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">${l.div} · retired ${wkShort(l.wk)} at ${l.age||'?'} · peak rating ${l.peak} · earned ${money(l.earn)}</span></div><div style="text-align:right;font-family:'Share Tech Mono',monospace">${l.w}-${l.l}${l.titles?`<br><span style="color:var(--gold)">${l.titles}× champ</span>`:''}</div></div>`).join(''):'<div style="font-size:calc(13px * var(--fs,1));color:var(--dim)">No legends yet. Fighters you retire with honours are remembered here.</div>');
@@ -527,7 +528,7 @@ function renderNews(){
 
 function renderFin(){
   document.getElementById('fin-log').innerHTML=S.finLog.slice(0,15).map(e=>`<div class="fe ${e.amt>=0?'e':'s'}">${e.amt>=0?'+':'-'}$${Math.abs(e.amt).toLocaleString()} ${e.msg}</div>`).join('');
-  const oh=OH();const net=S.sponsorInc+memberIncome()-oh;
+  const net=weekIn()-weekOut();
   document.getElementById('net-d').textContent=`${net>=0?'+':'-'}$${Math.abs(net).toLocaleString()}/wk`;
   document.getElementById('net-d').className='sv'+(net<0?' d':net===0?' w':'');
   document.getElementById('wages-d').textContent=`$${wages().toLocaleString()}/wk`;

@@ -132,15 +132,23 @@ const adjM=(f,d)=>{if(f.morale!==undefined)f.morale=Math.max(0,Math.min(100,(f.m
 // ═══════════════════════════════════════════════
 // SPONSORS / GOALS
 // ═══════════════════════════════════════════════
+// bx: what a boxer needs instead (he is one fighter and pays no signing fee)
 const SPONSOR_TIERS=[
-  {name:'Local Gym Equipment Co.',  mF:1,wk:200,  fee:0,    mR:0},
-  {name:'Regional Sports Drink',    mF:2,wk:300,  fee:2000, mR:10},
-  {name:'National Boxing Apparel',  mF:3,wk:450,  fee:6000, mR:25},
-  {name:'Premium Fight Gear',       mF:4,wk:650,  fee:12000,mR:45},
-  {name:'Major Sports Network',     mF:5,wk:900,  fee:25000,mR:65},
-  {name:'Global Brand Partnership', mF:6,wk:1300, fee:45000,mR:80},
+  {name:'Local Gym Equipment Co.',  mF:1,wk:200,  fee:0,    mR:0,  bx:{need:'Turn professional',ok:f=>true}},
+  {name:'Regional Sports Drink',    mF:2,wk:300,  fee:2000, mR:10, bx:{need:'3 professional wins',ok:f=>f.wins>=3}},
+  {name:'National Boxing Apparel',  mF:3,wk:450,  fee:6000, mR:25, bx:{need:'World top 60, or 20 star power',ok:f=>f.rank<=60||(f.starPower||0)>=20}},
+  {name:'Premium Fight Gear',       mF:4,wk:650,  fee:12000,mR:45, bx:{need:'World top 30, or 35 star power',ok:f=>f.rank<=30||(f.starPower||0)>=35}},
+  {name:'Major Sports Network',     mF:5,wk:900,  fee:25000,mR:65, bx:{need:'World top 15, or 55 star power',ok:f=>f.rank<=15||(f.starPower||0)>=55}},
+  {name:'Global Brand Partnership', mF:6,wk:1300, fee:45000,mR:80, bx:{need:'A world title, or 75 star power',ok:f=>holdsBeltIn(f,f.dIdx)||(f.starPower||0)>=75}},
 ];
-const getSponsors=()=>SPONSOR_TIERS.filter(s=>S.myF.length>=s.mF&&S.rep>=s.mR&&!S.sponsors.find(a=>a.name===s.name));
+const sponsorOpen=s=>isBoxer()?!!meF()&&s.bx.ok(meF()):S.myF.length>=s.mF&&S.rep>=s.mR;
+const sponsorFee=s=>isBoxer()?0:s.fee;
+const getSponsors=()=>SPONSOR_TIERS.filter(s=>sponsorOpen(s)&&!S.sponsors.find(a=>a.name===s.name));
+// what moves every week: sponsors, memberships and endorsements in; overhead and trainers out
+const trainerFees=()=>(S.trainers||[]).filter(t=>t.hired).reduce((s,t)=>s+t.fee,0);
+const endorseIncome=()=>S.myF.reduce((s,f)=>s+Math.round(endorsePay(f)*cutOf(f)),0);
+const weekIn=()=>S.sponsorInc+memberIncome()+endorseIncome();
+const weekOut=()=>OH()+trainerFees();
 
 const GOALS=[
   {id:'fw',   icon:'🥊',name:'First Blood',          desc:'Win your first fight',              rw:{$:2000,r:3},  chk:s=>s.totalWins>=1,               pg:s=>({c:Math.min(1,s.totalWins),m:1})},
@@ -316,6 +324,8 @@ document.addEventListener('keydown',e=>{
 // ═══════════════════════════════════════════════
 // RANDOM EVENTS
 // ═══════════════════════════════════════════════
+// the booked fight a broadcaster can still ask about
+const tvAskFight=()=>S.card.find(c=>c.isMine&&!c.tvAsked&&c.fightWeek>S.week);
 const EVENTS=[
   {id:'inj',title:'SPARRING INCIDENT',cond:s=>s.myF.some(f=>!f.bookedOnCard&&f.coolUntil<=s.week),
    desc:f=>`${f.name} suffered a hand injury in sparring. Minor — but your call.`,
@@ -323,12 +333,12 @@ const EVENTS=[
      {t:`Rest ${f.name} — 3 weeks`,a:()=>{f.coolUntil=s.week+3;adjM(f,5);log(`${f.name} resting.`,'');}},
      {t:`Medical push-through ($2,500)`,cost:2500,a:()=>{if(S.cash<2500){alert('Need $2,500!');return;}ledger(`${f.name} medical`,-2500);log(`${f.name} pushed through.`,'');}},
    ];}},
-  {id:'tv',title:'BROADCAST OPPORTUNITY',cond:s=>s.rep>=15,
+  {id:'tv',title:'BROADCAST OPPORTUNITY',cond:s=>s.rep>=15&&!!tvAskFight(),
    desc:()=>`A regional sports network wants to broadcast your next fight night. Big exposure, rep boost on offer.`,
-   choices:s=>[
+   choices:s=>{tvAskFight().tvAsked=true;return[   // asked once for each fight
      {t:'Sign deal (+Rep, +$5,000)',a:()=>{ledger('Broadcast bonus',5000);gainRep(8);S.myF.forEach(f=>adjM(f,10));log('Broadcast deal signed!','hot');}},
      {t:'Decline',a:()=>log('Declined broadcast.','')}
-   ]},
+   ];}},
   {id:'mc',title:'LOCKER ROOM TENSION',cond:s=>s.myF.some(f=>f.morale<35),
    desc:f=>`Team atmosphere is toxic. ${f.name} and others are disgruntled — it's affecting training.`,
    who:s=>s.myF.find(x=>x.morale<35)||s.myF[0],choices:(s,f)=>{return[

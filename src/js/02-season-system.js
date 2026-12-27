@@ -182,6 +182,12 @@ function decide(dc,choice){
   }
 }
 
+// a known name is paid each week just for being one
+function endorsePay(f){
+  const sp=f.starPower||0;
+  return sp>=35&&!f.injury&&!isPromo()?Math.round(Math.pow(sp-30,1.6)*1.5*personaEndorse(f)):0;
+}
+
 // ── Weekly: ageing, contracts, poaching, free agency, injuries, endorsements
 function newProspect(d){
   const f=newF({dIdx:d});
@@ -248,7 +254,7 @@ function careerTick(evts){
       if(Math.random()<risk)injure(f,wpick({hand:3,ribs:3,cut:2,knee:.6,shoulder:.6}),inCamp?'in camp':'in training');
     }
     const sp=f.starPower||0;
-    if(sp>=35&&!f.injury&&!isPromo()){const e=Math.round(Math.pow(sp-30,1.6)*1.5*personaEndorse(f));endorse+=Math.round(e*cutOf(f));f.earnings=(f.earnings||0)+e*fighterTake(f);}
+    {const e=endorsePay(f);if(e){endorse+=Math.round(e*cutOf(f));f.earnings=(f.earnings||0)+e*fighterTake(f);}}
     if(!f.bookedOnCard&&!activeOrderFor(f.id)&&!S.decisions.some(d=>d.fid===f.id)&&S.week>=(f.retireTalk||0)){
       const drop=(f.peakRating||f.rating)-f.rating;
       if((f.age>=38||(f.wear||0)>=85||(f.age>=34&&drop>=8)||(f.age>=33&&f.life&&f.life.fam==='married+kids'&&Math.random()<.03))&&!(f.life&&f.life.broke&&f.age<40)){
