@@ -402,7 +402,7 @@ function awardCand(res,fight){
   const kA=res.kdA||0,kB=res.kdB||0,wKd=w===res.fa?kA:kB;
   const title=!!(fight&&fight.isTitle)||holdsBeltIn(w,w.dIdx);
   const close=res.judges&&res.judges.length?res.judges.reduce((t,j)=>t+Math.abs(j.tA-j.tB),0)/3:0;
-  const landed=((res.punchesA||{}).landed||0)+((res.punchesB||{}).landed||0);
+  const u=p=>(p&&(p.units??p.landed))||0,landed=u(res.punchesA)+u(res.punchesB);
   const tag={wk:S.week,w:w.id,l:l.id,wn:w.name,ln:l.name,method:res.method,rnd:res.koRnd||12,mine:!!(w.myFighter||l.myFighter)};
   const fs=(kA+kB)*8+(kA&&kB?20:0)+(ko?(res.koRnd>=8?15:5):Math.max(0,10-close)*2)+landed/40+(title?5:0)+(wKd&&ko?12:0);
   const push=(arr,score)=>{arr.push({...tag,score:Math.round(score)});arr.sort((a,b)=>b.score-a.score);arr.length=Math.min(arr.length,5);};

@@ -30,6 +30,19 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
     let win=0;for(let i=0;i<4000;i++){const A=mk(82),r=simulate(A,mk(70));win+=r.draw?.5:r.winner===A?1:0;}return win/40;})()`);
   ok(sp>54,`Speed still wins fights: the quicker man takes ${Math.round(sp)}% of them`);
 
+  console.log('Punch stats (real boxing: about 56 thrown a round, 45 for heavyweights, three in ten landing)');
+  const pn=JSON.parse(E(`(()=>{const G={hw:[],lw:[],men:[]};let whole=true;
+    for(let i=0;i<600;i++){const d=[0,8,4][i%3],R=S.rankings[d].filter(x=>!x.myFighter);const fs=createFight(R[i%40],R[(i%40)+1]);const sum=[0,0];
+      while(!fs.winner&&fs.round<(fs.maxR||12)){const ev=fightRound(fs,planTactic(fs,'a'),planTactic(fs,'b'));
+        ['a','b'].forEach((k,j)=>{let t=0,l=0;ev.exchanges.forEach(x=>{if(x.by===k){t+=x.thrown||0;l+=x.landed||0;}});sum[j]+=t;if(!fs.winner){const v=[t,l];G.men.push(v);if(d===0)G.hw.push(v);if(d===8)G.lw.push(v);}});}
+      if(sum[0]!==fs.sides.a.punches.thrown||sum[1]!==fs.sides.b.punches.thrown)whole=false;}
+    const s=a=>({t:a.reduce((n,x)=>n+x[0],0)/a.length,l:a.reduce((n,x)=>n+x[1],0)/a.length,lo:Math.min(...a.map(x=>x[0])),hi:Math.max(...a.map(x=>x[0]))});
+    return JSON.stringify({hw:s(G.hw),lw:s(G.lw),men:s(G.men),whole});})()`));
+  ok(pn.men.t>45&&pn.men.t<62&&pn.men.l/pn.men.t>.27&&pn.men.l/pn.men.t<.39,`A man throws ${Math.round(pn.men.t)} a round and lands ${Math.round(pn.men.l)}`);
+  ok(pn.hw.t<pn.lw.t-5,`Heavyweights are less busy: ${Math.round(pn.hw.t)} against ${Math.round(pn.lw.t)} for lightweights`);
+  ok(pn.men.lo<30&&pn.men.hi>80,`Rounds vary widely: from ${pn.men.lo} to ${pn.men.hi} thrown`);
+  ok(pn.whole,'The live count and the final stats agree');
+
   console.log('Development');
   const peaks=JSON.parse(E(`JSON.stringify([0,4,9].map(d=>{const a=[];for(let i=0;i<300;i++)a.push(bodyClock(newF({dIdx:d})));return{lo:Math.min(...a),hi:Math.max(...a),avg:a.reduce((s,x)=>s+x,0)/a.length};}))`));
   ok(peaks.every(p=>p.hi-p.lo>=5)&&peaks[0].avg>peaks[1].avg&&peaks[1].avg>peaks[2].avg,`Peak ages differ, heavier men later: HW ${peaks[0].lo}-${peaks[0].hi}, strawweight ${peaks[2].lo}-${peaks[2].hi}`);

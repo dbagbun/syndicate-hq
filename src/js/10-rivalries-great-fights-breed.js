@@ -178,7 +178,7 @@ const SFX=(()=>{
       if(ex.type==='kd'){this.kd();return;}
       if(ex.type==='stop'){this.roar(1);return;}
       if(!(ex.landed>0)||now-lastHit<70)return;lastHit=now;
-      const big=/!/.test(ex.act||'')||ex.landed>=3,t=c.currentTime;
+      const big=/!/.test(ex.act||'')||(ex.hits??ex.landed)>=3,t=c.currentTime;
       burst(c,t,big?.16:.09,big?.7:.4,big?420:650);tone(c,big?110:150,t,big?.18:.1,big?.6:.35,'sine',45);
       if(big)this.roar(.35);},
     kd(){const c=ac();if(!c)return;const t=c.currentTime;burst(c,t,.3,.9,300);tone(c,90,t,.45,.9,'sine',32);tone(c,60,t+.05,.5,.5,'triangle',30);this.roar(1);},

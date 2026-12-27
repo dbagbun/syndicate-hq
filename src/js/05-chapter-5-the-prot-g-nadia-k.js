@@ -311,7 +311,8 @@ function homeAfter(fight,res){
   else if(away&&won){boostStar(me,4);adjM(me,4);gainRep(1);log(`✈ ${me.name} silences ${city} — a win in ${opp.name}'s backyard.`,'blue');}
   if(/Decision/.test(res.method)){
     const w=res.winner,l=res.loser,pW=w===res.fa?res.punchesA:res.punchesB,pL=l===res.fa?res.punchesA:res.punchesB;
-    if((support(w,L)-support(l,L)>=.5&&pL.landed>pW.landed*1.3&&res.method!=='Unanimous Decision')||pL.landed>pW.landed*1.6){
+    const uL=pL.units??pL.landed,uW=pW.units??pW.landed;   // the cleaner work, not just the busier hands
+    if(pL.landed>pW.landed*1.15&&((support(w,L)-support(l,L)>=.5&&uL>uW*1.3&&res.method!=='Unanimous Decision')||uL>uW*1.6)){
       boostStar(l,3);res.robbery=true;robberyAfter(fight,res,me,l===me);
       if(l===me){adjM(me,-5);gainRep(1);log(`⚖ ROBBERY IN ${city.toUpperCase()}! ${me.name} out-landed ${w.name} ${pL.landed}–${pW.landed} and still lost the ${res.method.toLowerCase()}. The fans saw it — his stock rises anyway.`,'red');}
       else log(`⚖ ${support(w,L)>support(l,L)?'Hometown':'Controversial'} decision in ${city} — ${l.name} out-landed ${me.name} ${pL.landed}–${pW.landed} but the cards went our way. Nobody's calling it clean.`,'purple');
