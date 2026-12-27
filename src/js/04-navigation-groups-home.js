@@ -75,7 +75,7 @@ function renderHome(el){
   }
   const acts=items.filter(i=>i.type==='urg'||i.type==='wrn'||i.btns);
   const rest=items.length-Math.min(6,acts.length);
-  const net=S.sponsorInc+memberIncome()-OH(),runway=net<0?Math.floor(S.cash/Math.abs(net)):null;
+  const net=weekIn()-weekOut(),runway=net<0?Math.floor(S.cash/Math.abs(net)):null;
   const d=S.tv&&S.tv.deal,A=S.academy;
   const nextAm=A&&A.level?amEventsBetween(S.week,S.week+20)[0]:null;
   h+=`<div class="home-grid">

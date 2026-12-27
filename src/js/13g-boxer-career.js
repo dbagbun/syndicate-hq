@@ -229,6 +229,25 @@ function bxCornerHTML(me){
 function bxCornerWire(el){
   el.querySelectorAll('[data-bxgo]').forEach(b=>b.onclick=()=>{const k=b.dataset.bxgo;setTab(k==='cutman'?'staff':k);if(k==='cutman')obFlash('[data-cmhire],[data-cmfire]');});
 }
+// the Sponsors page doubles as a boxer's weekly books
+function bxMoneyHTML(){
+  const me=meF();if(!me)return '';
+  const tr=trainerFees(),crew=Math.round(staffCost()*DIFF().oh),living=OH()-crew,endorse=endorseIncome(),net=weekIn()-weekOut();
+  const row=(l,v,c)=>`<div class="kv"><span>${l}</span><b class="${c}">${v}</b></div>`,out=v=>v?`−${money(v)}`:money(0);
+  return `<div class="ptitle" style="margin-bottom:6px">YOUR WEEK</div><div class="snote">
+    ${row('Sponsors',`+${money(S.sponsorInc)}`,'pos')}
+    ${row(`Endorsements${endorse?'':(me.starPower||0)<35?` (from 35 star power, you have ${Math.round(me.starPower||0)})`:' (none while injured)'}`,`+${money(endorse)}`,'pos')}
+    ${row('Living and lifestyle',out(living),'neg')}
+    ${row('Cutman and staff',out(crew),'neg')}
+    ${row('Trainer',out(tr),'neg')}
+    ${row('<b>Each week</b>',`${net>=0?'+':'−'}${money(Math.abs(net))}`,net>=0?'pos':'neg')}
+  </div>
+  <div class="snote">Fight purses are the big money, and exhibition and broadcast offers turn up now and then. Wins, knockouts and the Media page build the star power that sponsors pay for.</div>`;
+}
+function bxSponsorGoalsHTML(){
+  const later=SPONSOR_TIERS.filter(s=>!sponsorOpen(s)&&!S.sponsors.find(a=>a.name===s.name));
+  return later.length?`<div class="ptitle" style="margin:10px 0 6px">STILL TO EARN</div>`+later.map(s=>`<div class="sp-bar later"><span class="sp-name">${s.name}<br><span style="color:var(--dim)">${s.bx.need}</span></span><span class="sp-inc">+$${s.wk.toLocaleString()}/wk</span></div>`).join(''):'';
+}
 // the strip at the top of the Offers page
 function bxOffersHead(){
   if(!isBoxer()||S.boxerAm||!meF())return '';const me=meF(),B=bx(),n=S.offers.filter(o=>o.fighter===me&&!o.forced).length;

@@ -1296,3 +1296,4 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .celeb-icon.belts{animation:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(440px,92vw);}
 .celeb-icon.belts .belt-svg{width:min(340px,88vw);}
 .celeb-icon.belts.four .belt-svg{width:min(200px,44vw);}
+.sp-bar.later{height:auto;min-height:0;gap:10px;flex-shrink:0;overflow:visible;}.sp-bar.later .sp-name{color:var(--dim2);white-space:normal;line-height:1.35;}.sp-bar.later .sp-inc{white-space:nowrap;}

@@ -1304,6 +1304,7 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .celeb-icon.belts{animation:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(440px,92vw);}
 .celeb-icon.belts .belt-svg{width:min(340px,88vw);}
 .celeb-icon.belts.four .belt-svg{width:min(200px,44vw);}
+.sp-bar.later{height:auto;min-height:0;gap:10px;flex-shrink:0;overflow:visible;}.sp-bar.later .sp-name{color:var(--dim2);white-space:normal;line-height:1.35;}.sp-bar.later .sp-inc{white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -2811,6 +2812,12 @@ function decide(dc,choice){
   }
 }
 
+// a known name is paid each week just for being one
+function endorsePay(f){
+  const sp=f.starPower||0;
+  return sp>=35&&!f.injury&&!isPromo()?Math.round(Math.pow(sp-30,1.6)*1.5*personaEndorse(f)):0;
+}
+
 // ── Weekly: ageing, contracts, poaching, free agency, injuries, endorsements
 function newProspect(d){
   const f=newF({dIdx:d});
@@ -2877,7 +2884,7 @@ function careerTick(evts){
       if(Math.random()<risk)injure(f,wpick({hand:3,ribs:3,cut:2,knee:.6,shoulder:.6}),inCamp?'in camp':'in training');
     }
     const sp=f.starPower||0;
-    if(sp>=35&&!f.injury&&!isPromo()){const e=Math.round(Math.pow(sp-30,1.6)*1.5*personaEndorse(f));endorse+=Math.round(e*cutOf(f));f.earnings=(f.earnings||0)+e*fighterTake(f);}
+    {const e=endorsePay(f);if(e){endorse+=Math.round(e*cutOf(f));f.earnings=(f.earnings||0)+e*fighterTake(f);}}
     if(!f.bookedOnCard&&!activeOrderFor(f.id)&&!S.decisions.some(d=>d.fid===f.id)&&S.week>=(f.retireTalk||0)){
       const drop=(f.peakRating||f.rating)-f.rating;
       if((f.age>=38||(f.wear||0)>=85||(f.age>=34&&drop>=8)||(f.age>=33&&f.life&&f.life.fam==='married+kids'&&Math.random()<.03))&&!(f.life&&f.life.broke&&f.age<40)){
@@ -3939,7 +3946,7 @@ function renderHome(el){
   }
   const acts=items.filter(i=>i.type==='urg'||i.type==='wrn'||i.btns);
   const rest=items.length-Math.min(6,acts.length);
-  const net=S.sponsorInc+memberIncome()-OH(),runway=net<0?Math.floor(S.cash/Math.abs(net)):null;
+  const net=weekIn()-weekOut(),runway=net<0?Math.floor(S.cash/Math.abs(net)):null;
   const d=S.tv&&S.tv.deal,A=S.academy;
   const nextAm=A&&A.level?amEventsBetween(S.week,S.week+20)[0]:null;
   h+=`<div class="home-grid">
@@ -8262,15 +8269,23 @@ const adjM=(f,d)=>{if(f.morale!==undefined)f.morale=Math.max(0,Math.min(100,(f.m
 // ═══════════════════════════════════════════════
 // SPONSORS / GOALS
 // ═══════════════════════════════════════════════
+// bx: what a boxer needs instead (he is one fighter and pays no signing fee)
 const SPONSOR_TIERS=[
-  {name:'Local Gym Equipment Co.',  mF:1,wk:200,  fee:0,    mR:0},
-  {name:'Regional Sports Drink',    mF:2,wk:300,  fee:2000, mR:10},
-  {name:'National Boxing Apparel',  mF:3,wk:450,  fee:6000, mR:25},
-  {name:'Premium Fight Gear',       mF:4,wk:650,  fee:12000,mR:45},
-  {name:'Major Sports Network',     mF:5,wk:900,  fee:25000,mR:65},
-  {name:'Global Brand Partnership', mF:6,wk:1300, fee:45000,mR:80},
+  {name:'Local Gym Equipment Co.',  mF:1,wk:200,  fee:0,    mR:0,  bx:{need:'Turn professional',ok:f=>true}},
+  {name:'Regional Sports Drink',    mF:2,wk:300,  fee:2000, mR:10, bx:{need:'3 professional wins',ok:f=>f.wins>=3}},
+  {name:'National Boxing Apparel',  mF:3,wk:450,  fee:6000, mR:25, bx:{need:'World top 60, or 20 star power',ok:f=>f.rank<=60||(f.starPower||0)>=20}},
+  {name:'Premium Fight Gear',       mF:4,wk:650,  fee:12000,mR:45, bx:{need:'World top 30, or 35 star power',ok:f=>f.rank<=30||(f.starPower||0)>=35}},
+  {name:'Major Sports Network',     mF:5,wk:900,  fee:25000,mR:65, bx:{need:'World top 15, or 55 star power',ok:f=>f.rank<=15||(f.starPower||0)>=55}},
+  {name:'Global Brand Partnership', mF:6,wk:1300, fee:45000,mR:80, bx:{need:'A world title, or 75 star power',ok:f=>holdsBeltIn(f,f.dIdx)||(f.starPower||0)>=75}},
 ];
-const getSponsors=()=>SPONSOR_TIERS.filter(s=>S.myF.length>=s.mF&&S.rep>=s.mR&&!S.sponsors.find(a=>a.name===s.name));
+const sponsorOpen=s=>isBoxer()?!!meF()&&s.bx.ok(meF()):S.myF.length>=s.mF&&S.rep>=s.mR;
+const sponsorFee=s=>isBoxer()?0:s.fee;
+const getSponsors=()=>SPONSOR_TIERS.filter(s=>sponsorOpen(s)&&!S.sponsors.find(a=>a.name===s.name));
+// what moves every week: sponsors, memberships and endorsements in; overhead and trainers out
+const trainerFees=()=>(S.trainers||[]).filter(t=>t.hired).reduce((s,t)=>s+t.fee,0);
+const endorseIncome=()=>S.myF.reduce((s,f)=>s+Math.round(endorsePay(f)*cutOf(f)),0);
+const weekIn=()=>S.sponsorInc+memberIncome()+endorseIncome();
+const weekOut=()=>OH()+trainerFees();
 
 const GOALS=[
   {id:'fw',   icon:'🥊',name:'First Blood',          desc:'Win your first fight',              rw:{$:2000,r:3},  chk:s=>s.totalWins>=1,               pg:s=>({c:Math.min(1,s.totalWins),m:1})},
@@ -8446,6 +8461,8 @@ document.addEventListener('keydown',e=>{
 // ═══════════════════════════════════════════════
 // RANDOM EVENTS
 // ═══════════════════════════════════════════════
+// the booked fight a broadcaster can still ask about
+const tvAskFight=()=>S.card.find(c=>c.isMine&&!c.tvAsked&&c.fightWeek>S.week);
 const EVENTS=[
   {id:'inj',title:'SPARRING INCIDENT',cond:s=>s.myF.some(f=>!f.bookedOnCard&&f.coolUntil<=s.week),
    desc:f=>`${f.name} suffered a hand injury in sparring. Minor — but your call.`,
@@ -8453,12 +8470,12 @@ const EVENTS=[
      {t:`Rest ${f.name} — 3 weeks`,a:()=>{f.coolUntil=s.week+3;adjM(f,5);log(`${f.name} resting.`,'');}},
      {t:`Medical push-through ($2,500)`,cost:2500,a:()=>{if(S.cash<2500){alert('Need $2,500!');return;}ledger(`${f.name} medical`,-2500);log(`${f.name} pushed through.`,'');}},
    ];}},
-  {id:'tv',title:'BROADCAST OPPORTUNITY',cond:s=>s.rep>=15,
+  {id:'tv',title:'BROADCAST OPPORTUNITY',cond:s=>s.rep>=15&&!!tvAskFight(),
    desc:()=>`A regional sports network wants to broadcast your next fight night. Big exposure, rep boost on offer.`,
-   choices:s=>[
+   choices:s=>{tvAskFight().tvAsked=true;return[   // asked once for each fight
      {t:'Sign deal (+Rep, +$5,000)',a:()=>{ledger('Broadcast bonus',5000);gainRep(8);S.myF.forEach(f=>adjM(f,10));log('Broadcast deal signed!','hot');}},
      {t:'Decline',a:()=>log('Declined broadcast.','')}
-   ]},
+   ];}},
   {id:'mc',title:'LOCKER ROOM TENSION',cond:s=>s.myF.some(f=>f.morale<35),
    desc:f=>`Team atmosphere is toxic. ${f.name} and others are disgruntled — it's affecting training.`,
    who:s=>s.myF.find(x=>x.morale<35)||s.myF[0],choices:(s,f)=>{return[
@@ -11790,6 +11807,25 @@ function bxCornerHTML(me){
 function bxCornerWire(el){
   el.querySelectorAll('[data-bxgo]').forEach(b=>b.onclick=()=>{const k=b.dataset.bxgo;setTab(k==='cutman'?'staff':k);if(k==='cutman')obFlash('[data-cmhire],[data-cmfire]');});
 }
+// the Sponsors page doubles as a boxer's weekly books
+function bxMoneyHTML(){
+  const me=meF();if(!me)return '';
+  const tr=trainerFees(),crew=Math.round(staffCost()*DIFF().oh),living=OH()-crew,endorse=endorseIncome(),net=weekIn()-weekOut();
+  const row=(l,v,c)=>`<div class="kv"><span>${l}</span><b class="${c}">${v}</b></div>`,out=v=>v?`−${money(v)}`:money(0);
+  return `<div class="ptitle" style="margin-bottom:6px">YOUR WEEK</div><div class="snote">
+    ${row('Sponsors',`+${money(S.sponsorInc)}`,'pos')}
+    ${row(`Endorsements${endorse?'':(me.starPower||0)<35?` (from 35 star power, you have ${Math.round(me.starPower||0)})`:' (none while injured)'}`,`+${money(endorse)}`,'pos')}
+    ${row('Living and lifestyle',out(living),'neg')}
+    ${row('Cutman and staff',out(crew),'neg')}
+    ${row('Trainer',out(tr),'neg')}
+    ${row('<b>Each week</b>',`${net>=0?'+':'−'}${money(Math.abs(net))}`,net>=0?'pos':'neg')}
+  </div>
+  <div class="snote">Fight purses are the big money, and exhibition and broadcast offers turn up now and then. Wins, knockouts and the Media page build the star power that sponsors pay for.</div>`;
+}
+function bxSponsorGoalsHTML(){
+  const later=SPONSOR_TIERS.filter(s=>!sponsorOpen(s)&&!S.sponsors.find(a=>a.name===s.name));
+  return later.length?`<div class="ptitle" style="margin:10px 0 6px">STILL TO EARN</div>`+later.map(s=>`<div class="sp-bar later"><span class="sp-name">${s.name}<br><span style="color:var(--dim)">${s.bx.need}</span></span><span class="sp-inc">+$${s.wk.toLocaleString()}/wk</span></div>`).join(''):'';
+}
 // the strip at the top of the Offers page
 function bxOffersHead(){
   if(!isBoxer()||S.boxerAm||!meF())return '';const me=meF(),B=bx(),n=S.offers.filter(o=>o.fighter===me&&!o.forced).length;
@@ -14187,7 +14223,7 @@ function showProfile(f){
   if(f.myFighter){
     const pts=f.trainPts||0;
     const capped=f.boxer&&isBoxer()&&f.rating>=potOf(f);
-    campEl.innerHTML=`<div class="msec"><div class="msec-title">TRAINING — ${pts}pt available${f.boxer&&isBoxer()?` · ceiling ${potOf(f)}`:''}</div>${capped?'<div style="font-size:calc(12px * var(--fs,1));color:var(--gold);margin-bottom:6px">You\'ve reached your ceiling. From here it\'s about experience, ring IQ and picking the right fights.</div>':''}
+    campEl.innerHTML=`<div class="msec"><div class="msec-title">TRAINING — ${pts}pt available${f.boxer&&isBoxer()?` · ceiling ${potOf(f)}`:''}</div>${capped?'<div style="font-size:calc(12px * var(--fs,1));color:var(--gold);margin-bottom:6px">You\'ve reached your ceiling. From here it\'s about experience, ring IQ and picking the right fights.'+(pts?` Your ${pts} spare point${pts>1?'s are':' is'} saved: you can use ${pts>1?'them':'it'} if age or wear takes your rating down.`:'')+'</div>':''}
       <div style="font-size:calc(12px * var(--fs,1));color:var(--dim);margin-bottom:6px">Cost: 1pt (≤70) · 2pt (≤85) · 3pt (86+)</div>
       ${[['POWER',f.power,'#dd4400'],['SPEED',f.speed,'#0088bb'],['CHIN',f.chin,'#8844cc']].map(([k,v,c])=>`
         <div class="trow"><div class="tlbl">${k} <b>${v}</b></div>
@@ -14745,7 +14781,7 @@ function renderGoals(el){
 function renderSponsors(el){
   document.getElementById('bcast-txt').textContent=`SPONSORSHIPS — ${wkTxt(S.week).toUpperCase()}`;
   const avail=getSponsors();
-  let html=`<div class="snote">Passive weekly income. Grow stable size and rep to unlock higher tiers.</div>`;
+  let html=isBoxer()?bxMoneyHTML():`<div class="snote">Passive weekly income. Grow stable size and rep to unlock higher tiers.</div>`;
   if(S.sponsors.length){
     html+=`<div class="ptitle" style="margin-bottom:6px">ACTIVE — +$${S.sponsorInc.toLocaleString()}/wk</div>`;
     S.sponsors.forEach(s=>{html+=`<div class="sp-bar"><span class="sp-name">${s.name}</span><span class="sp-inc">+$${s.wk.toLocaleString()}/wk</span></div>`;});html+=`<br>`;
@@ -14753,22 +14789,22 @@ function renderSponsors(el){
   if(avail.length){
     html+=`<div class="ptitle" style="margin-bottom:6px">AVAILABLE</div>`;
     avail.forEach((s,i)=>{
-      const ok=S.cash>=s.fee&&S.rep>=s.mR;
+      const fee=sponsorFee(s),ok=S.cash>=fee;
       html+=`<div class="offer"><div class="of-icon">💰</div>
-        <div class="of-text"><strong>${s.name}</strong><br/>+$${s.wk.toLocaleString()}/wk passive income<br/>Requires: ${s.mF} fighters | Rep ${s.mR}+${s.fee?`<br/>Fee: $${s.fee.toLocaleString()}`:''}
-          ${S.rep<s.mR?`<br/><span class="of-warn">Need Rep ${s.mR} (have ${S.rep})</span>`:''}
+        <div class="of-text"><strong>${s.name}</strong><br/>+$${s.wk.toLocaleString()}/wk passive income<br/>${isBoxer()?s.bx.need:`Requires: ${s.mF} fighters | Rep ${s.mR}+`}${fee?`<br/>Fee: $${fee.toLocaleString()}`:''}
         </div>
         <div class="of-acts"><button class="btn ${ok?'g':'r'}" data-si="${i}" ${!ok?'disabled':''}>SIGN</button></div>
       </div>`;
     });
   }
-  if(!S.sponsors.length&&!avail.length)html+=`<div class="empty">No sponsors available yet.<br>Build stable and reputation.</div>`;
+  if(isBoxer())html+=bxSponsorGoalsHTML();
+  else if(!S.sponsors.length&&!avail.length)html+=`<div class="empty">No sponsors available yet.<br>Build stable and reputation.</div>`;
   el.innerHTML=html;
   el.querySelectorAll('[data-si]').forEach(b=>{
     if(b.disabled)return;
     b.onclick=()=>{
-      const s=getSponsors()[parseInt(b.dataset.si)];if(!s||S.cash<s.fee)return;
-      if(s.fee>0)ledger(`Signed: ${s.name}`,-s.fee);
+      const s=getSponsors()[parseInt(b.dataset.si)];if(!s||S.cash<sponsorFee(s))return;
+      if(sponsorFee(s))ledger(`Signed: ${s.name}`,-sponsorFee(s));
       S.sponsors.push(s);recalcSp();
       toast(`✓ Sponsor: ${s.name} +$${s.wk.toLocaleString()}/wk`,'g',4000);
       log(`Sponsor signed: ${s.name} — +$${s.wk.toLocaleString()}/wk`,'green');
@@ -14781,7 +14817,7 @@ function renderGym(el){
   document.getElementById('bcast-txt').textContent=`GYM & REPUTATION — ${wkTxt(S.week).toUpperCase()}`;
   const tier=getRepTier();const next=REP_MS.find(m=>S.rep<m.rep);
   const winRate=S.totalFights>0?Math.round((S.totalWins/S.totalFights)*100):0;
-  const netPerWeek=S.sponsorInc-OH();
+  const netPerWeek=weekIn()-weekOut();
   const weeksLeft=netPerWeek<0?Math.floor(S.cash/Math.abs(netPerWeek)):999;
 
   let html=`
@@ -14827,8 +14863,8 @@ function renderGym(el){
       ['Win Rate',`${winRate}%`],
       ['KOs Delivered',S.totalKOs],
       ['Belts Held',myBeltCount()],
-      ['Weekly Income',`$${S.sponsorInc.toLocaleString()}`],
-      ['Weekly Overhead',`$${OH().toLocaleString()}`],
+      ['Weekly Income',`$${weekIn().toLocaleString()}`],
+      ['Weekly Overhead',`$${weekOut().toLocaleString()}`],
       ['Events Promoted',S.eventsPromoted||0],
       ['Weeks Active',S.week],
     ].map(([l,v])=>`<div class="stat-box"><div class="stat-box-l">${l}</div><div class="stat-box-v" style="font-size:${String(v).length>6?'14px':'18px'}">${v}</div></div>`).join('')}
@@ -14850,9 +14886,10 @@ function renderGym(el){
     Academy upkeep: <b style="color:${academyUpkeep()>0?'var(--red)':'var(--dim)'}">$${academyUpkeep().toLocaleString()}/wk</b><br/>
     Gym staff: <b style="color:${staffCost()>0?'var(--red)':'var(--dim)'}">$${staffCost().toLocaleString()}/wk</b><br/>
     <span style="border-top:1px solid var(--border);display:block;padding-top:4px;margin-top:4px">
-      Total overhead: <b style="color:var(--text)">$${OH().toLocaleString()}/wk</b> &nbsp;|&nbsp;
-      Sponsor income: <b style="color:var(--green)">+$${S.sponsorInc.toLocaleString()}/wk</b> &nbsp;|&nbsp;
-      Net: <b style="color:${S.sponsorInc-OH()>=0?'var(--green)':'var(--red)'}">${S.sponsorInc-OH()>=0?'+':''}\$${(S.sponsorInc-OH()).toLocaleString()}/wk</b>
+      Trainers: <b style="color:var(--text)">$${trainerFees().toLocaleString()}/wk</b> &nbsp;|&nbsp;
+      Total going out: <b style="color:var(--text)">$${weekOut().toLocaleString()}/wk</b> &nbsp;|&nbsp;
+      Coming in: <b style="color:var(--green)">+$${weekIn().toLocaleString()}/wk</b> &nbsp;|&nbsp;
+      Net: <b style="color:${netPerWeek>=0?'var(--green)':'var(--red)'}">${netPerWeek>=0?'+':'-'}$${Math.abs(netPerWeek).toLocaleString()}/wk</b>
     </span>
   </div>`;
   html+=`<div class="ptitle" style="margin-top:12px;margin-bottom:7px">🏛️ SYNDICATE HALL OF LEGENDS</div>`+((S.legends||[]).length?S.legends.map(l=>`<div class="legend"><div style="font-size:22px">🏛️</div><div style="flex:1"><b>${flag(l.nat)} ${l.name}</b> <span style="color:var(--dim)">"${l.nick}"</span><br><span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">${l.div} · retired ${wkShort(l.wk)} at ${l.age||'?'} · peak rating ${l.peak} · earned ${money(l.earn)}</span></div><div style="text-align:right;font-family:'Share Tech Mono',monospace">${l.w}-${l.l}${l.titles?`<br><span style="color:var(--gold)">${l.titles}× champ</span>`:''}</div></div>`).join(''):'<div style="font-size:calc(13px * var(--fs,1));color:var(--dim)">No legends yet. Fighters you retire with honours are remembered here.</div>');
@@ -14881,7 +14918,7 @@ function renderNews(){
 
 function renderFin(){
   document.getElementById('fin-log').innerHTML=S.finLog.slice(0,15).map(e=>`<div class="fe ${e.amt>=0?'e':'s'}">${e.amt>=0?'+':'-'}$${Math.abs(e.amt).toLocaleString()} ${e.msg}</div>`).join('');
-  const oh=OH();const net=S.sponsorInc+memberIncome()-oh;
+  const net=weekIn()-weekOut();
   document.getElementById('net-d').textContent=`${net>=0?'+':'-'}$${Math.abs(net).toLocaleString()}/wk`;
   document.getElementById('net-d').className='sv'+(net<0?' d':net===0?' w':'');
   document.getElementById('wages-d').textContent=`$${wages().toLocaleString()}/wk`;
