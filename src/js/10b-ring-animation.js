@@ -366,11 +366,12 @@ function makeRing(fa,fb,fight){
       if(!(ex.thrown||ex.landed))return;
       if(def.down||att.down)return;
       close(att,def);ref.mode='watch';ref.who=null;count=0;
-      const big=ex.type==='swing'||/!/.test(act)||ex.landed>=3,n=ex.landed>=3?3:ex.thrown>=3?2:1;
+      const hits=ex.hits??ex.landed;
+      const big=ex.type==='swing'||/!/.test(act)||hits>=3,n=hits>=3?3:ex.thrown>=3?2:1;
       const main=rgPunchType(act,att),dur=rgClamp(ms*1.5/n,150,330);
       att.q=[];
-      for(let i=0;i<n;i++){const final=i===n-1;att.q.push({type:final?main:(i===0?'jab':'cross'),dur:final&&big?dur*1.2:dur,land:ex.landed>0&&(final||ex.landed>i),big:big&&final});}
-      if(big&&ex.landed>0)def.hurt=Math.max(def.hurt,.45);
+      for(let i=0;i<n;i++){const final=i===n-1;att.q.push({type:final?main:(i===0?'jab':'cross'),dur:final&&big?dur*1.2:dur,land:hits>0&&(final||hits>i),big:big&&final});}
+      if(big&&hits>0)def.hurt=Math.max(def.hurt,.45);
       // the other man throws something back
       if(!big&&!def.punch&&Math.random()<.3)def.q=[{type:'jab',dur:dur*1.1,land:false,big:false}];
     },

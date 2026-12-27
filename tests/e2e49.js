@@ -58,7 +58,7 @@ async function adv(d,E){
   ok(me.n==='Danny Bevan'&&me.nat==='UK'&&me.d===6&&me.st==='COUNTER'&&me.sta==='S'&&me.age===20&&me.w===0&&me.l===0,'Name, country, division, style, stance as chosen; 20 years old, 0-0');
   ok(me.p===75&&me.s===54&&me.c>=42&&me.c<=46,'Ability as allocated (power 75, speed 54, chin 42 + trait)');
   ok(me.cut===.75,'You keep 75% of purses');
-  ok(E('(f=>{f.trainPts=500;for(let i=0;i<300;i++)["power","speed","chin"].forEach(k=>spendTP(f,k));const r=f.rating<=potOf(f)&&f.rating>=potOf(f)-1;f.power=75;f.speed=54;f.chin=Math.min(f.chin,46);f.rating=Math.round((f.power+f.speed+f.chin)/3);f.trainPts=0;return r;})(S.myF[0])'),'Training stops at your potential ('+E('potOf(S.myF[0])')+')');
+  ok(E('(f=>{const age=f.age;f.age=bodyClock(f);f.trainPts=500;for(let i=0;i<300;i++)["power","speed","chin"].forEach(k=>spendTP(f,k));const r=f.rating<=potOf(f)&&f.rating>=potOf(f)-1;f.age=age;f.power=75;f.speed=54;f.chin=Math.min(f.chin,46);f.rating=Math.round((f.power+f.speed+f.chin)/3);f.trainPts=0;return r;})(S.myF[0])'),'At his peak age, training stops at your potential ('+E('potOf(S.myF[0])')+')');
   ok(E('S.cash')===9000&&E('S.baseOH')===0,'Start with $9,000 savings and no gym rent');
   ok(E('[...document.querySelectorAll(".tab")].filter(t=>["market","tv","academy"].includes(t.dataset.tab)).every(t=>t.style.display==="none")'),'Contracts, TV and Academy tabs hidden');
   ok(!/Academy/.test(d.getElementById('nav-groups').textContent),'No Academy section in the nav');

@@ -37,11 +37,12 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
 
   console.log('2. Home advantage in the ring');
   const r=JSON.parse(E(`(()=>{const mk=(id,c)=>({id,name:'Test '+id,wins:15,losses:2,rank:8,nat:NATIONS.find(n=>n.code===c),hometown:null,power:70,speed:70,chin:70,rating:70,styleKey:'BOXER_P',morale:60,dIdx:0,dirty:false});
-    const a=mk(9001,'MX'),b=mk(9002,'UK');let home=0,neu=0,dec=0,n=1500;
-    for(let i=0;i<n;i++){const r=simulate(a,b,{fa:a,fb:b,loc:hometown(a)});if(!r.draw&&r.winner===a)home++;if(/Decision/.test(r.method))dec++;}
-    for(let i=0;i<n;i++){const r=simulate(a,b,{fa:a,fb:b,loc:{code:'JP',city:'Tokyo'}});if(!r.draw&&r.winner===a)neu++;}
-    return JSON.stringify({home:home/n,neu:neu/n,dec:dec/n})})()`));
-  ok(r.home>r.neu+.04&&r.home<.8,`Evenly matched: home fighter wins ${Math.round(r.home*100)}% at home vs ${Math.round(r.neu*100)}% on neutral ground`);
+    const a=mk(9001,'MX'),b=mk(9002,'UK');let home=0,neu=0,dec=0,hd=0,nd=0,ndn=0,n=2000;
+    for(let i=0;i<n;i++){const r=simulate(a,b,{fa:a,fb:b,loc:hometown(a)});if(!r.draw&&r.winner===a)home++;if(/Decision/.test(r.method)){dec++;if(r.winner===a)hd++;}}
+    for(let i=0;i<n;i++){const r=simulate(a,b,{fa:a,fb:b,loc:{code:'JP',city:'Tokyo'}});if(!r.draw&&r.winner===a)neu++;if(/Decision/.test(r.method)){ndn++;if(r.winner===a)nd++;}}
+    return JSON.stringify({home:home/n,neu:neu/n,dec:dec/n,hd:hd/dec,nd:nd/ndn})})()`));
+  // home advantage lives on the judges' cards; about half of fights are stopped before they get there
+  ok(r.hd>r.nd+.02&&r.home>r.neu&&r.home<.8,`Evenly matched: at home he wins ${Math.round(r.hd*100)}% of decisions vs ${Math.round(r.nd*100)}% on neutral ground (${Math.round(r.home*100)}% vs ${Math.round(r.neu*100)}% of all fights)`);
 
   console.log('3. Offers');
   E('S.offers=[];genOffers()');

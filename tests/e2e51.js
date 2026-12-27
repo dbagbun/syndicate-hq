@@ -86,6 +86,7 @@ async function advP(d,E,watch){
   d.getElementById('fn-done').click();
 
   console.log('Watching the main event live');
+  E('S.myF.forEach(f=>{f.injury=null;f.coolUntil=0;})');   // knockouts keep men out: rest the roster so there is a show to watch
   E('prAutoFill()');
   while(E('S.week')<E('prEv().wk'))await advP(d,E);
   E('S.myF.forEach(f=>{f.injury=null;})');

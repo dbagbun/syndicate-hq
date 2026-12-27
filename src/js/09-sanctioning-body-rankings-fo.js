@@ -76,9 +76,12 @@ function orgConvention(oi){
 // ═══════════════════════════════════════════════
 // AGEING — every fighter has his own body clock. Speed goes first, then the chin; power is the last thing to go.
 // ═══════════════════════════════════════════════
+// heavier men mature later and last longer
+const PEAK_WT={HW:2,CW:1,LHW:1,SMW:.5,MW:0,SWW:0,WW:-.5,SLW:-.5,LW:-1,SW:-1.5,'W-WW':0,'W-LW':-.5,'W-FW':-1,'W-BW':-1};
 function bodyClock(f){
   if(f.peakAge==null){const st={OUTBOXER:-1,SWARMER:-1,BOXER_P:0,COUNTER:1,SLUGGER:1}[f.styleKey||'BOXER_P']||0;
-    f.peakAge=Math.round(28+st+(hashU(f.id*3+1)-.5)*4+(f.trait&&f.trait.id==='veteran'?2:0));}
+    const wt=PEAK_WT[DIVS[f.dIdx]?.abbr]||0,own=(hashU(f.id*3+1)-.5)*6;   // some bloom early, some late
+    f.peakAge=Math.max(24,Math.min(33,Math.round(27.5+st+wt+own+(f.trait&&f.trait.id==='veteran'?2:0))));}
   return f.peakAge;
 }
 function trackPeaks(f){f.pk=f.pk||{power:f.power,speed:f.speed,chin:f.chin};['power','speed','chin'].forEach(k=>{if(f[k]>f.pk[k])f.pk[k]=f[k];});}
@@ -100,7 +103,7 @@ function ageTick(f){
     if(f.myFighter&&Math.random()<.4)log(msg==='speed'?`⏳ ${f.name} (${a}) has lost a step — the reflexes are always the first thing to go (speed ${f.speed}).`
       :msg==='chin'?`⏳ ${f.name} (${a}) doesn't take a punch the way he used to (chin ${f.chin}).`
       :`⏳ ${f.name} (${a}): even the power is starting to fade now (power ${f.power}).`,'red');}
-  if(!f.myFighter&&a<=27&&f.rating<potOf(f)&&Math.random()<(a<=23?.5:.3)){
+  if(!f.myFighter&&a<=pa&&f.rating<devCap(f)&&Math.random()<(a<=23?.5:.3)){
     const k=pick(['power','speed','chin']);f[k]=Math.min(99,f[k]+1+rnd(3));f.rating=Math.round((f.power+f.speed+f.chin)/3);
   }
 }

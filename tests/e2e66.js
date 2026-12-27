@@ -37,7 +37,7 @@ async function adv(d,E){
   const F=E('S.myF[0].id'),O=E(`S.rankings[fById(${F}).dIdx].find(x=>!x.myFighter&&Math.abs(x.rank-fById(${F}).rank)<15).id`);
 
   console.log('The round report');
-  const rep=t=>E(`(()=>{const a=fById(${F}),b=fById(${O});const fs=createFight(a,b,null);fightRound(fs,'${t}','balanced');return roundReport(fs,fs.evts[0],'a');})()`);
+  const rep=t=>E(`(()=>{const a=fById(${F}),b=fById(${O});let fs;do{fs=createFight(a,b,null);fightRound(fs,'${t}','balanced');}while(fs.winner);return roundReport(fs,fs.evts[0],'a');})()`);
   const rb=rep('box');ok(/ROUND 1 REPORT/.test(rb)&&/landed \d+ of \d+/.test(rb)&&/Judge A/.test(rb),'Punches landed, and the judge\'s score');
   ok(/boxing smart/i.test(rb),'Box Smart: is it working?');
   ok(/KO|big shot/.test(rep('ko')),'Go for KO: did the big shots land, and what did it cost?');
@@ -58,6 +58,7 @@ async function adv(d,E){
   console.log('Your first live fight');
   ok(E('ftOn()'),'Tips are on for a first fight');
   let done=false;
+  E('window.__big=FK.big;FK.big=0');   // no big shots for this one, so it can't end before a corner break
   E(`startHUD(fById(${F}),fById(${O}),{fa:fById(${F}),fb:fById(${O}),isMine:false,isTitle:false,beltStake:[],venue:null,fightWeek:S.week},()=>{window.__done=1;})`);
   await waitFor(()=>d.getElementById('corner-next-btn'),5000,'pre');
   ok(/This is your corner/.test(d.querySelector('.ft-tip')?.textContent||''),'Before the bell: what the corner is for');
@@ -73,6 +74,7 @@ async function adv(d,E){
     d.getElementById('corner-next-btn').click();
   }
   ok(sawReport,`A round report in the corner after every round (${rounds} rounds)`);
+  E('FK.big=window.__big');
   ok(rounds<2||sawR2,'Then: when to change tactics');
   ok(tips<=rounds+1,'No more than one tip at a time');
   ok(E("localStorage.getItem('shq_ftips')")==='done','After the fight, the tips have done their job');
