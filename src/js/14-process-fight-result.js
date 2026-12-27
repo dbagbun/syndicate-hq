@@ -168,8 +168,10 @@ function showProfile(f){
   const campEl=document.getElementById('prof-camp');
   if(f.myFighter){
     const pts=f.trainPts||0;
-    const capped=f.boxer&&isBoxer()&&f.rating>=potOf(f);
-    campEl.innerHTML=`<div class="msec"><div class="msec-title">TRAINING — ${pts}pt available${f.boxer&&isBoxer()?` · ceiling ${potOf(f)}`:''}</div>${capped?'<div style="font-size:calc(12px * var(--fs,1));color:var(--gold);margin-bottom:6px">You\'ve reached your ceiling. From here it\'s about experience, ring IQ and picking the right fights.'+(pts?` Your ${pts} spare point${pts>1?'s are':' is'} saved: you can use ${pts>1?'them':'it'} if age or wear takes your rating down.`:'')+'</div>':''}
+    const cap=devCap(f),capped=f.rating>=cap,me=f.boxer&&isBoxer(),spare=pts?` ${pts} spare point${pts>1?'s are':' is'} saved.`:'';
+    const why=f.rating>=potOf(f)?`${me?'You\'ve reached your':`${f.name} has reached their`} ceiling. From here it's about experience, ring IQ and picking the right fights.${spare} Spare points can be used if age or wear takes the rating down.`
+      :`As good as ${me?'you':f.name} can be at ${f.age} (${cap}). There's more to come with maturity, up to around ${bodyClock(f)}: every fighter gets there at their own pace.${spare} Up to ${TP_BANK} are stored meanwhile.`;
+    campEl.innerHTML=`<div class="msec"><div class="msec-title">TRAINING — ${pts}pt available · ceiling ${potOf(f)}</div>${capped?`<div style="font-size:calc(12px * var(--fs,1));color:var(--gold);margin-bottom:6px">${why}</div>`:''}
       <div style="font-size:calc(12px * var(--fs,1));color:var(--dim);margin-bottom:6px">Cost: 1pt (≤70) · 2pt (≤85) · 3pt (86+)</div>
       ${[['POWER',f.power,'#dd4400'],['SPEED',f.speed,'#0088bb'],['CHIN',f.chin,'#8844cc']].map(([k,v,c])=>`
         <div class="trow"><div class="tlbl">${k} <b>${v}</b></div>

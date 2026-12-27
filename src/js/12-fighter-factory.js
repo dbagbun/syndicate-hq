@@ -104,12 +104,13 @@ function weeklyTrain(){
     if(f.bookedOnCard||f.coolUntil>S.week||f.weightCamp>S.week)return;
     const sb=getStaffBonus();
     const ageFactor=f.age<22?1.4:f.age<26?1.2:f.age<30?1.0:f.age<34?.75:.45;
-    const traitMult=f.trait?.trainMult||1;
-    const prospectBoost=(f.trait?.id==='prospect'&&f.age<26)?1.4:1;
+    const traitMult=f.trait?.id==='prospect'&&f.age>=26?1:f.trait?.trainMult||1;   // prospects learn fast only while young
     const upF=S.card.find(fight=>fight.isMine&&(fight.fa===f||fight.fb===f)&&fight.fightWeek>S.week);
     const inCamp=upF&&(upF.fightWeek-S.week)<=8;
     const campMult=(inCamp?(hasStaff('sparring_coach')&&f.rank<=10?sb.campMult:1.5):1)*(inCamp?campTrainMult(upF):1)*gymTrainMult();
-    f.trainPts=(f.trainPts||0)+Math.round(ageFactor*traitMult*prospectBoost*(1.5+Math.random()*1.5)*campMult*sb.trainMult*trainerDevMult(f)*(1+.1*facLv('sc'))*(f.boxer?.35:1)); // one man's career should be a climb, not a sprint
+    const gain=Math.round(ageFactor*traitMult*(1.5+Math.random()*1.5)*campMult*sb.trainMult*trainerDevMult(f)*(1+.1*facLv('sc'))*(f.boxer?.35:1)); // one man's career should be a climb, not a sprint
+    const banked=f.trainPts||0;   // a man who has gone as far as he can for now doesn't store up years of work
+    f.trainPts=f.rating>=devCap(f)?Math.max(banked,Math.min(TP_BANK,banked+gain)):banked+gain;
     if(inCamp&&f.campFocus)adjM(f,2);else if(inCamp)adjM(f,-1);
     if(f.trait?.id==='hothead')adjM(f,(Math.random()<.3?3:-4)*sb.moraleDecayMult);
     if(f.trait?.id==='journeyman'){f.power=Math.min(80,f.power);f.speed=Math.min(80,f.speed);f.chin=Math.min(80,f.chin);}
@@ -120,7 +121,7 @@ function weeklyTrain(){
 }
 function spendTP(f,attr){
   if(!(f.trainPts||0)||f[attr]>=99)return;
-  if(f.boxer&&isBoxer()&&f.rating>=potOf(f))return; // you can't train past your ceiling
+  if(f.rating>=devCap(f))return; // you can't train past what you're capable of at this age
   const cost=f[attr]>=85?3:f[attr]>=70?2:1;
   if((f.trainPts||0)<cost)return;
   f.trainPts-=cost;f[attr]=Math.min(99,f[attr]+1);obMark('train');
@@ -166,7 +167,15 @@ const TACTICS={
   body:    {id:'body',    name:'WORK BODY',   icon:'🎯',dmg:.92, def:1,   staCost:1.05,bodyDrain:1.6,acc:1,   kdMult:.9, desc:'Invest downstairs. Pays off in the late rounds.',fx:'-8% damage now · drains their stamina · slows their recovery all fight'},
 };
 const TACTIC_KEYS=['balanced','box','ko','body'];
-const FK={chip:.55,big:.06,bigDmg:16,kd:.45,bodyAcc:.25,rec:4,staRec:13,judgeNoise:5}; // tuned over 22k simulated fights
+const FK={chip:.55,big:.1,typ:1.75,sharp:1.3,bigDmg:16,kd:.45,bodyAcc:.25,rec:4,staRec:13,judgeNoise:5,   // tuned over 22k simulated fights
+  // Finishing, tuned to real results: men stopped about 47% of the time (15% counted out), women about 29% (5%)
+  out:.137,ref:.245,refHurt:.68,wave:37,waveP:.67,towel:2.1,raw:.4,wOut:.34,wRef:.56};
+// heavier men finish each other more often
+const KO_WT={HW:1.4,CW:1.28,LHW:1.15,SMW:1.08,MW:1.02,SWW:.98,WW:.93,SLW:.87,LW:.82,SW:.68};
+// short fights are between novices, who get caught; title fights are between men who know how to survive
+const KO_LEN={4:2,6:1.6,8:1.08,10:.74,12:.56};
+// men going the long haul pace themselves: less damage from each punch
+const KO_PACE={10:.88,12:.76};
 
 function createFight(fa,fb,fight){
   const sb=getStaffBonus();
@@ -184,7 +193,11 @@ function createFight(fa,fb,fight){
     };
   };
   const _r=tbInit(sfInit(facInit(foulInit(rustInit(trainerInit(campInit(weightInit(dopeInit(commInit(officialsInit(crowdInit({fa,fb,sides:{a:mk(fa,fb),b:mk(fb,fa)},round:0,jR:[[],[],[]],evts:[],winner:null,method:null,koRnd:null,stopReason:''},fight),fight))),fight),fight)),fight)))));
-  _r.maxR=schedRounds(fa,fb,fight);return _r;
+  _r.maxR=schedRounds(fa,fb,fight);
+  _r.pace=KO_PACE[_r.maxR]||1;
+  _r.fin=(KO_WT[DIVS[fa.dIdx]?.abbr]||1)*(KO_LEN[_r.maxR]||1);
+  for(const s of [_r.sides.a,_r.sides.b])s.raw=1+FK.raw*Math.max(0,12-boutsOf(s.f))/12;   // green men don't know how to hold on
+  return _r;
 }
 
 // AI corner logic — reads the fight like a real trainer would
@@ -232,13 +245,14 @@ function fightRound(fs,tA,tB){
     const landed=Math.max(0,Math.min(thrown,Math.round(thrown*accBase*(.7+Math.random()*.6))));
     att.punches.thrown+=thrown;att.punches.landed+=landed;
     // Damage: steady attrition from clean punches...
-    const pw=af.power/80*(att.st.pM||1)*att.mm*att.camp*att.morale;
+    const pw=af.power/80*(att.st.pM||1)*att.mm*att.camp*att.morale*(fs.pace||1);
     const guard=Math.max(.05,Math.min(.8,((df.chin+def.chinBonus)/150)*(def.st.cM||1)*(.7+Math.random()*.3)*Td.def*(def.gassed?.9:1)));
     const staF=.6+att.sta/250;
     let n=landed*FK.chip*pw*Ta.dmg*staF*(1-guard)*(.6+Math.random()*.8);
     // ...plus the occasional big shot that can change a fight
     const hurtSwing=att.h<35&&Math.random()<.1;
-    const bigChance=landed>0?FK.big*Math.pow(af.power/70,2)*(att.st.pM||1)*Ta.kdMult*(Td.bigDef||(Td.id==='box'?.75:1))*(hurtSwing?2:1):0;
+    // the man landing more finds the big one more often, so speed and skill earn knockdowns too
+    const bigChance=landed>0?FK.big*Math.pow(landed/FK.typ,FK.sharp)*Math.pow(af.power/70,2)*(att.st.pM||1)*Ta.kdMult*(Td.bigDef||(Td.id==='box'?.75:1))*(hurtSwing?2:1):0;
     const bigShot=Math.random()<bigChance;
     if(bigShot)n+=FK.bigDmg*pw*(1.2-df.chin/150)*(.6+Math.random()*.8)*staF;
     def.h-=n;taken[y]+=n;
@@ -252,15 +266,22 @@ function fightRound(fs,tA,tB){
     if(kdChance>0&&kdThisRound[y]<(RL.kd3?3:4)&&Math.random()<kdChance){
       def.kd++;kdThisRound[y]++;
       def.h=Math.max(10,def.h-4);
-      push({by:x,type:'kd',thrown,landed,act:`⚡ DOWN GOES ${df.name.toUpperCase()}! ${kdThisRound[y]>1?`Knockdown ${kdThisRound[y]} in the round`:def.kd>1?`Knockdown ${def.kd} in the fight`:'Knockdown'} — he beats the count but he's badly shaken!`});
-      if(kdThisRound[y]>=3&&RL.kd3){fs.winner=att.f;fs.method='TKO';fs.stopReason='Three knockdowns in a round';fs.koRnd=r;
-        push({by:x,type:'stop',thrown:0,landed:0,act:`🛑 Three knockdowns in the round — the referee waves it off! ${af.name} wins by TKO!`});return true;}
-      if(kdThisRound[y]>=3&&!RL.kd3&&Math.random()<.7){fs.winner=att.f;fs.method='TKO';fs.stopReason='Referee stoppage';fs.koRnd=r;   // no rule needed: most referees have seen enough
-        push({by:x,type:'stop',thrown:0,landed:0,act:`🛑 Down for the third time in the round — the referee has seen enough. ${af.name} wins by TKO!`});return true;}
-      if(fs._lastEx&&RL.bell){push({by:x,type:'normal',thrown:0,landed:0,act:`🔔 ${df.name} is up at seven — and the bell goes! Saved by the bell.`});return false;}
+      const down=`⚡ DOWN GOES ${df.name.toUpperCase()}! ${kdThisRound[y]>1?`Knockdown ${kdThisRound[y]} in the round`:def.kd>1?`Knockdown ${def.kd} in the fight`:'Knockdown'}`;
+      const beats=()=>push({by:x,type:'kd',thrown,landed,act:`${down} — he beats the count but he's badly shaken!`});
+      const stop=(method,why,act)=>{fs.winner=att.f;fs.method=method;fs.stopReason=why;fs.koRnd=r;push({by:x,type:'stop',thrown:0,landed:0,act});return true;};
+      if(kdThisRound[y]>=3&&RL.kd3){beats();return stop('TKO','Three knockdowns in a round',`🛑 Three knockdowns in the round — the referee waves it off! ${af.name} wins by TKO!`);}
+      if(kdThisRound[y]>=3&&!RL.kd3&&Math.random()<.7){beats();return stop('TKO','Referee stoppage',`🛑 Down for the third time in the round — the referee has seen enough. ${af.name} wins by TKO!`);}   // no rule needed: most referees have seen enough
+      if(fs._lastEx&&RL.bell){beats();push({by:x,type:'normal',thrown:0,landed:0,act:`🔔 ${df.name} is up at seven — and the bell goes! Saved by the bell.`});return false;}
+      // can he beat the count? Power, chin, how hurt he was and how often he has been down
+      const w=isW(fs.fa.dIdx),fin=fs.fin*def.raw;
+      const pOut=FK.out*fin*Math.pow(af.power/70,1.6)*Math.max(.35,1.65-(df.chin+def.chinBonus)/110)*(1.5-def.h/100)*(1+.3*(def.kd-1))*(w?FK.wOut:1);
+      if(Math.random()<Math.min(.8,pOut)){
+        push({by:x,type:'kd',thrown,landed,act:`${down} — he is not getting up from that!`});
+        return stop('KO','Counted out',`🛑 ${df.name} can't beat the count — ${af.name} wins by KNOCKOUT!`);
+      }
+      beats();
       const kdW=1+.35*(def.kd-1)+.5*(kdThisRound[y]-1); // every trip to the canvas makes the referee warier
-      if(def.h<30&&Math.random()<Math.min(.85,.5*kdW)*(fs.refQ?fs.refQ[y]:1)||Math.random()<.14*kdW*(fs.refQ?fs.refQ[y]:1)){fs.winner=att.f;fs.method=def.h<15&&Math.random()<.5?'KO':'TKO';fs.stopReason=fs.method==='KO'?'Counted out':'Referee stoppage';fs.koRnd=r;
-        push({by:x,type:'stop',thrown:0,landed:0,act:fs.method==='KO'?`🛑 ${df.name} can't beat the count — ${af.name} wins by KNOCKOUT!`:`🛑 ${df.name} rises on unsteady legs — the referee looks into his eyes and has seen enough. STOPPED!`});return true;}
+      if(Math.random()<Math.min(.85,(def.h<30?FK.refHurt:FK.ref)*kdW*fin*(w?FK.wRef:1))*(fs.refQ?fs.refQ[y]:1))return stop('TKO','Referee stoppage',`🛑 ${df.name} rises on unsteady legs — the referee looks into his eyes and has seen enough. STOPPED!`);
       return false;
     }
     // Referee steps in on a fighter taking sustained punishment
@@ -269,7 +290,7 @@ function fightRound(fs,tA,tB){
       push({by:x,type:'kd',thrown,landed,act:`✋ STANDING EIGHT COUNT! The referee steps in and gives ${df.name} a count on his feet.`});
       if(kdThisRound[y]>=3&&RL.kd3){fs.winner=att.f;fs.method='TKO';fs.stopReason='Three knockdowns in a round';fs.koRnd=r;push({by:x,type:'stop',thrown:0,landed:0,act:`🛑 That's three in the round — the three-knockdown rule ends it! ${af.name} wins by TKO!`});return true;}
       return false;}
-    if(def.h<12&&bigShot&&Math.random()<.5*(fs.refQ?fs.refQ[y]:1)){fs.winner=att.f;fs.method='TKO';fs.stopReason='Referee stoppage';fs.koRnd=r;
+    if(def.h<FK.wave&&(bigShot||n>7)&&Math.random()<FK.waveP*fs.fin*def.raw*(isW(fs.fa.dIdx)?FK.wRef:1)*(fs.refQ?fs.refQ[y]:1)){fs.winner=att.f;fs.method='TKO';fs.stopReason='Referee stoppage';fs.koRnd=r;
       push({by:x,type:'stop',thrown,landed,act:`🛑 ${df.name} is defenceless on the ropes — the referee jumps in and WAVES IT OFF!`});return true;}
     // Cut
     if(r>=3&&!def.cut&&af.power>=68&&(bigShot||n>7)&&Math.random()<.06*(def.cutM||1)){

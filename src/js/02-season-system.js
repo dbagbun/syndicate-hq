@@ -12,6 +12,16 @@ function potOf(f){
   if(f.pot==null)f.pot=Math.min(96,f.rating+(f.age<27?Math.round((27-f.age)*(.8+Math.random()*1.4)):0)+rnd(4));
   return f.pot;
 }
+// What he can be today. The last of a fighter's ability only comes as he matures, and every man
+// matures on his own clock: f.d0 is where his climb started (rating, age).
+const TP_BANK=6;
+function devCap(f){
+  const top=potOf(f),peak=bodyClock(f);
+  f.d0=f.d0||[f.rating,f.age];
+  if(f.age>=peak-1)return top;
+  const [r0,a0]=f.d0,x=Math.min(1,Math.max(0,f.age+1-a0)/Math.max(1,peak-a0));
+  return Math.round(r0+Math.max(0,top-r0)*Math.pow(x,.8));
+}
 function careerPhase(f){
   const a=f.age,drop=(f.peakRating||f.rating)-f.rating;
   if(a<=22&&(f.wins+f.losses)<12)return{l:'PROSPECT',c:'var(--blue)'};

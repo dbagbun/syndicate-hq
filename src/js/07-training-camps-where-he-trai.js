@@ -190,7 +190,7 @@ function cornerRetire(fs,push,r){
     const s=fs.sides[k],o=fs.sides[k==='a'?'b':'a'];
     if(s.h>=45)continue;
     const mine=fs.jR[0].reduce((t,x)=>t+(k==='a'?x.a:x.b),0),theirs=fs.jR[0].reduce((t,x)=>t+(k==='a'?x.b:x.a),0);
-    const p=.5*(s.towel||.2)*(theirs-mine>=3?1:.2)*(s.h<30?1.6:1)*(s.kd>=1?1.3:1);
+    const p=FK.towel*(s.towel||.2)*(theirs-mine>=3?1:.2)*(s.h<30?1.6:1)*(s.kd>=1?1.3:1);
     if(Math.random()<p){
       fs.winner=o.f;fs.method='TKO';fs.stopReason='Corner retirement';fs.koRnd=r;
       const t=trOf(s.f);

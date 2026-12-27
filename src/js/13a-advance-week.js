@@ -52,7 +52,7 @@ function advWeek(){
         if(res.winner.rank>res.loser.rank)[res.winner.rank,res.loser.rank]=[res.loser.rank,res.winner.rank];
         processBelts(res.winner,res.loser,f.dIdx);
         used.add(f.id);used.add(opp.id);
-        if(ko)weekEvents.push(`KO: ${res.winner.name} stops ${res.loser.name}`);
+        if(ko&&Math.min(res.winner.rank||999,res.loser.rank||999)<=10)weekEvents.push(`KO: ${res.winner.name} knocks out ${res.loser.name}`);   // only the ones people talk about
       }
     });
     processRetirements();
