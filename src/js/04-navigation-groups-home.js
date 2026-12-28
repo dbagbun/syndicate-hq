@@ -423,7 +423,7 @@ function endCareer(status){
   if(S.scen&&!S.scen.status&&status!=='complete')scenFinish('lost');
   const sc=legacyScore();C.final=sc;C.ended=true;C.status=status;
   const sc2=sc,tier=legacyTier(sc.total),bf=bestFighter();
-  milestone(status==='bankrupt'?'💸':'🏁',status==='bankrupt'?`${C.gym} goes bankrupt in season ${getYear()}.`:status==='retired'?`You retire from the sport after ${getYear()} seasons.`:`Career complete after ${C.years} seasons.`);
+  milestone(status==='bankrupt'?'💸':'🏁',status==='bankrupt'?`${C.gym} goes bankrupt in season ${getYear()}.`:status==='retired'?`You retire from the sport after ${getYear()} season${getYear()>1?'s':''}.`:`Career complete after ${C.years} seasons.`);
   const entry={gym:C.gym,manager:C.manager,diff:C.diff,score:sc.total,tier:tier.name,seasons:getYear(),status,wins:S.totalWins,titles:C.titles,best:bf?bf.name:'',date:new Date().toISOString().slice(0,10)};
   const hof=readHOF();hof.push(entry);hof.sort((a,b)=>b.score-a.score);writeHOF(hof);
   C.hofRank=hof.indexOf(entry)+1;
@@ -440,7 +440,8 @@ function showCareerSummary(){
     <div class="cs-score"><div><b>${sc.total.toLocaleString()}</b><span>Legacy score</span></div><div><b class="cs-tier">${tier.name}</b><span>${C.hofRank?`#${C.hofRank} in your Hall of Fame`:''}</span></div></div>
     <div class="cs-grid">
       <div><h4>Record</h4>${D?`<p>${bxRecTxt(D)} as a pro${D.ko!=null?` · ${D.ko} KO${D.ko!==1?'s':''}`:''}</p><p>${C.titles} world title${C.titles!==1?'s':''} · ${C.defences} defences</p>${D.br?`<p>Best world ranking: <b>#${D.br}</b></p>`:''}${D.earn?`<p>Career purses: <b>${money(D.earn)}</b></p>`:''}`
-        :`<p>${isPromo()?`${prState().stats.events} events · ${prState().stats.ppv} on pay-per-view · ${prState().stats.champs} champions crowned`:`${S.totalWins}-${Math.max(0,S.totalFights-S.totalWins)} as a promoter`} · ${S.totalKOs} KOs</p><p>${C.titles} world title${C.titles!==1?'s':''} · ${C.defences} defences</p>${bf?`<p>Greatest fighter: <b>${bf.name}</b> (${bf.w}-${bf.l}${bf.t?`, ${bf.t}× champion`:''})</p>`:''}`}</div>
+        :isPromo()?`<p>${prState().stats.events} shows · ${prState().stats.bouts} bouts</p><p>${prState().stats.champs} champions crowned · ${prState().stats.titleFights} title fights</p><p>Peak legitimacy: <b>${Math.round(prState().peak)}</b></p>${prState().stats.bestGate?`<p>Biggest gate: <b>${money(prState().stats.bestGate)}</b></p>`:''}${prState().stats.ppv?`<p>${prState().stats.ppv} on pay-per-view</p>`:''}`
+        :`<p>${S.totalWins}-${Math.max(0,S.totalFights-S.totalWins)} as a promoter · ${S.totalKOs} KOs</p><p>${C.titles} world title${C.titles!==1?'s':''} · ${C.defences} defences</p>${bf?`<p>Greatest fighter: <b>${bf.name}</b> (${bf.w}-${bf.l}${bf.t?`, ${bf.t}× champion`:''})</p>`:''}`}</div>
       <div><h4>Where the points came from</h4>${rows.sort((a,b)=>b.pts-a.pts).slice(0,6).map(r=>`<p class="cs-row"><span>${r.l} (${r.n})</span><b>${r.pts}</b></p>`).join('')}${DIFF().mult!==1?`<p class="cs-row"><span>${DIFF().name} difficulty</span><b>×${DIFF().mult}</b></p>`:''}</div>
     </div>
     ${wrapHTML()}<h4 style="margin-top:12px">Moments</h4>

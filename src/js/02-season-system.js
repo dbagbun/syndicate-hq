@@ -117,7 +117,7 @@ function retireMine(f){
   const rep=Math.min(18,Math.round(2+f.wins/4+titles*3+(f.starPower||0)/20));gainRep(rep);
   const mine=f.boxer&&isBoxer();
   milestone('🏛️',`${f.name} retires (${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}${titles?`, ${titles}× champion`:''})${mine?'':' and enters the Hall of Legends'}.`);
-  S.legends.unshift({br:f.bestRank,sp:f.starPower||0,pos:f.priorPos||0,bank:f.life?f.life.bank:undefined,homegrown:!!f.homegrown,name:f.name,nick:f.nick||'',nat:f.nat.code,w:f.wins,l:f.losses,titles,peak:f.peakRating||f.rating,earn:Math.round(f.earnings||0),wk:S.week,div:DIVS[f.dIdx].name,age:f.age});
+  S.legends.unshift({br:f.bestRank,prW:f.prW,prL:f.prL,prD:f.prD,sp:f.starPower||0,pos:f.priorPos||0,bank:f.life?f.life.bank:undefined,homegrown:!!f.homegrown,name:f.name,nick:f.nick||'',nat:f.nat.code,w:f.wins,l:f.losses,titles,peak:f.peakRating||f.rating,earn:Math.round(f.earnings||0),wk:S.week,div:DIVS[f.dIdx].name,age:f.age});
   log(`🏛️ ${f.name} retires at ${f.age} — ${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}${titles?`, ${titles}× world champion`:''}.${mine?'':` Inducted into the Syndicate Hall of Legends. Rep +${rep}.`}`,'hot');
   toast(mine?`🏛️ ${f.name} retires`:`🏛️ ${f.name} retires — Hall of Legends`,'t',5000);
   rebuildR();recalcSp();
