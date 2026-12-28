@@ -11,7 +11,7 @@ const awardsOf=name=>myAwards().filter(a=>a.c.wn===name||a.c.name===name).length
 
 // ── The Hall of Fame vote: every fighter who carried your colours
 function hofCandidates(){
-  const cur=S.myF.map(f=>({name:f.name,nat:f.nat.code,w:f.wins,l:f.losses,titles:f.titlesWon||0,peak:f.peakRating||f.rating,sp:f.starPower||0,pos:f.priorPos||0,br:f.bestRank,active:true,life:f.life,persona:persona(f).k}));
+  const cur=(isPromo()?S.myF.filter(prFights):S.myF).map(f=>({name:f.name,nat:f.nat.code,w:f.wins,l:f.losses,titles:f.titlesWon||0,peak:f.peakRating||f.rating,sp:f.starPower||0,pos:f.priorPos||0,br:f.bestRank,active:true,life:f.life,persona:persona(f).k}));
   const ret=(S.legends||[]).map(l=>({name:l.name,nat:l.nat,w:l.w,l:l.l,titles:l.titles||0,peak:l.peak||60,sp:l.sp||0,pos:l.pos||0,br:l.br,active:false,bank:l.bank}));
   const seen=new Set();
   return [...ret,...cur].filter(c=>{if(seen.has(c.name))return false;seen.add(c.name);return c.w+c.l>=10||c.titles>0;});
@@ -59,6 +59,7 @@ function quotes(){
 // ── The documentary
 function docChapters(){
   if(isBoxer())return bxDocChapters();
+  if(isPromo())return prDocChapters();
   const C=S.career||{},TL=(C.timeline||[]).slice().reverse(),sc=legacyScore(),tier=legacyTier(sc.total),arch=promoterArchetype();
   const first=re=>TL.find(t=>re.test(t.text)),yrs=getYear();
   const firstTitle=first(/champion|title/i),firstPPV=first(/PPV|pay-per-view/i);
@@ -95,10 +96,11 @@ function careerWrapUp(){
   const H=readHOFF();
   ins.forEach(({c,v})=>{if(!H.some(h=>h.name===c.name&&h.gym===C.gym))H.push({name:c.name,nat:c.nat,gym:C.gym,w:c.w,l:c.l,titles:c.titles,pct:v.pct,date:new Date().toISOString().slice(0,10)});});
   H.sort((a,b)=>b.pct-a.pct);writeHOFF(H);
-  C.inducted=ins.map(x=>x.c.name);C.archetype=(isBoxer()?bxArchetype():promoterArchetype()).title;
+  C.inducted=ins.map(x=>x.c.name);C.archetype=(isBoxer()?bxArchetype():isPromo()?prArchetype():promoterArchetype()).title;
 }
 function wrapHTML(){
   if(isBoxer())return bxWrapHTML();
+  if(isPromo())return prWrapHTML();
   const C=S.career,ins=(C&&C.inducted)||[],arch=promoterArchetype();
   return `<div class="wrap-box"><div class="wrap-arch">You'll be remembered as <b>${arch.title}</b></div><p class="doc-dim">${arch.line}</p>
     <p>${ins.length?`🏛 Inducted into the Hall of Fame: <b>${ins.join(', ')}</b>`:'🏛 None of your fighters made the Hall of Fame.'}</p>

@@ -1,4 +1,4 @@
-// Boxer mode after the last bell: the fighter's own documentary and verdict, TKOs counted, and no playing on once retired
+// Boxer and Promotion modes at the end: their own documentary and verdict, TKOs counted, and no playing on once retired
 const {JSDOM,VirtualConsole}=require('jsdom');
 const fs=require('fs');
 const html=fs.readFileSync(process.argv[2],'utf8');
@@ -59,6 +59,28 @@ const waitFor=async(fn,label)=>{const t=Date.now();while(Date.now()-t<20000){try
   w.eval('continueGame(readSlot(SAVE_SLOT))');await sleep(100);
   ok(cs()&&!d.getElementById('cs-cont')&&/20-8-1 as a pro/.test(body())&&!/0 KOs/.test(body()),'Reopening shows the final screen; unknown KOs are left out');
   ok(/Danny Vale/.test(w.eval("docChapters()[0].body+docChapters()[0].t")),'Its documentary still works');
+
+  console.log('The promotion has its own documentary');
+  w=makeDom({shq_guide:'1'}).window;d=w.document;E=x=>w.eval(x);
+  await waitFor(()=>d.getElementById('su-go'),'setup2');
+  d.querySelector('[data-mode="promo"]').click();d.querySelector('[data-prroster="founding"]').click();d.getElementById('su-go').click();
+  await waitFor(()=>E("typeof gameReady!=='undefined'&&gameReady"),'init2');
+  const pdoc=()=>E(`docChapters().map(c=>c.t+' '+c.sub+' '+c.body).join(' ').replace(/<[^>]*>/g,' ')`);
+  t=pdoc();
+  ok(/promoter's story/.test(t)&&/No show has been staged/.test(t)&&!/this gym|rented gym|Iron Syndicate came/i.test(t),'A new promotion: its own story, no gym');
+  E(`prAutoFill();const P=prState(),e=P.next;S.week=e.wk;prRunCard(false)`);
+  await waitFor(()=>E('prState().stats.events')>0,'show');
+  d.getElementById('fn-bg').classList.remove('on');
+  t=pdoc();const star=E('prStars()[0].f.name');
+  ok(t.includes('The rival leagues')&&t.includes('The fighters')&&t.includes(star)&&t.includes('on your shows'),'After a show: rivals and the fighters who boxed on it');
+  ok(!/Hall of Fame vote/.test(t)&&E('prArchetype().title')==='The Small-Hall Promoter','Still running: the story so far');
+  E(`Object.assign(prState(),{peak:85,legit:85});Object.assign(prState().stats,{events:80,champs:12,ppv:30,titleFights:60})`);
+  ok(E('prArchetype().title')==='The Empire Builder'&&E('prVote().in'),'A great promotion is voted in ('+E('prVote().pct')+'%)');
+  E('prState().peak=40');ok(!E('prVote().in'),'No national name, no place');E('prState().peak=85');
+  E("endCareer('retired')");await sleep(50);
+  const pb=d.getElementById('cs-body').textContent;
+  ok(/80 shows/.test(pb)&&/as a promoter/.test(pb)&&!/Greatest fighter|this gym|world titles? · /.test(pb),'Final screen is about the promotion');
+  ok(/Hall of Fame vote/.test(pdoc())&&/How you'll be remembered/.test(pdoc()),'Its documentary ends with the vote');
 
   console.log(errors.length?errors.map(e=>'  ✗ '+e).join('\n'):'ERRORS: none');
   process.exit(0);

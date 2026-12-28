@@ -161,3 +161,73 @@ function prsHTML(){
 GOALS.push({id:'prface',icon:'🌟',name:'Built Here',desc:'Make a fighter the face of your company, then watch him win your title',mode:'promo',rw:{$:40000,r:3},chk:s=>(s.prs?.faceChamp||0)>=1,pg:s=>({c:Math.min(1,s.prs?.faceChamp||0),m:1})});
 GUIDE_MODES['📖 The promotion story (Promotion)']='promo';
 GUIDE.splice(4,0,['📖 The promotion story (Promotion)',`Running a league brings <b>story moments</b> to your inbox: the reviews after your first show, the TV executive who wants to pick your main events, rival owners calling with truces (no counter-programming, no raids) or threats, a fighter brawling at a press conference, the homegrown star you can make the <b>face of the company</b>, a TV advance when money runs out, a media group offering to buy 20%, a veteran's farewell night and the commission asking about a mismatch. Each choice has consequences — the story so far is on the Company page.`]);
+
+// ═══════════════════════════════════════════════
+// AFTER THE LAST SHOW — the promotion's own documentary, verdict and the vote on its promoter
+// ═══════════════════════════════════════════════
+const prFights=f=>(f.prW||0)+(f.prL||0)+(f.prD||0);
+const prLeagueRec=f=>`${f.prW||0}-${f.prL||0}${f.prD?'-'+f.prD:''}`;
+// the fighters who boxed on your shows, the ones who won most first
+function prStars(){
+  return [...S.myF.map(f=>({f,here:true})),...(S.legends||[]).map(f=>({f,here:false}))].filter(x=>prFights(x.f))
+    .sort((a,b)=>(b.f.prW||0)-(a.f.prW||0)||(b.f.starPower||b.f.sp||0)-(a.f.starPower||a.f.sp||0));
+}
+function prArchetype(){
+  const P=prState(),C=S.career||{},A=(title,line)=>({title,line});
+  if(C.status==='bankrupt')return A('The Cautionary Tale','The shows were bigger than the bank balance. Boxing is full of promoters who learned it the hard way.');
+  if(P.peak>=75&&P.stats.champs>=8)return A('The Empire Builder','A league the whole sport had to deal with, with champions people could name.');
+  if(P.stats.peakShare>=.3)return A('The Talent Magnet','For a while, if you wanted the best fighters in the world, you went through this promotion.');
+  if(P.stats.ppv>=6)return A('The Showman','Big nights, big crowds, big money. Boxing was louder when this promotion was running shows.');
+  if(P.peak>=60)return A('The Major Player','Not the only show in town, but one nobody could ignore.');
+  if(P.stats.champs>=10&&P.peak>=30)return A('The Title Maker','Belts that were fought for properly, and fighters who were proud to hold them.');
+  if(P.stats.events>=12)return A('The Survivor','Show after show, the lights stayed on. Plenty of promoters never manage that.');
+  if(P.stats.events)return A('The Small-Hall Promoter','Honest nights in small venues. It is where the sport starts.');
+  return A('The Paper Promoter','A name, a logo and big plans. Not one show got made.');
+}
+// promoters have their own place in the Hall of Fame: it takes a Premier Promotion's legacy and a national profile
+function prVote(){
+  const P=prState(),sc=legacyScore().total,national=P.peak>=60;
+  let pct=Math.max(3,Math.min(99,Math.round(sc/1700*75)));
+  if(!national)pct=Math.min(pct,60);
+  return {pct,in:pct>=75};
+}
+function prQuotes(){
+  const P=prState(),B=prs(),out=[];
+  const r=prRivals().slice().sort((a,b)=>b.grudge-a.grudge||b.legit-a.legit)[0];
+  if(r)out.push([`${prsOwner(r)}, ${r.n}`,P.peak<30?'"Honestly? I hardly noticed them."':r.grudge>=2?'"I won\'t pretend I\'m sorry. They cost me money every time we clashed."':(B.truce||{})[r.n]?'"We fought, then we talked. You could do business with them."':'"Good operators. I never slept easy the week of one of their shows."']);
+  if(prTv().id!=='spot'&&P.stats.events)out.push([`${prsTvName()}, head of boxing, ${PR_TV[prTv().id].n}`,P.peak>=50?'"Their shows delivered. That is all a network ever asks."':'"A solid night of boxing. Never quite appointment viewing."']);
+  const top=prStars()[0];
+  if(top){const champ=top.here&&prChamp(top.f.dIdx)===top.f,n=prFights(top.f);
+    out.push([`${top.f.name}, ${champ?`${P.abbr} champion`:`${n} fight${n>1?'s':''} on their shows`}`,!top.here||(top.f.morale||60)>=60?'"They paid what they said and they put me in front of people. I would sign again."':'"Business is business. Let us leave it at that."']);}
+  out.push(['Boxing writer',P.peak>=70?'"For a stretch, this was where boxing happened."':P.peak>=40?'"They built something real, and the big companies had to look over their shoulders."':'"A small promotion that gave fighters work. The sport needs more of those than it has."']);
+  return out;
+}
+function prDocChapters(){
+  const C=S.career||{},P=prState(),B=prs(),sc=legacyScore(),tier=legacyTier(sc.total),arch=prArchetype(),yrs=getYear(),st=P.stats;
+  const TL=(C.timeline||[]).slice().reverse(),s=n=>n===1?'':'s',mo=(wk,txt)=>`<p class="doc-mo"><span>${wkTxt(wk)}</span>${txt}</p>`;
+  const mid=[];
+  mid.push({k:'start',sub:'The first shows',body:`${TL.filter(x=>!/retire|goes bankrupt|Career complete/i.test(x.text)).slice(0,3).map(x=>mo(x.wk,`${x.icon} ${x.text}`)).join('')}${st.events?'':'<p>No show has been staged yet.</p>'}`});
+  mid.push({k:'rise',sub:'The climb',body:`<p class="doc-big">${tier.name}</p><p>Legitimacy peaked at <b>${Math.round(P.peak)}</b> out of 100.</p>${st.bestGate?`<p>Biggest gate: <b>${money(st.bestGate)}</b>.</p>`:''}${st.ppv?`<p>${st.ppv} show${s(st.ppv)} on pay-per-view${st.bestBuys?`, the biggest selling ${st.bestBuys.toLocaleString()}`:''}.</p>`:''}${st.peakShare?`<p>At its height the promotion held ${Math.round(st.peakShare*100)}% of the world's top tens.</p>`:''}`});
+  const belts=Object.entries(P.belts).filter(([,b])=>b);
+  mid.push({k:'war',sub:'The champions',body:st.champs?`<p class="doc-big">${st.champs} champion${s(st.champs)} crowned</p>${belts.map(([d,b])=>`<p>🏆 <b>${b.hName}</b> — ${DIVS[d].name}, ${b.def} defence${s(b.def)}</p>`).join('')}${P.titleHist.slice(0,4).reverse().map(t=>mo(t.wk,`${t.w} beat ${t.l} for the ${DIVS[t.d].name.toLowerCase()} title (${t.m})`)).join('')}`:'<p>No championship was ever won on one of these shows.</p>'});
+  const rivals=prRivals(),ahead=rivals.filter(r=>P.legit>r.legit).length;
+  if(rivals.length)mid.push({k:'fighters',sub:'The rival leagues',body:`<p>${C.ended?'The promotion finished':'The promotion stands'} ${ahead===rivals.length?'ahead of every rival league':ahead?`ahead of ${ahead} of ${rivals.length} rival leagues`:'behind every rival league'}.</p>${rivals.map(r=>`<p class="doc-mo">${r.n}, run by ${prsOwner(r)} — legitimacy ${Math.round(r.legit)}${(B.truce||{})[r.n]?' · you once called a truce':r.grudge>=2?' · bad blood':''}</p>`).join('')}`});
+  if(B.log.length)mid.push({k:'nights',sub:'The decisions',body:B.log.slice(0,5).reverse().map(x=>mo(x.wk,`<b>${x.t}</b> — ${x.c}`)).join('')});
+  const big=P.events.slice().sort((a,b)=>b.att-a.att).slice(0,3);
+  if(big.length)mid.push({k:'nights',sub:'The big nights',body:big.map(e=>mo(e.wk,`<b>${P.abbr} ${e.num}</b>${e.main?` — ${e.main}`:''}, ${e.venue}: ${e.att.toLocaleString()} fans${e.buys?`, ${e.buys.toLocaleString()} buys`:''}`)).join('')});
+  const stars=prStars().slice(0,4);
+  if(stars.length)mid.push({k:'fighters',sub:'The fighters',body:stars.map(({f,here})=>`<div class="doc-f"><b>${flag(f.nat.code||f.nat)} ${f.name}</b><span>${prLeagueRec(f)} on your shows</span><em>${here?(prChamp(f.dIdx)===f?'Champion':'Still on the roster'):'Retired'}</em></div>`).join('')});
+  if(C.ended){const v=prVote();mid.push({k:'hof',sub:'The Hall of Fame vote',body:`<div class="doc-v"><b>${P.name}</b><div class="doc-vbar"><div style="width:${v.pct}%"></div><i style="left:75%"></i></div><span class="${v.in?'in':''}">${v.pct}% ${v.in?'— INDUCTED as a promoter':'— not enough votes'}</span></div><p class="doc-dim">75% of the vote gets a promoter in.${v.in?'':' The voters look for a Premier Promotion with a national name.'}</p>`});}
+  const NUM=['one','two','three','four','five','six','seven','eight','nine'];
+  return[{k:'open',t:P.name,sub:`A promoter's story · ${yrs} season${s(yrs)}`,body:`<p class="doc-big">${P.abbr}</p><p>${DIFF().name} difficulty. ${st.events} show${s(st.events)}, ${st.bouts} bout${s(st.bouts)}. ${st.champs} champion${s(st.champs)} crowned.</p><p class="doc-dim">This is how it happened.</p>`},
+    ...mid.map((c,i)=>({...c,t:`Chapter ${NUM[i]}`})),
+    {k:'voices',t:`Chapter ${NUM[mid.length]}`,sub:'What they said',body:prQuotes().map(([who,x])=>`<blockquote class="doc-q">${x}<cite>— ${who}</cite></blockquote>`).join('')},
+    {k:'verdict',t:'The verdict',sub:C.ended?'How you\'ll be remembered':'The story so far',body:`<p class="doc-big">${arch.title}</p><p>${arch.line}</p><p class="doc-dim">Legacy score ${sc.total.toLocaleString()} · ${tier.name}</p>`}];
+}
+function prWrapHTML(){
+  const C=S.career,arch=prArchetype(),v=prVote(),ins=(C&&C.inducted)||[];
+  return `<div class="wrap-box"><div class="wrap-arch">You'll be remembered as <b>${arch.title}</b></div><p class="doc-dim">${arch.line}</p>
+    <p>${v.in?'🏛 Voted into the Hall of Fame as a promoter.':'🏛 Not voted into the Hall of Fame — the voters look for a Premier Promotion with a national name.'}</p>
+    ${ins.length?`<p>Fighters from your shows in the Hall of Fame: <b>${ins.join(', ')}</b></p>`:''}
+    <button class="btn o" id="cs-doc" style="width:100%;padding:9px;font-size:calc(15px * var(--fs,1))">🎬 Watch the documentary</button></div>`;
+}
