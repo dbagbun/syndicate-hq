@@ -9267,6 +9267,9 @@ function acceptOffer(o,silent){
     S.offers=S.offers.filter(x=>x!==o);
     if(!silent){toast(`${o.fighter.bookedOnCard||S.card.some(c=>c.fa===o.fighter||c.fb===o.fighter)?o.fighter.name:o.opp.name} is already booked — offer withdrawn.`,'r',4000);renderAll();}
     return;}
+  // a contractual rematch waits out a suspension: the date moves, or no commission could ever license it
+  if(o.forced){const clear=Math.max(...[o.fighter,o.opp].map(f=>Math.max(f.medSusp||0,f.drugBan||0)));
+    if(clear>=o.fw){o.fw=clear+4;o.cw=o.fw-S.week;log(`📅 ${o.fighter.name} vs ${o.opp.name} moves to ${wkTxt(o.fw)} while a suspension runs out.`,'blue');}}
   if(o.fighter.myFighter&&!offerLicensed(o)){if(o.forced){if(!relocate(o))return;}else{if(!silent)toast(`The ${commOf(offerLoc(o)).name} won't license ${o.fighter.name} — get a medical or move the fight.`,'r',4500);return;}}
   o.fighter.bookedOnCard=true;o.opp.bookedOnCard=true;
   // Contract system — offers specify fight count
