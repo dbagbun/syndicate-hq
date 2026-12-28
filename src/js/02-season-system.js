@@ -115,12 +115,15 @@ function retireMine(f){
   lifeRetire(f);
   S.myF=S.myF.filter(x=>x!==f);S.fighters=S.fighters.filter(x=>x!==f);
   const rep=Math.min(18,Math.round(2+f.wins/4+titles*3+(f.starPower||0)/20));gainRep(rep);
-  milestone('🏛️',`${f.name} retires (${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}${titles?`, ${titles}× champion`:''}) and enters the Hall of Legends.`);
-  S.legends.unshift({sp:f.starPower||0,pos:f.priorPos||0,bank:f.life?f.life.bank:undefined,homegrown:!!f.homegrown,name:f.name,nick:f.nick||'',nat:f.nat.code,w:f.wins,l:f.losses,titles,peak:f.peakRating||f.rating,earn:Math.round(f.earnings||0),wk:S.week,div:DIVS[f.dIdx].name,age:f.age});
-  log(`🏛️ ${f.name} retires at ${f.age} — ${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}${titles?`, ${titles}× world champion`:''}. Inducted into the Syndicate Hall of Legends. Rep +${rep}.`,'hot');
-  toast(`🏛️ ${f.name} retires — Hall of Legends`,'t',5000);
+  const mine=f.boxer&&isBoxer();
+  milestone('🏛️',`${f.name} retires (${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}${titles?`, ${titles}× champion`:''})${mine?'':' and enters the Hall of Legends'}.`);
+  S.legends.unshift({br:f.bestRank,sp:f.starPower||0,pos:f.priorPos||0,bank:f.life?f.life.bank:undefined,homegrown:!!f.homegrown,name:f.name,nick:f.nick||'',nat:f.nat.code,w:f.wins,l:f.losses,titles,peak:f.peakRating||f.rating,earn:Math.round(f.earnings||0),wk:S.week,div:DIVS[f.dIdx].name,age:f.age});
+  log(`🏛️ ${f.name} retires at ${f.age} — ${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}${titles?`, ${titles}× world champion`:''}.${mine?'':` Inducted into the Syndicate Hall of Legends. Rep +${rep}.`}`,'hot');
+  toast(mine?`🏛️ ${f.name} retires`:`🏛️ ${f.name} retires — Hall of Legends`,'t',5000);
   rebuildR();recalcSp();
-  if(f.boxer&&isBoxer()&&S.career&&!S.career.ended)endCareer('retired');
+  if(mine&&S.career){   // your fighter has hung them up: that's the end of this career
+    if(!S.career.ended)endCareer('retired');else{S.career.status='retired';saveGame();showCareerSummary();}
+  }
 }
 
 // ── Injuries

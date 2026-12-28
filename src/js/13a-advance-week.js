@@ -3,6 +3,7 @@
 // ═══════════════════════════════════════════════
 function advWeek(){
   if(document.getElementById('hud')?.classList.contains('on'))return;
+  if(bxDone()){showCareerSummary();return;}   // a retired fighter has no next week
   // Fight night: your fighters' bouts must be settled before the week moves on
   if(dueFights().length){openFightNight();return;}
   if(prEventDue()){openPrEvent();return;}

@@ -63,7 +63,8 @@ function boxerPro(o){
   return f;
 }
 // a snapshot so the legacy page still knows who you were after you retire
-function boxerSnap(f){S.boxerSnap={name:f.name,nick:f.nick||'',w:f.wins,l:f.losses,d:f.draws||0,peak:f.peakRating||f.rating,earn:Math.round(f.earnings||0)};}
+function boxerSnap(f){S.boxerSnap={name:f.name,nick:f.nick||'',w:f.wins,l:f.losses,d:f.draws||0,peak:f.peakRating||f.rating,earn:Math.round(f.earnings||0),
+  ko:koOf(f),titles:f.titlesWon||0,br:f.bestRank||(f.rank&&f.rank<=30?f.rank:null),sp:f.starPower||0,age:f.age,div:DIVS[f.dIdx].name,nat:f.nat.code,fem:isW(f.dIdx),tr:(trOf(f)||{}).name,broke:!!(f.life&&f.life.broke)};}
 function boxerRows(){
   const C=S.career,f=meF(),snap=f?{name:f.name,peak:f.peakRating||f.rating}:S.boxerSnap||{peak:0};
   const rows=[

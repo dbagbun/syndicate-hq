@@ -44,7 +44,7 @@ function processFight(fight,result){
   if(winner.rank>loser.rank)[winner.rank,loser.rank]=[loser.rank,winner.rank];
   if(fight.isMine)resolveTitle(fight,winner,loser);else processBelts(winner,loser,d);
   if(fight.elim)winner.elimFor={d,oi:fight.elim.oi,week:S.week};
-  S.totalFights++;if(ko)S.totalKOs++;
+  S.totalFights++;if(isKO(method))S.totalKOs++;   // a TKO is a knockout on the record
 
   // Star power growth from fights
   boostStar(winner,ctx.title?15:fight.isMine?4:2);

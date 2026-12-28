@@ -11,15 +11,16 @@ const awardsOf=name=>myAwards().filter(a=>a.c.wn===name||a.c.name===name).length
 
 // ── The Hall of Fame vote: every fighter who carried your colours
 function hofCandidates(){
-  const cur=S.myF.map(f=>({name:f.name,nat:f.nat.code,w:f.wins,l:f.losses,titles:f.titlesWon||0,peak:f.peakRating||f.rating,sp:f.starPower||0,pos:f.priorPos||0,active:true,life:f.life,persona:persona(f).k}));
-  const ret=(S.legends||[]).map(l=>({name:l.name,nat:l.nat,w:l.w,l:l.l,titles:l.titles||0,peak:l.peak||60,sp:l.sp||0,pos:l.pos||0,active:false,bank:l.bank}));
+  const cur=S.myF.map(f=>({name:f.name,nat:f.nat.code,w:f.wins,l:f.losses,titles:f.titlesWon||0,peak:f.peakRating||f.rating,sp:f.starPower||0,pos:f.priorPos||0,br:f.bestRank,active:true,life:f.life,persona:persona(f).k}));
+  const ret=(S.legends||[]).map(l=>({name:l.name,nat:l.nat,w:l.w,l:l.l,titles:l.titles||0,peak:l.peak||60,sp:l.sp||0,pos:l.pos||0,br:l.br,active:false,bank:l.bank}));
   const seen=new Set();
   return [...ret,...cur].filter(c=>{if(seen.has(c.name))return false;seen.add(c.name);return c.w+c.l>=10||c.titles>0;});
 }
 function hofVote(c){
   const aw=awardsOf(c.name);
-  const sc=c.w+c.titles*15+(c.peak||60)/2-30+aw*8+(c.sp||0)/3-c.l*.6-(c.pos?25:0);
-  const pct=Math.max(3,Math.min(99,Math.round(20+sc*1.1)));
+  const sc=c.w+c.titles*15+(c.peak||60)/2-30+aw*8+(c.sp||0)/3-c.l*.6-(c.pos?25:0)+(isBoxer()&&S.career?(S.career.defences||0)*3:0);
+  let pct=Math.max(3,Math.min(99,Math.round(20+sc*1.1)));
+  if(isBoxer()&&!bxHofWorthy(c))pct=Math.min(pct,55);
   return{pct,in:pct>=75,aw,first:pct>=90};
 }
 
@@ -57,6 +58,7 @@ function quotes(){
 
 // ── The documentary
 function docChapters(){
+  if(isBoxer())return bxDocChapters();
   const C=S.career||{},TL=(C.timeline||[]).slice().reverse(),sc=legacyScore(),tier=legacyTier(sc.total),arch=promoterArchetype();
   const first=re=>TL.find(t=>re.test(t.text)),yrs=getYear();
   const firstTitle=first(/champion|title/i),firstPPV=first(/PPV|pay-per-view/i);
@@ -93,9 +95,10 @@ function careerWrapUp(){
   const H=readHOFF();
   ins.forEach(({c,v})=>{if(!H.some(h=>h.name===c.name&&h.gym===C.gym))H.push({name:c.name,nat:c.nat,gym:C.gym,w:c.w,l:c.l,titles:c.titles,pct:v.pct,date:new Date().toISOString().slice(0,10)});});
   H.sort((a,b)=>b.pct-a.pct);writeHOFF(H);
-  C.inducted=ins.map(x=>x.c.name);C.archetype=promoterArchetype().title;
+  C.inducted=ins.map(x=>x.c.name);C.archetype=(isBoxer()?bxArchetype():promoterArchetype()).title;
 }
 function wrapHTML(){
+  if(isBoxer())return bxWrapHTML();
   const C=S.career,ins=(C&&C.inducted)||[],arch=promoterArchetype();
   return `<div class="wrap-box"><div class="wrap-arch">You'll be remembered as <b>${arch.title}</b></div><p class="doc-dim">${arch.line}</p>
     <p>${ins.length?`🏛 Inducted into the Hall of Fame: <b>${ins.join(', ')}</b>`:'🏛 None of your fighters made the Hall of Fame.'}</p>
@@ -119,10 +122,10 @@ function cardsTxt(res){if(!res||!isDec(res.method)||!res.judges||!res.judges.len
 // ═══════════════════════════════════════════════
 const banLbl=w=>w>=104?'two years':w>=52?'a year':'six months';
 // When one of your fighters is banned: release him, freeze his pay, or stand by him
-function banDecision(f){S.banQ=S.banQ||[];if(!f.myFighter||S.banQ.some(q=>q.fid===f.id))return;S.banQ.push({id:++S.decSeq,fid:f.id,exp:S.week+2});}
+function banDecision(f){S.banQ=S.banQ||[];if(f.boxer||!f.myFighter||S.banQ.some(q=>q.fid===f.id))return;S.banQ.push({id:++S.decSeq,fid:f.id,exp:S.week+2});}
 function banChoice(id,k){
   const q=(S.banQ||[]).find(x=>x.id===id);if(!q)return;S.banQ=S.banQ.filter(x=>x!==q);
-  const f=fById(q.fid);if(!f||!f.myFighter)return;
+  const f=fById(q.fid);if(!f||f.boxer||!f.myFighter)return;
   if(k==='release'){
     S.myF=S.myF.filter(x=>x!==f);f.myFighter=false;f.stable=null;f.contract=null;f.trainerId=null;f.payFrozen=false;
     S.offers=S.offers.filter(o=>o.fighter!==f);rebuildR();recalcSp();
@@ -445,7 +448,7 @@ function renegDemand(f,why){
 }
 function renegChoice(id,k){
   const q=(S.mgrQ||[]).find(x=>x.id===id);if(!q)return;S.mgrQ=S.mgrQ.filter(x=>x!==q);
-  const f=fById(q.fid);if(!f||!f.myFighter)return;
+  const f=fById(q.fid);if(!f||f.boxer||!f.myFighter)return;
   if(k==='talk'){mgrRelAdj(f,5);openDeal(f,'resign');return;}
   if(k==='sweet'){if(S.cash<q.sweet){toast(`Need ${money(q.sweet)}.`,'r');S.mgrQ.push(q);return;}
     ledger(`Goodwill bonus — ${f.name}`,-q.sweet);mgrRelAdj(f,12);adjM(f,8);
