@@ -197,7 +197,7 @@ function cardData(){
   let title=C.gym||'Syndicate HQ',sub=`${isPromo()?'Promotion':isBoxer()?'Boxer':'Stable'} · ${DIFF().name} · ${yrs} season${yrs>1?'s':''}`,big=[],lines=[];
   if(isBoxer()){const f=meF(),sn=S.boxerSnap;const w=f?f.wins:sn?sn.w:0,l=f?f.losses:sn?sn.l:0,d=f?(f.draws||0):sn?sn.d:0;
     title=(f&&f.name)||(sn&&sn.name)||title;if(f&&f.nick)sub=`"${f.nick}" · ${sub}`;
-    big=[[`${w}-${l}${d?'-'+d:''}`,'Record'],[String(S.totalKOs||0),'Knockouts'],[String(C.titles||0),'World titles'],[f?`#${f.rank}`:'Retired','World ranking']];
+    big=[[`${w}-${l}${d?'-'+d:''}`,'Record'],[String((f?koOf(f):sn&&sn.ko!=null?sn.ko:S.totalKOs)||0),'Knockouts'],[String(C.titles||0),'World titles'],[f?`#${f.rank}`:'Retired','World ranking']];
     if(f){const b=getBelts(f.id);if(b.length)lines.push(`👑 ${b.map(x=>x.org).join(' · ')} ${DIVS[f.dIdx].name} champion`);if((f.tDivs||[]).length>=2)lines.push(`⚖️ ${f.tDivs.length}-weight world champion`);if(f.p4pBest)lines.push(`⭐ Pound-for-pound best: No.${f.p4pBest}`);}
   } else if(isPromo()){const P=prState();title=P.name;
     big=[[String(P.stats.events),'Events'],[String(P.stats.champs),'Champions crowned'],[String(Math.round(P.peak||P.legit)),'Peak legitimacy'],[String(P.stats.ppv),'Pay-per-views']];

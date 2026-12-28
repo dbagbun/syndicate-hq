@@ -168,3 +168,82 @@ function bxStoryHTML(){
 GOALS.push({id:'bxnem',icon:'🔥',name:'Settled It',desc:'Beat your nemesis',mode:'boxer',rw:{$:15000,r:0},chk:s=>(s.bxs?.nemWins||0)>=1,pg:s=>({c:Math.min(1,s.bxs?.nemWins||0),m:1})});
 GUIDE_MODES['📖 Your story (Boxer mode)']='boxer';
 GUIDE.splice(4,0,['📖 Your story (Boxer mode)',`A <b>nemesis</b> turns pro the same year as you — same age, same division, and the press can't stop comparing you. He rises alongside you, and one day the fight everyone wants gets made. Along the way, <b>story moments</b> land in your inbox at the turning points — your first win, your first loss, becoming a contender, the title, family, the crossroads in your thirties — each a choice with consequences. Your story so far is on <b>Fights → Team</b>.`]);
+
+// ═══════════════════════════════════════════════
+// AFTER THE LAST BELL — a fighter's own documentary, verdict and vote; once he retires, the career is over
+// ═══════════════════════════════════════════════
+// retired (or bankrupt): nothing more happens in this career
+const bxDone=()=>isBoxer()&&!!S.career&&((S.career.ended&&S.career.status!=='complete')||(!S.boxerAm&&!S.myF.length));
+// the fighter's life, whether he's still boxing or has hung them up
+function bxLife(){
+  const f=meF(),sn=S.boxerSnap,a=S.boxerAm;
+  if(f)return{name:f.name,nick:f.nick||'',w:f.wins,l:f.losses,d:f.draws||0,ko:koOf(f),titles:f.titlesWon||0,br:f.bestRank||(f.rank&&f.rank<=30?f.rank:null),
+    sp:f.starPower||0,earn:f.earnings||0,age:f.age,div:DIVS[f.dIdx].name,nat:f.nat.code,fem:isW(f.dIdx),tr:(trOf(f)||{}).name,broke:!!(f.life&&f.life.broke),am:S.amSnap,retired:false};
+  if(sn){const L=(S.legends||[]).find(x=>x.name===sn.name)||{},div=sn.div||L.div||'';
+    return{name:sn.name,nick:sn.nick||'',w:sn.w,l:sn.l,d:sn.d||0,ko:sn.ko!=null?sn.ko:null,titles:sn.titles!=null?sn.titles:L.titles||0,br:sn.br||null,
+      sp:sn.sp!=null?sn.sp:L.sp||0,earn:sn.earn||0,age:sn.age||L.age,div,nat:sn.nat||L.nat,fem:sn.fem!=null?sn.fem:/women/i.test(div),tr:sn.tr,broke:!!sn.broke,am:S.amSnap,retired:true};}
+  const n=a?a.name:S.career.gym;
+  return{name:n,nick:'',w:0,l:0,d:0,ko:0,titles:0,br:null,sp:0,earn:0,age:a&&a.age,div:a?DIVS[a.dIdx].name:'',nat:a&&a.nat&&a.nat.code,fem:!!(a&&isW(a.dIdx)),broke:false,
+    am:a?{w:a.amW,l:a.amL,medals:a.medals.map(m=>MEDAL_ICON[m.medal]).join('')}:S.amSnap,retired:!!S.career.ended};
+}
+const bxRecTxt=D=>`${D.w}-${D.l}${D.d?'-'+D.d:''}`;
+// voters rarely look past the belts: no title, fewer than 30 wins and never top three means no place
+const bxHofWorthy=c=>c.titles>0||c.w>=30||(c.br||99)<=3;
+function bxArchetype(){
+  const D=bxLife(),C=S.career||{},T=s=>D.fem?sheify(s):s,fights=D.w+D.l+D.d;
+  const A=(title,line)=>({title,line:T(line)});
+  if(S.undisputedWon)return A('The Undisputed','Every belt in the division, and no arguments. For a while there was one champion, and it was him.');
+  if(D.titles&&C.defences>=5)return A('The Great Champion','He didn\'t just win it. He kept it, and made them all come and try.');
+  if(D.titles)return A('The World Champion','Most fighters never get there. He did, and nobody can take that night away.');
+  if(C.status==='bankrupt'||D.broke)return A('The Cautionary Tale','The money went faster than it came in. Boxing has seen it before.');
+  if(D.w>=10&&D.ko!=null&&D.ko/D.w>=.7)return A('The Puncher','Nobody wanted to go the distance with him, and very few did.');
+  if((S.ppvHeadlined||0)>=4||D.sp>=70)return A('The Showman','People paid to watch him. Win or lose, his nights sold.');
+  if(D.br&&D.br<=10)return A('The Nearly Man','Ranked among the best in the world, and one fight short of the belt.');
+  if(fights>=15&&D.l>=D.w)return A('The Journeyman','He took the fights other men turned down, often in the other man\'s town. The sport runs on fighters like him.');
+  if(fights>=10)return A('The Solid Pro','An honest career, well fought. No belt, but nothing to be ashamed of.');
+  return A('The Unfinished Story','Gone before anybody found out how good he might have been.');
+}
+// the Hall of Fame vote on him; a vote already held stands
+function bxVote(){
+  const D=bxLife(),C=S.career||{},v=hofVote({name:D.name,w:D.w,l:D.l,titles:D.titles,br:D.br,sp:D.sp,peak:(meF()?meF().peakRating:S.boxerSnap&&S.boxerSnap.peak)||60});
+  const inducted=C.hofVoted?(C.inducted||[]).includes(D.name):v.in;
+  return{...v,in:inducted,pct:inducted?Math.max(75,v.pct):Math.min(74,v.pct),ballot:D.w+D.l>=10||D.titles>0};
+}
+function bxQuotes(){
+  const D=bxLife(),B=S.bxs,T=s=>D.fem?sheify(s):s,out=[],first=D.name.split(' ')[0],q=(who,line)=>out.push([who,T(line)]);
+  const n=B&&B.nem!=null?fById(B.nem):null;
+  if(n){const mine=B.nemWins||0,his=(B.nemFights||0)-mine;   // the nemesis speaks in his own pronouns: same sex as you
+    q(`${n.name}, the rival`,!B.nemFights?'"We came up together and never shared a ring. That\'s the one I wanted."':mine>his?'"He had my number. I can say that now."':mine<his?'"I beat him when it counted. He knows it."':'"We never did settle it. Maybe that\'s how it should be."');}
+  if(D.tr)q(`${D.tr}, trainer`,D.titles?'"The night he won the title is the best night I\'ve had in this game."':D.l>D.w?'"He turned up every single day. You can\'t teach that."':'"A proper fighter to work with. He listened, most of the time."');
+  if(B&&B.fam){const F=B.fam;const own=first+(/s$/i.test(first)?'\'':'\'s');q(F.rel==='mum'||F.rel==='dad'?`${own} ${F.rel}`:`${F.name}, ${own} ${F.rel}`,D.retired?'"I watched every fight through my fingers. I\'m glad that part is over."':'"I watch every fight through my fingers. I always will."');}
+  q('Boxing writer',D.titles?'"A real world champion. You can\'t say fairer than that."':D.br&&D.br<=15?'"Good enough to make anybody work. Not quite good enough to wear the crown."':D.w>D.l?'"A good fighter who gave the paying public their money\'s worth."':'"The sport is built on fighters like this one, and forgets them too quickly."');
+  return out;
+}
+function bxDocChapters(){
+  const C=S.career||{},D=bxLife(),T=s=>D.fem?sheify(s):s,B=S.bxs,TL=(C.timeline||[]).slice().reverse(),sc=legacyScore(),tier=legacyTier(sc.total),arch=bxArchetype();
+  const yrs=getYear(),P=s=>`<p>${T(s)}</p>`,mo=x=>`<p class="doc-mo"><span>${wkTxt(x.wk)}</span>${x.icon} ${x.text.replace(/ and enters the Hall of Legends/,'')}</p>`;
+  const titleWk=TL.filter(t=>!/retire/i.test(t.text)&&/world (title|champion)|wins the .*(title|belt)/i.test(t.text));
+  const mid=[];
+  if(D.am&&(D.am.w||D.am.l))mid.push({k:'start',sub:'The amateur days',body:`<p class="doc-big">${D.am.w}-${D.am.l}</p><p class="doc-dim">as an amateur ${D.am.medals||''}</p>${P(D.am.medals?'He came out of the amateurs with something to show for it, and promoters noticed.':'No medals to speak of. He learned the hard way, in small halls.')}`});
+  mid.push({k:'rise',sub:'The climb',body:`${TL.filter(x=>!/retire/i.test(x.text)).slice(0,3).map(mo).join('')}${D.br?P(`He got as high as <b>#${D.br}</b> in the world.`):D.w+D.l?P('He never broke into the world\'s top thirty.'):P('The professional story hasn\'t started yet.')}${S.ppvHeadlined?P(`${S.ppvHeadlined} pay-per-view night${S.ppvHeadlined>1?'s':''} with his name on the poster.`):''}${D.earn?P(`Career purses: <b>${money(D.earn)}</b>.`):''}`});
+  if(D.w+D.l)mid.push({k:'war',sub:'The title',body:D.titles?`<p class="doc-big">${D.titles} world title${D.titles>1?'s':''}</p>${titleWk.slice(0,3).map(mo).join('')}${C.defences?P(`He defended it ${C.defences} time${C.defences>1?'s':''}.`):''}`:P(D.br&&D.br<=10?'He came close enough to see it. The world title never came.':'The world title never came. Most fighters\' stories end that way.')});
+  const n=B&&B.nem!=null?fById(B.nem):null;
+  if(n)mid.push({k:'fighters',sub:'The rivalry',body:`<p class="doc-big">${n.name}</p>${B.nemFights?`<p>${B.nemWins}-${B.nemFights-B.nemWins} between them.</p>`:P('They turned pro the same year and never met in the ring.')}`});
+  if(B&&B.log.length)mid.push({k:'nights',sub:'The choices',body:B.log.slice(0,5).reverse().map(x=>`<p class="doc-mo"><span>${wkTxt(x.wk)}</span><b>${x.t}</b> — ${x.c}</p>`).join('')});
+  const aw=myAwards().filter(a=>a.c.wn===D.name||a.c.name===D.name);
+  const contro=[cs('robbed')?`${cs('robbed')} ${cs('robbed')>1?'robberies':'robbery'} suffered`:'',cs('gift')?`${cs('gift')} controversial win${cs('gift')>1?'s':''}`:'',cs('dope')?`${cs('dope')} failed drug test${cs('dope')>1?'s':''}`:'',cs('miss')?`${cs('miss')} missed weight${cs('miss')>1?'s':''}`:''].filter(Boolean);
+  if(aw.length||contro.length)mid.push({k:'nights',sub:'Great nights, bad nights',body:`${aw.slice(0,4).map(a=>`<p class="doc-mo">🏆 ${{foty:'Fight of the Year',koty:'Knockout of the Year',upset:'Upset of the Year',foy:'Fighter of the Year'}[a.k]} ${seasonYear(a.yr)}${a.c.ln?` — ${a.c.wn} vs ${a.c.ln}`:''}</p>`).join('')}${contro.length?`<p class="doc-dim">${contro.join(' · ')}</p>`:''}`});
+  const v=bxVote();
+  if(D.retired||C.ended)mid.push({k:'hof',sub:'The Hall of Fame vote',body:v.ballot?`<div class="doc-v"><b>${D.nat?flag(D.nat):''} ${D.name}</b><div class="doc-vbar"><div style="width:${v.pct}%"></div><i style="left:75%"></i></div><span class="${v.in?'in':''}">${v.pct}% ${v.in?'— INDUCTED':'— not enough votes'}</span></div><p class="doc-dim">75% of the vote gets a fighter in.${v.in||D.titles?'':' Voters rarely look past the belts.'}</p>`:P('Too few fights to make the ballot.')});
+  const NUM=['one','two','three','four','five','six','seven','eight'];
+  return[{k:'open',t:D.name,sub:`A fighter's story · ${yrs} season${yrs>1?'s':''}`,body:`<p class="doc-big">${D.nick?`"${D.nick}"`:D.name}</p><p>${[D.div,`${DIFF().name} difficulty`].filter(Boolean).join(' · ')}.</p><p>${bxRecTxt(D)}${D.ko!=null&&D.w?`, ${D.ko} by knockout`:''}. ${D.titles} world title${D.titles!==1?'s':''}.</p><p class="doc-dim">This is how it happened.</p>`},
+    ...mid.map((c,i)=>({...c,t:`Chapter ${NUM[i]}`})),
+    {k:'voices',t:`Chapter ${NUM[mid.length]}`,sub:'What they said',body:bxQuotes().map(([who,x])=>`<blockquote class="doc-q">${x}<cite>— ${who}</cite></blockquote>`).join('')},
+    {k:'verdict',t:'The verdict',sub:T(D.retired?'How he\'ll be remembered':'The story so far'),body:`<p class="doc-big">${arch.title}</p><p>${arch.line}</p><p class="doc-dim">Legacy score ${sc.total.toLocaleString()} · ${tier.name}</p>`}];
+}
+function bxWrapHTML(){
+  const D=bxLife(),arch=bxArchetype(),v=bxVote();
+  return `<div class="wrap-box"><div class="wrap-arch">${D.fem?'She':'He'}'ll be remembered as <b>${arch.title}</b></div><p class="doc-dim">${arch.line}</p>
+    <p>${v.in?'🏛 Voted into the Hall of Fame.':`🏛 Not voted into the Hall of Fame${D.titles?'':' — voters rarely look past the belts'}.`}</p>
+    <button class="btn o" id="cs-doc" style="width:100%;padding:9px;font-size:calc(15px * var(--fs,1))">🎬 Watch the documentary</button></div>`;
+}

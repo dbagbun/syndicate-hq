@@ -103,6 +103,7 @@ function continueGame(d){
   log(`Welcome back. It's ${wkLong(S.week)} — the gym is as you left it.`,'hot');
   renderAll();
   toast(`🥊 Career resumed — ${wkLong(S.week)}`,'t',4000);
+  if(bxDone())showCareerSummary();
 }
 document.getElementById('newgame-link').onclick=()=>{
   if(!confirm('Start a new career? Your current career will be wiped.'))return;

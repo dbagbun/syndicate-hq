@@ -433,25 +433,29 @@ function endCareer(status){
 }
 function showCareerSummary(){
   const C=S.career,sc=legacyScore(),tier=legacyTier(sc.total),bf=bestFighter(),broke=C.status==='bankrupt';
-  const rows=legacyRows().filter(r=>r.n);
+  const rows=legacyRows().filter(r=>r.n),D=isBoxer()?bxLife():null,over=bxDone();
   document.getElementById('cs-body').innerHTML=`
     <div class="cs-top"><div class="cs-status ${broke?'neg':''}">${broke?'Bankrupt':C.status==='retired'?'Retired':'Career complete'}</div>
-      <div class="cs-gym">${C.gym}</div><div class="cs-sub">${C.manager?C.manager+' · ':''}${DIFF().name} · ${getYear()} season${getYear()>1?'s':''}</div></div>
+      <div class="cs-gym">${C.gym}</div><div class="cs-sub">${D?[D.nick?`"${D.nick}"`:'',D.div].filter(Boolean).map(x=>x+' · ').join(''):C.manager?C.manager+' · ':''}${DIFF().name} · ${getYear()} season${getYear()>1?'s':''}</div></div>
     <div class="cs-score"><div><b>${sc.total.toLocaleString()}</b><span>Legacy score</span></div><div><b class="cs-tier">${tier.name}</b><span>${C.hofRank?`#${C.hofRank} in your Hall of Fame`:''}</span></div></div>
     <div class="cs-grid">
-      <div><h4>Record</h4><p>${isPromo()?`${prState().stats.events} events · ${prState().stats.ppv} on pay-per-view · ${prState().stats.champs} champions crowned`:isBoxer()&&S.boxerSnap?`${S.boxerSnap.w}-${S.boxerSnap.l}${S.boxerSnap.d?'-'+S.boxerSnap.d:''} as a pro`:isBoxer()&&meF()?`${recTxt(meF())} as a pro`:`${S.totalWins}-${Math.max(0,S.totalFights-S.totalWins)} as a promoter`} · ${S.totalKOs} KOs</p><p>${C.titles} world title${C.titles!==1?'s':''} · ${C.defences} defences</p>${bf?`<p>Greatest fighter: <b>${bf.name}</b> (${bf.w}-${bf.l}${bf.t?`, ${bf.t}× champion`:''})</p>`:''}</div>
+      <div><h4>Record</h4>${D?`<p>${bxRecTxt(D)} as a pro${D.ko!=null?` · ${D.ko} KO${D.ko!==1?'s':''}`:''}</p><p>${C.titles} world title${C.titles!==1?'s':''} · ${C.defences} defences</p>${D.br?`<p>Best world ranking: <b>#${D.br}</b></p>`:''}${D.earn?`<p>Career purses: <b>${money(D.earn)}</b></p>`:''}`
+        :`<p>${isPromo()?`${prState().stats.events} events · ${prState().stats.ppv} on pay-per-view · ${prState().stats.champs} champions crowned`:`${S.totalWins}-${Math.max(0,S.totalFights-S.totalWins)} as a promoter`} · ${S.totalKOs} KOs</p><p>${C.titles} world title${C.titles!==1?'s':''} · ${C.defences} defences</p>${bf?`<p>Greatest fighter: <b>${bf.name}</b> (${bf.w}-${bf.l}${bf.t?`, ${bf.t}× champion`:''})</p>`:''}`}</div>
       <div><h4>Where the points came from</h4>${rows.sort((a,b)=>b.pts-a.pts).slice(0,6).map(r=>`<p class="cs-row"><span>${r.l} (${r.n})</span><b>${r.pts}</b></p>`).join('')}${DIFF().mult!==1?`<p class="cs-row"><span>${DIFF().name} difficulty</span><b>×${DIFF().mult}</b></p>`:''}</div>
     </div>
     ${wrapHTML()}<h4 style="margin-top:12px">Moments</h4>
-    <div class="cs-tl">${C.timeline.slice(0,10).map(t=>`<div><span>${wkShort(t.wk)}</span>${t.icon} ${t.text}</div>`).join('')}</div>
+    <div class="cs-tl">${C.timeline.slice(0,10).map(t=>`<div><span>${wkShort(t.wk)}</span>${t.icon} ${isBoxer()?t.text.replace(/ and enters the Hall of Legends/,''):t.text}</div>`).join('')}</div>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-      ${broke||(isBoxer()&&!meF())?'':'<button class="btn g" id="cs-cont" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">Keep playing (score is locked)</button>'}
+      ${broke||over?'':'<button class="btn g" id="cs-cont" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">Keep playing (score is locked)</button>'}
  <button class="btn" id="cs-card" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">🖼 Career card</button>
       <button class="btn ${broke?'g':''}" id="cs-new" style="flex:1;padding:9px;font-size:calc(15px * var(--fs,1))">Start a new career</button>
     </div>`;
   document.getElementById('cs-bg').classList.add('on');
   {const dz=document.getElementById('cs-doc');if(dz)dz.onclick=openDoc;}
-  {const cc=document.getElementById('cs-card');if(cc)cc.onclick=()=>{document.getElementById('cs-bg').classList.remove('on');cardOpen();};}
+  {const cc=document.getElementById('cs-card');if(cc)cc.onclick=()=>{
+    // a finished fighter's career stays on the final screen: the card opens over it
+    if(over)document.getElementById('set-bg').style.zIndex=9600;else document.getElementById('cs-bg').classList.remove('on');
+    cardOpen();};}
   const c=document.getElementById('cs-cont');if(c)c.onclick=()=>{document.getElementById('cs-bg').classList.remove('on');renderAll();};
   document.getElementById('cs-new').onclick=()=>{gameReady=false;clearTimeout(saveTimer);try{localStorage.removeItem(SAVE_KEY);}catch(e){}location.reload();};
 }
@@ -530,13 +534,15 @@ function renderLegacy(el){
   <div class="home-grid"><section class="hcol"><h3 class="hh">Where the points come from</h3>
     ${rows.map(r=>`<div class="kv ${r.n?'':'zero'}"><span>${r.l}${r.n?` — ${r.n}`:''}</span><b>${r.pts?r.pts.toLocaleString():`${r.each} each`}</b></div>`).join('')}
   </section><section class="hcol"><h3 class="hh">Career timeline</h3>
-    ${C.timeline.length?C.timeline.slice(0,18).map(t=>`<div class="tl"><span>${wkShort(t.wk)}</span><div>${t.icon} ${t.text}</div></div>`).join(''):'<div class="ha-empty">Your story starts here.</div>'}
+    ${C.timeline.length?C.timeline.slice(0,18).map(t=>`<div class="tl"><span>${wkShort(t.wk)}</span><div>${t.icon} ${isBoxer()?t.text.replace(/ and enters the Hall of Legends/,''):t.text}</div></div>`).join(''):'<div class="ha-empty">Your story starts here.</div>'}
     ${hofHTML(10)}
     ${!C.ended?`<button class="btn r" id="leg-retire" style="margin-top:14px">${C.years?'Retire early':'Retire from the sport'} — lock in my score</button>`:''}
   </section></div>`;
   el.innerHTML=h;
   const lc=document.getElementById('leg-card');if(lc)lc.onclick=()=>cardOpen();
   const r=document.getElementById('leg-retire');
-  if(r)r.onclick=()=>{if(confirm(`Retire now with a legacy score of ${sc.total.toLocaleString()}? You can keep playing afterwards, but the score is locked.`))endCareer('retired');};
+  if(r)r.onclick=()=>{const me=meF();
+    if(!confirm(`Retire now with a legacy score of ${sc.total.toLocaleString()}? ${isBoxer()?'That is the end of this career.':'You can keep playing afterwards, but the score is locked.'}`))return;
+    if(me){retireMine(me);chkGoals();renderAll();}else endCareer('retired');};
 }
 
