@@ -89,7 +89,8 @@ async function adv(d,E){
   E(`(()=>{const f=S.myF[0];f.coolUntil=0;const o=S.rankings[f.dIdx].filter(x=>!x.myFighter&&!x.bookedOnCard).slice(-1)[0];f.bookedOnCard=o.bookedOnCard=true;
     S.card.unshift({fa:f,fb:o,purse:8000,isMine:true,isTitle:false,venue:null,fightWeek:S.week,campWeeks:4});setTab('card');})()`);
   const watch=[...d.querySelectorAll('[data-fi]')].find(b=>!b.disabled);watch.click();
-  await waitFor(()=>d.getElementById('pf-go'),3000,'prefight');d.getElementById('pf-go').click();
+  await waitFor(()=>d.getElementById('pf-go'),3000,'prefight');E('window.__big=FK.big;FK.big=0');   // no big shots, so it can't be over before there's a corner to call from
+  d.getElementById('pf-go').click();
   await waitFor(()=>d.getElementById('corner-next-btn'),5000,'game plan');
   ok(d.querySelectorAll('.corner-btn').length===5&&!!d.querySelector('.corner-btn[data-corner="clinch"]'),'Five corner calls, including CLINCH & SURVIVE');
   ok(d.querySelectorAll('.pace-btn').length===3,'Pace: conserve / steady / empty the tank');
@@ -104,6 +105,7 @@ async function adv(d,E){
   }
   console.log('   ',d.getElementById('h-result').textContent.trim().slice(0,80),'· rounds called:',calls);
   ok(calls>=1&&/CLINCH|EMPTY|GO FOR KO/.test(d.getElementById('hlog').textContent+d.getElementById('analytics-wrap')?.textContent),'Fight played out with your calls');
+  E('FK.big=window.__big');
   d.getElementById('h-close').click();await sleep(60);
   ok(E('S.totalFights')===1&&E('S.myF[0].wins+S.myF[0].losses+(S.myF[0].draws||0)')===1,'Result recorded on your record');
 
