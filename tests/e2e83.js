@@ -26,6 +26,9 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   E(`S.card=[];S.offers=[];me.bookedOnCard=them.bookedOnCard=false;me.medSusp=0;makeRematchOffer(me,them,true);window.o=S.offers[0];window.first=o.fw;acceptOffer(o,true)`);
   ok(E('S.card[0].fightWeek===first'),'With no suspension the date stays put');
 
+  E(`S.card=[];S.offers=[];me.bookedOnCard=them.bookedOnCard=false;makeRematchOffer(me,them,true);window.o=S.offers[0];me.medSusp=o.fw+1;S.week=o.fw+20;acceptOffer(o,true)`);
+  ok(E('S.card[0].fightWeek>S.week'),'One already stuck in an old save gets a date ahead of today');
+
   console.log(errors.length?errors.map(e=>'  ✗ '+e).join('\n'):'ERRORS: none');
   process.exit(0);
 })().catch(e=>{console.log('CRASH',e.message);console.log(errors.slice(0,6).join('\n'));process.exit(1);});
