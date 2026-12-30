@@ -158,6 +158,7 @@ function showProfile(f){
   $p('prof-career').innerHTML=fem(careerHTML(f));
   $p('prof-hist').innerHTML=fem(pfRecordHTML(f));
   $p('prof-hist').querySelectorAll('[data-pf]').forEach(a=>{a.onclick=()=>{const o=fById(+a.dataset.pf);if(o)showProfile(o);};});
+  $p('prof-hist').querySelectorAll('[data-rep]').forEach(b=>{b.onclick=()=>openReport(+b.dataset.rep);});
   const morEl=document.getElementById('prof-morale');
   if(f.myFighter){
     const m=f.morale||60;

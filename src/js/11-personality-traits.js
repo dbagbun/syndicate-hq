@@ -289,7 +289,7 @@ function drawSparkline(canvasId,data,posColor,negColor){
 // ═══════════════════════════════════════════════
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
-  const modals=['find-bg','cmp-bg','prof-bg','pf-bg','press-bg','wsum-bg','ev-bg','promo-bg','wm-bg','bid-bg','fn-bg','deal-bg','am-bg','fw-bg'];
+  const modals=['rep-bg','find-bg','cmp-bg','prof-bg','pf-bg','press-bg','wsum-bg','ev-bg','promo-bg','wm-bg','bid-bg','fn-bg','deal-bg','am-bg','fw-bg'];
   const anyOpen=modals.some(id=>document.getElementById(id)?.classList.contains('on'));
   const hudEl=document.getElementById('hud');
   if(hudEl?.classList.contains('on')){

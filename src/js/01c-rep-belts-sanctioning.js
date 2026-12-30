@@ -518,6 +518,7 @@ function openFightNight(){
     html+=`<div class="snote">All of tonight's fights are settled. Advance when you're ready.</div><button class="btn g" id="fn-done" style="width:100%;padding:9px;font-size:calc(15px * var(--fs,1))">CONTINUE</button>`;
     body.innerHTML=html;fnResults=[];
     document.getElementById('fn-done').onclick=()=>{document.getElementById('fn-bg').classList.remove('on');renderAll();};
+    body.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>openReport(+b.dataset.rep));
     document.getElementById('fn-bg').classList.add('on');return;
   }
   html+=`<div class="snote">Your fighters are on tonight. Watch it live and work the corner — or let your trainer handle it and get the result.</div>`;
@@ -530,6 +531,7 @@ function openFightNight(){
       <div style="display:flex;flex-direction:column;gap:5px"><button class="btn p" data-fnw="${i}">▶ WATCH LIVE</button><button class="btn" data-fns="${i}">⏩ SIM RESULT</button></div>
     </div>`;}).join('');
   body.innerHTML=html;
+  body.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>openReport(+b.dataset.rep));
   body.querySelectorAll('[data-fnw]').forEach(b=>b.onclick=()=>{
     const f=due[+b.dataset.fnw];document.getElementById('fn-bg').classList.remove('on');
     runHUD(f.fa,f.fb,f,res=>{processFight(f,res);removeFromCard(f);renderAll();});
@@ -538,7 +540,8 @@ function openFightNight(){
     const f=due[+b.dataset.fns];const me=f.fa.myFighter?f.fa:f.fb;
     const res=simulate(f.fa,f.fb,f);const st=settleFight(f,res);
     processFight(f,res);removeFromCard(f);
-    fnResults.push(res.draw?`🤝 ${res.fa.name} and ${res.fb.name} — ${res.method}${cardsTxt(res)} · ${st.total>=0?'+':''}${money(st.total)}`:`${res.winner===me?'✅':'❌'} ${res.winner.name} def. ${res.loser.name} — ${res.method}${cardsTxt(res)}${res.koRnd?' Rd '+res.koRnd:''} · ${st.total>=0?'+':''}${money(st.total)}${st.ppv?` · ${st.ppv.buys.toLocaleString()} PPV buys`:''}${st.viewers?` · 📺 ${fmtV(st.viewers)} viewers`:''}`);
+    const rp=repOf(S.week,f.fa.id,f.fb.id),more=rp?` <button class="linkbtn" data-rep="${rp.id}">📊 Round by round</button>`:'';
+    fnResults.push(res.draw?`🤝 ${res.fa.name} and ${res.fb.name} — ${res.method}${cardsTxt(res)} · ${st.total>=0?'+':''}${money(st.total)}`:`${res.winner===me?'✅':'❌'} ${res.winner.name} def. ${res.loser.name} — ${res.method}${cardsTxt(res)}${res.koRnd?' Rd '+res.koRnd:''} · ${st.total>=0?'+':''}${money(st.total)}${st.ppv?` · ${st.ppv.buys.toLocaleString()} PPV buys`:''}${st.viewers?` · 📺 ${fmtV(st.viewers)} viewers`:''}`+more);
     openFightNight();
   });
   document.getElementById('fn-bg').classList.add('on');
