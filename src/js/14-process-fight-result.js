@@ -224,6 +224,7 @@ function showProfile(f){
     addBtn('r','RELEASE (buyout)',()=>{const bo=Math.max(0,(f.wage||0)*4);if(bo>S.cash){toast(`Buyout costs $${bo.toLocaleString()}!`,'r');return;}if(!confirm(`Release ${f.name}? Buyout $${bo.toLocaleString()}.`))return;if(bo>0)ledger(`Buyout: ${f.name}`,-bo);departFighter(f,null);closeP();renderAll();});
     if(f.age>=30)addBtn('','🏛️ RETIRE',()=>{if(!confirm(`Retire ${f.name} and induct him into the Hall of Legends?`))return;retireMine(f);closeP();chkGoals();renderAll();});
   }
+  addBtn('','⚖ COMPARE',()=>{closeP();openFind(f);});
   pfTabs(f);
   document.getElementById('prof-bg').classList.add('on');
 }

@@ -234,14 +234,22 @@ function poolMigrate4(){
 const MKT_LEVEL={all:['ALL LEVELS',()=>true],top:['WORLD TOP 25',f=>f.rank<=25],mid:['RANKED 26–60',f=>f.rank>25&&f.rank<=60],low:['61 AND BELOW',f=>f.rank>60]};
 const MKT_CON={free:['FREE AGENTS',f=>!f.stable],ending:['DEALS ENDING',f=>!f.stable||(f.contract?.until!=null&&f.contract.until-S.week<=10)],any:['EVERYONE',()=>true]};
 const MKT_SORT={rank:'WORLD RANK',cheap:'CHEAPEST',young:'YOUNGEST',pot:'MOST POTENTIAL'};
-const mktF={div:null,lvl:'all',con:null,sort:'rank',n:40};
+const mktF={div:null,lvl:'all',con:null,sort:'rank',rev:false,n:40};
+const MKT_DIR={rank:1,name:1,young:1,cheap:1,pot:-1,rtg:-1,rec:-1,star:-1};   // which way each runs first
+function mktTh(k,label){
+  const dir=mktF.sort===k?MKT_DIR[k]*(mktF.rev?-1:1):0;
+  return `<th class="srt-h${dir>0?' s-asc':dir<0?' s-desc':''}" data-msort="${k}" tabindex="0" aria-sort="${dir>0?'ascending':dir<0?'descending':'none'}">${label}</th>`;
+}
 // each mode opens the market its own way: a promotion on its divisions, a gym on free agents everywhere
-function mktInit(){const m=S.mode||'stable';if(mktF.mode===m)return;Object.assign(mktF,{mode:m,div:isPromo()?'home':'all',lvl:'all',con:isPromo()?'any':'free',sort:'rank',n:40});}
+function mktInit(){const m=S.mode||'stable';if(mktF.mode===m)return;Object.assign(mktF,{mode:m,div:isPromo()?'home':'all',lvl:'all',con:isPromo()?'any':'free',sort:'rank',rev:false,n:40});}
 function mktList(divs,askOf){
   const L=MKT_LEVEL[mktF.lvl][1],C=MKT_CON[mktF.con][1];
   const list=S.fighters.filter(f=>!f.myFighter&&!f.retired&&divs.includes(f.dIdx)&&L(f)&&C(f));
-  const key={rank:f=>f.dIdx*1000+(f.rank||999),cheap:askOf,young:f=>f.age*1000+(f.rank||999),pot:f=>-(potEst(f)*1000)+(f.rank||999)}[mktF.sort];
-  return list.sort((a,b)=>key(a)-key(b));
+  const rk=f=>f.dIdx*1000+(f.rank||999);
+  const key={rank:rk,cheap:askOf,young:f=>f.age*1000+(f.rank||999),pot:f=>-(potEst(f)*1000)+(f.rank||999),name:f=>f.name,
+    rtg:f=>-(rtgEst(f)*100000)+rk(f),rec:f=>-((f.wins*1000-f.losses*10)*100000)+rk(f),star:f=>-(Math.round(f.starPower||0)*100000)+rk(f)}[mktF.sort];
+  list.sort((a,b)=>{const x=key(a),y=key(b);return typeof x==='string'?x.localeCompare(y):x-y;});
+  return mktF.rev?list.reverse():list;
 }
 function mktBarHTML(divOpts){
   const b=(k,v,l)=>`<button class="dft-btn ${mktF[k]===v?'on':''}" data-mkf="${k}:${v}">${l}</button>`;
@@ -250,6 +258,7 @@ function mktBarHTML(divOpts){
 }
 function mktMoreHTML(total){return total>mktF.n?`<button class="btn" data-mkmore="1" style="width:100%;margin-top:6px">SHOW MORE (${Math.min(40,total-mktF.n)} of ${total-mktF.n} more)</button>`:'';}
 function mktWire(el,re){
-  el.querySelectorAll('[data-mkf]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.mkf.split(':');mktF[k]=v;mktF.n=40;re();});
+  el.querySelectorAll('[data-mkf]').forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.mkf.split(':');mktF[k]=v;if(k==='sort')mktF.rev=false;mktF.n=40;re();});
+  el.querySelectorAll('th[data-msort]').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.msort;if(mktF.sort===k)mktF.rev=!mktF.rev;else{mktF.sort=k;mktF.rev=false;}mktF.n=40;re();}));
   el.querySelectorAll('[data-mkmore]').forEach(b=>b.onclick=()=>{mktF.n+=40;re();});
 }
