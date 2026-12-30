@@ -51,10 +51,14 @@ function tbGas(fs,x,push){
   else if(s.gassed&&s.sta>35)s.gassed=false;
 }
 // the profile's ratings card
+const PF_GROUPS=[['Attack',[['HP','Power'],['HS','Hand speed'],['PA','Accuracy'],['AG','Aggressiveness']]],
+  ['Defence',[['DF','Defence'],['KD','Chin'],['KR','Recovery'],['CT','Cut resistance']]],
+  ['Ring',[['CF','Control'],['EN','Endurance']]]];
 function tbCardHTML(f){
-  const R=tbRatings(f),max={CF:15,PA:60};
-  return `<div class="tb-card"><div class="tb-h">📇 Ratings card</div><div class="tb-grid">${TB_LABELS.map(([k,l,d])=>{const v=R[k],m=max[k]||10,p=k==='PA'?Math.min(1,(v-20)/40):v/m;
-    return `<div class="tb-r" title="${d}"><span class="tb-k">${k}</span><span class="tb-l">${l}</span><div class="tb-bar"><i style="width:${Math.round(Math.max(.05,p)*100)}%;background:${p>=.7?'var(--green)':p>=.45?'var(--gold)':'var(--red)'}"></i></div><b>${k==='PA'?v+'%':v}</b></div>`;}).join('')}</div></div>`;
+  const D=pfDivision(f),R=tbRatings(f),tip=Object.fromEntries(TB_LABELS.map(([k,,d])=>[k,d]));
+  tip.HS='How fast his hands are';tip.PA+=` (${R.PA}% of punches)`;
+  return `<div class="tb-card"><div class="tb-h">📇 Ratings card <span>out of 20 · the mark is the division average</span></div><div class="tb-grid">${PF_GROUPS.map(([g,list])=>`<div class="tb-grp"><div class="tb-g">${g}</div>${list.map(([k,l])=>{const x=D[k];
+    return `<div class="tb-r" title="${tip[k]}"><span class="tb-l">${l}</span><div class="tb-bar"><i style="width:${x.v*5}%" class="${x.v>=14?'hi':x.v>=9?'mid':'lo'}"></i><em style="left:${Math.round(x.avg*5)}%"></em></div><b class="${x.v>=14?'hi':x.v>=9?'mid':'lo'}">${x.v}</b></div>`;}).join('')}</div>`).join('')}</div></div>`;
 }
 const tbCtrlTxt=res=>{const c=res&&res.ctrlR;if(!c||!(c.a+c.b))return '';return `${c.a}-${c.b}`;};
 GUIDE.splice(8,0,['📇 Ratings & control of the round',`Every fighter has a <b>ratings card</b> on his profile, worked out from his power, speed, chin, style, age and history: Control (CF), Aggressiveness, Accuracy, Power, Defence, Chin, <b>Recovery</b> (how well he holds up once he's been down), Cut resistance and Endurance. Each round one fighter <b>controls the action</b> — the more aggressive man gets the first chance, control usually decides it, and boxing smart helps while going for the KO gives it away. The man in control leads more exchanges, lands a little more and catches the judges' eye. Fighters who run their stamina below 25 are <b>running on empty</b>: worse accuracy and defence until they recover.`]);

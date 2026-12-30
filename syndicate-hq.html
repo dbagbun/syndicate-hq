@@ -1218,14 +1218,20 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .card-wrap{text-align:center;}.card-img{width:100%;max-width:440px;border:1px solid var(--border2);border-radius:4px;}
 .card-fallback{text-align:left;padding:8px;border:1px solid var(--border2);border-radius:4px;}
 /* ratings card */
-.tb-card{margin:8px 0 6px;border:1px solid var(--border2);border-radius:4px;padding:6px 8px;background:var(--panel2);}
-.tb-h{font-size:calc(12px * var(--fs,1));letter-spacing:1px;color:var(--gold);margin-bottom:4px;}
-.tb-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;}
-.tb-r{display:grid;grid-template-columns:26px 1fr 60px 30px;align-items:center;gap:5px;font-size:calc(12.5px * var(--fs,1));}
-.tb-k{font-family:'Share Tech Mono',monospace;color:var(--dim);}.tb-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.tb-bar{height:5px;background:var(--panel3);border-radius:3px;overflow:hidden;}.tb-bar i{display:block;height:100%;}
-.tb-r b{text-align:right;font-family:'Share Tech Mono',monospace;}
-@media (max-width:600px){.tb-grid{grid-template-columns:1fr;}}
+.tb-card{margin:10px 0 6px;border:1px solid var(--border2);border-radius:4px;padding:8px 10px;background:var(--panel2);}
+.tb-h{font-size:calc(12px * var(--fs,1));letter-spacing:1px;color:var(--gold);margin-bottom:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;}
+.tb-h span{color:var(--dim2);letter-spacing:0;}
+.tb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 16px;align-items:start;}
+.tb-g{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:1px;color:var(--dim2);border-bottom:1px solid var(--border);margin-bottom:4px;}
+.tb-r{display:grid;grid-template-columns:1fr 44px 24px;align-items:center;gap:6px;padding:2px 0;font-size:calc(13px * var(--fs,1));}
+.tb-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tb-bar{height:5px;background:var(--panel3);border-radius:3px;position:relative;}
+.tb-bar i{display:block;height:100%;border-radius:3px;}
+.tb-bar i.hi{background:var(--green);}.tb-bar i.mid{background:var(--gold);}.tb-bar i.lo{background:var(--red);}
+.tb-bar em{position:absolute;top:-2px;width:2px;height:9px;background:var(--text);opacity:.75;}
+.tb-r b{text-align:right;font-family:'Share Tech Mono',monospace;font-size:calc(14px * var(--fs,1));}
+.tb-r b.hi{color:var(--green);}.tb-r b.mid{color:var(--gold);}.tb-r b.lo{color:var(--red);}
+@media (max-width:600px){.tb-grid{grid-template-columns:1fr;}.tb-r{grid-template-columns:1fr 90px 24px;}}
 .dr-res{margin:6px 0 8px;padding:7px 10px;border-left:3px solid var(--gold);background:#1a1400;font-size:calc(14px * var(--fs,1));}
 /* fight plans */
 .plan-box{margin:10px 0 6px;border:1px solid var(--border2);border-radius:4px;padding:6px 8px;background:var(--panel2);}
@@ -1305,6 +1311,63 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 .celeb-icon.belts .belt-svg{width:min(340px,88vw);}
 .celeb-icon.belts.four .belt-svg{width:min(200px,44vw);}
 .sp-bar.later{height:auto;min-height:0;gap:10px;flex-shrink:0;overflow:visible;}.sp-bar.later .sp-name{color:var(--dim2);white-space:normal;line-height:1.35;}.sp-bar.later .sp-inc{white-space:nowrap;}
+
+/* FIGHTER PROFILE */
+.modal.prof{width:720px;max-width:96vw;}
+.modal.prof .mhdr{z-index:3;}
+.mhdr-name small{display:block;font-family:'Barlow Condensed',sans-serif;font-size:calc(13px * var(--fs,1));letter-spacing:.5px;opacity:.75;}
+.pf-strip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;}
+.pf-strip .mrec,.pf-strip .mstatus{margin:0;}
+.pf-strip .mrec{font-size:calc(22px * var(--fs,1));}
+.pf-form i,.pf-r{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:3px;font-style:normal;font-weight:700;font-size:calc(12px * var(--fs,1));color:#000;}
+.pf-form i{margin-right:3px;}
+.pf-form i.w,.pf-r.w{background:var(--green);}.pf-form i.l,.pf-r.l{background:var(--red);color:#fff;}.pf-form i.d,.pf-r.d{background:var(--blue);}
+.pf-tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin:10px 0 12px;overflow-x:auto;}
+.pf-tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim2);font-family:'Bebas Neue',Impact,sans-serif;font-size:calc(16px * var(--fs,1));letter-spacing:1px;padding:6px 12px;cursor:pointer;white-space:nowrap;}
+.pf-tabs button.on{color:var(--gold);border-bottom-color:var(--gold);}
+.ppane{display:none;min-height:300px;}
+.ppane.on{display:block;}
+.ppane .msec:first-child{margin-top:0;padding-top:0;border-top:0;}
+.pf-h{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:1px;color:var(--gold);font-size:calc(16px * var(--fs,1));margin:12px 0 6px;border-bottom:1px solid var(--border);}
+#prof-scout .pf-h{margin-top:0;}
+.pf-h span{font-family:'Barlow Condensed',sans-serif;font-size:calc(12px * var(--fs,1));color:var(--dim2);letter-spacing:0;margin-left:6px;}
+.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;}
+.pf-sub{font-size:calc(12px * var(--fs,1));color:var(--dim2);letter-spacing:1px;text-transform:uppercase;margin:6px 0 2px;}
+.pf-li{font-size:calc(13.5px * var(--fs,1));color:var(--text);padding:1px 0;line-height:1.35;}
+.pf-li.good::before{content:'▲ ';color:var(--green);}.pf-li.bad::before{content:'▼ ';color:var(--red);}
+.pf-li.none{color:var(--dim);font-style:italic;}
+.pf-facts{font-size:calc(13px * var(--fs,1));color:var(--dim2);margin-top:8px;}
+.pf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden;line-height:1.35;}
+.pf-grid>div{background:var(--panel2);padding:5px 8px;min-width:0;}
+.pf-grid span{display:block;font-size:calc(11.5px * var(--fs,1));color:var(--dim2);text-transform:uppercase;letter-spacing:.5px;}
+.pf-grid b{font-weight:600;color:var(--text);font-size:calc(14px * var(--fs,1));}
+.pf-grid b span{display:inline;text-transform:none;letter-spacing:0;font-size:inherit;}
+.pf-champ{margin-top:10px;color:var(--gold);}
+.pf-clock{font-size:calc(12.5px * var(--fs,1));color:var(--dim2);}
+.pf-trait{font-size:calc(13px * var(--fs,1));margin-top:6px;}
+.pf-tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px;}
+.pf-tiles>div{background:var(--panel3);border-radius:4px;padding:6px 4px;text-align:center;}
+.pf-tiles b{display:block;font-family:'Share Tech Mono',monospace;font-size:calc(18px * var(--fs,1));color:var(--gold);}
+.pf-tiles span{font-size:calc(11.5px * var(--fs,1));color:var(--dim2);}
+.pf-tbl{width:100%;border-collapse:collapse;font-size:calc(13.5px * var(--fs,1));}
+.pf-tbl th{text-align:left;color:var(--dim2);font-weight:600;font-size:calc(11.5px * var(--fs,1));text-transform:uppercase;border-bottom:1px solid var(--border2);padding:3px 4px;}
+.pf-tbl td{padding:4px;border-bottom:1px solid #221E1A;vertical-align:top;}
+.pf-tbl tbody tr:nth-child(even){background:rgba(255,255,255,.025);}
+.pf-tbl td.dt{white-space:nowrap;color:var(--dim2);}
+.pf-opp{color:var(--text);text-decoration:underline dotted;cursor:pointer;}
+.pf-orec{color:var(--dim2);margin-left:6px;font-size:calc(12px * var(--fs,1));white-space:nowrap;}
+.pf-title{display:block;color:var(--gold);font-size:calc(12px * var(--fs,1));}
+.pf-note{font-size:calc(13px * var(--fs,1));color:var(--dim2);margin-top:8px;}
+.modal.prof .macts{position:sticky;bottom:-14px;background:var(--panel2);padding:10px 0;margin-bottom:-14px;z-index:2;border-top:1px solid var(--border);}
+.modal.prof .macts:empty{display:none;}
+#adv-wk-num{font-size:calc(34px * var(--fs,1));}
+#prof-camp .msec:first-child{margin-top:12px;padding-top:8px;border-top:1px solid var(--border);}
+@media (max-width:600px){
+  .pf-two{grid-template-columns:1fr;}
+  .pf-grid{grid-template-columns:1fr 1fr;}
+  .pf-tiles{grid-template-columns:repeat(3,1fr);}
+  .pf-tabs button{flex:1;padding:6px 3px;min-height:34px;font-size:calc(15px * var(--fs,1));letter-spacing:.5px;}
+}
 </style>
 </head>
 <body>
@@ -1561,19 +1624,19 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 
 <!-- FIGHTER PROFILE MODAL -->
 <div class="mbg" id="prof-bg">
-  <div class="modal">
+  <div class="modal prof">
     <div class="mhdr">
       <div class="mhdr-name" id="prof-name">Fighter</div>
       <div class="mclose" id="prof-close">✕</div>
     </div>
     <div class="mbody">
-      <div class="mmeta" id="prof-meta"></div>
-      <div class="mstatus" id="prof-status"></div>
-      <div class="mrec" id="prof-rec"></div>
-      <div id="prof-attrs"></div>
-      <div id="prof-morale"></div>
-      <div id="prof-camp"></div>
-      <div id="prof-hist"></div>
+      <div class="pf-strip"><div class="mrec" id="prof-rec"></div><div id="prof-form"></div><div class="mstatus" id="prof-status"></div></div>
+      <div class="pf-tabs" id="prof-tabs" role="tablist"></div>
+      <div class="ppane" data-p="overview"><div id="prof-scout"></div><div class="mmeta" id="prof-meta"></div></div>
+      <div class="ppane" data-p="attrs"><div id="prof-attrs"></div></div>
+      <div class="ppane" data-p="record"><div id="prof-hist"></div></div>
+      <div class="ppane" data-p="career"><div id="prof-career"></div></div>
+      <div class="ppane" data-p="camp"><div id="prof-morale"></div><div id="prof-camp"></div></div>
       <div class="macts" id="prof-acts"></div>
     </div>
   </div>
@@ -1652,8 +1715,8 @@ span.ct-home{color:#7be08f}span.ct-away{color:#ff8a7a}
 <div id="advance-overlay">
   <div class="advance-card">
     <div class="advance-spinner"></div>
-    <div class="advance-wk" id="adv-wk-num">2</div>
-    <div class="advance-lbl">WEEK IN PROGRESS</div>
+    <div class="advance-wk" id="adv-wk-num"></div>
+    <div class="advance-lbl">ADVANCING THE CALENDAR</div>
     <div class="advance-events" id="adv-events"></div>
   </div>
 </div>
@@ -1680,6 +1743,7 @@ function toast(msg,cls='',dur=3500){
   const el=document.createElement('div');
   el.className=`toast ${cls}`;el.textContent=typeof gtx==='function'?gtx(msg):msg;
   c.appendChild(el);
+  if(window.innerWidth<=600)while(c.children.length>2)c.firstElementChild.remove();
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),350);},dur);
 }
 
@@ -1757,7 +1821,7 @@ function serializeGame(){
   return{
     v:3,savedAt:Date.now(),uid:UID,
     st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob','bxs','sst','sf','prs','awNight','recs','hof','recMine','hofMine','multiWeight','scen','dream','cal','era','customF','lastBackup']),
-    fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
+    fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH,bl:(!f.myFighter&&f.bl&&f.bl.length>4)?f.bl.slice(0,4):f.bl})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
     offers:S.offers.map(o=>({...o,fighter:o.fighter.id,opp:o.opp.id})),
@@ -3083,11 +3147,11 @@ function renderMarket(el){
   let h=`<div class="snote">Every deal has four terms: the signing bonus, your cut of his purses, his weekly wage and the number of fights. Better fighters accept a smaller cut. When a contract runs out you have 6 weeks to agree a new one — and rival promoters circle fighters in the last fight of a deal.</div>`;
   const myP=S.poach.filter(p=>{const f=fById(p.fid);return f&&f.myFighter;});
   if(myP.length){
-    h+=`<div class="ptitle" style="margin-bottom:6px">🦈 RIVAL OFFERS FOR YOUR FIGHTERS</div>`+myP.map(p=>{const f=fById(p.fid);return `<div class="offer order-card" style="border-left-color:var(--red)">
+    h+=`<div class="ptitle" style="margin-bottom:6px">🦈 RIVAL OFFERS FOR YOUR FIGHTERS</div>`+myP.map(p=>{const f=fById(p.fid);return gtxF(`<div class="offer order-card" style="border-left-color:var(--red)">
       <div class="of-icon">🦈</div><div class="of-text"><strong>${p.by} want ${f.name}</strong><br/>
       ${money(p.bonus)} up front · ${pct(p.cut)} cut · $${p.wage}/wk · ${p.fights} fights<br/>
       <span class="of-warn">Answer by ${wkTxt(p.exp)} — or he agrees terms with them.</span></div>
-      <div class="of-acts"><button class="btn g" data-mk="match:${f.id}">BEAT THE OFFER</button><button class="btn r" data-mk="letgo:${p.fid}">LET HIM GO</button></div></div>`;}).join('');
+      <div class="of-acts"><button class="btn g" data-mk="match:${f.id}">BEAT THE OFFER</button><button class="btn r" data-mk="letgo:${p.fid}">LET HIM GO</button></div></div>`,f);}).join('');
   }
   h+=`<div class="ptitle" style="margin:6px 0">YOUR STABLE — CONTRACTS</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>CUT</th><th>FIGHTS</th><th>WAGE</th><th>VALUE</th><th>STATUS</th><th></th></tr></thead><tbody>`+
     (S.myF.map(f=>{const c=f.contract||{};const exp=c.fightsRemaining===0;
@@ -3923,7 +3987,7 @@ function syncNav(){
 
 function homeAction(i,idx){
   const b=i.btns?i.btns.map((x,j)=>`<button class="btn ${x.c||'b'}" data-hb="${idx}:${j}">${x.l}</button>`).join(''):i.act?`<button class="btn" data-hgo="${i.act}">Open</button>`:'';
-  return `<div class="ha ${i.type}"><div class="ha-i">${i.icon}</div><div class="ha-b"><div class="ha-t">${gtx(i.title)}</div><div class="ha-d">${gtx(i.desc)}</div></div><div class="ha-x">${b}</div></div>`;
+  return gtx(`<div class="ha ${i.type}"><div class="ha-i">${i.icon}</div><div class="ha-b"><div class="ha-t">${i.title}</div><div class="ha-d">${i.desc}</div></div><div class="ha-x">${b}</div></div>`);
 }
 function posterName(f){const p=f.name.split(' ');const last=p.pop();return `<span class="pn-first">${p.join(' ')}</span><span class="pn-last" style="--n:${Math.max(4,last.length)}">${last}</span>`;}
 function renderHome(el){
@@ -5878,7 +5942,6 @@ function renderMedia(el){
   el.querySelectorAll('[data-mdhl]').forEach(b=>b.onclick=()=>{const f=fById(+b.dataset.mdhl);if(f&&highlightReel(f))re();});
   el.querySelectorAll('[data-mdch]').forEach(b=>b.onclick=()=>{const f=fById(+b.dataset.mdch);if(f&&charityEvent(f))re();});
 }
-function mediaLine(f){return ` | 📱 ${fmtK(followers(f))} · ${persona(f).icon} ${persona(f).name}`;}
 
 // ═══════════════════════════════════════════════
 // LIFE OUTSIDE THE RING — money, lifestyle, entourage, family, and the comeback nobody needed
@@ -6469,11 +6532,12 @@ const MGR_FIRST=['Lou','Sal','Marty','Frank','Dino','Teddy','Ray','Abe','Vince',
 const MGR_LAST=['Bracco','Finkel','DeLuca','Hargreaves','Mendez','Kaplan','Reilly','Okonkwo','Sato','Brandt','Castellano','Whitlock'];
 const ADVISERS=['Arthur Kessel','Mo Saleh','Victor Brandauer'];
 function mgrOf(f){
-  if(f.mgr)return f.mgr;
+  // a woman's family manager is her father or uncle: "brother" would read as "sister" beside a man's name
+  if(f.mgr){if(isFem(f)&&f.mgr.name.startsWith('His brother'))f.mgr.name=f.mgr.name.replace('His brother','Her uncle');return f.mgr;}
   const h=hashU(f.id*13+5),h2=hashU(f.id*29+11),h3=hashU(f.id*41+7);
   const type=h<.25?'shark':h<.5?'oldsch':h<.72?'family':'adviser';
   const sur=f.name.split(' ').slice(-1)[0];
-  const name=type==='family'?`${h2<.6?'His father':'His brother'}, ${MGR_FIRST[Math.floor(h3*MGR_FIRST.length)]} ${sur}`:type==='adviser'?ADVISERS[Math.floor(h2*ADVISERS.length)]:`${MGR_FIRST[Math.floor(h2*MGR_FIRST.length)]} ${MGR_LAST[Math.floor(h3*MGR_LAST.length)]}`;
+  const name=type==='family'?`${isFem(f)?(h2<.6?'Her father':'Her uncle'):(h2<.6?'His father':'His brother')}, ${MGR_FIRST[Math.floor(h3*MGR_FIRST.length)]} ${sur}`:type==='adviser'?ADVISERS[Math.floor(h2*ADVISERS.length)]:`${MGR_FIRST[Math.floor(h2*MGR_FIRST.length)]} ${MGR_LAST[Math.floor(h3*MGR_LAST.length)]}`;
   return f.mgr={type,name,rel:50};
 }
 const MT=f=>MGR_TYPES[mgrOf(f).type];
@@ -6790,13 +6854,14 @@ function sheify(t){
 }
 // Free text: if it's about a woman fighter (and no male fighter), switch the pronouns
 let _femCache={wk:-1,n:0,names:[],male:[]};
-function gtx(t){
-  if(!t||typeof t!=='string'||!S.fighters)return t;
-  if(_femCache.wk!==S.week||_femCache.n!==S.fighters.length){_femCache={wk:S.week,n:S.fighters.length,names:S.fighters.filter(isFem).map(f=>f.name),male:S.fighters.filter(f=>!isFem(f)).map(f=>f.name)};}
-  if(!_femCache.names.some(n=>t.includes(n)))return t;
-  if(_femCache.male.some(n=>t.includes(n)))return t;
-  return sheify(t);
+// does the text name a woman and no man? (headings shout names in capitals, so compare that way)
+function aboutWoman(t){
+  if(!t||typeof t!=='string'||!S.fighters)return false;
+  if(_femCache.wk!==S.week||_femCache.n!==S.fighters.length){const up=f=>f.name.toUpperCase();_femCache={wk:S.week,n:S.fighters.length,names:S.fighters.filter(isFem).map(up),male:S.fighters.filter(f=>!isFem(f)).map(up)};}
+  const u=t.toUpperCase();
+  return _femCache.names.some(n=>u.includes(n))&&!_femCache.male.some(n=>u.includes(n));
 }
+function gtx(t){return aboutWoman(t)?sheify(t):t;}
 const gtxF=(t,f)=>isFem(f)?sheify(t):t;
 const maxRounds=fa=>isW(fa.dIdx)?10:12;
 // Scheduled distance: novices box 4s and 6s, prospects 8s, contenders 10s, world titles 12 (women 10)
@@ -6931,6 +6996,7 @@ function recordBout(fa,fb,res,ctx){
       m:res.method,r:res.koRnd||null,cards:cardsTxt(res).trim(),unif:!!ctx.unif,mine:!!(fa.myFighter||fb.myFighter),champ:[...held(fa),...held(fb)].length?(held(fa).length?fa.name:fb.name):null});
     if(S.tHist.length>HIST_MAX)S.tHist.pop();
   }
+  boutLog(fa,fb,res,ctx);
   try{timelineAfter(fa,fb,res,ctx);}catch(e){}
   if(res&&!res.nc&&!res.draw&&res.winner&&res.loser){const W=res.winner,L=res.loser,lr=L.rank||99,wr=W.rank||99;
     if(W.rq==null)W.rq=(W.qw||0)*8;if(L.rq==null)L.rq=(L.qw||0)*8;
@@ -7123,6 +7189,7 @@ function promoInit(){
   RIVALS.forEach((n,i)=>{const fc=PROMO_FOCUS[i%3];S.promo[n]={cash:140000+rnd(360000),focus:fc,greed:PROMO_GREED[fc]*(.9+Math.random()*.25),signed:0,spent:0};});
 }
 const auctionOf=f=>(S.auctions||[]).find(a=>a.fid===f.id&&!a.done);
+const rankTag=f=>f.rank?'#'+f.rank:'unranked';
 function bidScore(f,b){return offerScore(fighterAsk(f,'sign'),b);}
 function auctionOpen(f){
   promoInit();S.auctions=S.auctions||[];
@@ -7137,7 +7204,7 @@ function auctionOpen(f){
   const A={id:++S.decSeq,fid:f.id,open:S.week,closes:S.week+3+rnd(2),bidders,top:null,bids:[],done:false,engaged:false};
   S.auctions.push(A);
   auctionRound(A);
-  log(`🔨 BIDDING WAR: ${f.name} (${DIVS[f.dIdx].name} #${f.rank}, age ${f.age}) is a free agent — ${bidders.join(', ')} ${bidders.length>1?'are':'is'} circling. Bids close ${wkTxt(A.closes)}.`,'hot');
+  log(`🔨 BIDDING WAR: ${f.name} (${DIVS[f.dIdx].name} ${rankTag(f)}, age ${f.age}) is a free agent — ${bidders.join(', ')} ${bidders.length>1?'are':'is'} circling. Bids close ${wkTxt(A.closes)}.`,'hot');
 }
 function auctionRound(A){
   const f=fById(A.fid);if(!f)return;const ask=fighterAsk(f,'sign');
@@ -7189,14 +7256,14 @@ function auctionInbox(items){
   if(isBoxer()||isPromo())return;
   (S.auctions||[]).filter(A=>!A.done).slice(0,2).forEach(A=>{const f=fById(A.fid);if(!f||f.stable)return;
     items.push({type:'wrn',icon:'🔨',title:`BIDDING WAR — ${f.name.toUpperCase()}`,
-      desc:`${DIVS[f.dIdx].name} #${f.rank} · age ${f.age}. ${A.top?`Best bid: ${A.top.by} at ${money(A.top.bonus)} up front, ${pct(A.top.cut)} cut.`:'No bids yet.'} ${A.bidders.length} promoter${A.bidders.length>1?'s':''} still in. Closes ${wkTxt(A.closes)}.`,
+      desc:`${DIVS[f.dIdx].name} ${rankTag(f)} · age ${f.age}. ${A.top?`Best bid: ${A.top.by} at ${money(A.top.bonus)} up front, ${pct(A.top.cut)} cut.`:'No bids yet.'} ${A.bidders.length} promoter${A.bidders.length>1?'s':''} still in. Closes ${wkTxt(A.closes)}.`,
       btns:[{l:'🔨 ENTER THE BIDDING',c:'g',fn:()=>openDeal(f,'sign')}]});});
 }
 function auctionHTML(){
   const L=(S.auctions||[]).filter(A=>!A.done&&fById(A.fid)&&!fById(A.fid).stable);
   if(!L.length)return '';
   return `<div class="ptitle" style="margin:12px 0 6px">🔨 BIDDING WARS — CLOSING SOON</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>DIV</th><th>BEST BID</th><th>IN THE HUNT</th><th>CLOSES</th><th></th></tr></thead><tbody>`+
-    L.map(A=>{const f=fById(A.fid);return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${A.top?`<b style="color:var(--gold)">${money(A.top.bonus)}</b> · ${A.top.by}`:'—'}</td><td style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${A.bidders.join(', ')}</td><td>${wkShort(A.closes)}</td><td><button class="btn g" data-mk="deal:${f.id}">BID</button></td></tr>`;}).join('')+`</tbody></table></div>`;
+    L.map(A=>{const f=fById(A.fid);return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}</td><td>${DIVS[f.dIdx].abbr} ${rankTag(f)}</td><td>${A.top?`<b style="color:var(--gold)">${money(A.top.bonus)}</b> · ${A.top.by}`:'—'}</td><td style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${A.bidders.join(', ')}</td><td>${wkShort(A.closes)}</td><td><button class="btn g" data-mk="deal:${f.id}">BID</button></td></tr>`;}).join('')+`</tbody></table></div>`;
 }
 function promoterHTML(){
   promoInit();
@@ -9382,7 +9449,7 @@ function advWeek(){
   const eventsEl=document.getElementById('adv-events');
   const wkEl=document.getElementById('adv-wk-num');
   overlay.classList.add('on');
-  wkEl.textContent=S.week+1;
+  wkEl.textContent=wkShort(S.week+1);
   eventsEl.innerHTML='';
   const addEvt=(msg)=>{const d=document.createElement('div');d.textContent=msg;eventsEl.appendChild(d);};
 
@@ -12081,7 +12148,7 @@ const OB_STEPS={
   ],
   boxer:[
     {id:'offer',t:'Pick your first fight',        d:'You get several offers: a level fight, a step-up, a tune-up. Start with one you can win.',done:()=>S.card.some(c=>c.isMine)||S.totalFights>0,go:obGo('offers','[data-acc]','No offers yet — advance a week (Space).')},
-    {id:'train',t:'Spend your training points',   d:'Open your profile (your card on the left) and put points into power, speed or chin.',done:()=>!!obState().flags.train,go:()=>{const f=meF();if(f){showProfile(f);obFlash('[data-attr]','No points yet — they build up week by week.');}}},
+    {id:'train',t:'Spend your training points',   d:'Open your profile (your card on the left) and put points into power, speed or chin.',done:()=>!!obState().flags.train,go:()=>{const f=meF();if(f){profTab='camp';showProfile(f);obFlash('[data-attr]','No points yet — they build up week by week.');}}},
     {id:'team', t:'Meet your team',               d:'Your manager, promoter pitches and call-outs live on Fights → Team.',done:()=>!!obState().seen.team,go:obGo('team',null)},
     {id:'win',  t:'Win a fight',                  d:'Advance to fight night, then fight it round by round: tactics, pace and the clinch are your calls.',done:()=>S.totalWins>0,go:obGo('card',null)},
     {id:'call', t:'Call someone out',             d:'Pick a fight in public — it builds your name even when they say no.',done:()=>!!S.bx&&(S.bx.callCd>0||S.bx.callWins>0),go:obGo('team','[data-bxc]')},
@@ -13688,10 +13755,14 @@ function tbGas(fs,x,push){
   else if(s.gassed&&s.sta>35)s.gassed=false;
 }
 // the profile's ratings card
+const PF_GROUPS=[['Attack',[['HP','Power'],['HS','Hand speed'],['PA','Accuracy'],['AG','Aggressiveness']]],
+  ['Defence',[['DF','Defence'],['KD','Chin'],['KR','Recovery'],['CT','Cut resistance']]],
+  ['Ring',[['CF','Control'],['EN','Endurance']]]];
 function tbCardHTML(f){
-  const R=tbRatings(f),max={CF:15,PA:60};
-  return `<div class="tb-card"><div class="tb-h">📇 Ratings card</div><div class="tb-grid">${TB_LABELS.map(([k,l,d])=>{const v=R[k],m=max[k]||10,p=k==='PA'?Math.min(1,(v-20)/40):v/m;
-    return `<div class="tb-r" title="${d}"><span class="tb-k">${k}</span><span class="tb-l">${l}</span><div class="tb-bar"><i style="width:${Math.round(Math.max(.05,p)*100)}%;background:${p>=.7?'var(--green)':p>=.45?'var(--gold)':'var(--red)'}"></i></div><b>${k==='PA'?v+'%':v}</b></div>`;}).join('')}</div></div>`;
+  const D=pfDivision(f),R=tbRatings(f),tip=Object.fromEntries(TB_LABELS.map(([k,,d])=>[k,d]));
+  tip.HS='How fast his hands are';tip.PA+=` (${R.PA}% of punches)`;
+  return `<div class="tb-card"><div class="tb-h">📇 Ratings card <span>out of 20 · the mark is the division average</span></div><div class="tb-grid">${PF_GROUPS.map(([g,list])=>`<div class="tb-grp"><div class="tb-g">${g}</div>${list.map(([k,l])=>{const x=D[k];
+    return `<div class="tb-r" title="${tip[k]}"><span class="tb-l">${l}</span><div class="tb-bar"><i style="width:${x.v*5}%" class="${x.v>=14?'hi':x.v>=9?'mid':'lo'}"></i><em style="left:${Math.round(x.avg*5)}%"></em></div><b class="${x.v>=14?'hi':x.v>=9?'mid':'lo'}">${x.v}</b></div>`;}).join('')}</div>`).join('')}</div></div>`;
 }
 const tbCtrlTxt=res=>{const c=res&&res.ctrlR;if(!c||!(c.a+c.b))return '';return `${c.a}-${c.b}`;};
 GUIDE.splice(8,0,['📇 Ratings & control of the round',`Every fighter has a <b>ratings card</b> on his profile, worked out from his power, speed, chin, style, age and history: Control (CF), Aggressiveness, Accuracy, Power, Defence, Chin, <b>Recovery</b> (how well he holds up once he's been down), Cut resistance and Endurance. Each round one fighter <b>controls the action</b> — the more aggressive man gets the first chance, control usually decides it, and boxing smart helps while going for the KO gives it away. The man in control leads more exchanges, lands a little more and catches the judges' eye. Fighters who run their stamina below 25 are <b>running on empty</b>: worse accuracy and defence until they recover.`]);
@@ -13881,7 +13952,7 @@ function planSummary(f){
 function planHTML(f){
   const P=planOf(f)||PLAN_PRESETS.auto.p;
   return `<div class="plan-box" data-plan="${f.id}"><div class="tb-h">📋 Fight plan <span class="plan-sum">${planOn(f)?'':'— the trainer decides'}</span></div>
-    <div class="plan-pre">${Object.entries(PLAN_PRESETS).map(([k,v])=>`<button class="btn" data-planpre="${k}">${v.n}</button>`).join('')}</div>
+    <div class="plan-pre">${Object.entries(PLAN_PRESETS).map(([k,v])=>`<button class="btn" data-planpre="${k}">${isFem(f)?sheify(v.n):v.n}</button>`).join('')}</div>
     <div class="plan-grid">${PLAN_KEYS.map(([k,l])=>`<label>${isFem(f)?sheify(l):l}<select data-plank="${k}">${planOpts(k).map(t=>`<option value="${t}"${(P[k]||'auto')===t?' selected':''}>${planName(t)}</option>`).join('')}</select></label>`).join('')}</div>
     <div class="plan-note">Early, middle and late are thirds of the scheduled distance. Simulated fights follow the plan; live, the corner starts each round on it.</div></div>`;
 }
@@ -14400,22 +14471,29 @@ function showProfile(f){
     av.style.cssText='width:56px;height:56px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid rgba(0,0,0,.3);';
     av.innerHTML=genAvatar(f);mhdr.insertBefore(av,mhdr.firstChild);
   } else if(mhdr){const av=mhdr.querySelector('.mhdr-avatar');if(av)av.innerHTML=genAvatar(f);}
-  document.getElementById('prof-meta').innerHTML=
-    `${nbf(f.nat)} <b>${f.nat.name}</b> · ${hometown(f).city} | Age ${f.age} | ${DIVS[f.dIdx].name} <span class="wt-tag">(${weightTag(f)})</span> | <span class="stbadge">${STYLES[f.styleKey||'BOXER_P'].name}</span> <span class="stbadge">${stanceName(f)}</span> ${traitBadge(f)}<br>`+
-    `"${f.nick||'The Fighter'}" | ${f.myFighter?'Syndicate HQ':f.stable||'Free Agent'} | Manager: ${mgrLine(f)}${f.optOwed?` | <span style="color:var(--orange)">⚖ ${f.optOwed.by} hold ${f.optOwed.left} option${f.optOwed.left>1?'s':''}</span>`:''} | Rank <b>#${f.rank}</b>${gpProfileLine(f)}${f.hr?` | Home ${f.hr.hw}-${f.hr.hl} · Away ${f.hr.aw}-${f.hr.al}`:''}${licLine(f)}${trLine(f)}${mediaLine(f)}<br>`+
-    `Rating <b>${f.rating}</b>${f.peakRating>f.rating?` | Peak <b>${f.peakRating}</b>`:''}<br><span style="font-size:calc(12.5px * var(--fs,1))">${orgRanksLine(f)}</span><br><span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim2)">🕰 ${ageLine(f)}</span>`+
-    (belts.length?`<br>${belts.map(b=>`<span class="fc-belt">${b.org}</span>`).join(' ')} CHAMPION`:'')+(isLineal(f)?` <span class="fc-belt" style="background:#5a3d00">👑 LINEAL</span>`:'')+beltRowHTML(belts.map(b=>b.org),'on-prof')+
-    `<div class="star-bar-wrap" style="margin-top:5px">
+  const fem=h=>isFem(f)?sheify(h):h,$p=id=>document.getElementById(id);
+  document.getElementById('prof-name').insertAdjacentHTML('beforeend',fem(`<small>${DIVS[f.dIdx].name} · ${f.rank?'#'+f.rank:'unranked'} · ${f.myFighter?'Syndicate HQ':f.stable||'Free agent'}</small>`));
+  const fact=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`,p=persona(f),bare=s=>s.replace(/^\s*\|\s*/,'');
+  $p('prof-meta').innerHTML=fem(
+    (belts.length?`<div class="pf-champ">${belts.map(b=>`<span class="fc-belt">${b.org}</span>`).join(' ')} CHAMPION${isLineal(f)?` <span class="fc-belt" style="background:#5a3d00">👑 LINEAL</span>`:''}</div>`:isLineal(f)?`<div class="pf-champ"><span class="fc-belt" style="background:#5a3d00">👑 LINEAL</span></div>`:'')+beltRowHTML(belts.map(b=>b.org),'on-prof')+
+    `<div class="pf-h">Profile</div><div class="pf-grid">`+
+    fact('Nationality',`${nbf(f.nat)} ${f.nat.name}`)+fact('Home town',hometown(f).city)+fact('Age',f.age)+fact('Nickname',`"${f.nick||'The Fighter'}"`)+
+    fact('Weight',`${DIVS[f.dIdx].name} <span class="wt-tag">(${weightTag(f)})</span>`)+fact('Style',STYLES[f.styleKey||'BOXER_P'].name)+fact('Stance',stanceName(f))+
+    fact('Rating',`${f.rating}${f.peakRating>f.rating?` · peak ${f.peakRating}`:''}`)+fact('Rank',`#${f.rank||'—'}${gpProfileLine(f)}`)+
+    (f.hr?fact('Home / away',`${f.hr.hw}-${f.hr.hl} · ${f.hr.aw}-${f.hr.al}`):'')+
+    fact('Manager',mgrLine(f)+(f.optOwed?` <span style="color:var(--orange)">· ⚖ ${f.optOwed.by} hold ${f.optOwed.left} option${f.optOwed.left>1?'s':''}</span>`:''))+
+    (licLine(f)?fact('Licence',bare(licLine(f))):'')+(trLine(f)?fact('Corner',bare(trLine(f))):'')+
+    fact('Public',`📱 ${fmtK(followers(f))} · ${p.k==='neutral'?'':p.icon+' '}${p.name}`)+`</div>`+
+    `<div class="pf-h">World rankings</div><div class="pf-ranks">${orgRanksLine(f)}</div><div class="pf-clock">🕰 ${ageLine(f)}</div>`+
+    `<div class="star-bar-wrap" style="margin-top:8px">
       <span class="star-label">STAR POWER ${Math.round(f.starPower||0)}/100</span>
       <div class="star-bar-bg"><div class="star-bar-fill" style="width:${f.starPower||0}%"></div></div>
       <span style="font-size:calc(12px * var(--fs,1));color:var(--gold-dim)">${getStarLabel(f.starPower||0)}</span>
     </div>`+
-    (f.trait?`<div style="font-size:calc(13px * var(--fs,1));color:var(--dim);margin-top:5px;padding:5px 8px;background:#191613;border-radius:3px;border-left:2px solid ${f.trait.cls.includes('warrior')?'var(--red)':f.trait.cls.includes('showman')?'var(--orange)':f.trait.cls.includes('prospect')?'var(--blue)':f.trait.cls.includes('veteran')?'var(--gold)':'var(--dim)'}">
-      <b style="color:var(--text)">${f.trait.name}:</b> ${f.trait.desc}
-    </div>`:'')+
-    (f.tempFatigue?`<div class="weight-warn">⚠ Fighter is carrying fatigue from last bout — higher injury risk</div>`:'')+orderLine(f);
-  if(isFem(f)){const pm=document.getElementById('prof-meta');pm.innerHTML=sheify(pm.innerHTML);}
-  {const b=bioOf(f);if(b)document.getElementById('prof-meta').insertAdjacentHTML('beforeend',`<div class="fbio">${b}</div>`);}
+    (f.trait?`<div class="pf-trait">${traitBadge(f)} ${f.trait.desc}</div>`:'')+
+    (f.tempFatigue?`<div class="weight-warn">⚠ Fighter is carrying fatigue from last bout — higher injury risk</div>`:'')+orderLine(f));
+  {const b=bioOf(f);if(b)$p('prof-meta').insertAdjacentHTML('beforeend',`<div class="fbio">${b}</div>`);}
+  $p('prof-scout').innerHTML=fem(pfScoutHTML(f));
   const st=document.getElementById('prof-status');
   if(f.injury)st.innerHTML=`<span style="color:var(--red)">🏥 ${f.injury.name}: ${Math.max(0,f.injury.until-S.week)}wk</span>`;
   else if(wc>0)st.innerHTML=`<span style="color:var(--orange)">⚖️ Weight camp: ${wc}wk</span>`;
@@ -14423,10 +14501,14 @@ function showProfile(f){
   else if(wl>0)st.innerHTML=`<span style="color:var(--red)">⏳ Rest: ${wl}wk${wl!==1?'s':''}</span>`;
   else st.innerHTML=`<span style="color:var(--green)">✓ Available</span>`;
   document.getElementById('prof-rec').textContent=`${recTxt(f)}${(f.streak||0)>=2?`  🔥${f.streak}`:''}`;
-  document.getElementById('prof-attrs').innerHTML=
+  $p('prof-form').innerHTML=pfForm(f);
+  $p('prof-attrs').innerHTML=fem(
     [['POWER',f.power,'#dd4400'],['SPEED',f.speed,'#0088bb'],['CHIN',f.chin,'#8844cc']].map(([k,v,c])=>
       `<div class="arow"><div class="aname">${k}</div><div class="abg"><div class="afill" style="width:${v}%;background:${c}"></div></div><div class="aval">${v}</div></div>`
-    ).join('')+tbCardHTML(f)+careerHTML(f);
+    ).join('')+tbCardHTML(f));
+  $p('prof-career').innerHTML=fem(careerHTML(f));
+  $p('prof-hist').innerHTML=fem(pfRecordHTML(f));
+  $p('prof-hist').querySelectorAll('[data-pf]').forEach(a=>{a.onclick=()=>{const o=fById(+a.dataset.pf);if(o)showProfile(o);};});
   const morEl=document.getElementById('prof-morale');
   if(f.myFighter){
     const m=f.morale||60;
@@ -14469,11 +14551,6 @@ function showProfile(f){
     const wmb=document.getElementById(`wmbtn-${f.id}`);
     if(wmb)wmb.onclick=()=>{document.getElementById('prof-bg').classList.remove('on');openWM(f);};
   } else campEl.innerHTML='';
-  const histEl=document.getElementById('prof-hist');
-  if(f.hist&&f.hist.length){
-    histEl.innerHTML=`<div class="msec"><div class="msec-title">RECENT FIGHTS</div>`+
-      f.hist.slice(0,6).map(h=>`<div class="fhi ${h.r==='W'?'w':h.r==='D'||h.r==='NC'?'d':'l'}">${wkShort(h.week)} — ${h.r} ${h.r==='W'?'def.':h.r==='D'?'drew with':h.r==='NC'?'no contest with':'lost to'} ${h.opp} (${h.method})</div>`).join('')+`</div>`;
-  } else histEl.innerHTML='';
   const actEl=document.getElementById('prof-acts');actEl.innerHTML='';
   const addBtn=(cls,txt,fn,dis)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=txt;if(dis)b.disabled=true;b.onclick=fn;actEl.appendChild(b);};
   const closeP=()=>document.getElementById('prof-bg').classList.remove('on');
@@ -14496,11 +14573,101 @@ function showProfile(f){
     addBtn('r','RELEASE (buyout)',()=>{const bo=Math.max(0,(f.wage||0)*4);if(bo>S.cash){toast(`Buyout costs $${bo.toLocaleString()}!`,'r');return;}if(!confirm(`Release ${f.name}? Buyout $${bo.toLocaleString()}.`))return;if(bo>0)ledger(`Buyout: ${f.name}`,-bo);departFighter(f,null);closeP();renderAll();});
     if(f.age>=30)addBtn('','🏛️ RETIRE',()=>{if(!confirm(`Retire ${f.name} and induct him into the Hall of Legends?`))return;retireMine(f);closeP();chkGoals();renderAll();});
   }
+  pfTabs(f);
   document.getElementById('prof-bg').classList.add('on');
 }
 document.getElementById('prof-close').onclick=()=>document.getElementById('prof-bg').classList.remove('on');
 document.getElementById('prof-bg').onclick=e=>{if(e.target===document.getElementById('prof-bg'))document.getElementById('prof-bg').classList.remove('on');};
 
+// ═══════════════════════════════════════════════
+// FIGHTER PROFILE — tabs, scouting report, full fight record
+// ═══════════════════════════════════════════════
+// Every bout is logged from recordBout with the opponent's record as it was going in:
+// [week, opp name, opp id, W, L, D, result, method, round, title orgs, opp rank]
+const BL_MAX=100;      // saves keep fewer for other people's fighters (serializeGame)
+function boutLog(fa,fb,res,ctx){
+  const orgs=ctx&&ctx.title&&ctx.orgs?ctx.orgs.join('/'):'';
+  [[fa,fb],[fb,fa]].forEach(([f,o])=>{
+    const r=res.nc?'NC':res.draw?'D':res.winner.id===f.id?'W':'L';
+    f.bl=f.bl||[];
+    f.bl.unshift([S.week,o.name,o.id,o.wins||0,o.losses||0,o.draws||0,r,methodShort(res.method),res.koRnd||0,orgs,o.rank||0]);
+    if(f.bl.length>BL_MAX)f.bl.length=BL_MAX;
+  });
+}
+// newest first; saves from before the log fill in from the short history
+function boutRows(f){
+  const rows=(f.bl||[]).map(b=>({wk:b[0],opp:b[1],id:b[2],rec:`${b[3]}-${b[4]}${b[5]?'-'+b[5]:''}`,r:b[6],m:b[7],rnd:b[8],title:b[9],rank:b[10]}));
+  const from=rows.length?rows[rows.length-1].wk:Infinity;
+  (f.hist||[]).forEach(h=>{if(h.week<from)rows.push({wk:h.week,opp:h.opp,r:h.r,m:h.method});});
+  return rows;
+}
+const methodShort=m=>/DECISION|DRAW/.test(m||'')?String(m).split(' ').map(w=>w[0]).join(''):m||'—';
+
+// the ratings, all on one 1–20 scale (each one is something the fight engine uses)
+function pfAttrs(f){
+  const R=tbRatings(f),c=v=>Math.max(1,Math.min(20,Math.round(v)));
+  return {HP:c(R.HP*2),HS:c((f.speed||60)/5),PA:c((R.PA-20)/2),AG:c(R.AG*2),DF:c(R.DF*2),KD:c(R.KD*2),KR:c(R.KR*2),CT:c(R.CT*2),CF:c(R.CF/15*20),EN:c(R.EN*2)};
+}
+// average and spread of each rating in his division
+function pfDivision(f){
+  const pool=S.fighters.filter(x=>x.dIdx===f.dIdx&&!x.retired).map(pfAttrs),mine=pfAttrs(f),out={};
+  Object.keys(mine).forEach(k=>{
+    const n=pool.length||1,avg=pool.reduce((s,a)=>s+a[k],0)/n,sd=Math.sqrt(pool.reduce((s,a)=>s+(a[k]-avg)**2,0)/n)||1;
+    out[k]={v:mine[k],avg,z:(mine[k]-avg)/sd};
+  });
+  return out;
+}
+const PF_GOOD={HP:'Heavy hands: can end it with one shot',HS:'Quick hands',PA:'Picks his punches and lands a high share',AG:'Takes the fight to the other man',DF:'Hard to hit cleanly',KD:'Takes a punch well',KR:'Recovers quickly when hurt',CT:'His skin rarely splits',CF:'Dictates range and pace',EN:'Strong in the late rounds'};
+const PF_BAD={HP:'Little power to keep opponents honest',HS:'Slow of hand',PA:'Wild: misses a lot',AG:'Slow to engage',DF:'There to be hit',KD:'Suspect chin',KR:'Struggles to recover once dropped',CT:'Cuts easily',CF:'Gets led around the ring',EN:'Fades late'};
+const PF_PLAN={KD:'He can be dropped: sit down on your shots when the openings come.',KR:'Once you hurt him, go after him.',CT:'Sharp work to the face could get him stopped on cuts.',EN:'Stay with him early and take him into the late rounds.',DF:'Pressure pays: he can be hit.',PA:'Make him miss and counter.',HP:'You can afford to walk him down.',HS:'Beat him to the punch.',CF:'Take the centre of the ring and set the pace.',AG:'Start fast and bank the early rounds.'};
+const PF_DANGER={HP:'Don\'t stand and trade with him.',CF:'Don\'t let him settle into his rhythm.',EN:'Don\'t expect him to tire.',HS:'Don\'t get drawn into a speed contest.'};
+function pfScout(f){
+  const D=pfDivision(f),keys=Object.keys(D);
+  const good=keys.filter(k=>D[k].z>=.8&&D[k].v>=11).sort((a,b)=>D[b].z-D[a].z).slice(0,3);
+  const bad=keys.filter(k=>D[k].z<=-.8&&D[k].v<=11).sort((a,b)=>D[a].z-D[b].z).slice(0,3);
+  const facts=[],w=f.wins||0,l=f.losses||0,out=w+l?layoffOf(f):0;
+  if(w>=3&&!l)facts.push(`Unbeaten in ${boutsOf(f)}.`);
+  if(w>=5)facts.push(`${koOf(f)} of ${w} wins inside the distance.`);
+  if(out>=26)facts.push(`Out of the ring for ${out} weeks.`);
+  const plan=[...bad.slice(0,2).map(k=>PF_PLAN[k]),...good.filter(k=>PF_DANGER[k]).slice(0,1).map(k=>PF_DANGER[k])];
+  return {good,bad,facts,plan};
+}
+function pfScoutHTML(f){
+  const s=pfScout(f),li=(keys,T,cls,none)=>keys.length?keys.map(k=>`<div class="pf-li ${cls}">${T[k]}</div>`).join(''):`<div class="pf-li none">${none}</div>`;
+  return `<div class="pf-h">Scouting report <span>against the ${DIVS[f.dIdx].name} division</span></div>
+    <div class="pf-two"><div><div class="pf-sub">Strengths</div>${li(s.good,PF_GOOD,'good','Nothing that stands out')}</div>
+    <div><div class="pf-sub">Weaknesses</div>${li(s.bad,PF_BAD,'bad','No obvious hole')}</div></div>
+    ${s.plan.length?`<div class="pf-sub">${f.myFighter?'How opponents will come at him':'How to beat him'}</div>${s.plan.map(p=>`<div class="pf-li">${p}</div>`).join('')}`:''}
+    ${s.facts.length?`<div class="pf-facts">${s.facts.join(' ')}</div>`:''}`;
+}
+function pfForm(f){
+  const L=boutRows(f).slice(0,6).reverse();
+  return L.length?`<span class="pf-form" title="Last ${L.length}, oldest first">${L.map(b=>`<i class="${b.r==='W'?'w':b.r==='L'?'l':'d'}">${b.r==='NC'?'N':b.r}</i>`).join('')}</span>`:'';
+}
+function pfRecordHTML(f){
+  const w=f.wins||0,l=f.losses||0,d=f.draws||0,nc=f.ncs||0,total=w+l+d+nc,rows=boutRows(f);
+  const tile=(v,k)=>`<div><b>${v}</b><span>${k}</span></div>`;
+  let h=`<div class="pf-tiles">${tile(total,'Fights')}${tile(w,'Won')}${tile(l,'Lost')}${tile(d,'Drawn')}${tile(koOf(f),'Won by KO')}${tile(w?Math.round(koOf(f)/w*100)+'%':'—','KO rate')}</div>`;
+  if(!rows.length)return h+`<div class="pf-note">${total?'These bouts happened before he came onto your radar: no details on file.':'Yet to make his debut.'}</div>`;
+  h+=`<div class="tblwrap"><table class="pf-tbl"><thead><tr><th>Date</th><th></th><th>Opponent</th><th>How</th><th>Rd</th></tr></thead><tbody>`+
+    rows.map(b=>`<tr><td class="dt">${wkShort(b.wk)}</td><td><i class="pf-r ${b.r==='W'?'w':b.r==='L'?'l':'d'}">${b.r}</i></td>
+      <td>${b.id&&fById(b.id)?`<a class="pf-opp" data-pf="${b.id}">${b.opp}</a>`:b.opp}${b.rec?`<span class="pf-orec">${b.rec}${b.rank?` · #${b.rank}`:''}</span>`:''}${b.title?`<span class="pf-title">${b.title} title</span>`:''}</td>
+      <td title="${b.m}">${methodShort(b.m)}</td><td>${b.rnd||'—'}</td></tr>`).join('')+`</tbody></table></div>`;
+  if(total>rows.length)h+=`<div class="pf-note">${total-rows.length} earlier bout${total-rows.length>1?'s':''} without details on file.</div>`;
+  return h;
+}
+let profTab='overview';
+function pfTabs(f){
+  const tabs=[['overview','Overview'],['attrs','Attributes'],['record','Record'],['career','Career'],...(f.myFighter?[['camp','Training']]:[])];
+  if(!tabs.some(t=>t[0]===profTab))profTab='overview';
+  const bar=document.getElementById('prof-tabs');
+  const show=t=>{profTab=t;
+    bar.querySelectorAll('button').forEach(b=>{const on=b.dataset.pt===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+    document.querySelectorAll('#prof-bg .ppane').forEach(p=>p.classList.toggle('on',p.dataset.p===t));};
+  bar.innerHTML=tabs.map(([k,l])=>`<button role="tab" data-pt="${k}">${l}</button>`).join('');
+  bar.querySelectorAll('button').forEach(b=>{b.onclick=()=>show(b.dataset.pt);});
+  show(profTab);
+}
 // ═══════════════════════════════════════════════
 // INBOX + WEEK SUMMARY
 // ═══════════════════════════════════════════════
@@ -14578,13 +14745,15 @@ function renderInbox(el){
   document.getElementById('bcast-txt').textContent=`MANAGER INBOX — ${wkTxt(S.week).toUpperCase()}`;
   const items=buildInbox();updInboxBadge(items.length);
   if(!items.length){el.innerHTML='<div class="empty">✓ All clear — no alerts this week.<br>Advance the week to continue.</div>';return;}
+  // the whole item decides he or she: the name is often only in the heading
+  const she=items.map(it=>aboutWoman(`${it.title} ${it.desc}`)),g=(i,t)=>she[i]?sheify(t):t;
   el.innerHTML=`<div class="snote">${items.length} item${items.length!==1?'s':''} need your attention.</div>`
     +items.map((item,ii)=>`<div class="ib ${item.type}">
       <div class="ib-icon">${item.icon}</div>
       <div class="ib-body">
-        <div class="ib-title">${gtx(item.title)}</div>
-        <div class="ib-desc">${gtx(item.desc)}</div>
-        ${item.btns?`<div class="ib-acts">${item.btns.map((b,j)=>`<button class="btn ${b.c||'b'}" data-ib="${ii}:${j}">${b.l}</button>`).join('')}</div>`:item.act?`<div class="ib-acts"><button class="btn ${item.type==='urg'?'r':item.type==='gd'?'g':'b'}" data-go="${item.act}">GO TO ${item.act.toUpperCase()}</button></div>`:''}
+        <div class="ib-title">${g(ii,item.title)}</div>
+        <div class="ib-desc">${g(ii,item.desc)}</div>
+        ${item.btns?`<div class="ib-acts">${item.btns.map((b,j)=>`<button class="btn ${b.c||'b'}" data-ib="${ii}:${j}">${g(ii,b.l)}</button>`).join('')}</div>`:item.act?`<div class="ib-acts"><button class="btn ${item.type==='urg'?'r':item.type==='gd'?'g':'b'}" data-go="${item.act}">GO TO ${item.act.toUpperCase()}</button></div>`:''}
       </div>
     </div>`).join('');
   el.querySelectorAll('[data-ib]').forEach(b=>{b.onclick=()=>{const[i,j]=b.dataset.ib.split(':').map(Number);items[i].btns[j].fn();renderAll();};});
@@ -14603,7 +14772,7 @@ function showWSum(){
   document.getElementById('wsum-title').textContent=`${wkTxt(S.week).toUpperCase()} — BRIEFING`;
   const urg=items.filter(x=>x.type==='urg'),wrn=items.filter(x=>x.type==='wrn');
   const inf=items.filter(x=>x.type==='inf'),gd=items.filter(x=>x.type==='gd');
-  const sec=(title,color,arr)=>arr.length?`<div class="wsec"><div class="wsec-title" style="color:${color}">${title}</div>${arr.map(i=>`<div class="witem"><b>${i.icon}</b> ${i.title}<br><span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">${i.desc}</span></div>`).join('')}</div>`:'';
+  const sec=(title,color,arr)=>arr.length?`<div class="wsec"><div class="wsec-title" style="color:${color}">${title}</div>${arr.map(i=>gtx(`<div class="witem"><b>${i.icon}</b> ${i.title}<br><span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">${i.desc}</span></div>`)).join('')}</div>`:'';
   document.getElementById('wsum-body').innerHTML=
     sec('ACTION REQUIRED','var(--red)',urg)+sec('UPCOMING','var(--gold)',wrn)+sec('INFORMATION','var(--blue)',inf)+sec('NEARLY THERE','var(--green)',gd)+
     `<div style="display:flex;gap:8px;margin-top:12px">

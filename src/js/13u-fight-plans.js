@@ -43,7 +43,7 @@ function planSummary(f){
 function planHTML(f){
   const P=planOf(f)||PLAN_PRESETS.auto.p;
   return `<div class="plan-box" data-plan="${f.id}"><div class="tb-h">📋 Fight plan <span class="plan-sum">${planOn(f)?'':'— the trainer decides'}</span></div>
-    <div class="plan-pre">${Object.entries(PLAN_PRESETS).map(([k,v])=>`<button class="btn" data-planpre="${k}">${v.n}</button>`).join('')}</div>
+    <div class="plan-pre">${Object.entries(PLAN_PRESETS).map(([k,v])=>`<button class="btn" data-planpre="${k}">${isFem(f)?sheify(v.n):v.n}</button>`).join('')}</div>
     <div class="plan-grid">${PLAN_KEYS.map(([k,l])=>`<label>${isFem(f)?sheify(l):l}<select data-plank="${k}">${planOpts(k).map(t=>`<option value="${t}"${(P[k]||'auto')===t?' selected':''}>${planName(t)}</option>`).join('')}</select></label>`).join('')}</div>
     <div class="plan-note">Early, middle and late are thirds of the scheduled distance. Simulated fights follow the plan; live, the corner starts each round on it.</div></div>`;
 }

@@ -73,6 +73,8 @@ The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click 
 - Belts & venues (`10c-belts-venues.js`): `beltSVG(org)` (original designs per body; any other org string, e.g. the promotion's, gets a blue belt; no ids/gradients), `stakeOrgs(fight)` (which belts are on the line; `fight.promoTitle` for promotion bouts), `beltRowHTML`. `sceneOf(fight)` → club/bar/hall/arena/stadium from the booked venue's cap (`fight.sceneVenue` for promotion main events), else from title/PPV/rank; `sceneBack(ctx,scene,names,plain)` paints it for the ring (`makeRing(fa,fb,fight)`, crowd rows `VN_ROWS`, lamps `VN_LIGHTS`) and the poster.
 - Fight poster (`13y-fight-poster.js`): `posterData(fight)` → `posterDraw(canvas,D,imgs)` (1080×1350) → `openPoster(fight)` in `set-bg`; drawn once at once, then again when the portrait and belt SVGs have loaded as images (`svgImage`); text fallback where canvas can't export. Buttons: each of your fight-card posters (`[data-pst]`), Promotion event tab (`#pr-poster`, `prPosterFight`).
 - Ring animation (`10b-ring-animation.js`, `makeRing`): a 640×300 canvas (boxers, referee, crowd) driven by `exch(ex,stepMs)`, `bell`, `rest`, `finish`; the punch shown is read from the commentary line (`rgPunchType`), `state()` is for tests; purely visual. `.ring-wrap` is sticky while the fight is live and gets `.done` at the result. Sound = `SFX` (WebAudio, no assets); settings in `openSettings()`, guide `openGuide()`.
+- Fighter profile (`14a-fighter-profile.js`; `showProfile` stays in `14-process-fight-result.js`): tabs Overview / Attributes / Record / Career / Training (`profTab`, `.ppane`; all panes stay in the DOM: `prof-scout`, `prof-meta`, `prof-attrs`, `prof-hist`, `prof-career`, `prof-morale`, `prof-camp`). `pfAttrs` puts ten engine-backed ratings on a 1-20 scale, `pfDivision` compares them with the division, `pfScout` turns that into strengths, weaknesses and advice. `boutLog` (from `recordBout`) keeps `f.bl`, a full record with the opponent's record going in (saves keep 4 bouts for other people's fighters).
+- She/her: `gtx`/`aboutWoman` switch text that names a woman and no man; for a block whose name is only in the heading, test heading and body together (see `renderInbox`).
 
 ## Gotchas
 - Check for duplicate top-level names after adding code (past clashes: `rivalTick`, `TIERS`, `pick`, `rnd`). Quick check: `node -e` parse each declaration, or just build and load in jsdom (a redeclaration kills the whole script: "gameReady is not defined").
@@ -127,6 +129,7 @@ The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click 
 - `src/js/13y-fight-poster.js`: FIGHT POSTER (saveable image of a booked fight)
 - `src/js/13z-phone-app.js`: PHONE APP (install tags, offline worker registration, Settings entry)
 - `src/js/14-process-fight-result.js`: PROCESS FIGHT RESULT; PROFILE MODAL
+- `src/js/14a-fighter-profile.js`: FIGHTER PROFILE (tabs, scouting report, full fight record)
 - `src/js/14b-inbox.js`: INBOX + WEEK SUMMARY (`buildInbox` chain, `showWSum`)
 - `src/js/14b-render.js`: RENDER FUNCTIONS (every screen's `render*`)
 - `src/js/14c-controls-init.js`: CONTROLS; SPLASH + INIT

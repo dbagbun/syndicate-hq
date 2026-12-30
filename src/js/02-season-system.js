@@ -453,11 +453,11 @@ function renderMarket(el){
   let h=`<div class="snote">Every deal has four terms: the signing bonus, your cut of his purses, his weekly wage and the number of fights. Better fighters accept a smaller cut. When a contract runs out you have 6 weeks to agree a new one — and rival promoters circle fighters in the last fight of a deal.</div>`;
   const myP=S.poach.filter(p=>{const f=fById(p.fid);return f&&f.myFighter;});
   if(myP.length){
-    h+=`<div class="ptitle" style="margin-bottom:6px">🦈 RIVAL OFFERS FOR YOUR FIGHTERS</div>`+myP.map(p=>{const f=fById(p.fid);return `<div class="offer order-card" style="border-left-color:var(--red)">
+    h+=`<div class="ptitle" style="margin-bottom:6px">🦈 RIVAL OFFERS FOR YOUR FIGHTERS</div>`+myP.map(p=>{const f=fById(p.fid);return gtxF(`<div class="offer order-card" style="border-left-color:var(--red)">
       <div class="of-icon">🦈</div><div class="of-text"><strong>${p.by} want ${f.name}</strong><br/>
       ${money(p.bonus)} up front · ${pct(p.cut)} cut · $${p.wage}/wk · ${p.fights} fights<br/>
       <span class="of-warn">Answer by ${wkTxt(p.exp)} — or he agrees terms with them.</span></div>
-      <div class="of-acts"><button class="btn g" data-mk="match:${f.id}">BEAT THE OFFER</button><button class="btn r" data-mk="letgo:${p.fid}">LET HIM GO</button></div></div>`;}).join('');
+      <div class="of-acts"><button class="btn g" data-mk="match:${f.id}">BEAT THE OFFER</button><button class="btn r" data-mk="letgo:${p.fid}">LET HIM GO</button></div></div>`,f);}).join('');
   }
   h+=`<div class="ptitle" style="margin:6px 0">YOUR STABLE — CONTRACTS</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>CUT</th><th>FIGHTS</th><th>WAGE</th><th>VALUE</th><th>STATUS</th><th></th></tr></thead><tbody>`+
     (S.myF.map(f=>{const c=f.contract||{};const exp=c.fightsRemaining===0;

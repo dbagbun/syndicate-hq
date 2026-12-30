@@ -8,6 +8,7 @@ function toast(msg,cls='',dur=3500){
   const el=document.createElement('div');
   el.className=`toast ${cls}`;el.textContent=typeof gtx==='function'?gtx(msg):msg;
   c.appendChild(el);
+  if(window.innerWidth<=600)while(c.children.length>2)c.firstElementChild.remove();
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),350);},dur);
 }
 
@@ -85,7 +86,7 @@ function serializeGame(){
   return{
     v:3,savedAt:Date.now(),uid:UID,
     st:pick(S,['cash','week','baseOH','news','finLog','sponsorInc','rep','repFrac','poolV','rivQ','trilogyWins','rustWins','lateKOs','promo','auctions','warsWon','cutman','eventSeq','mgrQ','optHeld','advRel','orgRel','orgConv','chem','stableQ','h2h','tHist','lineal','belts','totalWins','totalKOs','totalFights','eventsPromoted','divisionMoves','counterAccepted','newsFilter','rival','cashHistory','orders','orderSeq','undisputed','ppvHeadlined','bidsWon','unificationsWon','undisputedWon','legends','poach','decisions','decSeq','coups','careersV','tv','academy','feuds','maxHype','shortWins','story','career','disputes','officials','dope','dopeQ','trainers','trCalls','awards','mediaQ','lifeQ','exMine','cstats','banQ','loan','loanCd','redWeeks','gp','gpWon','p4p','mode','boxerId','boxerSnap','boxerAm','proWeek','amSnap','pr','trQueue','staffP','staffMkt','stCalls','bx','fac','coIn','coWins','ob','bxs','sst','sf','prs','awNight','recs','hof','recMine','hofMine','multiWeight','scen','dream','cal','era','customF','lastBackup']),
-    fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH})),
+    fighters:S.fighters.map(f=>({...f,nat:f.nat?.code||'US',trait:f.trait?.id||null,hist:(!f.myFighter&&f.hist&&f.hist.length>4)?f.hist.slice(0,4):f.hist,rH:(!f.myFighter&&f.rH&&f.rH.length>10)?f.rH.slice(-10):f.rH,bl:(!f.myFighter&&f.bl&&f.bl.length>4)?f.bl.slice(0,4):f.bl})),
     myF:S.myF.map(f=>f.id),
     card:S.card.map(c=>({...c,_settle:undefined,fa:c.fa.id,fb:c.fb.id,venue:c.venue?.name||null})),
     offers:S.offers.map(o=>({...o,fighter:o.fighter.id,opp:o.opp.id})),

@@ -235,13 +235,14 @@ function sheify(t){
 }
 // Free text: if it's about a woman fighter (and no male fighter), switch the pronouns
 let _femCache={wk:-1,n:0,names:[],male:[]};
-function gtx(t){
-  if(!t||typeof t!=='string'||!S.fighters)return t;
-  if(_femCache.wk!==S.week||_femCache.n!==S.fighters.length){_femCache={wk:S.week,n:S.fighters.length,names:S.fighters.filter(isFem).map(f=>f.name),male:S.fighters.filter(f=>!isFem(f)).map(f=>f.name)};}
-  if(!_femCache.names.some(n=>t.includes(n)))return t;
-  if(_femCache.male.some(n=>t.includes(n)))return t;
-  return sheify(t);
+// does the text name a woman and no man? (headings shout names in capitals, so compare that way)
+function aboutWoman(t){
+  if(!t||typeof t!=='string'||!S.fighters)return false;
+  if(_femCache.wk!==S.week||_femCache.n!==S.fighters.length){const up=f=>f.name.toUpperCase();_femCache={wk:S.week,n:S.fighters.length,names:S.fighters.filter(isFem).map(up),male:S.fighters.filter(f=>!isFem(f)).map(up)};}
+  const u=t.toUpperCase();
+  return _femCache.names.some(n=>u.includes(n))&&!_femCache.male.some(n=>u.includes(n));
 }
+function gtx(t){return aboutWoman(t)?sheify(t):t;}
 const gtxF=(t,f)=>isFem(f)?sheify(t):t;
 const maxRounds=fa=>isW(fa.dIdx)?10:12;
 // Scheduled distance: novices box 4s and 6s, prospects 8s, contenders 10s, world titles 12 (women 10)
@@ -376,6 +377,7 @@ function recordBout(fa,fb,res,ctx){
       m:res.method,r:res.koRnd||null,cards:cardsTxt(res).trim(),unif:!!ctx.unif,mine:!!(fa.myFighter||fb.myFighter),champ:[...held(fa),...held(fb)].length?(held(fa).length?fa.name:fb.name):null});
     if(S.tHist.length>HIST_MAX)S.tHist.pop();
   }
+  boutLog(fa,fb,res,ctx);
   try{timelineAfter(fa,fb,res,ctx);}catch(e){}
   if(res&&!res.nc&&!res.draw&&res.winner&&res.loser){const W=res.winner,L=res.loser,lr=L.rank||99,wr=W.rank||99;
     if(W.rq==null)W.rq=(W.qw||0)*8;if(L.rq==null)L.rq=(L.qw||0)*8;

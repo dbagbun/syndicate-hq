@@ -121,22 +121,29 @@ function showProfile(f){
     av.style.cssText='width:56px;height:56px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid rgba(0,0,0,.3);';
     av.innerHTML=genAvatar(f);mhdr.insertBefore(av,mhdr.firstChild);
   } else if(mhdr){const av=mhdr.querySelector('.mhdr-avatar');if(av)av.innerHTML=genAvatar(f);}
-  document.getElementById('prof-meta').innerHTML=
-    `${nbf(f.nat)} <b>${f.nat.name}</b> · ${hometown(f).city} | Age ${f.age} | ${DIVS[f.dIdx].name} <span class="wt-tag">(${weightTag(f)})</span> | <span class="stbadge">${STYLES[f.styleKey||'BOXER_P'].name}</span> <span class="stbadge">${stanceName(f)}</span> ${traitBadge(f)}<br>`+
-    `"${f.nick||'The Fighter'}" | ${f.myFighter?'Syndicate HQ':f.stable||'Free Agent'} | Manager: ${mgrLine(f)}${f.optOwed?` | <span style="color:var(--orange)">⚖ ${f.optOwed.by} hold ${f.optOwed.left} option${f.optOwed.left>1?'s':''}</span>`:''} | Rank <b>#${f.rank}</b>${gpProfileLine(f)}${f.hr?` | Home ${f.hr.hw}-${f.hr.hl} · Away ${f.hr.aw}-${f.hr.al}`:''}${licLine(f)}${trLine(f)}${mediaLine(f)}<br>`+
-    `Rating <b>${f.rating}</b>${f.peakRating>f.rating?` | Peak <b>${f.peakRating}</b>`:''}<br><span style="font-size:calc(12.5px * var(--fs,1))">${orgRanksLine(f)}</span><br><span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim2)">🕰 ${ageLine(f)}</span>`+
-    (belts.length?`<br>${belts.map(b=>`<span class="fc-belt">${b.org}</span>`).join(' ')} CHAMPION`:'')+(isLineal(f)?` <span class="fc-belt" style="background:#5a3d00">👑 LINEAL</span>`:'')+beltRowHTML(belts.map(b=>b.org),'on-prof')+
-    `<div class="star-bar-wrap" style="margin-top:5px">
+  const fem=h=>isFem(f)?sheify(h):h,$p=id=>document.getElementById(id);
+  document.getElementById('prof-name').insertAdjacentHTML('beforeend',fem(`<small>${DIVS[f.dIdx].name} · ${f.rank?'#'+f.rank:'unranked'} · ${f.myFighter?'Syndicate HQ':f.stable||'Free agent'}</small>`));
+  const fact=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`,p=persona(f),bare=s=>s.replace(/^\s*\|\s*/,'');
+  $p('prof-meta').innerHTML=fem(
+    (belts.length?`<div class="pf-champ">${belts.map(b=>`<span class="fc-belt">${b.org}</span>`).join(' ')} CHAMPION${isLineal(f)?` <span class="fc-belt" style="background:#5a3d00">👑 LINEAL</span>`:''}</div>`:isLineal(f)?`<div class="pf-champ"><span class="fc-belt" style="background:#5a3d00">👑 LINEAL</span></div>`:'')+beltRowHTML(belts.map(b=>b.org),'on-prof')+
+    `<div class="pf-h">Profile</div><div class="pf-grid">`+
+    fact('Nationality',`${nbf(f.nat)} ${f.nat.name}`)+fact('Home town',hometown(f).city)+fact('Age',f.age)+fact('Nickname',`"${f.nick||'The Fighter'}"`)+
+    fact('Weight',`${DIVS[f.dIdx].name} <span class="wt-tag">(${weightTag(f)})</span>`)+fact('Style',STYLES[f.styleKey||'BOXER_P'].name)+fact('Stance',stanceName(f))+
+    fact('Rating',`${f.rating}${f.peakRating>f.rating?` · peak ${f.peakRating}`:''}`)+fact('Rank',`#${f.rank||'—'}${gpProfileLine(f)}`)+
+    (f.hr?fact('Home / away',`${f.hr.hw}-${f.hr.hl} · ${f.hr.aw}-${f.hr.al}`):'')+
+    fact('Manager',mgrLine(f)+(f.optOwed?` <span style="color:var(--orange)">· ⚖ ${f.optOwed.by} hold ${f.optOwed.left} option${f.optOwed.left>1?'s':''}</span>`:''))+
+    (licLine(f)?fact('Licence',bare(licLine(f))):'')+(trLine(f)?fact('Corner',bare(trLine(f))):'')+
+    fact('Public',`📱 ${fmtK(followers(f))} · ${p.k==='neutral'?'':p.icon+' '}${p.name}`)+`</div>`+
+    `<div class="pf-h">World rankings</div><div class="pf-ranks">${orgRanksLine(f)}</div><div class="pf-clock">🕰 ${ageLine(f)}</div>`+
+    `<div class="star-bar-wrap" style="margin-top:8px">
       <span class="star-label">STAR POWER ${Math.round(f.starPower||0)}/100</span>
       <div class="star-bar-bg"><div class="star-bar-fill" style="width:${f.starPower||0}%"></div></div>
       <span style="font-size:calc(12px * var(--fs,1));color:var(--gold-dim)">${getStarLabel(f.starPower||0)}</span>
     </div>`+
-    (f.trait?`<div style="font-size:calc(13px * var(--fs,1));color:var(--dim);margin-top:5px;padding:5px 8px;background:#191613;border-radius:3px;border-left:2px solid ${f.trait.cls.includes('warrior')?'var(--red)':f.trait.cls.includes('showman')?'var(--orange)':f.trait.cls.includes('prospect')?'var(--blue)':f.trait.cls.includes('veteran')?'var(--gold)':'var(--dim)'}">
-      <b style="color:var(--text)">${f.trait.name}:</b> ${f.trait.desc}
-    </div>`:'')+
-    (f.tempFatigue?`<div class="weight-warn">⚠ Fighter is carrying fatigue from last bout — higher injury risk</div>`:'')+orderLine(f);
-  if(isFem(f)){const pm=document.getElementById('prof-meta');pm.innerHTML=sheify(pm.innerHTML);}
-  {const b=bioOf(f);if(b)document.getElementById('prof-meta').insertAdjacentHTML('beforeend',`<div class="fbio">${b}</div>`);}
+    (f.trait?`<div class="pf-trait">${traitBadge(f)} ${f.trait.desc}</div>`:'')+
+    (f.tempFatigue?`<div class="weight-warn">⚠ Fighter is carrying fatigue from last bout — higher injury risk</div>`:'')+orderLine(f));
+  {const b=bioOf(f);if(b)$p('prof-meta').insertAdjacentHTML('beforeend',`<div class="fbio">${b}</div>`);}
+  $p('prof-scout').innerHTML=fem(pfScoutHTML(f));
   const st=document.getElementById('prof-status');
   if(f.injury)st.innerHTML=`<span style="color:var(--red)">🏥 ${f.injury.name}: ${Math.max(0,f.injury.until-S.week)}wk</span>`;
   else if(wc>0)st.innerHTML=`<span style="color:var(--orange)">⚖️ Weight camp: ${wc}wk</span>`;
@@ -144,10 +151,14 @@ function showProfile(f){
   else if(wl>0)st.innerHTML=`<span style="color:var(--red)">⏳ Rest: ${wl}wk${wl!==1?'s':''}</span>`;
   else st.innerHTML=`<span style="color:var(--green)">✓ Available</span>`;
   document.getElementById('prof-rec').textContent=`${recTxt(f)}${(f.streak||0)>=2?`  🔥${f.streak}`:''}`;
-  document.getElementById('prof-attrs').innerHTML=
+  $p('prof-form').innerHTML=pfForm(f);
+  $p('prof-attrs').innerHTML=fem(
     [['POWER',f.power,'#dd4400'],['SPEED',f.speed,'#0088bb'],['CHIN',f.chin,'#8844cc']].map(([k,v,c])=>
       `<div class="arow"><div class="aname">${k}</div><div class="abg"><div class="afill" style="width:${v}%;background:${c}"></div></div><div class="aval">${v}</div></div>`
-    ).join('')+tbCardHTML(f)+careerHTML(f);
+    ).join('')+tbCardHTML(f));
+  $p('prof-career').innerHTML=fem(careerHTML(f));
+  $p('prof-hist').innerHTML=fem(pfRecordHTML(f));
+  $p('prof-hist').querySelectorAll('[data-pf]').forEach(a=>{a.onclick=()=>{const o=fById(+a.dataset.pf);if(o)showProfile(o);};});
   const morEl=document.getElementById('prof-morale');
   if(f.myFighter){
     const m=f.morale||60;
@@ -190,11 +201,6 @@ function showProfile(f){
     const wmb=document.getElementById(`wmbtn-${f.id}`);
     if(wmb)wmb.onclick=()=>{document.getElementById('prof-bg').classList.remove('on');openWM(f);};
   } else campEl.innerHTML='';
-  const histEl=document.getElementById('prof-hist');
-  if(f.hist&&f.hist.length){
-    histEl.innerHTML=`<div class="msec"><div class="msec-title">RECENT FIGHTS</div>`+
-      f.hist.slice(0,6).map(h=>`<div class="fhi ${h.r==='W'?'w':h.r==='D'||h.r==='NC'?'d':'l'}">${wkShort(h.week)} — ${h.r} ${h.r==='W'?'def.':h.r==='D'?'drew with':h.r==='NC'?'no contest with':'lost to'} ${h.opp} (${h.method})</div>`).join('')+`</div>`;
-  } else histEl.innerHTML='';
   const actEl=document.getElementById('prof-acts');actEl.innerHTML='';
   const addBtn=(cls,txt,fn,dis)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=txt;if(dis)b.disabled=true;b.onclick=fn;actEl.appendChild(b);};
   const closeP=()=>document.getElementById('prof-bg').classList.remove('on');
@@ -217,6 +223,7 @@ function showProfile(f){
     addBtn('r','RELEASE (buyout)',()=>{const bo=Math.max(0,(f.wage||0)*4);if(bo>S.cash){toast(`Buyout costs $${bo.toLocaleString()}!`,'r');return;}if(!confirm(`Release ${f.name}? Buyout $${bo.toLocaleString()}.`))return;if(bo>0)ledger(`Buyout: ${f.name}`,-bo);departFighter(f,null);closeP();renderAll();});
     if(f.age>=30)addBtn('','🏛️ RETIRE',()=>{if(!confirm(`Retire ${f.name} and induct him into the Hall of Legends?`))return;retireMine(f);closeP();chkGoals();renderAll();});
   }
+  pfTabs(f);
   document.getElementById('prof-bg').classList.add('on');
 }
 document.getElementById('prof-close').onclick=()=>document.getElementById('prof-bg').classList.remove('on');
