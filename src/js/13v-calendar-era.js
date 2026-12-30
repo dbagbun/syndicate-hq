@@ -15,7 +15,7 @@ function calState(){
 // the Saturday a game week falls on (52 weeks a season, kept in step with the real calendar)
 function wkDate(w){
   const y0=calState().y0,j1=Date.UTC(y0,0,1),dow=new Date(j1).getUTCDay(),d0=j1+((6-dow+7)%7)*864e5;
-  const t=new Date(d0+Math.round(((w||1)-1)*365.2425/52)*864e5);
+  const t=new Date(d0+Math.round(((w??1)-1)*365.2425/52)*864e5);
   let diff=6-t.getUTCDay();if(diff>3)diff-=7;
   return new Date(t.getTime()+diff*864e5);
 }

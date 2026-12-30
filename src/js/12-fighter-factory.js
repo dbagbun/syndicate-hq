@@ -37,7 +37,7 @@ function newF(opts={}){
   // Journeyman stat cap
   if(f.trait.id==='journeyman'){f.power=Math.min(80,f.power);f.speed=Math.min(80,f.speed);f.chin=Math.min(80,f.chin);}
   f.rating=Math.round((f.power+f.speed+f.chin)/3);
-  f.bday=Math.floor(Math.random()*52);f.wear=0;f.rH=[f.rating];f.earnings=0;
+  f.bday=Math.floor(Math.random()*52);f.wear=0;f.rH=[f.rating];f.earnings=0;f.proWk=(typeof S!=='undefined'&&S.week)||1;
   return f;
 }
 

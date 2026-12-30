@@ -41,12 +41,12 @@ async function boot(setup){
   await home();
   ok(tile(2).querySelector('.dt-v').textContent==='2-1-1','Last twelve months only, all your fighters');
   const row=()=>$(`.hs-row[data-hf="${E('S.myF[0].id')}"]`);
-  ok([...row().querySelectorAll('.form i')].map(x=>x.textContent).join('')==='DLW','Form runs oldest to newest');
-  ok(/Form: Drew, Lost, Won/.test(row().querySelector('.form').getAttribute('aria-label')),'Form is read out in words');
+  ok([...row().querySelectorAll('.form i')].map(x=>x.textContent).join('').endsWith('DLW'),'Form runs oldest to newest');
+  ok(/^Form: .*Drew, Lost, Won$/.test(row().querySelector('.form').getAttribute('aria-label')),'Form is read out in words');
   ok(/▲10/.test(row().textContent),'Ten places gained over the month');
   E('S.myF[0].rank=40');await home();ok(/▼10/.test(row().textContent),'And places lost');
   E('S.myF[0].rkH=[[59,S.myF[0].dIdx===0?1:0,3]]');await home();ok(!row().querySelector('.mv'),'No arrow after a change of weight');
-  E('S.myF[2].hist=[]');await home();ok(/No recent bouts/.test($(`.hs-row[data-hf="${E('S.myF[2].id')}"]`).textContent),'Nothing to show says so');
+  E('Object.assign(S.myF[2],{hist:[],bl:[],wins:0,losses:0,draws:0,pre:null})');await home();ok(/No recent bouts/.test($(`.hs-row[data-hf="${E('S.myF[2].id')}"]`).textContent),'Nothing to show says so');
 
   console.log('Top fighter');
   E("S.myF.forEach((f,i)=>f.rank=50+i);S.myF[1].rank=4");await home();

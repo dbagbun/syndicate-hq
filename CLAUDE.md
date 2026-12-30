@@ -80,6 +80,7 @@ The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click 
 - Home dashboard (`13yc-dashboard.js`): `dashTiles()` (cash + trend from `S.cashHistory`, `weekIn`/`weekOut`, 12-month form, top ranked or titles) and `diaryHTML()` (`dashDiary()`: everything dated that concerns you, `DASH_WKS` 26 ahead — add new dated events here). `formHTML`/`formOf` draw form squares from `f.hist`; `dashRankTick` (advWeek) keeps `f.rkH` on your fighters for `rankMove` arrows. Stable and Boxer Home use both; Promotion Home the diary.
 - Fight analysis (`13yd-fight-reports.js`, state `S.reports`, newest first, `REP_MAX` 80): `repSave` (from `recordBout`) keeps every round of a bout involving your fighters — punches, knockdowns, health/stamina at the bell, plans, control, judges' scores, key moments. `openReport(id)` (`#rep-bg`) draws it (`repHTML`, `repStory`); opened from 📊 on the profile record (`repOf(week,idA,idB)`) and from fight-night results.
 - One press, one week: the Advance button and the Space/Enter shortcut are ignored while `#advance-overlay` is up, and the shortcut leaves focused buttons alone. Tests that call `advWeek()` back to back must wait for the overlay.
+- Past bouts (`13ye-backstory.js`): a record brought into the game has fights behind it. Only `f.pre` [W,L,D,KO,winning run,age,belts,chin] is saved (set by `preSet` before his first in-game bout, worked out from the record for older saves) with `f.proWk` (when he appeared); `backstory(f)` rebuilds the bouts from the id, newest first, dated back from `proWk`, never in `f.hist`. A champion's latest wins carry the title; results a scenario wrote into `hist` (week<1) stay the latest ones. `boutRows(f)` = `gameRows(f)` (in-game) + `backstory(f)` — use it wherever a whole career is shown; a gym's form counts only `f.hist`. Anything that changes a record outside `recordBout` must keep the totals in step.
 - She/her: `gtx`/`aboutWoman` switch text that names a woman and no man; for a block whose name is only in the heading, test heading and body together (see `renderInbox`).
 
 ## Gotchas
@@ -138,6 +139,7 @@ The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click 
 - `src/js/13yb-find-compare.js`: SORTABLE TABLES; FIND A FIGHTER; SIDE BY SIDE
 - `src/js/13yc-dashboard.js`: HOME DASHBOARD (tiles, form, rank movement, diary)
 - `src/js/13yd-fight-reports.js`: FIGHT ANALYSIS (saved rounds, the analysis screen)
+- `src/js/13ye-backstory.js`: PAST BOUTS (the fights behind a record brought into the game)
 - `src/js/13z-phone-app.js`: PHONE APP (install tags, offline worker registration, Settings entry)
 - `src/js/14-process-fight-result.js`: PROCESS FIGHT RESULT; PROFILE MODAL
 - `src/js/14a-fighter-profile.js`: FIGHTER PROFILE (tabs, scouting report, full fight record)
