@@ -36,7 +36,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   ok(E(`(()=>{const f={nat:NATIONS.find(n=>n.code==="PR"),hometown:'San Juan'};return support(f,{code:'US',city:'New York'})===.7&&support(f,{code:'PR',city:'Bayamón'})===.7&&support(f,{code:'UK',city:'London'})===0})()`),'Puerto Ricans travel well to New York; strangers in London');
 
   console.log('2. Home advantage in the ring');
-  const r=JSON.parse(E(`(()=>{const mk=(id,c)=>({id,name:'Test '+id,wins:15,losses:2,rank:8,nat:NATIONS.find(n=>n.code===c),hometown:null,power:70,speed:70,chin:70,rating:70,styleKey:'BOXER_P',morale:60,dIdx:0,dirty:false});
+  const r=JSON.parse(E(`(()=>{const mk=(id,c)=>({id,name:'Test '+id,wins:15,losses:2,rank:8,nat:NATIONS.find(n=>n.code===c),hometown:null,power:70,speed:70,chin:70,rating:70,styleKey:'BOXER_P',sk:{},morale:60,dIdx:0,dirty:false});
     const a=mk(9001,'MX'),b=mk(9002,'UK');let home=0,neu=0,dec=0,hd=0,nd=0,ndn=0,n=2000;
     for(let i=0;i<n;i++){const r=simulate(a,b,{fa:a,fb:b,loc:hometown(a)});if(!r.draw&&r.winner===a)home++;if(/Decision/.test(r.method)){dec++;if(r.winner===a)hd++;}}
     for(let i=0;i<n;i++){const r=simulate(a,b,{fa:a,fb:b,loc:{code:'JP',city:'Tokyo'}});if(!r.draw&&r.winner===a)neu++;if(/Decision/.test(r.method)){ndn++;if(r.winner===a)nd++;}}

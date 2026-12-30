@@ -39,7 +39,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   const c0=E('S.cash');E('dopeTick()');ok(E('S.finLog?S.finLog.slice(0,8).some(x=>/testing programme/.test(x.m||x.msg||x.l||JSON.stringify(x))):true')&&E('S.cash')<c0,'Programme costs '+(c0-E('S.cash'))+' a week for '+E('S.myF.length')+' fighters');
 
   console.log('2. In the ring');
-  const r=JSON.parse(E(`(()=>{const mk=(id,c)=>({id,name:'T'+id,nat:NATIONS.find(n=>n.code===c),power:65,speed:65,chin:65,rating:65,styleKey:'BOXER_P',morale:60,dIdx:0});const a=mk(1,'JP'),b=mk(2,'UK');a.dirty=true;b.dirty=false;let n=2500,h=0;for(let i=0;i<n;i++){if(simulate(a,b,{fa:a,fb:b,loc:{code:'MX',city:'Tijuana'}}).winner===a)h++;}return JSON.stringify({p:Math.round(h/n*100)})})()`));
+  const r=JSON.parse(E(`(()=>{const mk=(id,c)=>({id,name:'T'+id,nat:NATIONS.find(n=>n.code===c),power:65,speed:65,chin:65,rating:65,styleKey:'BOXER_P',sk:{},morale:60,dIdx:0});const a=mk(1,'JP'),b=mk(2,'UK');a.dirty=true;b.dirty=false;let n=2500,h=0;for(let i=0;i<n;i++){if(simulate(a,b,{fa:a,fb:b,loc:{code:'MX',city:'Tijuana'}}).winner===a)h++;}return JSON.stringify({p:Math.round(h/n*100)})})()`));
   ok(r.p>=54&&r.p<=70,`A fighter who's using beats an equal clean fighter ${r.p}% of the time`);
 
   console.log('3. Caught: your fighter');

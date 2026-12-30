@@ -66,7 +66,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   d.getElementById('fn-done').click();
 
   console.log('4. The engine feels it');
-  const wr=E(`(()=>{const mk=(id,c)=>({id,name:'T'+id,nat:NATIONS.find(n=>n.code===c),power:65,speed:65,chin:65,rating:65,styleKey:'BOXER_P',morale:60,dIdx:0,dirty:false});const a=mk(90001,'JP'),b=mk(90002,'UK');const L={code:'MX',city:'Tijuana'};
+  const wr=E(`(()=>{const mk=(id,c)=>({id,name:'T'+id,nat:NATIONS.find(n=>n.code===c),power:65,speed:65,chin:65,rating:65,styleKey:'BOXER_P',sk:{},morale:60,dIdx:0,dirty:false});const a=mk(90001,'JP'),b=mk(90002,'UK');const L={code:'MX',city:'Tijuana'};
      const run=(e,dr)=>{let w=0;for(let i=0;i<3000;i++){a.fwEdge=e;a.drained=dr;b.fwEdge=0;b.drained=false;if(simulate(a,b,{fa:a,fb:b,loc:L}).winner===a)w++;}a.fwEdge=0;a.drained=false;return Math.round(w/3)/10;};
      return [run(0,false),run(.06,false),run(0,true)];})()`);
   ok(wr[1]>wr[0]&&wr[2]<wr[0],`Win rate for even fighters: baseline ${wr[0]}% · composed & opponent rattled ${wr[1]}% · drained ${wr[2]}%`);

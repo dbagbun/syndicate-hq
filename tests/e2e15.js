@@ -40,7 +40,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   ok(E('weightMissChance(ME,null)')>E('(()=>{const w=ME.walkLb;ME.walkLb=divLimit(ME.dIdx)*1.08;const r=weightMissChance(ME,null);ME.walkLb=w;return r})()'),'A brutal cut raises the chance of missing weight: '+Math.round(E('weightMissChance(ME,null)')*100)+'%');
 
   console.log('2. In the ring');
-  const r=JSON.parse(E(`(()=>{if(!S.belts)return '{}';const mk=(id,c,p)=>({id,name:'T'+id,nat:NATIONS.find(n=>n.code===c),power:65,speed:65,chin:65,rating:65,styleKey:'BOXER_P',morale:60,dIdx:6,walkLb:Math.round(147*(1+p/100)*2)/2,dirty:false});
+  const r=JSON.parse(E(`(()=>{if(!S.belts)return '{}';const mk=(id,c,p)=>({id,name:'T'+id,nat:NATIONS.find(n=>n.code===c),power:65,speed:65,chin:65,rating:65,styleKey:'BOXER_P',sk:{},morale:60,dIdx:6,walkLb:Math.round(147*(1+p/100)*2)/2,dirty:false});
     const run=(p,cl)=>{const a=mk(1,'JP',p),b=mk(2,'UK',8);let w=0;for(let i=0;i<2500;i++){if(simulate(a,b,{fa:a,fb:b,loc:{code:'MX',city:'Tijuana'},rehyd:cl}).winner===a)w++;}return Math.round(w/25)};
     return JSON.stringify({normal:run(9,false),brutal:run(16,false),brutalClause:run(16,true)})})()`));
   ok(r.normal>r.brutal&&r.brutal>r.brutalClause,`Vs a normal cutter: normal cut wins ${r.normal}%, brutal cut ${r.brutal}%, brutal cut under a rehydration clause ${r.brutalClause}%`);

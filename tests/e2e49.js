@@ -110,7 +110,7 @@ async function adv(d,E){
   ok(E('S.totalFights')===1&&E('S.myF[0].wins+S.myF[0].losses+(S.myF[0].draws||0)')===1,'Result recorded on your record');
 
   console.log('Pace and clinch in the engine');
-  const eng=JSON.parse(E(`(()=>{const mk=()=>{const f=newF({dIdx:6});Object.assign(f,{power:70,speed:70,chin:70,rating:70,styleKey:'BOXER_P',stance:'O',morale:70,starPower:0,trait:{id:'x',name:'',desc:'',cls:''}});return f;};
+  const eng=JSON.parse(E(`(()=>{const mk=()=>{const f=newF({dIdx:6});Object.assign(f,{power:70,speed:70,chin:70,rating:70,styleKey:'BOXER_P',sk:{},stance:'O',morale:70,starPower:0,trait:{id:'x',name:'',desc:'',cls:''}});return f;};
     const run=(pace,tac,n)=>{let thrown=0,sta=0,dmg=0,kos=0;for(let i=0;i<n;i++){const A=mk(),B=mk(),fs=createFight(A,B,null);fs.sides.a.pace=pace;fightRound(fs,tac,'ko');
       thrown+=fs.sides.a.punches.thrown;sta+=fs.sides.a.sta;dmg+=100-fs.sides.a.h;}return{thrown:thrown/n,sta:sta/n,dmg:dmg/n};};
     return JSON.stringify({all:run('all','balanced',400),easy:run('easy','balanced',400),steady:run('steady','balanced',400),clinch:run('steady','clinch',400)});})()`));
