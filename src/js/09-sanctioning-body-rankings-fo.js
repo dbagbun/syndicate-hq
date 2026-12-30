@@ -379,6 +379,7 @@ function recordBout(fa,fb,res,ctx){
     if(S.tHist.length>HIST_MAX)S.tHist.pop();
   }
   boutLog(fa,fb,res,ctx);
+  try{repSave(res,ctx);}catch(e){console.error(e);}
   try{timelineAfter(fa,fb,res,ctx);}catch(e){}
   if(res&&!res.nc&&!res.draw&&res.winner&&res.loser){const W=res.winner,L=res.loser,lr=L.rank||99,wr=W.rank||99;
     if(W.rq==null)W.rq=(W.qw||0)*8;if(L.rq==null)L.rq=(L.qw||0)*8;

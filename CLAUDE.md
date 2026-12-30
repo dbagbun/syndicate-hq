@@ -78,6 +78,7 @@ The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click 
 - Scouting (`12b-scouting.js`, state `S.scout` {id:week}, `S.fog`): `knowOf(f)` 0..1 (yours/custom/legend = 1; else fame, rank, bouts, belts, shared ring via `S.h2h`, booked opponent, film room/scouting network; a paid report = 1 for 52 weeks) → `fogOf(f)` 0..3. **Show other fighters' numbers only through `rtgTxt`, `potTxt`, `estVal`, `scRange`** (never raw `f.rating`/`power`/`potOf` in UI); errors are seeded from the id so they don't flicker, and the engine always uses the truth. Sorting by potential uses `potEst`.
 - Sorting, search, compare (`13yb-find-compare.js`): give a table `class="srt"` to make its headings sort (DOM sort, third tap restores; `data-sv` on a cell when its text can't be sorted; scouting estimates sort as shown). Paged lists must sort the data instead: market headings use `mktTh(key,label)` → `mktF.sort`/`mktF.rev`. `openFind(vs?)` (🔍 button, `/`) searches by name ignoring accents; `openCompare(a,b)` (profile `⚖ COMPARE`) lights a value only when the two ranges don't overlap (`pfRange`, shared with the ratings card).
 - Home dashboard (`13yc-dashboard.js`): `dashTiles()` (cash + trend from `S.cashHistory`, `weekIn`/`weekOut`, 12-month form, top ranked or titles) and `diaryHTML()` (`dashDiary()`: everything dated that concerns you, `DASH_WKS` 26 ahead — add new dated events here). `formHTML`/`formOf` draw form squares from `f.hist`; `dashRankTick` (advWeek) keeps `f.rkH` on your fighters for `rankMove` arrows. Stable and Boxer Home use both; Promotion Home the diary.
+- Fight analysis (`13yd-fight-reports.js`, state `S.reports`, newest first, `REP_MAX` 80): `repSave` (from `recordBout`) keeps every round of a bout involving your fighters — punches, knockdowns, health/stamina at the bell, plans, control, judges' scores, key moments. `openReport(id)` (`#rep-bg`) draws it (`repHTML`, `repStory`); opened from 📊 on the profile record (`repOf(week,idA,idB)`) and from fight-night results.
 - One press, one week: the Advance button and the Space/Enter shortcut are ignored while `#advance-overlay` is up, and the shortcut leaves focused buttons alone. Tests that call `advWeek()` back to back must wait for the overlay.
 - She/her: `gtx`/`aboutWoman` switch text that names a woman and no man; for a block whose name is only in the heading, test heading and body together (see `renderInbox`).
 
@@ -136,6 +137,7 @@ The repo root holds a prebuilt, ready-to-play `syndicate-hq.html` (double-click 
 - `src/js/13y-fight-poster.js`: FIGHT POSTER (saveable image of a booked fight)
 - `src/js/13yb-find-compare.js`: SORTABLE TABLES; FIND A FIGHTER; SIDE BY SIDE
 - `src/js/13yc-dashboard.js`: HOME DASHBOARD (tiles, form, rank movement, diary)
+- `src/js/13yd-fight-reports.js`: FIGHT ANALYSIS (saved rounds, the analysis screen)
 - `src/js/13z-phone-app.js`: PHONE APP (install tags, offline worker registration, Settings entry)
 - `src/js/14-process-fight-result.js`: PROCESS FIGHT RESULT; PROFILE MODAL
 - `src/js/14a-fighter-profile.js`: FIGHTER PROFILE (tabs, scouting report, full fight record)
