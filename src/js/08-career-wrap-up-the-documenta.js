@@ -417,11 +417,12 @@ const MGR_FIRST=['Lou','Sal','Marty','Frank','Dino','Teddy','Ray','Abe','Vince',
 const MGR_LAST=['Bracco','Finkel','DeLuca','Hargreaves','Mendez','Kaplan','Reilly','Okonkwo','Sato','Brandt','Castellano','Whitlock'];
 const ADVISERS=['Arthur Kessel','Mo Saleh','Victor Brandauer'];
 function mgrOf(f){
-  if(f.mgr)return f.mgr;
+  // a woman's family manager is her father or uncle: "brother" would read as "sister" beside a man's name
+  if(f.mgr){if(isFem(f)&&f.mgr.name.startsWith('His brother'))f.mgr.name=f.mgr.name.replace('His brother','Her uncle');return f.mgr;}
   const h=hashU(f.id*13+5),h2=hashU(f.id*29+11),h3=hashU(f.id*41+7);
   const type=h<.25?'shark':h<.5?'oldsch':h<.72?'family':'adviser';
   const sur=f.name.split(' ').slice(-1)[0];
-  const name=type==='family'?`${h2<.6?'His father':'His brother'}, ${MGR_FIRST[Math.floor(h3*MGR_FIRST.length)]} ${sur}`:type==='adviser'?ADVISERS[Math.floor(h2*ADVISERS.length)]:`${MGR_FIRST[Math.floor(h2*MGR_FIRST.length)]} ${MGR_LAST[Math.floor(h3*MGR_LAST.length)]}`;
+  const name=type==='family'?`${isFem(f)?(h2<.6?'Her father':'Her uncle'):(h2<.6?'His father':'His brother')}, ${MGR_FIRST[Math.floor(h3*MGR_FIRST.length)]} ${sur}`:type==='adviser'?ADVISERS[Math.floor(h2*ADVISERS.length)]:`${MGR_FIRST[Math.floor(h2*MGR_FIRST.length)]} ${MGR_LAST[Math.floor(h3*MGR_LAST.length)]}`;
   return f.mgr={type,name,rel:50};
 }
 const MT=f=>MGR_TYPES[mgrOf(f).type];

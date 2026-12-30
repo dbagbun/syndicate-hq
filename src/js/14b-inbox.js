@@ -75,13 +75,15 @@ function renderInbox(el){
   document.getElementById('bcast-txt').textContent=`MANAGER INBOX — ${wkTxt(S.week).toUpperCase()}`;
   const items=buildInbox();updInboxBadge(items.length);
   if(!items.length){el.innerHTML='<div class="empty">✓ All clear — no alerts this week.<br>Advance the week to continue.</div>';return;}
+  // the whole item decides he or she: the name is often only in the heading
+  const she=items.map(it=>aboutWoman(`${it.title} ${it.desc}`)),g=(i,t)=>she[i]?sheify(t):t;
   el.innerHTML=`<div class="snote">${items.length} item${items.length!==1?'s':''} need your attention.</div>`
     +items.map((item,ii)=>`<div class="ib ${item.type}">
       <div class="ib-icon">${item.icon}</div>
       <div class="ib-body">
-        <div class="ib-title">${gtx(item.title)}</div>
-        <div class="ib-desc">${gtx(item.desc)}</div>
-        ${item.btns?`<div class="ib-acts">${item.btns.map((b,j)=>`<button class="btn ${b.c||'b'}" data-ib="${ii}:${j}">${b.l}</button>`).join('')}</div>`:item.act?`<div class="ib-acts"><button class="btn ${item.type==='urg'?'r':item.type==='gd'?'g':'b'}" data-go="${item.act}">GO TO ${item.act.toUpperCase()}</button></div>`:''}
+        <div class="ib-title">${g(ii,item.title)}</div>
+        <div class="ib-desc">${g(ii,item.desc)}</div>
+        ${item.btns?`<div class="ib-acts">${item.btns.map((b,j)=>`<button class="btn ${b.c||'b'}" data-ib="${ii}:${j}">${g(ii,b.l)}</button>`).join('')}</div>`:item.act?`<div class="ib-acts"><button class="btn ${item.type==='urg'?'r':item.type==='gd'?'g':'b'}" data-go="${item.act}">GO TO ${item.act.toUpperCase()}</button></div>`:''}
       </div>
     </div>`).join('');
   el.querySelectorAll('[data-ib]').forEach(b=>{b.onclick=()=>{const[i,j]=b.dataset.ib.split(':').map(Number);items[i].btns[j].fn();renderAll();};});
@@ -100,7 +102,7 @@ function showWSum(){
   document.getElementById('wsum-title').textContent=`${wkTxt(S.week).toUpperCase()} — BRIEFING`;
   const urg=items.filter(x=>x.type==='urg'),wrn=items.filter(x=>x.type==='wrn');
   const inf=items.filter(x=>x.type==='inf'),gd=items.filter(x=>x.type==='gd');
-  const sec=(title,color,arr)=>arr.length?`<div class="wsec"><div class="wsec-title" style="color:${color}">${title}</div>${arr.map(i=>`<div class="witem"><b>${i.icon}</b> ${i.title}<br><span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">${i.desc}</span></div>`).join('')}</div>`:'';
+  const sec=(title,color,arr)=>arr.length?`<div class="wsec"><div class="wsec-title" style="color:${color}">${title}</div>${arr.map(i=>gtx(`<div class="witem"><b>${i.icon}</b> ${i.title}<br><span style="color:var(--dim);font-size:calc(13px * var(--fs,1))">${i.desc}</span></div>`)).join('')}</div>`:'';
   document.getElementById('wsum-body').innerHTML=
     sec('ACTION REQUIRED','var(--red)',urg)+sec('UPCOMING','var(--gold)',wrn)+sec('INFORMATION','var(--blue)',inf)+sec('NEARLY THERE','var(--green)',gd)+
     `<div style="display:flex;gap:8px;margin-top:12px">

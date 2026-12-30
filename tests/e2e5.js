@@ -91,7 +91,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   ok(E('S.myF.some(f=>f.name===am.name&&f.homegrown&&f.contract.cut===.3&&f.contract.fightsRemaining===5)'),'Turned pro: home-grown, 5-fight deal at 30% — rank #'+E('S.myF.find(f=>f.name===am.name).rank')+', star '+E('S.myF.find(f=>f.name===am.name).starPower'));
   E(`window.grad=S.myF.find(f=>f.name===am.name);activeTab='offers';renderAll();`);
   ok(/PRO DEBUT/.test(stage()),'Pro debut offer waiting: '+E('S.offers.find(o=>o.debut)?.desc+" vs "+S.offers.find(o=>o.debut)?.opp.name'));
-  E('showProfile(grad)');ok(/Academy graduate/.test(d.getElementById('prof-attrs').textContent),'Profile: "Academy graduate · amateur '+E('grad.amRecord')+'"');closeAll();
+  E('showProfile(grad)');ok(/Academy graduate/.test(d.getElementById('prof-career').textContent),'Profile: "Academy graduate · amateur '+E('grad.amRecord')+'"');closeAll();
 
   console.log('6. Rival promoters & the age-23 rule');
   E(`window.b=S.academy.squad[0]||(S.academy.squad.push(newAmateur()),S.academy.squad[0]);b.age=20;b.star=24;b.loyalUntil=0;S.academy.calls=[];

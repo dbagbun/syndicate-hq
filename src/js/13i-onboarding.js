@@ -35,7 +35,7 @@ const OB_STEPS={
   ],
   boxer:[
     {id:'offer',t:'Pick your first fight',        d:'You get several offers: a level fight, a step-up, a tune-up. Start with one you can win.',done:()=>S.card.some(c=>c.isMine)||S.totalFights>0,go:obGo('offers','[data-acc]','No offers yet — advance a week (Space).')},
-    {id:'train',t:'Spend your training points',   d:'Open your profile (your card on the left) and put points into power, speed or chin.',done:()=>!!obState().flags.train,go:()=>{const f=meF();if(f){showProfile(f);obFlash('[data-attr]','No points yet — they build up week by week.');}}},
+    {id:'train',t:'Spend your training points',   d:'Open your profile (your card on the left) and put points into power, speed or chin.',done:()=>!!obState().flags.train,go:()=>{const f=meF();if(f){profTab='camp';showProfile(f);obFlash('[data-attr]','No points yet — they build up week by week.');}}},
     {id:'team', t:'Meet your team',               d:'Your manager, promoter pitches and call-outs live on Fights → Team.',done:()=>!!obState().seen.team,go:obGo('team',null)},
     {id:'win',  t:'Win a fight',                  d:'Advance to fight night, then fight it round by round: tactics, pace and the clinch are your calls.',done:()=>S.totalWins>0,go:obGo('card',null)},
     {id:'call', t:'Call someone out',             d:'Pick a fight in public — it builds your name even when they say no.',done:()=>!!S.bx&&(S.bx.callCd>0||S.bx.callWins>0),go:obGo('team','[data-bxc]')},

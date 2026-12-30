@@ -39,7 +39,7 @@ function syncNav(){
 
 function homeAction(i,idx){
   const b=i.btns?i.btns.map((x,j)=>`<button class="btn ${x.c||'b'}" data-hb="${idx}:${j}">${x.l}</button>`).join(''):i.act?`<button class="btn" data-hgo="${i.act}">Open</button>`:'';
-  return `<div class="ha ${i.type}"><div class="ha-i">${i.icon}</div><div class="ha-b"><div class="ha-t">${gtx(i.title)}</div><div class="ha-d">${gtx(i.desc)}</div></div><div class="ha-x">${b}</div></div>`;
+  return gtx(`<div class="ha ${i.type}"><div class="ha-i">${i.icon}</div><div class="ha-b"><div class="ha-t">${i.title}</div><div class="ha-d">${i.desc}</div></div><div class="ha-x">${b}</div></div>`);
 }
 function posterName(f){const p=f.name.split(' ');const last=p.pop();return `<span class="pn-first">${p.join(' ')}</span><span class="pn-last" style="--n:${Math.max(4,last.length)}">${last}</span>`;}
 function renderHome(el){

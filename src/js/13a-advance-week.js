@@ -12,7 +12,7 @@ function advWeek(){
   const eventsEl=document.getElementById('adv-events');
   const wkEl=document.getElementById('adv-wk-num');
   overlay.classList.add('on');
-  wkEl.textContent=S.week+1;
+  wkEl.textContent=wkShort(S.week+1);
   eventsEl.innerHTML='';
   const addEvt=(msg)=>{const d=document.createElement('div');d.textContent=msg;eventsEl.appendChild(d);};
 

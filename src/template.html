@@ -263,19 +263,19 @@
 
 <!-- FIGHTER PROFILE MODAL -->
 <div class="mbg" id="prof-bg">
-  <div class="modal">
+  <div class="modal prof">
     <div class="mhdr">
       <div class="mhdr-name" id="prof-name">Fighter</div>
       <div class="mclose" id="prof-close">✕</div>
     </div>
     <div class="mbody">
-      <div class="mmeta" id="prof-meta"></div>
-      <div class="mstatus" id="prof-status"></div>
-      <div class="mrec" id="prof-rec"></div>
-      <div id="prof-attrs"></div>
-      <div id="prof-morale"></div>
-      <div id="prof-camp"></div>
-      <div id="prof-hist"></div>
+      <div class="pf-strip"><div class="mrec" id="prof-rec"></div><div id="prof-form"></div><div class="mstatus" id="prof-status"></div></div>
+      <div class="pf-tabs" id="prof-tabs" role="tablist"></div>
+      <div class="ppane" data-p="overview"><div id="prof-scout"></div><div class="mmeta" id="prof-meta"></div></div>
+      <div class="ppane" data-p="attrs"><div id="prof-attrs"></div></div>
+      <div class="ppane" data-p="record"><div id="prof-hist"></div></div>
+      <div class="ppane" data-p="career"><div id="prof-career"></div></div>
+      <div class="ppane" data-p="camp"><div id="prof-morale"></div><div id="prof-camp"></div></div>
       <div class="macts" id="prof-acts"></div>
     </div>
   </div>
@@ -354,8 +354,8 @@
 <div id="advance-overlay">
   <div class="advance-card">
     <div class="advance-spinner"></div>
-    <div class="advance-wk" id="adv-wk-num">2</div>
-    <div class="advance-lbl">WEEK IN PROGRESS</div>
+    <div class="advance-wk" id="adv-wk-num"></div>
+    <div class="advance-lbl">ADVANCING THE CALENDAR</div>
     <div class="advance-events" id="adv-events"></div>
   </div>
 </div>

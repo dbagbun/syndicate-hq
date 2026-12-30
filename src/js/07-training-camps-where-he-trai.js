@@ -453,7 +453,6 @@ function renderMedia(el){
   el.querySelectorAll('[data-mdhl]').forEach(b=>b.onclick=()=>{const f=fById(+b.dataset.mdhl);if(f&&highlightReel(f))re();});
   el.querySelectorAll('[data-mdch]').forEach(b=>b.onclick=()=>{const f=fById(+b.dataset.mdch);if(f&&charityEvent(f))re();});
 }
-function mediaLine(f){return ` | 📱 ${fmtK(followers(f))} · ${persona(f).icon} ${persona(f).name}`;}
 
 // ═══════════════════════════════════════════════
 // LIFE OUTSIDE THE RING — money, lifestyle, entourage, family, and the comeback nobody needed

@@ -67,6 +67,7 @@ function promoInit(){
   RIVALS.forEach((n,i)=>{const fc=PROMO_FOCUS[i%3];S.promo[n]={cash:140000+rnd(360000),focus:fc,greed:PROMO_GREED[fc]*(.9+Math.random()*.25),signed:0,spent:0};});
 }
 const auctionOf=f=>(S.auctions||[]).find(a=>a.fid===f.id&&!a.done);
+const rankTag=f=>f.rank?'#'+f.rank:'unranked';
 function bidScore(f,b){return offerScore(fighterAsk(f,'sign'),b);}
 function auctionOpen(f){
   promoInit();S.auctions=S.auctions||[];
@@ -81,7 +82,7 @@ function auctionOpen(f){
   const A={id:++S.decSeq,fid:f.id,open:S.week,closes:S.week+3+rnd(2),bidders,top:null,bids:[],done:false,engaged:false};
   S.auctions.push(A);
   auctionRound(A);
-  log(`🔨 BIDDING WAR: ${f.name} (${DIVS[f.dIdx].name} #${f.rank}, age ${f.age}) is a free agent — ${bidders.join(', ')} ${bidders.length>1?'are':'is'} circling. Bids close ${wkTxt(A.closes)}.`,'hot');
+  log(`🔨 BIDDING WAR: ${f.name} (${DIVS[f.dIdx].name} ${rankTag(f)}, age ${f.age}) is a free agent — ${bidders.join(', ')} ${bidders.length>1?'are':'is'} circling. Bids close ${wkTxt(A.closes)}.`,'hot');
 }
 function auctionRound(A){
   const f=fById(A.fid);if(!f)return;const ask=fighterAsk(f,'sign');
@@ -133,14 +134,14 @@ function auctionInbox(items){
   if(isBoxer()||isPromo())return;
   (S.auctions||[]).filter(A=>!A.done).slice(0,2).forEach(A=>{const f=fById(A.fid);if(!f||f.stable)return;
     items.push({type:'wrn',icon:'🔨',title:`BIDDING WAR — ${f.name.toUpperCase()}`,
-      desc:`${DIVS[f.dIdx].name} #${f.rank} · age ${f.age}. ${A.top?`Best bid: ${A.top.by} at ${money(A.top.bonus)} up front, ${pct(A.top.cut)} cut.`:'No bids yet.'} ${A.bidders.length} promoter${A.bidders.length>1?'s':''} still in. Closes ${wkTxt(A.closes)}.`,
+      desc:`${DIVS[f.dIdx].name} ${rankTag(f)} · age ${f.age}. ${A.top?`Best bid: ${A.top.by} at ${money(A.top.bonus)} up front, ${pct(A.top.cut)} cut.`:'No bids yet.'} ${A.bidders.length} promoter${A.bidders.length>1?'s':''} still in. Closes ${wkTxt(A.closes)}.`,
       btns:[{l:'🔨 ENTER THE BIDDING',c:'g',fn:()=>openDeal(f,'sign')}]});});
 }
 function auctionHTML(){
   const L=(S.auctions||[]).filter(A=>!A.done&&fById(A.fid)&&!fById(A.fid).stable);
   if(!L.length)return '';
   return `<div class="ptitle" style="margin:12px 0 6px">🔨 BIDDING WARS — CLOSING SOON</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>DIV</th><th>BEST BID</th><th>IN THE HUNT</th><th>CLOSES</th><th></th></tr></thead><tbody>`+
-    L.map(A=>{const f=fById(A.fid);return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${A.top?`<b style="color:var(--gold)">${money(A.top.bonus)}</b> · ${A.top.by}`:'—'}</td><td style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${A.bidders.join(', ')}</td><td>${wkShort(A.closes)}</td><td><button class="btn g" data-mk="deal:${f.id}">BID</button></td></tr>`;}).join('')+`</tbody></table></div>`;
+    L.map(A=>{const f=fById(A.fid);return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}</td><td>${DIVS[f.dIdx].abbr} ${rankTag(f)}</td><td>${A.top?`<b style="color:var(--gold)">${money(A.top.bonus)}</b> · ${A.top.by}`:'—'}</td><td style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${A.bidders.join(', ')}</td><td>${wkShort(A.closes)}</td><td><button class="btn g" data-mk="deal:${f.id}">BID</button></td></tr>`;}).join('')+`</tbody></table></div>`;
 }
 function promoterHTML(){
   promoInit();

@@ -50,7 +50,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
     ['ev-bg','wsum-bg','review-bg','press-bg','celeb','prof-bg','am-bg','fw-bg','deal-bg','promo-bg','pf-bg','wm-bg','camp-bg','fn-bg','set-bg'].forEach(id=>d.getElementById(id)?.classList.remove('on'));}
   ok(E('S.fighters.filter(f=>!f.myFighter&&f.hist&&f.hist.length).length')>100,'World fights now write fight histories');
   ok(E('S.fighters.every(f=>f.rank)'),'Everyone has a rank');
-  const sz=E('JSON.stringify(serializeGame()).length')/1024;ok(sz<1500,'Save size sane ('+Math.round(sz)+' KB)');
+  const sz=E('JSON.stringify(serializeGame()).length')/1024;ok(sz<1800,'Save size sane ('+Math.round(sz)+' KB)');   // includes the last few bouts of every fighter's record
 
   // 5. quality wins: 3-0 with three top-10 wins reaches the top 8; same record over nobodies does not
   E(`window.__q=newF({dIdx:1});Object.assign(__q,{wins:3,losses:0,power:70,speed:70,chin:70,age:26});__q.rating=70;__q.hist=[{week:S.week-2,r:'W'},{week:S.week-6,r:'W'},{week:S.week-10,r:'W'}];S.fighters.push(__q);

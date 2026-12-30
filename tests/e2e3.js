@@ -114,7 +114,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   const sb=[...d.querySelectorAll('[data-ib]')].find(b=>/SURGERY/.test(b.textContent));
   const before=E('inj.injury.until'),c0=E('S.cash');sb.click();
   ok(E('S.cash')<c0&&(E('inj.injury.until')<before||E('inj.injury.until')===before+6),`Surgery paid (${c0-E('S.cash')}) → back Week ${E('inj.injury.until')} (was ${before})`);
-  E(`showProfile(inj)`);ok(/CAREER/.test(d.getElementById('prof-attrs').textContent)&&/Torn rotator cuff/.test(d.getElementById('prof-attrs').textContent),'Profile CAREER panel shows phase, potential, punishment, injury, contract');
+  E(`showProfile(inj)`);ok(/CAREER/.test(d.getElementById('prof-career').textContent)&&/Torn rotator cuff/.test(d.getElementById('prof-career').textContent),'Profile CAREER panel shows phase, potential, punishment, injury, contract');
   closeAll();
   // post-fight injury rate
   const rate=E(`(()=>{let n=0;for(let i=0;i<2000;i++){const f={...S.fighters[5],myFighter:false,injury:null,coolUntil:0,power:60,speed:60,chin:60};postFightInjury(f,60,i%4===0,i%2===0);if(f.injury)n++;}return n/2000;})()`);

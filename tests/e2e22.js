@@ -33,7 +33,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   console.log('1. A banned fighter\'s contract');
   E('window.ME=S.myF[0];ME.priorPos=0;window.W0=wages();banFighter(ME)');
   ok(E('ME.drugBan-S.week')===26,'First offence: a six-month ban ('+E('ME.drugBan-S.week')+' weeks)');
-  E("setTab('inbox')");await sleep(20);ok(/IS BANNED — WHAT ABOUT HIS CONTRACT/.test(d.getElementById('stage').textContent),'Inbox: stop his pay, stand by him, or release him');
+  E("setTab('inbox')");await sleep(20);ok(/IS BANNED — WHAT ABOUT (HIS|HER) CONTRACT/.test(d.getElementById('stage').textContent),'Inbox: stop his pay, stand by him, or release him');
   E('banChoice(S.banQ[0].id,"freeze")');ok(E('wages()')===E('W0')-E('ME.wage'),'Morality clause: his wage comes off the bill ($'+E('W0')+' → $'+E('wages()')+'/wk)');
   E('S.week=ME.drugBan;loanTick()');ok(!E('ME.payFrozen'),'Back on the payroll when the ban ends');
   E('window.M2=S.myF[1];M2.priorPos=0;banFighter(M2);banChoice(S.banQ[0].id,"release")');ok(!E('S.myF.includes(M2)'),'Or release him outright');
