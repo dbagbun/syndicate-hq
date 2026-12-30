@@ -94,7 +94,7 @@ function p4pTableHTML(k){
       <td style="color:var(--gold);font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${rtgTxt(f)}</td>
       <td style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${f.p4pTopWks?f.p4pTopWks+' wk at No.1':''}</td></tr>`;
   }).join('');
-  return `<table class="rtable"><thead><tr><th>#</th><th></th><th>FIGHTER</th><th>DIV</th><th>REC</th><th>RTG</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="srt rtable"><thead><tr><th>#</th><th></th><th>FIGHTER</th><th>DIV</th><th>REC</th><th>RTG</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function p4pHTML(){
   const P=p4pState();
@@ -312,7 +312,7 @@ function renderGP(el){
     h+=`<div class="div-hdr">${t.name} <span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">prize ${money(t.pot)} · winner becomes ${ORGS[t.oi]} mandatory · ${gpRnds(t)} rounds</span></div>
       <div class="gp-bracket">${GP_RND.map((n,r)=>`<div class="gp-col"><div class="gp-rn">${n.toUpperCase()}${r===1?'S':r===0?'S':''} · WK ${t.wks[r]}</div>${(t.rounds[r]||[]).map(m=>gpMatchHTML(t,m)).join('')||'<div class="gp-m"><div class="gp-res">To be decided</div></div>'}</div>`).join('')}</div>`;
   }
-  if(G.done.length)h+=`<div class="div-hdr">Past winners</div><table class="rtable"><thead><tr><th>YEAR</th><th>TOURNAMENT</th><th>WINNER</th><th>RUNNER-UP</th></tr></thead><tbody>${G.done.map(x=>`<tr class="${x.mine?'mr':''}"><td>${x.yr}</td><td>${x.name}</td><td>${x.mine?'🏆 ':''}${x.w}</td><td>${x.ru}</td></tr>`).join('')}</tbody></table>`;
+  if(G.done.length)h+=`<div class="div-hdr">Past winners</div><table class="srt rtable"><thead><tr><th>YEAR</th><th>TOURNAMENT</th><th>WINNER</th><th>RUNNER-UP</th></tr></thead><tbody>${G.done.map(x=>`<tr class="${x.mine?'mr':''}"><td>${x.yr}</td><td>${x.name}</td><td>${x.mine?'🏆 ':''}${x.w}</td><td>${x.ru}</td></tr>`).join('')}</tbody></table>`;
   el.innerHTML=h;
   el.querySelectorAll('[data-gpe]').forEach(b=>b.onclick=()=>{gpEnter(+b.dataset.gpe);renderAll();});
   el.querySelectorAll('[data-gpd]').forEach(b=>b.onclick=()=>{gpDecline();renderAll();});

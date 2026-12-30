@@ -61,6 +61,7 @@
     </div>
   <div class="topbar-r">
     <span class="save-ind" id="save-ind">Saved</span>
+    <span class="fs-btn" id="find-btn" title="Find a fighter">🔍</span>
     <span class="fs-btn" id="fs-btn" title="Text size">Aa</span>
     <span class="fs-btn" id="snd-btn" title="Sound on/off">🔊</span>
     <span class="fs-btn" id="set-btn" title="Settings &amp; how to play">⚙</span>
@@ -262,6 +263,18 @@
 </div>
 
 <!-- FIGHTER PROFILE MODAL -->
+<div class="mbg" id="cmp-bg" style="z-index:920">
+  <div class="modal cmp">
+    <div class="mhdr"><div class="mhdr-name">SIDE BY SIDE</div><div class="mclose" id="cmp-x">✕</div></div>
+    <div class="mbody" id="cmp-body"></div>
+  </div>
+</div>
+<div class="mbg" id="find-bg" style="z-index:930">
+  <div class="modal find">
+    <div class="mhdr"><div class="mhdr-name" id="find-title">FIND A FIGHTER</div><div class="mclose" id="find-x">✕</div></div>
+    <div class="mbody"><input type="search" id="find-q" class="find-q" placeholder="Name or nickname" aria-label="Name or nickname" autocomplete="off"/><div id="find-list"></div></div>
+  </div>
+</div>
 <div class="mbg" id="prof-bg">
   <div class="modal prof">
     <div class="mhdr">

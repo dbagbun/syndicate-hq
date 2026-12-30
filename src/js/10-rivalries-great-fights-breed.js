@@ -140,7 +140,7 @@ function auctionInbox(items){
 function auctionHTML(){
   const L=(S.auctions||[]).filter(A=>!A.done&&fById(A.fid)&&!fById(A.fid).stable);
   if(!L.length)return '';
-  return `<div class="ptitle" style="margin:12px 0 6px">🔨 BIDDING WARS — CLOSING SOON</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>DIV</th><th>BEST BID</th><th>IN THE HUNT</th><th>CLOSES</th><th></th></tr></thead><tbody>`+
+  return `<div class="ptitle" style="margin:12px 0 6px">🔨 BIDDING WARS — CLOSING SOON</div><div class="mk-wrap"><table class="srt mk-table"><thead><tr><th>FIGHTER</th><th>DIV</th><th>BEST BID</th><th>IN THE HUNT</th><th>CLOSES</th><th></th></tr></thead><tbody>`+
     L.map(A=>{const f=fById(A.fid);return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}</td><td>${DIVS[f.dIdx].abbr} ${rankTag(f)}</td><td>${A.top?`<b style="color:var(--gold)">${money(A.top.bonus)}</b> · ${A.top.by}`:'—'}</td><td style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${A.bidders.join(', ')}</td><td>${wkShort(A.closes)}</td><td><button class="btn g" data-mk="deal:${f.id}">BID</button></td></tr>`;}).join('')+`</tbody></table></div>`;
 }
 function promoterHTML(){
@@ -148,7 +148,7 @@ function promoterHTML(){
   const rows=Object.entries(S.promo).map(([n,P])=>{const roster=S.fighters.filter(f=>f.stable===n),champs=roster.reduce((t,f)=>t+getBelts(f.id).length,0);
     return {n,P,roster:roster.length,champs};}).sort((a,b)=>b.champs-a.champs||b.roster-a.roster);
   return `<div class="ptitle" style="margin:12px 0 6px">🏢 RIVAL PROMOTERS</div><div class="snote">Every promoter has a wallet and a type. Big spenders chase stars, others only bid for young talent. The best free agents go to auction for a few weeks — and whoever pays most, wins.</div>
-    <div class="mk-wrap"><table class="mk-table"><thead><tr><th>PROMOTER</th><th>STYLE</th><th>WALLET</th><th>FIGHTERS</th><th>BELTS</th><th>SIGNED</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.n}</b></td><td>${r.P.focus==='stars'?'Chases stars':r.P.focus==='prospects'?'Young talent':'Balanced'}${r.P.greed>=1.35?' · big spender':r.P.greed<1.05?' · tight':''}</td><td style="color:${r.P.cash>250000?'var(--green)':r.P.cash<60000?'var(--red)':'var(--text)'}">${money(Math.round(r.P.cash/1000)*1000)}</td><td>${r.roster}</td><td>${r.champs||'—'}</td><td>${r.P.signed}</td></tr>`).join('')}</tbody></table></div>`;
+    <div class="mk-wrap"><table class="srt mk-table"><thead><tr><th>PROMOTER</th><th>STYLE</th><th>WALLET</th><th>FIGHTERS</th><th>BELTS</th><th>SIGNED</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.n}</b></td><td>${r.P.focus==='stars'?'Chases stars':r.P.focus==='prospects'?'Young talent':'Balanced'}${r.P.greed>=1.35?' · big spender':r.P.greed<1.05?' · tight':''}</td><td style="color:${r.P.cash>250000?'var(--green)':r.P.cash<60000?'var(--red)':'var(--text)'}">${money(Math.round(r.P.cash/1000)*1000)}</td><td>${r.roster}</td><td>${r.champs||'—'}</td><td>${r.P.signed}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 // ═══════════════════════════════════════════════

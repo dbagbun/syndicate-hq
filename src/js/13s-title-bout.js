@@ -73,11 +73,13 @@ function tbGas(fs,x,push){
 const PF_GROUPS=[['Attack',[['HP','Power'],['HS','Hand speed'],['PA','Accuracy'],['AG','Aggressiveness']]],
   ['Defence',[['DF','Defence'],['KD','Chin'],['KR','Recovery'],['CT','Cut resistance']]],
   ['Ring',[['CF','Control'],['EN','Endurance']]]];
+// an attribute as far as you know it (i is its place in its group, so every screen shows the same range)
+const pfRange=(f,k,i,v)=>scRange(f,v,10+i+k.charCodeAt(0),fogOf(f),1,20);
 function tbCardHTML(f){
   const D=pfDivision(f),R=tbRatings(f),tip=Object.fromEntries(TB_LABELS.map(([k,,d])=>[k,d]));
   tip.HS='How fast his hands are';tip.PA+=` (${R.PA}% of punches)`;
   const w=fogOf(f);
-  return `<div class="tb-card"><div class="tb-h">📇 Ratings card <span>out of 20 · the mark is the division average</span></div><div class="tb-grid">${PF_GROUPS.map(([g,list])=>`<div class="tb-grp"><div class="tb-g">${g}</div>${list.map(([k,l],i)=>{const x=D[k],[a,b]=scRange(f,x.v,10+i+k.charCodeAt(0),w,1,20),mid=(a+b)/2,cls=mid>=14?'hi':mid>=9?'mid':'lo';
+  return `<div class="tb-card"><div class="tb-h">📇 Ratings card <span>out of 20 · the mark is the division average</span></div><div class="tb-grid">${PF_GROUPS.map(([g,list])=>`<div class="tb-grp"><div class="tb-g">${g}</div>${list.map(([k,l],i)=>{const x=D[k],[a,b]=pfRange(f,k,i,x.v),mid=(a+b)/2,cls=mid>=14?'hi':mid>=9?'mid':'lo';
     return `<div class="tb-r" title="${w?tip[k].replace(/ \(\d+% of punches\)/,''):tip[k]}"><span class="tb-l">${l}</span><div class="tb-bar"><i style="width:${a*5}%" class="${cls}"></i>${b>a?`<i class="maybe ${cls}" style="left:${a*5}%;width:${(b-a)*5}%"></i>`:''}<em style="left:${Math.round(x.avg*5)}%"></em></div><b class="${cls}">${scTxt([a,b])}</b></div>`;}).join('')}</div>`).join('')}</div></div>`;
 }
 const tbCtrlTxt=res=>{const c=res&&res.ctrlR;if(!c||!(c.a+c.b))return '';return `${c.a}-${c.b}`;};

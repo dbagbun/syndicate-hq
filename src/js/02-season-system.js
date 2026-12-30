@@ -459,7 +459,7 @@ function renderMarket(el){
       <span class="of-warn">Answer by ${wkTxt(p.exp)} — or he agrees terms with them.</span></div>
       <div class="of-acts"><button class="btn g" data-mk="match:${f.id}">BEAT THE OFFER</button><button class="btn r" data-mk="letgo:${p.fid}">LET HIM GO</button></div></div>`,f);}).join('');
   }
-  h+=`<div class="ptitle" style="margin:6px 0">YOUR STABLE — CONTRACTS</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>CUT</th><th>FIGHTS</th><th>WAGE</th><th>VALUE</th><th>STATUS</th><th></th></tr></thead><tbody>`+
+  h+=`<div class="ptitle" style="margin:6px 0">YOUR STABLE — CONTRACTS</div><div class="mk-wrap"><table class="srt mk-table"><thead><tr><th>FIGHTER</th><th>CUT</th><th>FIGHTS</th><th>WAGE</th><th>VALUE</th><th>STATUS</th><th></th></tr></thead><tbody>`+
     (S.myF.map(f=>{const c=f.contract||{};const exp=c.fightsRemaining===0;
       const status=f.leavingTo?`<span style="color:var(--red)">➜ ${f.leavingTo}</span>`:exp?`<span style="color:var(--red)">EXPIRED · leaves ${wkShort((c.expiredWeek||S.week)+6)}</span>`:S.poach.some(p=>p.fid===f.id)?'<span style="color:var(--red)">Rival offer</span>':c.fairCut!=null&&c.cut>c.fairCut+.04?'<span style="color:var(--orange)">Feels underpaid</span>':c.fightsRemaining===1?'<span style="color:var(--gold)">Last fight</span>':'<span style="color:var(--green)">Settled</span>';
       return `<tr><td><a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}</td><td>${pct(cutOf(f))}</td><td>${c.fightsRemaining??'—'}/${c.fightsTotal??'—'}</td><td>$${f.wage||0}</td><td>${money(fighterValue(f))}</td><td>${status}</td><td><button class="btn ${exp||f.leavingTo?'r':'b'}" data-mk="deal:${f.id}">${exp?'RE-SIGN':'NEW DEAL'}</button></td></tr>`;}).join('')||'<tr><td colspan="7" style="color:var(--dim)">No fighters signed.</td></tr>')+`</tbody></table></div>`;
@@ -469,7 +469,7 @@ function renderMarket(el){
   const allF=mktList(mdivs,f=>fighterAsk(f,'sign').bonus+releaseFee(f)).filter(f=>!auctionOf(f)),fas=allF.slice(0,mktF.n);
   h+=`<div class="ptitle" style="margin:12px 0 6px">THE MARKET — ${S.fighters.filter(f=>!f.myFighter&&!f.stable).length} FREE AGENTS IN THE WORLD</div>${mktBarHTML([['all','ALL'],...DIVS.map((d,i)=>[String(i),d.abbr])])}
     <div class="snote" style="margin:4px 0">${allF.length} fighter${allF.length===1?'':'s'} match. Fighters still under contract can be approached — you pay their promoter a release fee unless the deal is nearly up.</div>
-    <div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>DIV</th><th>AGE</th><th>RTG</th><th>POT</th><th>CONTRACT</th><th>ASKING</th><th></th></tr></thead><tbody>`+
+    <div class="mk-wrap"><table class="mk-table"><thead><tr>${mktTh('name','FIGHTER')}${mktTh('rank','DIV')}${mktTh('young','AGE')}${mktTh('rtg','RTG')}${mktTh('pot','POT')}<th>CONTRACT</th>${mktTh('cheap','ASKING')}<th></th></tr></thead><tbody>`+
     (fas.map(f=>{const a=fighterAsk(f,'sign'),fee=releaseFee(f),m=dealMode(f);
       return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}${f.rivalInterest?' 🔥':''}${f.injury?' 🏥':''}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${f.age}</td><td>${rtgTxt(f)}</td><td style="color:var(--gold)">${potTxt(f)}</td>
         <td style="font-size:calc(12px * var(--fs,1))">${f.stable?`${f.stable}${fee?` · release ${money(fee)}`:' · deal ending'}`:'<span style="color:var(--green)">free agent</span>'}</td><td>${money(a.bonus)} · ≤${pct(a.maxCut)}</td>

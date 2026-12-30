@@ -21,7 +21,7 @@ function obFlash(sel,miss){
 const obGo=(tab,sel,miss)=>()=>{setTab(tab);if(sel)obFlash(sel,miss);};
 const OB_STEPS={
   stable:[
-    {id:'sign', t:'Sign a fighter',               d:'No fighters, no fights. Free agents want a signing bonus, a cut of their purses and a weekly wage — cheap ones are fine to start.',done:()=>S.myF.length>0,go:()=>{mktInit();mktF.sort='cheap';mktF.n=40;obGo('market','[data-mk]')();}},
+    {id:'sign', t:'Sign a fighter',               d:'No fighters, no fights. Free agents want a signing bonus, a cut of their purses and a weekly wage — cheap ones are fine to start.',done:()=>S.myF.length>0,go:()=>{mktInit();mktF.sort='cheap';mktF.rev=false;mktF.n=40;obGo('market','[data-mk]')();}},
     {id:'offer',t:'Accept a fight offer',         d:'Every fighter gets offers — usually a choice of two. Pick an opponent he can beat; the fight date and camp length are on the offer.',done:()=>S.card.some(c=>c.isMine)||S.totalFights>0,go:obGo('offers','[data-acc]','No offers yet — advance a week (Space) and they\'ll come in.')},
     {id:'staff',t:'Hire your first staff member', d:'A coach, a cutman or a sparring coach makes training, camps and corners better.',done:()=>!!(S.staff&&S.staff.size),go:obGo('staff','[data-sthire]')},
     {id:'win',  t:'Win a fight',                  d:'Press Advance week (or Space) until fight night. Watch live and make the corner calls between rounds — or simulate it.',done:()=>S.totalWins>0,go:obGo('card',null)},
@@ -41,7 +41,7 @@ const OB_STEPS={
     {id:'call', t:'Call someone out',             d:'Pick a fight in public — it builds your name even when they say no.',done:()=>!!S.bx&&(S.bx.callCd>0||S.bx.callWins>0),go:obGo('team','[data-bxc]')},
   ],
   promo:[
-    {id:'sign', t:'Sign four fighters',           d:'Two in the same division make a fight. Anyone outside the world top 20 will sign with a new promotion.',done:()=>S.myF.length>=4||(S.pr&&S.pr.stats.events>0),go:()=>{mktInit();mktF.sort='cheap';mktF.n=40;obGo('market','[data-prs]')();}},
+    {id:'sign', t:'Sign four fighters',           d:'Two in the same division make a fight. Anyone outside the world top 20 will sign with a new promotion.',done:()=>S.myF.length>=4||(S.pr&&S.pr.stats.events>0),go:()=>{mktInit();mktF.sort='cheap';mktF.rev=false;mktF.n=40;obGo('market','[data-prs]')();}},
     {id:'card', t:'Book your first card',         d:'Put two or more bouts on the Event page — or let the matchmaker fill it.',done:()=>!!S.pr&&((S.pr.next&&S.pr.next.bouts.length>=2)||S.pr.stats.events>0),go:obGo('event','#pr-auto')},
     {id:'tv',   t:'Look at your TV deal',         d:'Business → Company: your TV partner, the calendar, investments and the rival promotions.',done:()=>!!obState().seen.company,go:obGo('company','[data-prtv]')},
     {id:'event',t:'Run your first event',         d:'Advance the weeks (Space) to fight night, then watch the main event or simulate the card.',done:()=>!!S.pr&&S.pr.stats.events>0,go:obGo('event',null)},

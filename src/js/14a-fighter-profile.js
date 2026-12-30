@@ -87,7 +87,7 @@ function pfRecordHTML(f){
   const tile=(v,k)=>`<div><b>${v}</b><span>${k}</span></div>`;
   let h=`<div class="pf-tiles">${tile(total,'Fights')}${tile(w,'Won')}${tile(l,'Lost')}${tile(d,'Drawn')}${tile(koOf(f),'Won by KO')}${tile(w?Math.round(koOf(f)/w*100)+'%':'—','KO rate')}</div>`;
   if(!rows.length)return h+`<div class="pf-note">${total?'These bouts happened before he came onto your radar: no details on file.':'Yet to make his debut.'}</div>`;
-  h+=`<div class="tblwrap"><table class="pf-tbl"><thead><tr><th>Date</th><th></th><th>Opponent</th><th>How</th><th>Rd</th></tr></thead><tbody>`+
+  h+=`<div class="tblwrap"><table class="srt pf-tbl"><thead><tr><th>Date</th><th></th><th>Opponent</th><th>How</th><th>Rd</th></tr></thead><tbody>`+
     rows.map(b=>`<tr><td class="dt">${wkShort(b.wk)}</td><td><i class="pf-r ${b.r==='W'?'w':b.r==='L'?'l':'d'}">${b.r}</i></td>
       <td>${b.id&&fById(b.id)?`<a class="pf-opp" data-pf="${b.id}">${b.opp}</a>`:b.opp}${b.rec?`<span class="pf-orec">${b.rec}${b.rank?` · #${b.rank}`:''}</span>`:''}${b.title?`<span class="pf-title">${b.title} title</span>`:''}</td>
       <td title="${b.m}">${methodShort(b.m)}</td><td>${b.rnd||'—'}</td></tr>`).join('')+`</tbody></table></div>`;

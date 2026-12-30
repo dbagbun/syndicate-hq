@@ -134,8 +134,8 @@ function renderOfficials(el){
   const jRows=P.judges.slice().sort((a,b)=>(b.contro||0)-(a.contro||0)||a.name.localeCompare(b.name)).map(j=>`<tr><td>${flag(j.nat)} <b>${j.name}</b></td><td>${natName(j.nat)}</td><td>${tagHTML(judgeTags(j))}</td><td class="num">${j.contro||0}</td><td>${(j.banUntil||0)>S.week?`<span class="ct ct-away">Stood down to ${wkShort(j.banUntil)}</span>`:'<span style="color:var(--dim)">Active</span>'}</td></tr>`).join('');
   const rRows=P.refs.map(r=>`<tr><td>${flag(r.nat)} <b>${r.name}</b></td><td>${natName(r.nat)}</td><td>${tagHTML(refTags(r))}</td><td class="num">${r.contro||0}</td><td>${(r.banUntil||0)>S.week?`<span class="ct ct-away">Stood down</span>`:'<span style="color:var(--dim)">Active</span>'}</td></tr>`).join('');
   el.innerHTML=`<div class="snote">Three judges and a referee work every fight. Local commissions use local officials; the sanctioning bodies send at least two neutral judges to title fights. Away from home you can ask for neutral officials when you sign, and before the first bell you get one objection per fight.</div>
-    <div class="ptitle off-h">JUDGES</div><div class="off-wrap"><table class="mk-table off-t"><thead><tr><th>Judge</th><th>Country</th><th>Known for</th><th class="num">Disputed cards</th><th>Status</th></tr></thead><tbody>${jRows}</tbody></table></div>
-    <div class="ptitle off-h">REFEREES</div><div class="off-wrap"><table class="mk-table off-t"><thead><tr><th>Referee</th><th>Country</th><th>Known for</th><th class="num">Controversies</th><th>Status</th></tr></thead><tbody>${rRows}</tbody></table></div>${commTableHTML()}`;
+    <div class="ptitle off-h">JUDGES</div><div class="off-wrap"><table class="srt mk-table off-t"><thead><tr><th>Judge</th><th>Country</th><th>Known for</th><th class="num">Disputed cards</th><th>Status</th></tr></thead><tbody>${jRows}</tbody></table></div>
+    <div class="ptitle off-h">REFEREES</div><div class="off-wrap"><table class="srt mk-table off-t"><thead><tr><th>Referee</th><th>Country</th><th>Known for</th><th class="num">Controversies</th><th>Status</th></tr></thead><tbody>${rRows}</tbody></table></div>${commTableHTML()}`;
 }
 
 // Offers: ask for neutral officials when you're the away fighter
@@ -297,7 +297,7 @@ function commTableHTML(){
   const rows=Object.entries(COMMISSIONS).map(([id,C])=>{const where=id.length===2&&!['NV','NY','CA','NJ','TX','PA','FL'].includes(id)?`${flag(id)} ${natName(id)}`:`${flag('US')} ${Object.keys(US_CITY_COMM).find(k=>US_CITY_COMM[k]===id)}`;
     return `<tr><td><b>${C.name}</b></td><td>${where}</td><td><span class="ct ${['ct-home','ct-neu','ct-away'][C.strict]}">${STRICT_LBL[C.strict]}</span></td><td class="num">${C.susp} wks</td><td class="num">${Math.round(C.tax*100)}%</td><td>${C.note}</td></tr>`;}).join('');
   return `<div class="ptitle off-h">COMMISSIONS</div><div class="snote">The commission where the fight is held licenses the fighters and sets the rules. Strict commissions refuse fighters with eye damage or a failed brain scan, and want extra medicals for fighters over 40. Lax ones will license almost anyone. Medical suspensions are honoured everywhere.</div>
-    <div class="off-wrap"><table class="mk-table off-t comm-t"><thead><tr><th>Commission</th><th>Where</th><th>Licensing</th><th class="num">KO suspension</th><th class="num">Gate tax</th><th>Known for</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <div class="off-wrap"><table class="srt mk-table off-t comm-t"><thead><tr><th>Commission</th><th>Where</th><th>Licensing</th><th class="num">KO suspension</th><th class="num">Gate tax</th><th>Known for</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 // ═══════════════════════════════════════════════

@@ -207,8 +207,8 @@ function renderRankings(el){
         wins===0?'<span class="trend-dn">↓</span>':
         '<span class="trend-flat">→</span>';
       return `<tr class="${i===0?'rch':''} ${f.myFighter?'mr':''}" data-fid="${f.id}">
-        <td class="rnum">${i===0?'♛':i+1}</td>
-        <td>
+        <td class="rnum" data-sv="${i+1}">${i===0?'♛':i+1}</td>
+        <td data-sv="${f.name}">
           ${nb(f.nat)} ${f.name}
           ${f.myFighter?'<span class="tag tag-my">MY</span>':''}
           ${f.apex&&!f.myFighter?'<span class="tag tag-apex">APEX</span>':''}
@@ -218,13 +218,13 @@ function renderRankings(el){
         <td style="color:var(--purple);font-size:calc(12px * var(--fs,1))">${STYLES[f.styleKey||'BOXER_P'].name.split('-')[0]} ${stanceTag(f)}</td>
         <td style="font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</td>
         <td style="color:var(--gold);font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${rtgTxt(f)}</td>
-        <td>${m!==null?`<div class="mb-bg"><div class="mb-fill" style="width:${m}%;background:${mCol(m)}"></div></div>`:''}</td>
-        <td>${trendHtml}</td>
-        <td style="font-size:calc(12px * var(--fs,1));color:${f.bookedOnCard?'var(--blue)':wl>0?'var(--red)':'var(--green)'}">${f.bookedOnCard?'BOOKED':wl>0?wl+'wk':''}</td>
+        <td data-sv="${m??''}">${m!==null?`<div class="mb-bg"><div class="mb-fill" style="width:${m}%;background:${mCol(m)}"></div></div>`:''}</td>
+        <td data-sv="${recent.length?wins-recent.filter(h=>h.r==='L').length:''}">${trendHtml}</td>
+        <td style="font-size:calc(12px * var(--fs,1));color:${f.bookedOnCard?'var(--blue)':wl>0?'var(--red)':'var(--green)'}" data-sv="${f.bookedOnCard?999:wl}">${f.bookedOnCard?'BOOKED':wl>0?wl+'wk':''}</td>
       </tr>`;
     }).join('');
     return `<div class="div-hdr">${div.name} <span style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${div.prestige}× prestige · ${S.rankings[d].length} fighters</span> ${bB} <button class="btn" data-rall="1" style="float:right;padding:1px 8px;font-size:calc(11.5px * var(--fs,1))">${rankAll?'TOP 16':'SHOW ALL'}</button></div>
-      <table class="rtable rk-table"><thead><tr><th>#</th><th>FIGHTER</th><th>STYLE</th><th>REC</th><th>RTG</th><th>MOR</th><th>FORM</th><th>STATUS</th></tr></thead><tbody>${rows}</tbody></table>`;
+      <table class="srt rtable rk-table"><thead><tr><th>#</th><th>FIGHTER</th><th>STYLE</th><th>REC</th><th>RTG</th><th>MOR</th><th>FORM</th><th>STATUS</th></tr></thead><tbody>${rows}</tbody></table>`;
   }).join('');
 
   if(rankOrgFilter==='all')tableHtml=`<div class="snote">Rankings are built on résumés — record, quality wins, recent form and activity — not just rating. Who you beat counts most: a young fighter with a couple of wins over top-10 men can climb fast, and decorated amateurs who turn pro at 23+ get fast-tracked into ranked company. Otherwise a fighter with few bouts is discounted until he has a body of work.</div>`+tableHtml;

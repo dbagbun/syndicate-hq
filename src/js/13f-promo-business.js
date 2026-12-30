@@ -299,7 +299,7 @@ function renderPrCompany(el){
     <div class="snote" style="margin:2px 0">They lose a champion every time you sign one, and they don't forget. Hostile bodies tell their champions not to sign (+10 legitimacy needed). ${prRecog()?`<b>The ${B.deal.org} recognise your titles until ${wkTxt(B.deal.until)}</b> — title fights draw more.`:P.legit<40?'At legitimacy 40 they start offering recognition deals.':'Recognition offers come every quarter.'}</div>
     <div class="kv-row">${ORGS.map(o=>`<div class="kv"><span>${o}</span><b>${rel(o)}</b></div>`).join('')}</div>
     <div class="div-hdr">⚔ Rival promotions</div>
-    <table class="rtable"><thead><tr><th>PROMOTION</th><th>LEGIT</th><th>FIGHTERS</th><th>WORLD TOP 10</th><th>LAST SHOW</th><th>NEXT</th></tr></thead><tbody>${rv.map(r=>{const R=prRivalRoster(r);
+    <table class="srt rtable"><thead><tr><th>PROMOTION</th><th>LEGIT</th><th>FIGHTERS</th><th>WORLD TOP 10</th><th>LAST SHOW</th><th>NEXT</th></tr></thead><tbody>${rv.map(r=>{const R=prRivalRoster(r);
       return `<tr><td><b>${r.n}</b> (${r.abbr})</td><td>${Math.round(r.legit)}</td><td>${R.length}</td><td>${R.filter(f=>f.rank<=10).length}</td><td>${r.last?`${r.abbr} ${r.last.num}: ${r.last.main}`:'—'}</td><td style="color:${P.next&&r.wk===P.next.wk?'var(--red)':'inherit'}">${wkShort(r.wk)}${P.next&&r.wk===P.next.wk?' ⚔':''}</td></tr>`;}).join('')}
       <tr class="rch"><td><b>${P.name}</b> (${P.abbr})</td><td>${Math.round(P.legit)}</td><td>${S.myF.length}</td><td>${S.myF.filter(f=>f.rank<=10).length}</td><td>${P.events[0]?`${P.abbr} ${P.events[0].num}: ${P.events[0].main}`:'—'}</td><td>${P.next?'Wk '+P.next.wk:'—'}</td></tr></tbody></table>`;
   el.querySelectorAll('[data-prtv]').forEach(b=>b.onclick=()=>{if(prTvSign(b.dataset.prtv))renderAll();});
