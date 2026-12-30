@@ -78,15 +78,14 @@ function renderHome(el){
   const net=weekIn()-weekOut(),runway=net<0?Math.floor(S.cash/Math.abs(net)):null;
   const d=S.tv&&S.tv.deal,A=S.academy;
   const nextAm=A&&A.level?amEventsBetween(S.week,S.week+20)[0]:null;
-  h+=`<div class="home-grid">
+  h+=dashTiles()+`<div class="home-grid">
     <section class="hcol"><h3 class="hh">This week</h3>
       ${acts.length?acts.slice(0,6).map(i=>homeAction(i,items.indexOf(i))).join(''):'<div class="ha-empty">Nothing needs you this week. Advance when you\'re ready.</div>'}
       ${rest>0?`<button class="linkbtn" data-hgo="inbox">${rest} more item${rest>1?'s':''} in the inbox</button>`:''}
+      ${diaryHTML()}
     </section>
     <section class="hcol">
       <h3 class="hh">${isBoxer()?'Money':'Business'}</h3>
-      <div class="kv"><span>Cash</span><b class="${S.cash<OH()*4?'neg':''}">${money(S.cash)}</b></div>
-      <div class="kv"><span>Each week</span><b class="${net<0?'neg':'pos'}">${net>=0?'+':''}${money(net)}</b></div>
       ${runway!=null?`<div class="kv"><span>Runway without fights</span><b class="${runway<8?'neg':''}">${runway} weeks</b></div>`:''}
       <div class="kv"><span>Reputation</span><b>${S.rep} · ${getRepTier().name}</b></div>
       ${isBoxer()?'':`<div class="kv"><span>TV</span><b>${d?`${netById(d.net).name}: ${d.delivered}/${d.fights} fights`:'No deal — fights sold one at a time'}</b></div>
@@ -94,7 +93,7 @@ function renderHome(el){
       ${S.story&&!isBoxer()?`<div class="kv"><span>Rivals</span><b><button class="linkbtn" style="padding:0" data-hgo="rivalry">Chapter ${S.story.act}: ${ACTS[S.story.act].name}${S.story.act===5?` · vs Kross ${krossTotals().me}–${krossTotals().kr}`:S.story.act<4?` · war ${warTotals().me}–${warTotals().iron}`:''}</button></b></div>`:''}
       <h3 class="hh" style="margin-top:16px">${isBoxer()?'You':'Stable <span class="hh-btns"><button class="linkbtn" id="hs-scout">Scout ($1k)</button><button class="linkbtn" id="hs-promo">Promote</button></span>'}</h3>
       ${S.myF.map(f=>{const bl=getBelts(f.id);const st=f.injury?['Injured','neg']:f.bookedOnCard?['Booked','']:f.coolUntil>S.week?[`Rest ${f.coolUntil-S.week}w`,'']:f.contract&&f.contract.fightsRemaining===0?['Contract up','neg']:['Ready','pos'];
-        return `<button class="hs-row" data-hf="${f.id}"><span class="hs-n">${nbf(f.nat)} ${f.name}${f.homegrown?' 🎓':''}${bl.length?` <em>${bl.map(b=>b.org).join(' ')}</em>`:''}</span><span class="hs-m">${DIVS[f.dIdx].abbr} #${f.rank} · ${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</span><span class="hs-s ${st[1]}">${st[0]}</span></button>`;}).join('')||'<div class="ha-empty">No fighters signed. Find free agents in Business → Market.</div>'}
+        return `<button class="hs-row" data-hf="${f.id}"><span class="hs-n">${nbf(f.nat)} ${f.name}${f.homegrown?' 🎓':''}${bl.length?` <em>${bl.map(b=>b.org).join(' ')}</em>`:''}</span><span class="hs-s ${st[1]}">${st[0]}</span><span class="hs-m">${DIVS[f.dIdx].abbr} #${f.rank} ${moveHTML(f)} · ${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</span><span class="hs-f">${formHTML(formOf(f))}</span></button>`;}).join('')||'<div class="ha-empty">No fighters signed. Find free agents in Business → Market.</div>'}
       <h3 class="hh" style="margin-top:16px">Latest</h3>
       ${S.news.slice(0,4).map(n=>`<div class="hn ${n.type}">${n.msg}</div>`).join('')}
     </section></div>`;

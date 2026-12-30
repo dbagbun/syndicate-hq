@@ -414,6 +414,7 @@ function renderPrHome(el){
   const net=S.sponsorInc-OH();
   el.innerHTML=scenCardHTML()+(obCardHTML()||obNextHTML())+prEventHTML()+`<div class="home-grid"><section class="hcol"><h3 class="hh">This week</h3>
       ${acts.length?acts.slice(0,6).map(i=>homeAction(i,items.indexOf(i))).join(''):'<div class="ha-empty">Nothing needs you this week.</div>'}
+      ${diaryHTML()}
       <h3 class="hh" style="margin-top:16px">Champions</h3>
       ${prDivs().map(d=>{const b=prBelt(d);return `<div class="kv"><span>${DIVS[d].name}</span><b>${b?`🏆 ${b.hName} <span style="color:var(--dim)">(${b.def})</span>`:'<span style="color:var(--dim)">vacant</span>'}</b></div>`;}).join('')||'<div class="ha-empty">No roster yet.</div>'}
     </section><section class="hcol"><h3 class="hh">The takeover</h3>
@@ -429,6 +430,7 @@ function renderPrHome(el){
   wirePrEvent(el,()=>renderPrHome(el));obWire(el);
   el.querySelectorAll('[data-hb]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.hb.split(':').map(Number);items[i].btns[j].fn();renderAll();});
   el.querySelectorAll('[data-hgo]').forEach(b=>b.onclick=()=>setTab(b.dataset.hgo));
+  el.querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>{const f=fById(+b.dataset.hf);if(f)showProfile(f);});
 }
 function prRows(){
   const P=prState(),C=S.career;
