@@ -13,13 +13,8 @@ function boutLog(fa,fb,res,ctx){
     if(f.bl.length>BL_MAX)f.bl.length=BL_MAX;
   });
 }
-// newest first; saves from before the log fill in from the short history
-function boutRows(f){
-  const rows=(f.bl||[]).map(b=>({wk:b[0],opp:b[1],id:b[2],rec:`${b[3]}-${b[4]}${b[5]?'-'+b[5]:''}`,r:b[6],m:b[7],rnd:b[8],title:b[9],rank:b[10]}));
-  const from=rows.length?rows[rows.length-1].wk:Infinity;
-  (f.hist||[]).forEach(h=>{if(h.week<from)rows.push({wk:h.week,opp:h.opp,r:h.r,m:h.method});});
-  return rows;
-}
+// newest first: what was fought in the game, then the past bouts behind the record he arrived with
+const boutRows=f=>gameRows(f).concat(backstory(f));
 const methodShort=m=>/decision|draw/i.test(m||'')?String(m).split(' ').map(w=>w[0]).join(''):m||'—';
 
 // the ratings, all on one 1–20 scale (each one is something the fight engine uses)
@@ -88,11 +83,11 @@ function pfRecordHTML(f){
   let h=`<div class="pf-tiles">${tile(total,'Fights')}${tile(w,'Won')}${tile(l,'Lost')}${tile(d,'Drawn')}${tile(koOf(f),'Won by KO')}${tile(w?Math.round(koOf(f)/w*100)+'%':'—','KO rate')}</div>`;
   if(!rows.length)return h+`<div class="pf-note">${total?'These bouts happened before he came onto your radar: no details on file.':'Yet to make his debut.'}</div>`;
   h+=`<div class="tblwrap"><table class="srt pf-tbl"><thead><tr><th>Date</th><th></th><th>Opponent</th><th>How</th><th>Rd</th></tr></thead><tbody>`+
-    rows.map(b=>`<tr><td class="dt">${wkShort(b.wk)}</td><td><i class="pf-r ${b.r==='W'?'w':b.r==='L'?'l':'d'}">${b.r}</i></td>
+    rows.map(b=>`<tr><td class="pf-dt">${wkShort(b.wk)}</td><td><i class="pf-r ${b.r==='W'?'w':b.r==='L'?'l':'d'}">${b.r}</i></td>
       <td>${b.id&&fById(b.id)?`<a class="pf-opp" data-pf="${b.id}">${b.opp}</a>`:b.opp}${b.rec?`<span class="pf-orec">${b.rec}${b.rank?` · #${b.rank}`:''}</span>`:''}${b.title?`<span class="pf-title">${b.title} title</span>`:''}</td>
       <td title="${b.m}" data-sv="${methodShort(b.m)}">${(rp=>rp?`<button class="pf-rep" data-rep="${rp.id}" aria-label="${methodShort(b.m)}: see the fight round by round">${methodShort(b.m)} 📊</button>`:methodShort(b.m))(b.id&&repOf(b.wk,f.id,b.id))}</td><td>${b.rnd||'—'}</td></tr>`).join('')+`</tbody></table></div>`;
   if(rows.some(b=>b.id&&repOf(b.wk,f.id,b.id)))h+=`<div class="pf-note">📊 opens a bout round by round.</div>`;
-  if(total>rows.length)h+=`<div class="pf-note">${total-rows.length} earlier bout${total-rows.length>1?'s':''} without details on file.</div>`;
+  if(total>rows.length)h+=`<div class="pf-note">${total-rows.length} bout${total-rows.length>1?'s':''} without details on file.</div>`;
   return h;
 }
 let profTab='overview';

@@ -25,11 +25,12 @@ function formHTML(list){
   return `<span class="form" role="img" aria-label="Form: ${list.map(x=>word[x.r]||x.r).join(', ')}">${list.map(x=>
     `<i class="${x.r==='W'?'w':x.r==='L'?'l':'d'}" title="${word[x.r]||x.r} v ${String(x.opp||'').replace(/"/g,'')}${x.method&&x.r!=='NC'?` (${x.method})`:''}">${x.r==='NC'?'N':x.r}</i>`).join('')}</span>`;
 }
-const formOf=(f,n=5)=>(f.hist||[]).slice(0,n).reverse();
+const formOf=(f,n=5)=>boutRows(f).slice(0,n).reverse().map(b=>({week:b.wk,opp:b.opp,r:b.r,method:b.m}));
 // every bout your fighters have had in the last year
 function stableForm(){
   const all=[];
-  S.myF.forEach(f=>(f.hist||[]).forEach(x=>{if(x.week>S.week-52&&x.week<=S.week)all.push(x);}));
+  // a gym is judged on what its fighters have done since the game began; a boxer on his own career
+  S.myF.forEach(f=>(isBoxer()?formOf(f,99):f.hist||[]).forEach(x=>{if(x.week>S.week-52&&x.week<=S.week)all.push(x);}));
   all.sort((a,b)=>b.week-a.week);
   const n=r=>all.filter(x=>x.r===r).length;
   return {w:n('W'),l:n('L'),d:n('D'),last:all.slice(0,6).reverse()};

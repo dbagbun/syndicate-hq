@@ -378,6 +378,7 @@ function recordBout(fa,fb,res,ctx){
       m:res.method,r:res.koRnd||null,cards:cardsTxt(res).trim(),unif:!!ctx.unif,mine:!!(fa.myFighter||fb.myFighter),champ:[...held(fa),...held(fb)].length?(held(fa).length?fa.name:fb.name):null});
     if(S.tHist.length>HIST_MAX)S.tHist.pop();
   }
+  preSet(fa);preSet(fb);   // before either record changes
   boutLog(fa,fb,res,ctx);
   try{repSave(res,ctx);}catch(e){console.error(e);}
   try{timelineAfter(fa,fb,res,ctx);}catch(e){}
