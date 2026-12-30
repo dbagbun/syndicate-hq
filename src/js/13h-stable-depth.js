@@ -100,7 +100,7 @@ function coAnswer(c,yes){
 function coInbox(items){
   if(!isStable())return;
   (S.coIn||[]).forEach(c=>{const f=fById(c.fid),o=fById(c.oid);if(!f||!o)return;
-    items.push({type:'urg',icon:'📣',title:`${o.name.toUpperCase()} (#${o.rank}) CALLS OUT ${f.name.toUpperCase()}`,desc:`${recTxt(o)} · rating ${o.rating} vs your #${f.rank}, rating ${f.rating}. Answer by ${wkTxt(c.exp)} — ignoring him costs ${f.name.split(' ').pop()} with the fans.`,
+    items.push({type:'urg',icon:'📣',title:`${o.name.toUpperCase()} (#${o.rank}) CALLS OUT ${f.name.toUpperCase()}`,desc:`${recTxt(o)} · rating ${rtgTxt(o)} vs your #${f.rank}, rating ${f.rating}. Answer by ${wkTxt(c.exp)} — ignoring him costs ${f.name.split(' ').pop()} with the fans.`,
       btns:[{l:'ACCEPT THE CHALLENGE',c:'g',fn:()=>coAnswer(c,true)},{l:'IGNORE',c:'r',fn:()=>coAnswer(c,false)}]});});
 }
 function stCallAfter(fight,result){

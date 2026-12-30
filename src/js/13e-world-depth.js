@@ -240,7 +240,7 @@ function mktInit(){const m=S.mode||'stable';if(mktF.mode===m)return;Object.assig
 function mktList(divs,askOf){
   const L=MKT_LEVEL[mktF.lvl][1],C=MKT_CON[mktF.con][1];
   const list=S.fighters.filter(f=>!f.myFighter&&!f.retired&&divs.includes(f.dIdx)&&L(f)&&C(f));
-  const key={rank:f=>f.dIdx*1000+(f.rank||999),cheap:askOf,young:f=>f.age*1000+(f.rank||999),pot:f=>-(potOf(f)*1000)+(f.rank||999)}[mktF.sort];
+  const key={rank:f=>f.dIdx*1000+(f.rank||999),cheap:askOf,young:f=>f.age*1000+(f.rank||999),pot:f=>-(potEst(f)*1000)+(f.rank||999)}[mktF.sort];
   return list.sort((a,b)=>key(a)-key(b));
 }
 function mktBarHTML(divOpts){

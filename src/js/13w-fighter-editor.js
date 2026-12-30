@@ -31,7 +31,7 @@ function cfCreate(spec){
   }
   const f=newF({dIdx:spec.d});
   Object.assign(f,{name:spec.name,nick:spec.nick||genNick(f),nat:NATIONS.find(x=>x.code===spec.nat)||f.nat,styleKey:spec.style,stance:spec.stance,age:spec.age,
-    power:spec.power,speed:spec.speed,chin:spec.chin,pot:spec.pot,wins:spec.w,losses:spec.l,draws:0,kos:spec.ko,streak:0,hist:[],stable:null,contract:null,myFighter:false,custom:true,starPower:Math.min(40,Math.round(spec.w/2))});
+    power:spec.power,speed:spec.speed,chin:spec.chin,sk:{},pot:spec.pot,wins:spec.w,losses:spec.l,draws:0,kos:spec.ko,streak:0,hist:[],stable:null,contract:null,myFighter:false,custom:true,starPower:Math.min(40,Math.round(spec.w/2))});
   f.rating=Math.round((f.power+f.speed+f.chin)/3);f.peakRating=f.rating;f.rH=[f.rating];
   if(divLimit(f.dIdx))f.walkLb=Math.round(divLimit(f.dIdx)*1.07*2)/2;
   S.fighters.push(f);rebuildR();
@@ -54,7 +54,7 @@ function cfPreview(box){
   if(R.err&&!/name/.test(R.err)){el.textContent=R.err;return;}
   const s=R.spec||(()=>{const n=id=>+box.querySelector('#'+id).value;return {power:n('cf-power'),speed:n('cf-speed'),chin:n('cf-chin'),style:box.querySelector('#cf-style').value,age:n('cf-age'),w:n('cf-w')};})();
   const r=Math.round((cfClamp('power',s.power)+cfClamp('speed',s.speed)+cfClamp('chin',s.chin))/3);
-  const T=tbRatings({power:s.power,speed:s.speed,chin:s.chin,rating:r,styleKey:s.style,age:s.age,wins:s.w,scars:{}});
+  const T=tbRatings({sk:{},power:s.power,speed:s.speed,chin:s.chin,rating:r,styleKey:s.style,age:s.age,wins:s.w,scars:{}});
   el.textContent=`Rating ${r} · Control ${T.CF} · Power ${T.HP} · Defence ${T.DF} · Chin ${T.KD} · Endurance ${T.EN}`;
 }
 function openEditor(msg){

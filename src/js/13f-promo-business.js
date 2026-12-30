@@ -173,6 +173,7 @@ function prScoutTick(evts){
   if(Math.random()>.06*I.scout)return;
   const home=prDivs().length?prDivs():(P.home||[6,8,4]),d=home[rnd(home.length)];
   const f=newProspect(d);f.stable=null;f.contract=null;f.pot=Math.min(95,f.pot+4*I.scout);f.prScout=S.week;
+  S.scout=S.scout||{};S.scout[f.id]=S.week;   // your own people watched him
   I.finds.unshift(f.id);if(I.finds.length>6)I.finds.pop();
   log(`🔭 Your scouts find ${f.name} (${f.age}, ${DIVS[d].name}) — unsigned, and the rivals haven't seen him yet.`,'blue');
   if(evts)evts.push(`🔭 Scouts find ${f.name}`);

@@ -361,7 +361,7 @@ function renderDeal(){
     <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
       <div style="width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0">${genAvatar(f,44)}</div>
       <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:calc(15px * var(--fs,1))">${f.name} ${phaseBadge(f)}</div>
-        <div style="font-size:calc(13px * var(--fs,1));color:var(--dim)">${nbf(f.nat)} ${f.nat.name} · Age ${f.age} · ${DIVS[f.dIdx].name} #${f.rank} · ${recTxt(f)} · Rtg ${f.rating}${f.trait?' · '+f.trait.name:''}</div></div>
+        <div style="font-size:calc(13px * var(--fs,1));color:var(--dim)">${nbf(f.nat)} ${f.nat.name} · Age ${f.age} · ${DIVS[f.dIdx].name} #${f.rank} · ${recTxt(f)} · Rtg ${rtgTxt(f)}${f.trait?' · '+f.trait.name:''}</div></div>
       <div style="text-align:right"><div class="deal-lbl">MARKET VALUE</div><div class="deal-big">${money(fighterValue(f))}</div></div>
     </div>
     <div class="deal-agent">🗣 <b>${mgrOf(f).name}</b> <span style="color:var(--dim2)">(${MT(f).lbl}${mgrOf(f).type==='adviser'?' · advises several fighters':''})</span>: ${agentLine(st)}<div style="font-size:calc(12.5px * var(--fs,1));color:var(--dim);margin-top:3px">${MT(f).desc} Relationship: <b style="color:${relLbl(mgrRel(f))[1]}">${relLbl(mgrRel(f))[0]}</b></div></div>
@@ -470,8 +470,8 @@ function renderMarket(el){
   h+=`<div class="ptitle" style="margin:12px 0 6px">THE MARKET — ${S.fighters.filter(f=>!f.myFighter&&!f.stable).length} FREE AGENTS IN THE WORLD</div>${mktBarHTML([['all','ALL'],...DIVS.map((d,i)=>[String(i),d.abbr])])}
     <div class="snote" style="margin:4px 0">${allF.length} fighter${allF.length===1?'':'s'} match. Fighters still under contract can be approached — you pay their promoter a release fee unless the deal is nearly up.</div>
     <div class="mk-wrap"><table class="mk-table"><thead><tr><th>FIGHTER</th><th>DIV</th><th>AGE</th><th>RTG</th><th>POT</th><th>CONTRACT</th><th>ASKING</th><th></th></tr></thead><tbody>`+
-    (fas.map(f=>{const a=fighterAsk(f,'sign'),st=Math.max(1,Math.min(5,Math.round((potOf(f)-50)/9))),fee=releaseFee(f),m=dealMode(f);
-      return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}${f.rivalInterest?' 🔥':''}${f.injury?' 🏥':''}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${f.age}</td><td>${f.rating}</td><td style="color:var(--gold)">${'★'.repeat(st)}</td>
+    (fas.map(f=>{const a=fighterAsk(f,'sign'),fee=releaseFee(f),m=dealMode(f);
+      return `<tr><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a> ${phaseBadge(f)}${f.rivalInterest?' 🔥':''}${f.injury?' 🏥':''}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${f.age}</td><td>${rtgTxt(f)}</td><td style="color:var(--gold)">${potTxt(f)}</td>
         <td style="font-size:calc(12px * var(--fs,1))">${f.stable?`${f.stable}${fee?` · release ${money(fee)}`:' · deal ending'}`:'<span style="color:var(--green)">free agent</span>'}</td><td>${money(a.bonus)} · ≤${pct(a.maxCut)}</td>
         <td><button class="btn ${f.stable?'o':'g'}" data-mk="deal:${f.id}" ${(f.noTalksUntil||0)>S.week||m==='blocked'?'disabled':''}>${f.stable?'APPROACH':'NEGOTIATE'}</button></td></tr>`;}).join('')||'<tr><td colspan="8" style="color:var(--dim)">Nobody matches — widen the filters.</td></tr>')+`</tbody></table></div>${mktMoreHTML(allF.length)}`;
   h+=promoterHTML();
@@ -502,7 +502,7 @@ function careerHTML(f){
   const hist=(f.rH||[]).concat(f.rating);
   return `<div class="msec"><div class="msec-title">CAREER</div>
     <div class="car-row"><span>Phase</span><b style="color:${ph.c}">${ph.l}</b></div>
-    <div class="car-row"><span>Potential</span><b style="color:var(--gold)">${'★'.repeat(st)}${'☆'.repeat(5-st)}</b></div>
+    <div class="car-row"><span>Potential</span><b style="color:var(--gold)">${fogOf(f)?potTxt(f):'★'.repeat(st)+'☆'.repeat(5-st)}</b></div>
     <div class="car-row"><span>Punishment taken</span><span class="wear-bg"><span class="wear-fill" style="width:${w}%;background:${w>=70?'var(--red)':w>=45?'var(--orange)':'var(--green)'}"></span></span><b>${w}</b></div>
     ${f.injury?`<div class="car-row" style="color:var(--red)"><span>🏥 ${f.injury.name}</span><b>back ${wkShort(f.injury.until)}</b></div>`:''}
     ${f.retinaRisk?`<div class="car-row" style="color:var(--red)"><span>⚠ Fighting on with a damaged retina</span></div>`:''}
@@ -513,7 +513,7 @@ function careerHTML(f){
     <div class="car-row"><span>Market value</span><b>${money(fighterValue(f))}</b></div>
     ${f.myFighter?`<div class="car-row"><span>Career earnings (his take-home)</span><b>${money(f.earnings||0)}</b></div>`:''}${lifePanel(f)}
     ${(f.titlesWon||0)?`<div class="car-row"><span>World titles won</span><b style="color:var(--gold)">${f.titlesWon}</b></div>`:''}
-    ${hist.length>=3?`<div style="font-size:calc(12px * var(--fs,1));color:var(--dim);margin:6px 0 2px">RATING OVER TIME · peak ${f.peakRating||f.rating}</div>${sparkSVG(hist)}`:''}
+    ${hist.length>=3&&!fogOf(f)?`<div style="font-size:calc(12px * var(--fs,1));color:var(--dim);margin:6px 0 2px">RATING OVER TIME · peak ${f.peakRating||f.rating}</div>${sparkSVG(hist)}`:''}
   </div>`;
 }
 

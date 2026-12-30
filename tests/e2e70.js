@@ -34,7 +34,7 @@ async function adv(d,E){
   await waitFor(()=>d.getElementById('su-go'),8000,'setup');
   d.querySelector('[data-roster="classic"]').click();d.getElementById('su-go').click();
   await waitFor(()=>E('gameReady'),10000,'start');
-  E(`window.mk=(o)=>Object.assign({id:9e6+Math.floor(Math.random()*1e5),name:'Test Man',nat:NATIONS[0],power:70,speed:70,chin:70,rating:70,styleKey:'BOXER_P',age:27,wins:15,losses:2,morale:65,dIdx:4,stance:'O',wear:0,scars:{}},o)`);
+  E(`window.mk=(o)=>Object.assign({id:9e6+Math.floor(Math.random()*1e5),name:'Test Man',nat:NATIONS[0],power:70,speed:70,chin:70,rating:70,styleKey:'BOXER_P',age:27,wins:15,losses:2,morale:65,dIdx:4,stance:'O',wear:0,scars:{},sk:{}},o)`);
 
   console.log('The ratings card');
   const R=k=>JSON.parse(E(`JSON.stringify(tbRatings(mk(${k})))`));

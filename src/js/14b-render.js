@@ -217,7 +217,7 @@ function renderRankings(el){
         </td>
         <td style="color:var(--purple);font-size:calc(12px * var(--fs,1))">${STYLES[f.styleKey||'BOXER_P'].name.split('-')[0]} ${stanceTag(f)}</td>
         <td style="font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</td>
-        <td style="color:var(--gold);font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${f.rating}</td>
+        <td style="color:var(--gold);font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${rtgTxt(f)}</td>
         <td>${m!==null?`<div class="mb-bg"><div class="mb-fill" style="width:${m}%;background:${mCol(m)}"></div></div>`:''}</td>
         <td>${trendHtml}</td>
         <td style="font-size:calc(12px * var(--fs,1));color:${f.bookedOnCard?'var(--blue)':wl>0?'var(--red)':'var(--green)'}">${f.bookedOnCard?'BOOKED':wl>0?wl+'wk':''}</td>

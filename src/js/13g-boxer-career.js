@@ -184,7 +184,7 @@ function bxInbox(items){
   B.pitches.forEach((p,i)=>items.push({type:'urg',icon:'✉️',title:`${p.n.toUpperCase()} WANT TO PROMOTE YOU`,desc:`${money(p.bonus)} up front, ${p.fights} fights. ${BX_PROM[p.focus].d} Purses +${Math.round((BX_PROM[p.focus].purse-1)*100)}% and an extra offer each week. Answer by ${wkTxt(p.exp)}.`,
     btns:[{l:`✍️ SIGN (${money(p.bonus)})`,c:'g',fn:()=>bxSignProm(i)},{l:'NOT NOW',c:'r',fn:()=>{B.pitches.splice(i,1);}}]}));
   const c=B.inCall&&fById(B.inCall.fid);
-  if(c)items.push({type:'urg',icon:'📣',title:`${c.name.toUpperCase()} (#${c.rank}) CALLS YOU OUT`,desc:`${recTxt(c)} · rating ${c.rating}. Answer by ${wkTxt(B.inCall.exp)} — ignoring him costs you with the fans.`,
+  if(c)items.push({type:'urg',icon:'📣',title:`${c.name.toUpperCase()} (#${c.rank}) CALLS YOU OUT`,desc:`${recTxt(c)} · rating ${rtgTxt(c)}. Answer by ${wkTxt(B.inCall.exp)} — ignoring him costs you with the fans.`,
     btns:[{l:'ACCEPT THE CHALLENGE',c:'g',fn:()=>bxCallAccept()},{l:'IGNORE',c:'r',fn:()=>bxCallIgnore()}]});
 }
 
@@ -206,7 +206,7 @@ function renderBxTeam(el){
     <div class="div-hdr">📣 Call someone out</div>
     <div class="snote" style="margin:2px 0">Pick a fight in public. Men above you are less keen; stars, a good manager and a loud-mouthed opponent help. Accepted call-outs pay 20% more and build your name; refusals still get you noticed. One every six weeks${B.callCd>S.week?` — next on ${wkTxt(B.callCd)}`:''}.</div>
     <table class="rtable"><thead><tr><th>#</th><th>FIGHTER</th><th>REC</th><th>RTG</th><th>⭐</th><th>CHANCE</th><th></th></tr></thead><tbody>${R.map(f=>{const why=bxCanCall(f);
-      return `<tr data-fid="${f.id}"><td>${f.rank}</td><td>${nb(f.nat)} ${f.name}${beltsIn(f,f.dIdx).map(b=>` <span class="tag tag-ch">${b.org}</span>`).join('')}${f.stable?` <span style="color:var(--dim);font-size:calc(11px * var(--fs,1))">${f.stable}</span>`:''}</td><td>${recTxt(f)}</td><td style="color:var(--gold)">${f.rating}</td><td>${Math.round(f.starPower||0)}</td>
+      return `<tr data-fid="${f.id}"><td>${f.rank}</td><td>${nb(f.nat)} ${f.name}${beltsIn(f,f.dIdx).map(b=>` <span class="tag tag-ch">${b.org}</span>`).join('')}${f.stable?` <span style="color:var(--dim);font-size:calc(11px * var(--fs,1))">${f.stable}</span>`:''}</td><td>${recTxt(f)}</td><td style="color:var(--gold)">${rtgTxt(f)}</td><td>${Math.round(f.starPower||0)}</td>
         <td>${why?'—':Math.round(bxCallChance(me,f)*100)+'%'}</td><td>${why?`<span class="pr-hint" title="${why}">${f.bookedOnCard?'booked':'—'}</span>`:`<button class="btn o" data-bxc="${f.id}" style="padding:1px 8px">CALL OUT</button>`}</td></tr>`;}).join('')}</tbody></table>
     <div class="div-hdr">🕰 Waiting for better</div>
     <div class="snote" style="margin:2px 0">On the Offers page you can turn everything down: each week you wait adds 10% to the next offers (up to 30%) and makes a step-up more likely — but you lose a little momentum with the fans. ${B.wait?`<b>You've waited ${B.wait} week${B.wait>1?'s':''}: offers +${B.wait*10}%.</b>`:''}</div>`;

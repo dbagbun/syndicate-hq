@@ -7,7 +7,9 @@ let hudIv=null,hudSpd=1800,hudStep=null;
 function tapeHTML(fa,fb,myF,mmA){
   const row=(lbl,va,vb,edge)=>`<div class="tp-row"><span class="tp-v tp-a${edge===1?' on':''}">${va}</span><span class="tp-l">${lbl}</span><span class="tp-v tp-b${edge===2?' on':''}">${vb}</span></div>`;
   const cmp=(x,y)=>x>y?1:y>x?2:0,st=f=>STYLES[f.styleKey||'BOXER_P'].name,disc=f=>(roughTag(f)||['Average'])[0];
-  const diff=k=>{const d=fa[k]-fb[k];return row(k[0].toUpperCase()+k.slice(1),d>0?'+'+d:'',d<0?'+'+(-d):'',cmp(fa[k],fb[k]));};
+  // an opponent you haven't seen much of is an estimate
+  const est=(f,k)=>estVal(f,f[k],k==='power'?3:k==='speed'?4:5,4),rough=fogOf(fa)||fogOf(fb)?'≈':'';
+  const diff=k=>{const x=est(fa,k),y=est(fb,k),d=x-y;return row(k[0].toUpperCase()+k.slice(1),d>0?rough+'+'+d:'',d<0?rough+'+'+(-d):'',cmp(x,y));};
   const mor=f=>f===myF?`<span style="color:${mCol(f.morale||60)}">${mLbl(f.morale||60)} ${f.morale||60}</span>`:'—';
   const note=stanceNote(fa,fb);
   return `<div class="tp-pts"><span class="tp-pt" style="border-color:var(--blue)">${genAvatar(fa)}</span><span class="tp-pt" style="border-color:var(--red)">${genAvatar(fb)}</span></div>

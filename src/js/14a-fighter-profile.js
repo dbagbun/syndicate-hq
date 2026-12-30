@@ -24,8 +24,9 @@ const methodShort=m=>/DECISION|DRAW/.test(m||'')?String(m).split(' ').map(w=>w[0
 
 // the ratings, all on one 1–20 scale (each one is something the fight engine uses)
 function pfAttrs(f){
-  const R=tbRatings(f),c=v=>Math.max(1,Math.min(20,Math.round(v)));
-  return {HP:c(R.HP*2),HS:c((f.speed||60)/5),PA:c((R.PA-20)/2),AG:c(R.AG*2),DF:c(R.DF*2),KD:c(R.KD*2),KR:c(R.KR*2),CT:c(R.CT*2),CF:c(R.CF/15*20),EN:c(R.EN*2)};
+  const R=tbBase(f),k=skOf(f),c=v=>Math.max(1,Math.min(20,Math.round(v)));
+  return {HP:c(R.HP*2),HS:c((f.speed||60)/5),PA:c((R.PA-20)/2+(k.acc||0)),AG:c(R.AG*2+(k.agg||0)),DF:c(R.DF*2+(k.def||0)),
+    KD:c(R.KD*2),KR:c(R.KR*2+(k.rec||0)),CT:c(R.CT*2+(k.cut||0)),CF:c(R.CF/15*20+(k.ctl||0)),EN:c(R.EN*2+(k.end||0))};
 }
 // average and spread of each rating in his division
 function pfDivision(f){
@@ -40,6 +41,12 @@ const PF_GOOD={HP:'Heavy hands: can end it with one shot',HS:'Quick hands',PA:'P
 const PF_BAD={HP:'Little power to keep opponents honest',HS:'Slow of hand',PA:'Wild: misses a lot',AG:'Slow to engage',DF:'There to be hit',KD:'Suspect chin',KR:'Struggles to recover once dropped',CT:'Cuts easily',CF:'Gets led around the ring',EN:'Fades late'};
 const PF_PLAN={KD:'He can be dropped: sit down on your shots when the openings come.',KR:'Once you hurt him, go after him.',CT:'Sharp work to the face could get him stopped on cuts.',EN:'Stay with him early and take him into the late rounds.',DF:'Pressure pays: he can be hit.',PA:'Make him miss and counter.',HP:'You can afford to walk him down.',HS:'Beat him to the punch.',CF:'Take the centre of the ring and set the pace.',AG:'Start fast and bank the early rounds.'};
 const PF_DANGER={HP:'Don\'t stand and trade with him.',CF:'Don\'t let him settle into his rhythm.',EN:'Don\'t expect him to tire.',HS:'Don\'t get drawn into a speed contest.'};
+// the coachable ring skills, on the Training tab
+function skillTrainHTML(f){
+  const A=pfAttrs(f),pts=f.trainPts||0;
+  return `<div class="sk-h">RING SKILLS <span>out of 20</span></div>`+SK_KEYS.map(k=>{const S_=SKILLS[k],v=A[S_.rt],room=skRoom(f,k);
+    return `<div class="sk-r"><span class="sk-l">${S_.l}<em>${S_.d}</em></span><b>${v}</b>${S_.train?room?`<button class="tbtn" data-skill="${k}" aria-label="Train ${S_.l}" ${pts<skCost(f,k)?'disabled':''}>+1 · ${skCost(f,k)}pt</button>`:'<span class="sk-n">at its best</span>':'<span class="sk-n">natural</span>'}</div>`;}).join('');
+}
 function pfScout(f){
   const D=pfDivision(f),keys=Object.keys(D);
   const good=keys.filter(k=>D[k].z>=.8&&D[k].v>=11).sort((a,b)=>D[b].z-D[a].z).slice(0,3);
@@ -51,9 +58,21 @@ function pfScout(f){
   const plan=[...bad.slice(0,2).map(k=>PF_PLAN[k]),...good.filter(k=>PF_DANGER[k]).slice(0,1).map(k=>PF_DANGER[k])];
   return {good,bad,facts,plan};
 }
+// how well you know him, with the offer of a paid report
+function pfKnowHTML(f){
+  const w=fogOf(f);
+  if(S.fog===false||f.myFighter)return '';
+  return `<div class="sc-bar"><span>🔭 ${SC_LEVELS[w]}${w?' · numbers are estimates':''}</span>${w?`<button class="btn b" data-scout="${f.id}">SCOUT HIM — ${money(scoutFee(f))}</button>`:''}</div>`;
+}
+function pfCoreHTML(f){
+  return [['POWER',f.power,'#dd4400',3],['SPEED',f.speed,'#0088bb',4],['CHIN',f.chin,'#8844cc',5]].map(([k,v,c,n])=>{
+    const [a,b]=scRange(f,v,n,fogOf(f)*4,1,99);
+    return `<div class="arow"><div class="aname">${k}</div><div class="abg"><div class="afill" style="width:${a}%;background:${c}"></div>${b>a?`<div class="afill maybe" style="left:${a}%;width:${b-a}%;background:${c}"></div>`:''}</div><div class="aval">${scTxt([a,b])}</div></div>`;}).join('');
+}
 function pfScoutHTML(f){
+  if(fogOf(f)>=2)return `<div class="pf-h">Scouting report</div><div class="pf-li none">Not enough is known to judge him yet. Put one of yours in with him, study him for a signed fight or pay for a report.</div>${pfScout(f).facts.length?`<div class="pf-facts">${pfScout(f).facts.join(' ')}</div>`:''}`;
   const s=pfScout(f),li=(keys,T,cls,none)=>keys.length?keys.map(k=>`<div class="pf-li ${cls}">${T[k]}</div>`).join(''):`<div class="pf-li none">${none}</div>`;
-  return `<div class="pf-h">Scouting report <span>against the ${DIVS[f.dIdx].name} division</span></div>
+  return `<div class="pf-h">Scouting report <span>against the ${DIVS[f.dIdx].name} division${fogOf(f)?' · early view':''}</span></div>
     <div class="pf-two"><div><div class="pf-sub">Strengths</div>${li(s.good,PF_GOOD,'good','Nothing that stands out')}</div>
     <div><div class="pf-sub">Weaknesses</div>${li(s.bad,PF_BAD,'bad','No obvious hole')}</div></div>
     ${s.plan.length?`<div class="pf-sub">${f.myFighter?'How opponents will come at him':'How to beat him'}</div>${s.plan.map(p=>`<div class="pf-li">${p}</div>`).join('')}`:''}
