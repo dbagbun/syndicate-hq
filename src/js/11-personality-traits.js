@@ -316,8 +316,10 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(e.key===' '||e.key==='Enter'){
+    // a focused button or link handles its own key; only a "bare" press advances
+    if(e.target.closest&&e.target.closest('button,a,select,summary,[role="button"],[role="tab"]'))return;
     if(e.key===' ')e.preventDefault();
-    advWeek();
+    if(!advBusy()&&!e.repeat)advWeek();
   }
 });
 

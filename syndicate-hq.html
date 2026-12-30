@@ -797,13 +797,39 @@ body{font-size:calc(15px * var(--fs,1));font-variant-numeric:tabular-nums;}
 .kv span{color:var(--dim2);}
 .kv b{text-align:right;}
 .kv b.neg{color:var(--red);}.kv b.pos{color:var(--green);}
-.hs-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--border);padding:7px 0;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:calc(15px * var(--fs,1));text-align:left;cursor:pointer;}
+.hs-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;width:100%;background:none;border:0;border-top:1px solid var(--border);padding:7px 0;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:calc(15px * var(--fs,1));text-align:left;cursor:pointer;}
 .hs-row:hover .hs-n{color:var(--gold);}
 .hs-n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .hs-n em{font-style:normal;font-size:calc(13px * var(--fs,1));background:var(--gold);color:var(--ink);padding:0 4px;border-radius:2px;margin-left:4px;}
 .hs-m{color:var(--dim2);font-size:calc(14px * var(--fs,1));}
 .hs-s{font-size:calc(13.5px * var(--fs,1));font-weight:700;color:var(--dim2);min-width:62px;text-align:right;}
 .hs-s.pos{color:var(--green);}.hs-s.neg{color:var(--red);}
+.hs-f{justify-self:end;}
+/* home dashboard: tiles, form squares, rank movement, diary */
+.dash-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px;}
+.dt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;text-align:left;background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:10px 12px;color:var(--text);font-family:inherit;cursor:pointer;}
+.dt:hover{border-color:var(--gold-dim);}
+.dt-k{font-size:calc(13px * var(--fs,1));letter-spacing:1px;text-transform:uppercase;color:var(--dim2);}
+.dt-v{font-family:'Bebas Neue',Impact,'Arial Narrow Bold','Arial Narrow',sans-serif;font-size:calc(27px * var(--fs,1));letter-spacing:1px;line-height:1;}
+.dt-v.neg{color:var(--red);}.dt-v.pos{color:var(--green);}.dt-v.gold{color:var(--gold);}
+.dt-s{font-size:calc(13px * var(--fs,1));color:var(--dim2);max-width:100%;}
+.spark{display:block;width:100%;height:22px;}
+.spark polyline{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;}
+.spark.up polyline{stroke:var(--green);}.spark.down polyline{stroke:var(--red);}
+.form{display:inline-flex;gap:3px;}
+.form i{font-style:normal;font-weight:700;font-size:calc(12px * var(--fs,1));width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center;border-radius:2px;color:#111;}
+.form i.w{background:var(--green);}.form i.l{background:var(--red);}.form i.d{background:var(--dim2);}
+.form-none{font-size:calc(13px * var(--fs,1));color:var(--dim);}
+.mv{font-weight:700;font-size:calc(13px * var(--fs,1));}
+.mv.up{color:var(--green);}.mv.down{color:var(--red);}
+.dy-h{margin-top:16px;}
+.dy{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;width:100%;align-items:baseline;background:none;border:0;border-top:1px solid var(--border);padding:7px 0;color:var(--text);font-family:inherit;font-size:calc(14px * var(--fs,1));text-align:left;}
+button.dy{cursor:pointer;}
+button.dy:hover .dy-t{color:var(--gold);}
+.dy-d{color:var(--gold);font-weight:700;white-space:nowrap;}
+.dy-in,.dy-more{color:var(--dim2);font-size:calc(13px * var(--fs,1));white-space:nowrap;}
+.dy-more{border-top:1px solid var(--border);padding-top:6px;}
+@media (max-width:900px){.dash-tiles{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .hn{font-size:calc(14px * var(--fs,1));color:var(--dim2);padding:6px 0;border-top:1px solid var(--border);line-height:1.4;}
 .hn.hot{color:var(--text);}
 
@@ -4079,15 +4105,14 @@ function renderHome(el){
   const net=weekIn()-weekOut(),runway=net<0?Math.floor(S.cash/Math.abs(net)):null;
   const d=S.tv&&S.tv.deal,A=S.academy;
   const nextAm=A&&A.level?amEventsBetween(S.week,S.week+20)[0]:null;
-  h+=`<div class="home-grid">
+  h+=dashTiles()+`<div class="home-grid">
     <section class="hcol"><h3 class="hh">This week</h3>
       ${acts.length?acts.slice(0,6).map(i=>homeAction(i,items.indexOf(i))).join(''):'<div class="ha-empty">Nothing needs you this week. Advance when you\'re ready.</div>'}
       ${rest>0?`<button class="linkbtn" data-hgo="inbox">${rest} more item${rest>1?'s':''} in the inbox</button>`:''}
+      ${diaryHTML()}
     </section>
     <section class="hcol">
       <h3 class="hh">${isBoxer()?'Money':'Business'}</h3>
-      <div class="kv"><span>Cash</span><b class="${S.cash<OH()*4?'neg':''}">${money(S.cash)}</b></div>
-      <div class="kv"><span>Each week</span><b class="${net<0?'neg':'pos'}">${net>=0?'+':''}${money(net)}</b></div>
       ${runway!=null?`<div class="kv"><span>Runway without fights</span><b class="${runway<8?'neg':''}">${runway} weeks</b></div>`:''}
       <div class="kv"><span>Reputation</span><b>${S.rep} · ${getRepTier().name}</b></div>
       ${isBoxer()?'':`<div class="kv"><span>TV</span><b>${d?`${netById(d.net).name}: ${d.delivered}/${d.fights} fights`:'No deal — fights sold one at a time'}</b></div>
@@ -4095,7 +4120,7 @@ function renderHome(el){
       ${S.story&&!isBoxer()?`<div class="kv"><span>Rivals</span><b><button class="linkbtn" style="padding:0" data-hgo="rivalry">Chapter ${S.story.act}: ${ACTS[S.story.act].name}${S.story.act===5?` · vs Kross ${krossTotals().me}–${krossTotals().kr}`:S.story.act<4?` · war ${warTotals().me}–${warTotals().iron}`:''}</button></b></div>`:''}
       <h3 class="hh" style="margin-top:16px">${isBoxer()?'You':'Stable <span class="hh-btns"><button class="linkbtn" id="hs-scout">Scout ($1k)</button><button class="linkbtn" id="hs-promo">Promote</button></span>'}</h3>
       ${S.myF.map(f=>{const bl=getBelts(f.id);const st=f.injury?['Injured','neg']:f.bookedOnCard?['Booked','']:f.coolUntil>S.week?[`Rest ${f.coolUntil-S.week}w`,'']:f.contract&&f.contract.fightsRemaining===0?['Contract up','neg']:['Ready','pos'];
-        return `<button class="hs-row" data-hf="${f.id}"><span class="hs-n">${nbf(f.nat)} ${f.name}${f.homegrown?' 🎓':''}${bl.length?` <em>${bl.map(b=>b.org).join(' ')}</em>`:''}</span><span class="hs-m">${DIVS[f.dIdx].abbr} #${f.rank} · ${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</span><span class="hs-s ${st[1]}">${st[0]}</span></button>`;}).join('')||'<div class="ha-empty">No fighters signed. Find free agents in Business → Market.</div>'}
+        return `<button class="hs-row" data-hf="${f.id}"><span class="hs-n">${nbf(f.nat)} ${f.name}${f.homegrown?' 🎓':''}${bl.length?` <em>${bl.map(b=>b.org).join(' ')}</em>`:''}</span><span class="hs-s ${st[1]}">${st[0]}</span><span class="hs-m">${DIVS[f.dIdx].abbr} #${f.rank} ${moveHTML(f)} · ${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</span><span class="hs-f">${formHTML(formOf(f))}</span></button>`;}).join('')||'<div class="ha-empty">No fighters signed. Find free agents in Business → Market.</div>'}
       <h3 class="hh" style="margin-top:16px">Latest</h3>
       ${S.news.slice(0,4).map(n=>`<div class="hn ${n.type}">${n.msg}</div>`).join('')}
     </section></div>`;
@@ -8606,8 +8631,10 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(e.key===' '||e.key==='Enter'){
+    // a focused button or link handles its own key; only a "bare" press advances
+    if(e.target.closest&&e.target.closest('button,a,select,summary,[role="button"],[role="tab"]'))return;
     if(e.key===' ')e.preventDefault();
-    advWeek();
+    if(!advBusy()&&!e.repeat)advWeek();
   }
 });
 
@@ -9687,7 +9714,7 @@ function advWeek(){
       }
     });
     S.card=S.card.filter(f=>f.isMine);
-    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);bxTick(weekEvents);bxStoryTick(weekEvents);facTick(weekEvents);sstTick(weekEvents);prsTick(weekEvents);sfTick(weekEvents);recTick(weekEvents);scenTick(weekEvents);eraTick(weekEvents);wmTick(weekEvents);coTick(weekEvents);genCard();genOffers();
+    rebuildR();sanctionTick(weekEvents);gpTick(weekEvents);p4pTick(weekEvents);prTick(weekEvents);bxTick(weekEvents);bxStoryTick(weekEvents);facTick(weekEvents);sstTick(weekEvents);prsTick(weekEvents);sfTick(weekEvents);recTick(weekEvents);scenTick(weekEvents);eraTick(weekEvents);wmTick(weekEvents);coTick(weekEvents);genCard();genOffers();dashRankTick();
     // Rematch clauses that weren't answered are enforced
     S.offers.filter(o=>o.forced&&o.exp<=S.week).forEach(o=>{acceptOffer(o,true);weekEvents.push(`🔁 Rematch enforced: ${o.fighter.name} vs ${o.opp.name}`);});
 
@@ -11254,6 +11281,7 @@ function renderPrHome(el){
   const net=S.sponsorInc-OH();
   el.innerHTML=scenCardHTML()+(obCardHTML()||obNextHTML())+prEventHTML()+`<div class="home-grid"><section class="hcol"><h3 class="hh">This week</h3>
       ${acts.length?acts.slice(0,6).map(i=>homeAction(i,items.indexOf(i))).join(''):'<div class="ha-empty">Nothing needs you this week.</div>'}
+      ${diaryHTML()}
       <h3 class="hh" style="margin-top:16px">Champions</h3>
       ${prDivs().map(d=>{const b=prBelt(d);return `<div class="kv"><span>${DIVS[d].name}</span><b>${b?`🏆 ${b.hName} <span style="color:var(--dim)">(${b.def})</span>`:'<span style="color:var(--dim)">vacant</span>'}</b></div>`;}).join('')||'<div class="ha-empty">No roster yet.</div>'}
     </section><section class="hcol"><h3 class="hh">The takeover</h3>
@@ -11269,6 +11297,7 @@ function renderPrHome(el){
   wirePrEvent(el,()=>renderPrHome(el));obWire(el);
   el.querySelectorAll('[data-hb]').forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.hb.split(':').map(Number);items[i].btns[j].fn();renderAll();});
   el.querySelectorAll('[data-hgo]').forEach(b=>b.onclick=()=>setTab(b.dataset.hgo));
+  el.querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>{const f=fById(+b.dataset.hf);if(f)showProfile(f);});
 }
 function prRows(){
   const P=prState(),C=S.career;
@@ -14673,6 +14702,110 @@ document.addEventListener('keydown',e=>{
 });
 GUIDE.splice(10,0,['🔎 Find, sort & compare',`The <b>🔍</b> button (or <b>/</b>) finds any fighter by name or nickname. Tap a column heading in the rankings and other tables to sort by it: again to reverse, a third time to go back. <b>⚖ Compare</b>, on a profile or in the search, sets two fighters side by side; a value is lit only when one is clearly ahead, so scouting estimates that overlap count as level.`]);
 // ═══════════════════════════════════════════════
+//  HOME DASHBOARD — money trend, form, rank movement and the diary of dates ahead
+// ═══════════════════════════════════════════════
+const DASH_WKS=26;   // how far ahead the diary looks
+
+// your fighters' rankings, week by week, so movement can be shown
+function dashRankTick(){
+  S.myF.forEach(f=>{f.rkH=f.rkH||[];f.rkH.push([S.week,f.dIdx,f.rank]);if(f.rkH.length>9)f.rkH.shift();});
+}
+// places gained (+) or lost (−) over about a month, in the same division
+function rankMove(f){
+  const h=(f.rkH||[]).filter(x=>x[1]===f.dIdx&&x[2]);
+  if(!h.length||!f.rank)return 0;
+  const old=h.filter(x=>x[0]<=S.week-4).pop()||h[0];
+  return old[2]-f.rank;
+}
+function moveHTML(f){
+  const m=rankMove(f);
+  return m?`<span class="mv ${m>0?'up':'down'}" title="${m>0?'Up':'Down'} ${Math.abs(m)} in a month">${m>0?'▲':'▼'}${Math.abs(m)}</span>`:'';
+}
+// results oldest → newest, the newest on the right
+function formHTML(list){
+  if(!list.length)return '<span class="form-none">No recent bouts</span>';
+  const word={W:'Won',L:'Lost',D:'Drew',NC:'No contest'};
+  return `<span class="form" role="img" aria-label="Form: ${list.map(x=>word[x.r]||x.r).join(', ')}">${list.map(x=>
+    `<i class="${x.r==='W'?'w':x.r==='L'?'l':'d'}" title="${word[x.r]||x.r} v ${String(x.opp||'').replace(/"/g,'')}${x.method&&x.r!=='NC'?` (${x.method})`:''}">${x.r==='NC'?'N':x.r}</i>`).join('')}</span>`;
+}
+const formOf=(f,n=5)=>(f.hist||[]).slice(0,n).reverse();
+// every bout your fighters have had in the last year
+function stableForm(){
+  const all=[];
+  S.myF.forEach(f=>(f.hist||[]).forEach(x=>{if(x.week>S.week-52&&x.week<=S.week)all.push(x);}));
+  all.sort((a,b)=>b.week-a.week);
+  const n=r=>all.filter(x=>x.r===r).length;
+  return {w:n('W'),l:n('L'),d:n('D'),last:all.slice(0,6).reverse()};
+}
+function dashSpark(v){
+  if(v.length<2)return '';
+  const lo=Math.min(...v),span=(Math.max(...v)-lo)||1;
+  const pts=v.map((y,i)=>`${(i*100/(v.length-1)).toFixed(1)},${(22-(y-lo)/span*20).toFixed(1)}`).join(' ');
+  return `<svg class="spark ${v[v.length-1]>=v[0]?'up':'down'}" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/></svg>`;
+}
+function dashTile(label,value,sub,extra,attr,cls){
+  return `<button class="dt" ${attr}><span class="dt-k">${label}</span><span class="dt-v ${cls||''}">${value}</span>${extra||''}<span class="dt-s">${sub}</span></button>`;
+}
+function dashTiles(){
+  const hist=[...(S.cashHistory||[]),S.cash];
+  const back=Math.min(8,hist.length-1),diff=S.cash-hist[hist.length-1-back];
+  const inc=weekIn(),out=weekOut(),net=inc-out,form=stableForm();
+  let h=dashTile('Cash',money(S.cash),back?`${diff>=0?'▲':'▼'} ${money(Math.abs(diff))} in ${back} week${back>1?'s':''}`:'Season just started',dashSpark(hist.slice(-(back+1))),'data-hgo="gym"',S.cash<OH()*4?'neg':'');
+  h+=dashTile('Each week',`${net>=0?'+':''}${money(net)}`,`${money(inc)} in · ${money(out)} out`,'','data-hgo="gym"',net<0?'neg':'pos');
+  h+=dashTile('Form · 12 months',form.w+form.l+form.d?`${form.w}-${form.l}${form.d?'-'+form.d:''}`:'—',
+    isBoxer()?'Your results':'All your fighters',formHTML(isBoxer()&&meF()?formOf(meF(),6):form.last),'data-hgo="roster"');
+  const best=isBoxer()?meF():[...S.myF].sort((a,b)=>(a.rank||999)-(b.rank||999))[0];
+  const titles=isBoxer()?(best?getBelts(best.id):[]):S.myF.flatMap(f=>getBelts(f.id));
+  const top=titles.length&&!isBoxer()?S.myF.find(f=>getBelts(f.id).length):best;
+  h+=dashTile(titles.length?`Title${titles.length>1?'s':''} held`:isBoxer()?'World ranking':'Top ranked',
+    titles.length?titles.map(b=>b.org).join(' '):top&&top.rank?`#${top.rank}`:'—',
+    top?`${isBoxer()?'':top.name+' · '}${DIVS[top.dIdx].name} ${moveHTML(top)}`:'No fighters yet','',
+    top?`data-hf="${top.id}"`:'data-hgo="market"',titles.length?'gold':'');
+  return `<div class="dash-tiles">${h}</div>`;
+}
+
+// everything with a date on it that concerns you, soonest first
+function dashDiary(){
+  const out=[],now=S.week,end=now+DASH_WKS;
+  const add=(w,icon,text,go)=>{if(w!=null&&w>=now&&w<=end)out.push({w,icon,text,go:go||{}});};
+  const promo=isPromo(),boxer=isBoxer();
+  if(!promo)S.card.filter(c=>c.isMine).forEach(c=>add(Math.max(now,c.fightWeek),'🥊',`${c.fa.name} v ${c.fb.name}`,{tab:'card'}));
+  if(promo){const e=prEv();if(e)add(Math.max(now,e.wk),'🎪',`Your show No. ${e.num}${e.bouts.length?` — ${e.bouts.length} bout${e.bouts.length>1?'s':''} made`:' — no bouts made yet'}`,{tab:'event'});}
+  S.myF.forEach(f=>{
+    const go={fid:f.id},hurt=f.injury?f.injury.until:0;
+    if(hurt>now)add(hurt,'🏥',`${f.name} fit again (${f.injury.name.toLowerCase()})`,go);
+    const susp=Math.max(f.medSusp||0,f.drugBan||0);
+    if(susp>now&&susp!==hurt)add(susp,'⛔',`${f.name}'s ${(f.drugBan||0)>=(f.medSusp||0)?'ban':'medical suspension'} ends`,go);
+    if((f.weightCamp||0)>now)add(f.weightCamp,'⚖️',`${f.name} ready at ${DIVS[f.dIdx].name}`,go);
+  });
+  if(!promo){
+    const by={};
+    S.offers.forEach(o=>{if(!o.forced&&o.exp>=now&&o.fighter&&o.fighter.myFighter)by[o.exp]=(by[o.exp]||0)+1;});
+    Object.keys(by).forEach(w=>add(+w,'📨',`Last week to answer ${by[w]} fight offer${by[w]>1?'s':''}`,{tab:'offers'}));
+  }
+  (S.auctions||[]).forEach(a=>{const f=!a.done&&fById(a.fid);if(f)add(a.closes,'🔨',`Bidding closes for ${f.name}`,{tab:'market'});});
+  if(!promo&&!boxer&&S.tv&&S.tv.deal)add(S.tv.deal.end,'📺',`${netById(S.tv.deal.net).name} deal ends (${S.tv.deal.delivered}/${S.tv.deal.fights} fights delivered)`,{tab:'tv'});
+  const gp=S.gp&&S.gp.cur;
+  if(gp){
+    const mine=(gp.invite||[]).concat(gp.seeds||[]).some(id=>{const f=fById(id);return f&&f.myFighter;});
+    if(mine&&gp.status==='open')add(gp.entryUntil,'🏆',`${gp.name}: entries close`,{tab:'gp'});
+    if(mine&&gp.wks)add(gp.wks[gp.r],'🏆',`${gp.name}: ${['quarter-finals','semi-finals','final'][gp.r]||'next round'}`,{tab:'gp'});
+  }
+  if(isStable()&&S.fac&&S.fac.build)add(S.fac.build.done,'🏗',`${FAC[S.fac.build.k].n} finished (level ${S.fac.build.lv})`,{tab:'gym'});
+  if(!promo&&!boxer&&S.academy&&S.academy.level&&S.academy.squad.length){const e=amEventsBetween(now,end)[0];if(e)add(e.wk,'🎓',e.name,{tab:'academy'});}
+  if(S.scen&&!S.scen.status)add(S.scen.dl,'⏳','Scenario deadline',{});
+  add(Math.ceil(now/YEAR_WEEKS)*YEAR_WEEKS,'🗓','Year-end review and awards',{});
+  return out.sort((a,b)=>a.w-b.w);
+}
+const dashIn=w=>{const n=w-S.week;return n<=0?'this week':n===1?'next week':`in ${n} weeks`;};
+function diaryHTML(){
+  const all=dashDiary(),rows=all.slice(0,8);
+  return `<h3 class="hh dy-h">Diary</h3>${rows.map(e=>{
+    const tag=e.go.tab||e.go.fid?'button':'div',attr=e.go.tab?`data-hgo="${e.go.tab}"`:e.go.fid?`data-hf="${e.go.fid}"`:'';
+    return `<${tag} class="dy" ${attr}><span class="dy-d">${wkTiny(e.w)}</span><span class="dy-t">${e.icon} ${e.text}</span><span class="dy-in">${dashIn(e.w)}</span></${tag}>`;}).join('')||'<div class="ha-empty">Nothing booked yet.</div>'}
+  ${all.length>rows.length?`<div class="dy-more">${all.length-rows.length} more date${all.length-rows.length>1?'s':''} further ahead</div>`:''}`;
+}
+// ═══════════════════════════════════════════════
 // PHONE APP — on the website the game can be added to a home screen and played
 // offline (manifest.webmanifest and sw.js sit beside it). A copy opened as a
 // file on a computer does none of this.
@@ -15722,7 +15855,9 @@ window.addEventListener('beforeunload',()=>{if(gameReady&&!document.getElementBy
 document.querySelectorAll('.tab').forEach(tab=>{
   tab.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));tab.classList.add('on');activeTab=tab.dataset.tab;renderStage();};
 });
-document.getElementById('adv-btn').onclick=advWeek;
+// one press, one week: a second press while the calendar is turning is ignored
+const advBusy=()=>document.getElementById('advance-overlay').classList.contains('on');
+document.getElementById('adv-btn').onclick=()=>{if(!advBusy())advWeek();};
 document.getElementById('scout-btn').onclick=()=>{
   if(S.cash<1000){toast('Need $1,000 to scout!','r');return;}
   const d=Math.floor(Math.random()*DIVS.length);

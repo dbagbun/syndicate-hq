@@ -4,7 +4,9 @@
 document.querySelectorAll('.tab').forEach(tab=>{
   tab.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));tab.classList.add('on');activeTab=tab.dataset.tab;renderStage();};
 });
-document.getElementById('adv-btn').onclick=advWeek;
+// one press, one week: a second press while the calendar is turning is ignored
+const advBusy=()=>document.getElementById('advance-overlay').classList.contains('on');
+document.getElementById('adv-btn').onclick=()=>{if(!advBusy())advWeek();};
 document.getElementById('scout-btn').onclick=()=>{
   if(S.cash<1000){toast('Need $1,000 to scout!','r');return;}
   const d=Math.floor(Math.random()*DIVS.length);
