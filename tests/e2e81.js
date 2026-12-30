@@ -26,7 +26,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   const f=x=>`${Math.round(x.stopped)}% stopped, ${Math.round(x.ko)}% KO, ${Math.round(x.tko)}% TKO`;
   ok(r.m.stopped>39&&r.m.stopped<55&&r.m.ko>10&&r.m.ko<21&&r.m.tko>25&&r.m.tko<41,'Men: '+f(r.m));
   ok(r.w.stopped>22&&r.w.stopped<38&&r.w.ko>2.5&&r.w.ko<10&&r.w.stopped<r.m.stopped,'Women: '+f(r.w));
-  const sp=E(`(()=>{const mk=v=>{const f=newF({dIdx:4});Object.assign(f,{power:70,speed:v,chin:70,rating:70,styleKey:'BOXER_P',morale:70,starPower:0,stance:'O',trait:{id:'none',name:'',desc:'',cls:''}});return f;};
+  const sp=E(`(()=>{const mk=v=>{const f=newF({dIdx:4});Object.assign(f,{power:70,speed:v,chin:70,rating:70,styleKey:'BOXER_P',sk:{},morale:70,starPower:0,stance:'O',trait:{id:'none',name:'',desc:'',cls:''}});return f;};
     let win=0;for(let i=0;i<4000;i++){const A=mk(82),r=simulate(A,mk(70));win+=r.draw?.5:r.winner===A?1:0;}return win/40;})()`);
   ok(sp>54,`Speed still wins fights: the quicker man takes ${Math.round(sp)}% of them`);
 

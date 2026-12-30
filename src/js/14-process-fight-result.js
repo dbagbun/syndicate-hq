@@ -129,7 +129,7 @@ function showProfile(f){
     `<div class="pf-h">Profile</div><div class="pf-grid">`+
     fact('Nationality',`${nbf(f.nat)} ${f.nat.name}`)+fact('Home town',hometown(f).city)+fact('Age',f.age)+fact('Nickname',`"${f.nick||'The Fighter'}"`)+
     fact('Weight',`${DIVS[f.dIdx].name} <span class="wt-tag">(${weightTag(f)})</span>`)+fact('Style',STYLES[f.styleKey||'BOXER_P'].name)+fact('Stance',stanceName(f))+
-    fact('Rating',`${f.rating}${f.peakRating>f.rating?` · peak ${f.peakRating}`:''}`)+fact('Rank',`#${f.rank||'—'}${gpProfileLine(f)}`)+
+    fact('Rating',fogOf(f)?rtgTxt(f)+' (estimate)':`${f.rating}${f.peakRating>f.rating?` · peak ${f.peakRating}`:''}`)+fact('Rank',`#${f.rank||'—'}${gpProfileLine(f)}`)+
     (f.hr?fact('Home / away',`${f.hr.hw}-${f.hr.hl} · ${f.hr.aw}-${f.hr.al}`):'')+
     fact('Manager',mgrLine(f)+(f.optOwed?` <span style="color:var(--orange)">· ⚖ ${f.optOwed.by} hold ${f.optOwed.left} option${f.optOwed.left>1?'s':''}</span>`:''))+
     (licLine(f)?fact('Licence',bare(licLine(f))):'')+(trLine(f)?fact('Corner',bare(trLine(f))):'')+
@@ -143,7 +143,8 @@ function showProfile(f){
     (f.trait?`<div class="pf-trait">${traitBadge(f)} ${f.trait.desc}</div>`:'')+
     (f.tempFatigue?`<div class="weight-warn">⚠ Fighter is carrying fatigue from last bout — higher injury risk</div>`:'')+orderLine(f));
   {const b=bioOf(f);if(b)$p('prof-meta').insertAdjacentHTML('beforeend',`<div class="fbio">${b}</div>`);}
-  $p('prof-scout').innerHTML=fem(pfScoutHTML(f));
+  $p('prof-scout').innerHTML=fem(pfKnowHTML(f)+pfScoutHTML(f));
+  {const sc=$p('prof-scout').querySelector('[data-scout]');if(sc)sc.onclick=()=>{if(payScout(f)){renderAll();showProfile(f);}};}
   const st=document.getElementById('prof-status');
   if(f.injury)st.innerHTML=`<span style="color:var(--red)">🏥 ${f.injury.name}: ${Math.max(0,f.injury.until-S.week)}wk</span>`;
   else if(wc>0)st.innerHTML=`<span style="color:var(--orange)">⚖️ Weight camp: ${wc}wk</span>`;
@@ -152,10 +153,8 @@ function showProfile(f){
   else st.innerHTML=`<span style="color:var(--green)">✓ Available</span>`;
   document.getElementById('prof-rec').textContent=`${recTxt(f)}${(f.streak||0)>=2?`  🔥${f.streak}`:''}`;
   $p('prof-form').innerHTML=pfForm(f);
-  $p('prof-attrs').innerHTML=fem(
-    [['POWER',f.power,'#dd4400'],['SPEED',f.speed,'#0088bb'],['CHIN',f.chin,'#8844cc']].map(([k,v,c])=>
-      `<div class="arow"><div class="aname">${k}</div><div class="abg"><div class="afill" style="width:${v}%;background:${c}"></div></div><div class="aval">${v}</div></div>`
-    ).join('')+tbCardHTML(f));
+  $p('prof-attrs').innerHTML=fem(pfKnowHTML(f)+pfCoreHTML(f)+tbCardHTML(f));
+  {const sc=$p('prof-attrs').querySelector('[data-scout]');if(sc)sc.onclick=()=>{if(payScout(f)){renderAll();showProfile(f);}};}
   $p('prof-career').innerHTML=fem(careerHTML(f));
   $p('prof-hist').innerHTML=fem(pfRecordHTML(f));
   $p('prof-hist').querySelectorAll('[data-pf]').forEach(a=>{a.onclick=()=>{const o=fById(+a.dataset.pf);if(o)showProfile(o);};});
@@ -180,14 +179,15 @@ function showProfile(f){
   if(f.myFighter){
     const pts=f.trainPts||0;
     const cap=devCap(f),capped=f.rating>=cap,me=f.boxer&&isBoxer(),spare=pts?` ${pts} spare point${pts>1?'s are':' is'} saved.`:'';
-    const why=f.rating>=potOf(f)?`${me?'You\'ve reached your':`${f.name} has reached their`} ceiling. From here it's about experience, ring IQ and picking the right fights.${spare} Spare points can be used if age or wear takes the rating down.`
-      :`As good as ${me?'you':f.name} can be at ${f.age} (${cap}). There's more to come with maturity, up to around ${bodyClock(f)}: every fighter gets there at their own pace.${spare} Up to ${TP_BANK} are stored meanwhile.`;
+    const why=f.rating>=potOf(f)?`${me?'You\'ve reached your':`${f.name} has reached their`} ceiling. From here it's about experience, ring IQ and picking the right fights.${spare} Spare points can go into ring skills below.`
+      :`As good as ${me?'you':f.name} can be at ${f.age} (${cap}). There's more to come with maturity, up to around ${bodyClock(f)}: every fighter gets there at their own pace.${spare} Up to ${TP_BANK} are stored meanwhile, and ring skills can be worked on now.`;
     campEl.innerHTML=`<div class="msec"><div class="msec-title">TRAINING — ${pts}pt available · ceiling ${potOf(f)}</div>${capped?`<div style="font-size:calc(12px * var(--fs,1));color:var(--gold);margin-bottom:6px">${why}</div>`:''}
       <div style="font-size:calc(12px * var(--fs,1));color:var(--dim);margin-bottom:6px">Cost: 1pt (≤70) · 2pt (≤85) · 3pt (86+)</div>
       ${[['POWER',f.power,'#dd4400'],['SPEED',f.speed,'#0088bb'],['CHIN',f.chin,'#8844cc']].map(([k,v,c])=>`
         <div class="trow"><div class="tlbl">${k} <b>${v}</b></div>
         <div class="tbg"><div class="tfill" style="width:${v}%;background:${c}"></div></div>
         <button class="tbtn" data-attr="${k.toLowerCase()}" ${pts<(v>=85?3:v>=70?2:1)||capped?'disabled':''}>+1</button></div>`).join('')}
+      ${skillTrainHTML(f)}
       <div style="margin-top:8px"><div style="font-size:calc(13px * var(--fs,1));color:var(--gold);font-family:'Bebas Neue',Impact,'Arial Narrow Bold','Arial Narrow',sans-serif;letter-spacing:1px;margin-bottom:4px">FIGHT CAMP FOCUS</div>
         ${['power','speed','conditioning'].map(fc=>`<button class="cbtn ${f.campFocus===fc?'sel':''}" data-camp="${fc}">${fc.toUpperCase()}</button>`).join('')}
         <div style="font-size:calc(12px * var(--fs,1));color:var(--dim);margin-top:3px">Power +12% · Speed +8% · Conditioning +10% stamina</div>
@@ -196,6 +196,7 @@ function showProfile(f){
       ${isPromo()?'':planHTML(f)}
     </div>`;
     campEl.querySelectorAll('[data-attr]').forEach(b=>{b.onclick=()=>{spendTP(f,b.dataset.attr);showProfile(f);};});
+    campEl.querySelectorAll('[data-skill]').forEach(b=>{b.onclick=()=>{spendSkill(f,b.dataset.skill);showProfile(f);};});
     campEl.querySelectorAll('[data-camp]').forEach(b=>{b.onclick=()=>{f.campFocus=f.campFocus===b.dataset.camp?null:b.dataset.camp;showProfile(f);};});
     planWire(campEl,f);
     const wmb=document.getElementById(`wmbtn-${f.id}`);

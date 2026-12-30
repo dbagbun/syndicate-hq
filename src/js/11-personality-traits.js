@@ -234,13 +234,13 @@ function showTooltip(f,e){
     <div class="ftooltip-name">${f.name}</div>
     <div style="font-size:calc(11.5px * var(--fs,1));color:var(--gold);font-style:italic;margin-bottom:5px">"${f.nick||'The Fighter'}"</div>
     <div class="ftooltip-row"><span>Record</span><span>${f.wins}W-${f.losses}L${f.draws?'-'+f.draws+'D':''}</span></div>
-    <div class="ftooltip-row"><span>Rating</span><span>${f.rating}</span></div>
+    <div class="ftooltip-row"><span>Rating</span><span>${rtgTxt(f)}</span></div>
     <div class="ftooltip-row"><span>Style</span><span>${STYLES[f.styleKey||'BOXER_P'].name}</span></div>
     <div class="ftooltip-row"><span>Age</span><span>${f.age}</span></div>
     <div style="margin-top:5px;font-size:calc(11.5px * var(--fs,1));color:var(--dim)">ATTRIBUTES</div>
-    <div class="ftooltip-bar"><div class="ftooltip-fill" style="width:${f.power}%;background:#dd4400"></div></div>
-    <div class="ftooltip-bar"><div class="ftooltip-fill" style="width:${f.speed}%;background:#0088bb"></div></div>
-    <div class="ftooltip-bar"><div class="ftooltip-fill" style="width:${f.chin}%;background:#8844cc"></div></div>
+    <div class="ftooltip-bar"><div class="ftooltip-fill" style="width:${estVal(f,f.power,3,4)}%;background:#dd4400"></div></div>
+    <div class="ftooltip-bar"><div class="ftooltip-fill" style="width:${estVal(f,f.speed,4,4)}%;background:#0088bb"></div></div>
+    <div class="ftooltip-bar"><div class="ftooltip-fill" style="width:${estVal(f,f.chin,5,4)}%;background:#8844cc"></div></div>
     ${f.myFighter?`<div class="ftooltip-row" style="margin-top:5px"><span>Morale</span><span style="color:${mCol(m)}">${mLbl(m)}</span></div>`:''}
     ${wl>0?`<div class="ftooltip-row"><span>Rest</span><span style="color:var(--red)">${wl}wks</span></div>`:''}
   `;

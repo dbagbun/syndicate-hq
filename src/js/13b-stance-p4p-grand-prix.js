@@ -91,7 +91,7 @@ function p4pTableHTML(k){
       <td>${nb(f.nat)} ${f.name}${f.myFighter?' <span class="tag tag-my">MY</span>':''}${fB.map(b=>` <span class="tag tag-ch">${b.org}</span>`).join('')}${isLineal(f)?' 👑':''}${f.gpWins?' 🏆':''}</td>
       <td style="font-size:calc(12px * var(--fs,1))">${DIVS[f.dIdx].abbr} #${f.rank}</td>
       <td style="font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${recTxt(f)}</td>
-      <td style="color:var(--gold);font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${f.rating}</td>
+      <td style="color:var(--gold);font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${rtgTxt(f)}</td>
       <td style="font-size:calc(12px * var(--fs,1));color:var(--dim)">${f.p4pTopWks?f.p4pTopWks+' wk at No.1':''}</td></tr>`;
   }).join('');
   return `<table class="rtable"><thead><tr><th>#</th><th></th><th>FIGHTER</th><th>DIV</th><th>REC</th><th>RTG</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;

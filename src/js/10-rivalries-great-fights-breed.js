@@ -236,6 +236,7 @@ function openSettings(){
     row('RING ANIMATION',`<button class="btn ${lsGet('shq_ring','1')!=='0'?'g':''}" id="st-ring" style="min-width:120px">${lsGet('shq_ring','1')!=='0'?'🥊 ON':'OFF'}</button> <span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim)">Takes effect from the next fight.</span>`)+
     row('LIVE FIGHT SPEED',seg(SPEEDS,spd,'data-sspd'))+
     (typeof gameReady!=='undefined'&&gameReady?row(`RULES — ${eraLabel().toUpperCase()}`,eraSettingsHTML())+row('BACKUP & TRANSFER',`<button class="btn" id="st-bk" style="min-width:160px">💾 Backup & transfer</button> <span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim)">${S.lastBackup!=null?`Last backup ${wkTxt(S.lastBackup)}`:'Never backed up'}</span>`):'')+
+    (typeof gameReady!=='undefined'&&gameReady?row('SCOUTING ESTIMATES',fogSettingHTML()):'')+
     row('FIGHT-NIGHT TIPS',`<button class="btn ${ftOn()?'g':''}" id="st-ftips" style="min-width:120px">${ftOn()?'💡 ON':'OFF'}</button> <span style="font-size:calc(12.5px * var(--fs,1));color:var(--dim)">Tips in the corner during your next live fight.</span>`)+
     (appOnWeb()?row('ON YOUR PHONE',appSettingsHTML()):'')+
     row('TEXT SIZE',seg(FS_STEPS.map((x,i)=>[i,x[1]]),fsI,'data-sfs'))+
@@ -245,6 +246,7 @@ function openSettings(){
   eraSettingsWire(body,openSettings);
   appSettingsWire(body);
   {const bk=body.querySelector('#st-bk');if(bk)bk.onclick=()=>openBackup();}
+  {const fg=body.querySelector('#st-fog');if(fg)fg.onclick=()=>{S.fog=S.fog===false;saveGame();renderAll();openSettings();};}
   body.querySelector('#st-ftips').onclick=()=>{if(ftOn())ftDone();else ftReset();openSettings();};
   body.querySelector('#st-ring').onclick=()=>{lsSet('shq_ring',lsGet('shq_ring','1')!=='0'?'0':'1');openSettings();};
   body.querySelector('#st-vol').oninput=e=>{SFX.setVol(+e.target.value/100);document.getElementById('st-volv').textContent=e.target.value+'%';};

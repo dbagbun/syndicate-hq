@@ -504,7 +504,7 @@ function renderAcademy(el){
   }
   const tp=topProspects(10);
   h+=`<div class="ptitle" style="margin:12px 0 6px">PROSPECT WATCH — THE BEST YOUNG PROS IN THE SPORT</div><div class="mk-wrap"><table class="mk-table"><thead><tr><th>#</th><th>PROSPECT</th><th>DIV</th><th>AGE</th><th>REC</th><th>RTG</th><th>POT</th><th>PROMOTER</th></tr></thead><tbody>`+
-    tp.map((f,i)=>`<tr style="${f.myFighter?'background:#1a1300':''}"><td>${i+1}</td><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a>${f.homegrown?' 🎓':''}${f.medals&&f.medals.length?' '+f.medals.slice(0,3).map(m=>MEDAL_ICON[m.medal]).join(''):''}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${f.age}</td><td>${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</td><td>${f.rating}</td><td style="color:var(--gold)">${'★'.repeat(potStars(potOf(f)))}</td><td>${f.myFighter?'<b style="color:var(--gold)">YOU</b>':f.stable||'<span style="color:var(--green)">free agent</span>'}</td></tr>`).join('')+`</tbody></table></div>`;
+    tp.map((f,i)=>`<tr style="${f.myFighter?'background:#1a1300':''}"><td>${i+1}</td><td>${nb(f.nat)} <a data-pf="${f.id}">${f.name}</a>${f.homegrown?' 🎓':''}${f.medals&&f.medals.length?' '+f.medals.slice(0,3).map(m=>MEDAL_ICON[m.medal]).join(''):''}</td><td>${DIVS[f.dIdx].abbr} #${f.rank}</td><td>${f.age}</td><td>${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}</td><td>${rtgTxt(f)}</td><td style="color:var(--gold)">${fogOf(f)?potTxt(f):'★'.repeat(potStars(potOf(f)))}</td><td>${f.myFighter?'<b style="color:var(--gold)">YOU</b>':f.stable||'<span style="color:var(--green)">free agent</span>'}</td></tr>`).join('')+`</tbody></table></div>`;
   if(A.awards.length)h+=`<div style="font-size:calc(13px * var(--fs,1));color:var(--dim);margin-top:4px">🏆 Prospect of the Year: ${A.awards.slice(0,5).map(x=>`Y${x.yr} ${x.name}${x.mine?' (yours)':''}`).join(' · ')}</div>`;
   el.innerHTML=h;
   const on=(sel,fn)=>el.querySelectorAll(sel).forEach(fn);
@@ -700,7 +700,7 @@ function renderFW(last){
   if(st==='pullout'){
     const po=fw.pullout;
     h+=`<div class="fw-scene" style="border-color:var(--red)"><div class="fw-sh" style="color:var(--red)">🚨 LATE PULL-OUT</div><p>${opp.name} ${po.reason}. Fight week is under way. What do you do?</p>${fight.orderId||holdsBeltIn(opp,opp.dIdx)?'<p style="font-size:calc(13px * var(--fs,1));color:var(--orange)">A replacement means the sanctioned fight is off — any title on the line depends on who holds the belts.</p>':''}</div>`+
-      btns([...po.opts.map((o,i)=>{const f=fById(o.id);return[`rep:${i}`,`${o.kind==='big'?'⚔ STEP UP':'🛡 SAFE OPTION'}: #${f.rank} ${f.name} (${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}, rtg ${f.rating})`,`${o.kind==='big'?'Higher-ranked and dangerous — but he has had no camp.':'Lower-ranked, low risk, 20% smaller purse.'} Purse ${money(o.purse)}.`];}),
+      btns([...po.opts.map((o,i)=>{const f=fById(o.id);return[`rep:${i}`,`${o.kind==='big'?'⚔ STEP UP':'🛡 SAFE OPTION'}: #${f.rank} ${f.name} (${f.wins}-${f.losses}${f.draws?'-'+f.draws:''}, rtg ${rtgTxt(f)})`,`${o.kind==='big'?'Higher-ranked and dangerous — but he has had no camp.':'Lower-ranked, low risk, 20% smaller purse.'} Purse ${money(o.purse)}.`];}),
         ['post',`📅 POSTPONE`,`Wait for ${sur(opp)} — 5–7 weeks. Morale and your TV partner take a hit.`],
         ['cancel',`❌ CANCEL`,`Call it off. Morale −8.`]]);
   } else if(st==='press'){

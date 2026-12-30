@@ -58,7 +58,7 @@ function orgTableHTML(d,oi){
   const ids=(S.orgR&&S.orgR[d]?S.orgR[d][oi]:[]),b=S.belts[d][oi],ch=b&&fById(b.hId);
   const rows=ids.map((id,i)=>{const f=fById(id);if(!f)return '';
     return `<tr class="${f.myFighter?'mr':''}" data-fid="${f.id}"><td class="rnum">${i+1}</td><td>${nb(f.nat)} ${f.name} ${f.myFighter?'<span class="tag tag-my">MY</span>':''}${getBelts(f.id).filter(x=>x.dIdx===d).map(x=>`<span class="tag tag-ch">${x.org}</span>`).join('')}</td>
-      <td style="font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${recTxt(f).replace(/ \(.*\)/,'')}</td><td style="color:var(--gold);font-family:'Share Tech Mono',monospace">${f.rating}</td><td style="color:var(--dim);font-size:calc(12px * var(--fs,1))">overall #${f.rank}</td></tr>`;}).join('');
+      <td style="font-family:'Share Tech Mono',monospace;font-size:calc(13px * var(--fs,1))">${recTxt(f).replace(/ \(.*\)/,'')}</td><td style="color:var(--gold);font-family:'Share Tech Mono',monospace">${rtgTxt(f)}</td><td style="color:var(--dim);font-size:calc(12px * var(--fs,1))">overall #${f.rank}</td></tr>`;}).join('');
   return `<div class="div-hdr">${DIVS[d].name} — ${ORGS[oi]} ${ch?`<span class="div-blt">CHAMPION: ${ch.name}</span>`:'<span class="div-blt">VACANT</span>'}</div>
     <table class="rtable"><thead><tr><th>#</th><th>FIGHTER</th><th>REC</th><th>RTG</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
@@ -93,6 +93,7 @@ function ageLine(f){
   return `Body clock: peak around ${pa} · ${stage}${notes.length?` (${notes.join(', ')})`:''}`;
 }
 function ageTick(f){
+  skillTick(f);
   const a=f.age,w=f.wear||0,pa=bodyClock(f),over=a-pa;trackPeaks(f);
   const pS=over>0?.02+over*.025:0,pC=(over>2?.015+(over-2)*.02:0)+(a>=28?w/600:0),pP=over>4?.01+(over-4)*.02:0;
   const vet=f.trait&&f.trait.id==='veteran'?.8:1;let msg=null;

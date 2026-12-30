@@ -56,7 +56,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   console.log('3. On fight night');
   const eng=JSON.parse(E(`(()=>{F.camp.wks=6;F.camp.siteWks=6;const a=createFight(ME,OPP,F);const c=F.camp;F.camp=null;const b=createFight(ME,OPP,F);F.camp=c;const k=ME===F.fa?'a':'b';return JSON.stringify({sta:[Math.round(a.sides[k].maxSta),Math.round(b.sides[k].maxSta)],acc:[a.sides[k].accCamp.toFixed(3),b.sides[k].accCamp.toFixed(3)],mm:[a.sides[k].mm.toFixed(3),b.sides[k].mm.toFixed(3)]})})()`));
   ok(eng.sta[0]>eng.sta[1]&&eng.acc[0]>eng.acc[1]&&eng.mm[0]>eng.mm[1],`With camp vs without: stamina ${eng.sta.join(' vs ')}, accuracy ×${eng.acc.join(' vs ')}, style matchup ×${eng.mm.join(' vs ')}`);
-  const wr=JSON.parse(E(`(()=>{if(!S.belts)return'{}';const mk=(id,c,my)=>({id,name:'T'+id,nat:NATIONS.find(n=>n.code===c),power:65,speed:65,chin:65,rating:65,styleKey:'BOXER_P',morale:60,dIdx:0,dirty:false,myFighter:my});
+  const wr=JSON.parse(E(`(()=>{if(!S.belts)return'{}';const mk=(id,c,my)=>({id,name:'T'+id,nat:NATIONS.find(n=>n.code===c),power:65,speed:65,chin:65,rating:65,styleKey:'BOXER_P',sk:{},morale:60,dIdx:0,dirty:false,myFighter:my});
     const a=mk(1,'JP',true),b=mk(2,'UK',false);const run=camp=>{let w=0;for(let i=0;i<2500;i++){if(simulate(a,b,{fa:a,fb:b,loc:{code:'MX',city:'Tijuana'},camp}).winner===a)w++;}return Math.round(w/25)};
     return JSON.stringify({none:run(null),full:run({site:'fighttown',spar:['mimic','elite'],int:'hard',wks:7,siteWks:7,mimicStyle:'BOXER_P'})})})()`));
   ok(wr.full>wr.none+3,`Equal fighters: no camp ${wr.none}% · fight-town camp, mimic + contender sparring, hard ${wr.full}%`);

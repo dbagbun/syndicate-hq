@@ -45,7 +45,7 @@ async function adv(w,d,E){
   ok(E('(()=>{const f={id:4242};const a=stanceOf(f);delete f.stance;return stanceOf(f)===a;})()'),'Old-save fighters get a stable stance from their id');
   // identical twins, one left-handed (5000 fights: the ~3-4 point edge is well clear of the noise): the southpaw should win more often
   const winRate=(sa,sb,exp)=>E(`(()=>{let wa=0,n=5000;for(let i=0;i<n;i++){const A=newF({dIdx:0}),B=newF({dIdx:0});
-    [A,B].forEach(f=>{Object.assign(f,{power:72,speed:72,chin:72,rating:72,styleKey:'BOXER_P',morale:70,starPower:0,trait:{id:'none',name:'',desc:'',cls:''}});});
+    [A,B].forEach(f=>{Object.assign(f,{power:72,speed:72,chin:72,rating:72,styleKey:'BOXER_P',sk:{},morale:70,starPower:0,trait:{id:'none',name:'',desc:'',cls:''}});});
     A.stance='${sa}';B.stance='${sb}';B.spExp=${exp};const fs=createFight(A,B,null);fs.maxR=12;while(!fs.winner&&fs.round<12)fightRound(fs,'balanced','balanced');
     const r=finalizeFight(fs);if(!r.draw&&r.winner===A)wa++;else if(r.draw)wa+=.5;}return wa/n;})()`);
   const even=winRate('O','O',0),lefty=winRate('S','O',0);

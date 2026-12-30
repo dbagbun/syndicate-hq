@@ -256,7 +256,7 @@ function fightRound(fs,tA,tB){
     // Volume and accuracy
     const Pc=PACE[att.pace]||PACE.steady;
     const thrown=Math.max(1,Math.round((3+Math.floor(Math.random()*4)+(af.styleKey==='SWARMER'?1:0))*Pc.vol));
-    const accBase=(.24+af.speed/420)*(att.st.sM||1)*Ta.acc*att.accCamp*(1-Math.min(.25,(df.speed-50)/400))*(att.sta/100*.4+.6)*(att.focus||1)*(att.cut&&att.cutSev>=2?.94:1)*(att.swell>=2?.88:1)*(1+(att.stBon||0))*(1-(att.stPen||0))*(fs.rc===x?1.03:1)*(att.gassed?.88:1);
+    const accBase=(.24+af.speed/420)*(att.st.sM||1)*Ta.acc*att.accCamp*(1-Math.min(.25,(df.speed-50)/400))*(att.sta/100*.4+.6)*(att.focus||1)*(att.cut&&att.cutSev>=2?.94:1)*(att.swell>=2?.88:1)*(1+(att.stBon||0))*(1-(att.stPen||0))*(fs.rc===x?1.03:1)*(att.gassed?.88:1)*(att.accSk||1)*(def.defSk||1);
     const landed=Math.max(0,Math.min(thrown,Math.round(thrown*accBase*(.7+Math.random()*.6))));
     att.punches.units+=landed;
     // what goes on the stat sheet: the night's real volume, landing more when this exchange went well
@@ -295,7 +295,7 @@ function fightRound(fs,tA,tB){
       if(fs._lastEx&&RL.bell){beats();push({by:x,type:'normal',thrown:0,landed:0,act:`🔔 ${df.name} is up at seven — and the bell goes! Saved by the bell.`});return false;}
       // can he beat the count? Power, chin, how hurt he was and how often he has been down
       const w=isW(fs.fa.dIdx),fin=fs.fin*def.raw;
-      const pOut=FK.out*fin*Math.pow(af.power/70,1.6)*Math.max(.35,1.65-(df.chin+def.chinBonus)/110)*(1.5-def.h/100)*(1+.3*(def.kd-1))*(w?FK.wOut:1);
+      const pOut=FK.out*fin*Math.pow(af.power/70,1.6)*Math.max(.35,1.65-(df.chin+def.chinBonus)/110)*(1.5-def.h/100)*(1+.3*(def.kd-1))*(w?FK.wOut:1)*(def.upSk||1);
       if(Math.random()<Math.min(.8,pOut)){
         push({by:x,type:'kd',...show,act:`${down} — he is not getting up from that!`});
         return stop('KO','Counted out',`🛑 ${df.name} can't beat the count — ${af.name} wins by KNOCKOUT!`);
@@ -361,7 +361,7 @@ function fightRound(fs,tA,tB){
       else if(net<0)sa=9+net;   // A was dropped more
       else{
         const Jd=fs.judges&&fs.judges[j],jl=Jd?Jd.lean:(fs.lean||0)*.15;
-        const bias=(taken.b-taken.a)*(Jd?Jd.wd:1)+(Jd?((A.punches.units-l0.a)-(B.punches.units-l0.b))*Jd.wl:0)+jl+(Math.random()-.5)*FK.judgeNoise*(Jd?Jd.noise:1)*(1+(taken.a+taken.b)/30)+(A.cut?-.4:0)+(B.cut?.4:0)+(fs.rc==='a'?.1:fs.rc==='b'?-.1:0);
+        const bias=(taken.b-taken.a)*(Jd?Jd.wd:1)+(Jd?((A.punches.units-l0.a)-(B.punches.units-l0.b))*Jd.wl:0)+jl+(Math.random()-.5)*FK.judgeNoise*(Jd?Jd.noise:1)*(1+(taken.a+taken.b)/30)+(A.cut?-.4:0)+(B.cut?.4:0)+(fs.rc==='a'?.1:fs.rc==='b'?-.1:0)+(A.judgeSk||0)-(B.judgeSk||0);
         const pA=1/(1+Math.exp(-(bias*1.8+(fs.ctrl||0)*1.6+jl*1.5+((fa.starPower||0)-(fb.starPower||0))/120)));if(Math.random()<pA)sb=9;else sa=9;
       }
       fs.jR[j].push({a:Math.max(5,Math.max(7,sa)-(fs.dedR.a||0)),b:Math.max(5,Math.max(7,sb)-(fs.dedR.b||0))});
@@ -374,8 +374,8 @@ function fightRound(fs,tA,tB){
     for(const k of ['a','b']){
       const s=fs.sides[k];
       const Pc=PACE[s.pace]||PACE.steady,Tl=TACTICS[s.tactics[s.tactics.length-1]];
-      s.h=Math.min(100,s.h+FK.rec+s.f.chin/40+(s.trRec||0)*.5+((Tl&&Tl.heal)||0));
-      s.sta=Math.min(s.maxSta,s.sta+Math.max(3,FK.staRec-s.body*.12)+(s.homeEdge||0)*.5+(s.trRec||0)+Pc.rec);
+      s.h=Math.min(100,s.h+FK.rec+s.f.chin/40+(s.trRec||0)*.5+((Tl&&Tl.heal)||0)+(s.hSk||0));
+      s.sta=Math.min(s.maxSta,s.sta+Math.max(3,FK.staRec-s.body*.12)+(s.homeEdge||0)*.5+(s.trRec||0)+Pc.rec+(s.staSk||0));
     }
   }
 

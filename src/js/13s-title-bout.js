@@ -11,26 +11,45 @@ const TB_STYLE={SWARMER:{cf:-1,ag:9,def:-1},SLUGGER:{cf:-2,ag:8,def:-2},BOXER_P:
 const TB_LABELS=[['CF','Control','Who dictates the pace and the range'],['AG','Aggressiveness','Who gets first chance to take the round'],['PA','Accuracy','Clean punches landed (base %)'],['HP','Power','How much each punch hurts'],
   ['DF','Defence','Making him miss'],['KD','Chin','Staying up when he gets caught'],['KR','Recovery','After he has already been down'],['CT','Cut resistance','Skin and scar tissue'],['EN','Endurance','How long his gas tank lasts']];
 const tbCl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v)));
-function tbRatings(f){
+// what power, speed, chin, style and age give him, before anything he has learned
+function tbBase(f){
   const st=TB_STYLE[f.styleKey||'BOXER_P']||TB_STYLE.BOXER_P,sty=STYLES[f.styleKey||'BOXER_P']||{},sc=f.scars||{},age=f.age||26,wear=f.wear||0;
   return {
-    CF:tbCl(((f.speed||60)*.5+(f.rating||60)*.5-35)/4+st.cf+Math.min(2,(f.wins||0)/15),1,15),
-    AG:tbCl(st.ag+(f.trait&&f.trait.id==='hothead'?1:0),1,10),
-    PA:Math.round((.24+(f.speed||60)/420)*(sty.sM||1)*100),
-    HP:tbCl((f.power||60)/10*(sty.pM||1),1,10),
-    DF:tbCl(((f.speed||60)-30)/7+st.def,1,10),
-    KD:tbCl((f.chin||60)/10,1,10),
-    KR:tbCl((f.chin||60)/10-(age>=32?(age-31)*.4:0)-wear/25-(sc.conc||0)*.7,1,10),
-    CT:tbCl(7-(sc.cut||0)*1.5-(age>=33?1:0)+(f.styleKey==='OUTBOXER'||f.styleKey==='COUNTER'?1:-0)-(f.styleKey==='SWARMER'?1:0),1,10),
-    EN:tbCl(6+((sty.stM||1)-1)*20+(age<=24?1:age>=33?-1:0)+(f.campFocus==='conditioning'?1:0)-wear/30,1,10),
+    CF:((f.speed||60)*.5+(f.rating||60)*.5-35)/4+st.cf+Math.min(2,(f.wins||0)/15),
+    AG:st.ag+(f.trait&&f.trait.id==='hothead'?1:0),
+    PA:(.24+(f.speed||60)/420)*(sty.sM||1)*100,
+    HP:(f.power||60)/10*(sty.pM||1),
+    DF:((f.speed||60)-30)/7+st.def,
+    KD:(f.chin||60)/10,
+    KR:(f.chin||60)/10-(age>=32?(age-31)*.4:0)-wear/25-(sc.conc||0)*.7,
+    CT:7-(sc.cut||0)*1.5-(age>=33?1:0)+(f.styleKey==='OUTBOXER'||f.styleKey==='COUNTER'?1:-0)-(f.styleKey==='SWARMER'?1:0),
+    EN:6+((sty.stM||1)-1)*20+(age<=24?1:age>=33?-1:0)+(f.campFocus==='conditioning'?1:0)-wear/30,
   };
+}
+// with his ring skills added (they count in points out of 20; most scales here are out of 10)
+function tbRaw(f){
+  const R=tbBase(f),k=skOf(f);
+  R.CF+=(k.ctl||0)*.75;R.AG+=(k.agg||0)/2;R.PA*=1+(k.acc||0)*.018;R.DF+=(k.def||0)/2;R.KR+=(k.rec||0)/2;R.CT+=(k.cut||0)/2;R.EN+=(k.end||0)/2;
+  return R;
+}
+const TB_RANGE={CF:[1,15],PA:[1,90]};
+function tbRatings(f){
+  const R=tbRaw(f);
+  Object.keys(R).forEach(k=>{const [a,b]=TB_RANGE[k]||[1,10];R[k]=tbCl(R[k],a,b);});
+  return R;
 }
 // fight setup (outermost link of createFight): the card turns into small engine multipliers
 function tbInit(fs){
-  ['a','b'].forEach(k=>{const s=fs.sides[k],R=tbRatings(s.f);s.tb=R;
+  ['a','b'].forEach(k=>{const s=fs.sides[k],R=tbRatings(s.f),sk=skOf(s.f);s.tb=R;
     s.endM=1+(5-R.EN)*.02;         // stamina cost per punch (the world's average fighter is about EN 5, KR 5.2, CT 7)
     s.kd2M=1+(5.2-R.KR)*.06;       // knockdown chance once he has been down
     s.cutM=1+(7-R.CT)*.08;         // chance of being cut
+    s.accSk=1+(sk.acc||0)*.018;    // his own punches landing
+    s.defSk=1-(sk.def||0)*.015;    // the other man's punches landing on him
+    s.judgeSk=(sk.ctl||0)*.04;     // judges credit ring generalship
+    s.staSk=(sk.end||0)*.7;        // what he gets back on the stool
+    s.hSk=(sk.rec||0)*.35;
+    s.upSk=1-(sk.rec||0)*.05;      // beating the count
   });
   fs.ctrlR={a:0,b:0};fs.rules=eraRules();return fs;
 }
@@ -57,8 +76,9 @@ const PF_GROUPS=[['Attack',[['HP','Power'],['HS','Hand speed'],['PA','Accuracy']
 function tbCardHTML(f){
   const D=pfDivision(f),R=tbRatings(f),tip=Object.fromEntries(TB_LABELS.map(([k,,d])=>[k,d]));
   tip.HS='How fast his hands are';tip.PA+=` (${R.PA}% of punches)`;
-  return `<div class="tb-card"><div class="tb-h">📇 Ratings card <span>out of 20 · the mark is the division average</span></div><div class="tb-grid">${PF_GROUPS.map(([g,list])=>`<div class="tb-grp"><div class="tb-g">${g}</div>${list.map(([k,l])=>{const x=D[k];
-    return `<div class="tb-r" title="${tip[k]}"><span class="tb-l">${l}</span><div class="tb-bar"><i style="width:${x.v*5}%" class="${x.v>=14?'hi':x.v>=9?'mid':'lo'}"></i><em style="left:${Math.round(x.avg*5)}%"></em></div><b class="${x.v>=14?'hi':x.v>=9?'mid':'lo'}">${x.v}</b></div>`;}).join('')}</div>`).join('')}</div></div>`;
+  const w=fogOf(f);
+  return `<div class="tb-card"><div class="tb-h">📇 Ratings card <span>out of 20 · the mark is the division average</span></div><div class="tb-grid">${PF_GROUPS.map(([g,list])=>`<div class="tb-grp"><div class="tb-g">${g}</div>${list.map(([k,l],i)=>{const x=D[k],[a,b]=scRange(f,x.v,10+i+k.charCodeAt(0),w,1,20),mid=(a+b)/2,cls=mid>=14?'hi':mid>=9?'mid':'lo';
+    return `<div class="tb-r" title="${w?tip[k].replace(/ \(\d+% of punches\)/,''):tip[k]}"><span class="tb-l">${l}</span><div class="tb-bar"><i style="width:${a*5}%" class="${cls}"></i>${b>a?`<i class="maybe ${cls}" style="left:${a*5}%;width:${(b-a)*5}%"></i>`:''}<em style="left:${Math.round(x.avg*5)}%"></em></div><b class="${cls}">${scTxt([a,b])}</b></div>`;}).join('')}</div>`).join('')}</div></div>`;
 }
 const tbCtrlTxt=res=>{const c=res&&res.ctrlR;if(!c||!(c.a+c.b))return '';return `${c.a}-${c.b}`;};
-GUIDE.splice(8,0,['📇 Ratings & control of the round',`Every fighter has a <b>ratings card</b> on his profile, worked out from his power, speed, chin, style, age and history: Control (CF), Aggressiveness, Accuracy, Power, Defence, Chin, <b>Recovery</b> (how well he holds up once he's been down), Cut resistance and Endurance. Each round one fighter <b>controls the action</b> — the more aggressive man gets the first chance, control usually decides it, and boxing smart helps while going for the KO gives it away. The man in control leads more exchanges, lands a little more and catches the judges' eye. Fighters who run their stamina below 25 are <b>running on empty</b>: worse accuracy and defence until they recover.`]);
+GUIDE.splice(8,0,['📇 Ratings & control of the round',`Every fighter has a <b>ratings card</b> on his profile, starting from his power, speed, chin, style, age and history and shaped by his <b>ring skills</b> (coach accuracy, defence, control, endurance and recovery on his Training tab; cut resistance and temperament are natural): Control (CF), Aggressiveness, Accuracy, Power, Defence, Chin, <b>Recovery</b> (how well he holds up once he's been down), Cut resistance and Endurance. Each round one fighter <b>controls the action</b> — the more aggressive man gets the first chance, control usually decides it, and boxing smart helps while going for the KO gives it away. The man in control leads more exchanges, lands a little more and catches the judges' eye. Fighters who run their stamina below 25 are <b>running on empty</b>: worse accuracy and defence until they recover.`]);

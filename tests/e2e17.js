@@ -54,7 +54,7 @@ const ok=(c,m)=>console.log((c?'  ✓ ':'  ✗ FAIL ')+m);
   E(`(()=>{const o=S.fighters.find(x=>!x.myFighter&&x.dIdx===ME.dIdx);startHUD(ME,o,{fa:ME,fb:o,isMine:true,purse:10000,loc:{code:'US',city:'Atlantic City'}},()=>{});})()`);await sleep(40);
   ok(d.getElementById('hud').textContent.includes(E('trById(ME.trainerId).name')+':'),'The corner talks with the trainer\'s voice: '+(d.getElementById('hud').textContent.match(new RegExp(E('trById(ME.trainerId).name')+':[^—]*'))||[''])[0].slice(0,90));
   d.getElementById('hud').classList.remove('on');
-  ok(E(`(()=>{const o=S.fighters.find(x=>!x.myFighter&&x.dIdx===ME.dIdx);const fs=createFight(ME,o,null);const k=fs.fa===ME?'a':'b',ok_=k==='a'?'b':'a';fs.round=7;for(let i=0;i<7;i++)fs.jR[0].push(k==='a'?{a:9,b:10}:{a:10,b:9});fs.sides[k].h=15;fs.sides[k].towel=1;const ev=[];withR(0,()=>cornerRetire(fs,x=>ev.push(x),7));window.RT=ev[0];return fs.method==='TKO'&&fs.stopReason==='Corner retirement'&&fs.winner===o})()`),'A beaten fighter is pulled out: '+E('RT.act'));
+  ok(E(`(()=>{const o=S.fighters.find(x=>!x.myFighter&&x.dIdx===ME.dIdx);const fs=createFight(ME,o,null);const k=fs.fa===ME?'a':'b',ok_=k==='a'?'b':'a';fs.round=7;fs.maxR=12;for(let i=0;i<7;i++)fs.jR[0].push(k==='a'?{a:9,b:10}:{a:10,b:9});fs.sides[k].h=15;fs.sides[k].towel=1;const ev=[];withR(0,()=>cornerRetire(fs,x=>ev.push(x),7));window.RT=ev[0];return fs.method==='TKO'&&fs.stopReason==='Corner retirement'&&fs.winner===o})()`),'A beaten fighter is pulled out: '+E('RT.act'));
   ok(E('trainerDevMult(ME)')>1,'Develops faster in training: ×'+E('trainerDevMult(ME).toFixed(2)'));
 
   console.log('4. Bonds and splits');
